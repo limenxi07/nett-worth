@@ -205,11 +205,13 @@ Areas are defined in `areas.yaml`, so adding one needs configuration, not new co
 | CDC voucher merchants | CDC Vouchers GoWhere public list |
 | Addresses, walking and feeder-bus routes, ride times between neighbouring stations | OneMap API |
 | Station locations | LTA DataMall |
-| Reading reviews and photos | Claude API, using a small model with image support, set in configuration |
+| Reading reviews and photos | **Trial:** Claude Code (`claude -p`) on the owner's Pro plan, using a small model with image support, set in configuration. **After the trial:** not decided; ask the owner |
 
 - First load: newest 60 reviews and up to 15 photos per place, newest first.
 - Later refreshes: reviews newer than the last run. Any leftover Apify credit is used to fetch the newest 100 reviews for places with fewer than 50 counted reviews.
-- Default monthly limits: US$5 for Apify and US$10 for AI. Both can be changed in configuration.
+- Default monthly limits: US$5 for Apify and US$10 for paid AI. Both can be changed in configuration. Trial AI use has no charge, but shares the Pro plan's usage limits with the owner's other Claude use.
+- All AI calls go through one module, so the provider can be changed. The published app never uses the owner's plan.
+- AI calls that read reviews or photos get no tools, so instructions hidden in a review cannot make them act.
 - No scraping while signed in to a Google account.
 - If a site blocks the scraper, the run stops and reports it. It does not try to evade the block.
 

@@ -4,7 +4,7 @@ Status: ready-for-agent
 Blocked by: 09
 Slice: 1
 Spec: `.scratch/mvp/spec.md`, story 13, 6.2, 6.4, 8.2
-Needs from owner: Agree the estimated cost before the first full run
+Needs from owner: Choose which AI to use, as the Pro plan was agreed for the trial only. Agree the estimated cost before the first full run
 
 ## What to build
 

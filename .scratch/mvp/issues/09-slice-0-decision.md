@@ -14,7 +14,8 @@ Bring the trial results into one report so the owner can decide whether to start
 
 - [ ] Shows every check in the slice 0 table with its real result and pass or fail
 - [ ] Shows the date-night evaluation as its own check. If it fails, slice 1 can still start and the tag is held back until it passes
-- [ ] Projects Apify and AI cost for 200 places from actual trial costs
+- [ ] Projects Apify cost for 200 places from actual trial costs, and AI use both as a share of the Pro plan's limits and at paid API prices
+- [ ] Asks the owner which AI to use after the trial
 - [ ] Records how many of the 20 places have popular times
 - [ ] Marks each "Unverified" item in section 9 as confirmed, false or still open
 - [ ] For any failed check, applies or proposes the fallback in the table

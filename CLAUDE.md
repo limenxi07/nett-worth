@@ -1,7 +1,7 @@
 # nett-worth
 
 **What it is:** A phone-first web app that shows what a meal in the Singapore CBD really costs, with nett menus, stricter ratings (Reviews+), aircon, CDC voucher and peak-time info, and MRT travel time. Full spec: `.scratch/mvp/spec.md`.
-**Stack:** Python and SQLite for data collection and analysis; React, TypeScript and Vite for the app; MapLibre with OneMap tiles; Cloudflare Pages with small server functions for OneMap and the MCP connector; Claude API for reading reviews and menus.
+**Stack:** Python and SQLite for data collection and analysis; React, TypeScript and Vite for the app; MapLibre with OneMap tiles; Cloudflare Pages with small server functions for OneMap and the MCP connector; Claude for reading reviews and menus (in the trial, through Claude Code on the owner's Pro plan).
 
 ## Commands
 
@@ -17,6 +17,8 @@
 
 - Portfolio project for an undergraduate CS student, and for the owner's own use. No deadline set.
 - Monthly limits: US$5 Apify (free credit) and US$10 AI. Free hosting only.
+- AI for the 20-place trial runs through `claude -p` on the owner's Pro plan, with no API key. Ask the owner before using AI for anything else: another provider or model company, a paid key, or more than the trial places.
+- Never set `ANTHROPIC_API_KEY` in `.env` during the trial: Claude Code would bill it instead of the plan.
 - Build in slices, in order. Slice 0 (the 20-place trial) must pass before any interface work.
 - Never commit raw review text, reviewer names, scraped photos, SQLite files or secrets. Derived data is committed.
 - Keep the trial places' raw reviews and photos until slice 0 ends (ticket 09). Then ask the owner to confirm before deleting them.

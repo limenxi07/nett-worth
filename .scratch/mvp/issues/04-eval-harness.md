@@ -17,4 +17,4 @@ Create the evaluation command and its first section: 100 test reviews written to
 - [ ] `make eval` writes `eval/report.md` with the score, a simple non-AI baseline and example failures
 - [ ] The section shows pass or fail against 90% accuracy
 - [ ] New sections can be added without changing existing ones
-- [ ] Prints the estimated AI cost before running
+- [ ] Prints how many AI calls it will make before running, and the estimated cost if they are paid

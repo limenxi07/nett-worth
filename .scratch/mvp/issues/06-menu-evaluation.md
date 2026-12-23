@@ -4,7 +4,7 @@ Status: ready-for-agent
 Blocked by: 04, 05
 Slice: 0
 Spec: `.scratch/mvp/spec.md`, section 8.1
-Needs from owner: None
+Needs from owner: Choose the second AI model. Ask first; Gemini's free tier was suggested, but Google may use what is sent and people may review it
 
 ## What to build
 
