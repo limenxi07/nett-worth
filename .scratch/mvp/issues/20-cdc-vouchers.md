@@ -4,7 +4,7 @@ Status: ready-for-agent
 Blocked by: 13, 18
 Slice: 3
 Spec: `.scratch/mvp/spec.md`, stories 8 and 10, 6.8
-Needs from owner: None
+Needs from owner: How to check CDC vouchers separately (see below)
 
 **Remind the owner before starting:** on 24 December 2026 they asked to handle checking for CDC vouchers separately, and to be reminded here. Agree how it should be checked before building.
 
