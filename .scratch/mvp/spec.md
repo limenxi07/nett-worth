@@ -74,7 +74,7 @@ Data is collected automatically. Anything the system cannot establish is shown a
 ### 5. See typical spend
 - Shows one nett price band of $10, e.g. "$10–20", for a typical meal with a drink, calculated as in section 6.6.
 - Labels the source: "From menu", "From menu, no drink prices" or "From Google, charges unknown".
-- If the menu figure before charges is more than $5 outside Google's range, shows "Prices may have changed".
+- If the menu figure before charges is more than $5 outside Google's range, and that range is already available, shows "Prices may have changed".
 - If neither exists, shows "Unknown".
 
 ### 6. Know if there is aircon
@@ -106,7 +106,7 @@ Data is collected automatically. Anything the system cannot establish is shown a
 - The cuisine filter lists Coffee, Matcha, Desserts and Drinks (alcohol) first, then every cuisine that at least one place has, most common first.
 - Cuisine and place type allow several choices at once; a place matching any of them is shown.
 - Filters combine, and the result count updates without reloading the page.
-- Sorts by travel time, rating or price. Places with missing values come last. Equal ratings are ordered by number of counted reviews, highest first.
+- Sorts by travel time, rating or price. Price sorts by spend band, because the exact figure is internal; equal bands are ordered by travel time. Places with missing values come last. Equal ratings are ordered by number of counted reviews, highest first.
 - A place with an unknown value is hidden when that filter is on. The app says how many were hidden for that reason.
 - Search finds places by name or dish.
 
@@ -259,7 +259,7 @@ Menu selection: use the newest photo with at least 3 priced items, and add items
 - If none of these apply, use the middle of Google's price range, labelled "From Google, charges unknown".
 - Bands: Under $10, $10–20, $20–30, and so on up to $90–100, then $100+. A figure exactly on a boundary goes in the higher band, so $20.00 is "$20–30".
 - The exact figure is stored internally.
-- The comparison with Google's range uses the menu figure before charges are added.
+- The comparison with Google's range uses the menu figure before charges are added. It is made only where a range is already available; none is paid for just to compare.
 
 ### 6.7 Aircon rules
 - Each review that mentions it, and each photo that shows it, counts as one piece of evidence: aircon, no aircon, or both types of seating.
@@ -271,7 +271,7 @@ Menu selection: use the newest photo with at least 3 priced items, and add items
 Match on the same postal code and a similar name (at least 85% similarity after removing words such as "Pte Ltd"). Where the unit number exists in both sources, it must also match.
 
 ### 6.9 Peak hours
-A peak hour is one at 80% or more of that place's busiest hour in the week.
+A peak hour is one at 80% or more of that place's busiest hour in the week. Popular times come by the hour, so an hour that spans two mealtimes takes the one it starts in: 5 pm is Tea and 9 pm is Dinner.
 
 | Mealtime | Hours |
 |---|---|
@@ -403,7 +403,7 @@ Rules for honest reporting:
 - Agreement between two models is reported as "agreement", never "accuracy", because both can be wrong in the same way.
 - The report states that generated menus are easier than real photos, and that the AI may have seen the public dataset during training.
 - The report states that date night is a matter of taste, and that its test compares clear extremes.
-- Test sets are fixed before prompts are tuned. A separate 20% is kept aside and used only for the final score.
+- Test sets are fixed before prompts are tuned. A separate 20% is kept aside and used only for the final score. Aircon and date night have only 20 test places each, so their prompts are tuned on the trial places instead, and all 20 test places are used only for the final score.
 - The report includes a chart of Reviews+ against Google's rating for every place. This is descriptive and has no pass mark.
 
 Optional, about 15 minutes: the owner looks at up to 20 cases where the two models disagree on real menus. Nothing depends on it.

@@ -13,12 +13,16 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 ## Acceptance criteria
 
 - [ ] Collects, analyses, validates and builds, then prints places added, changed, closed and failed, plus exclusion tallies
+- [ ] Labels everything from reviews and photos in the same run: exclusions, freebies, dishes, menus, cuisine and category mentions, aircon, CDC vouchers, queues and date night. Labels not shown yet are stored in SQLite
+- [ ] Raw data is not deleted until every label is stored. Tested
+- [ ] New cuisine labels are listed in the summary
 - [ ] Prints estimated scraper and AI cost first, and stops if either is over its limit
 - [ ] An interrupted run resumes without paying again for finished work. Tested
 - [ ] A failed run or failed validation leaves the published data unchanged. Tested
 - [ ] Stops if the number of places drops by more than 20%. Tested
 - [ ] Later refreshes fetch only newer reviews; leftover credit tops up places with fewer than 50 counted reviews
 - [ ] The build fails if public files or the repository contain a review-text, reviewer-name or photo field
+- [ ] The build also fails if public files contain an Internal field (the check from ticket 10)
 - [ ] Places more than 150 m from their postal code's location, or with a malformed Google Maps link, are hidden
 - [ ] Raw data is deleted after a successful run
 - [ ] The pipeline test runs on invented data without internet access

@@ -3,7 +3,7 @@
 Status: ready-for-agent
 Blocked by: 11, 12, 17
 Slice: 2
-Spec: `.scratch/mvp/spec.md`, story 10
+Spec: `.scratch/mvp/spec.md`, story 10, 6.6, 6.12
 Needs from owner: None
 
 ## What to build
@@ -12,11 +12,14 @@ Build one shared filtering, sorting and travel-time module and its interface. Th
 
 ## Acceptance criteria
 
-- [ ] Filters by cuisine, maximum nett spend, maximum travel time, minimum rating, open now, and hawker or non-hawker
+- [ ] Filters by cuisine, place type, highest spend band, maximum travel time, minimum rating and open now
+- [ ] The cuisine filter lists Coffee, Matcha, Desserts and Drinks (alcohol) first, then every cuisine at least one place has, most common first
+- [ ] Cuisine and place type allow several choices; a place matching any of them is shown
 - [ ] Filters combine and the count updates without reloading
 - [ ] Sorts by travel time, rating or price, with missing values last and equal ratings ordered by counted reviews
+- [ ] Price sorts by spend band, because the exact figure is internal; places in the same band are ordered by travel time
 - [ ] Places with an unknown value are hidden when that filter is on, and the app says how many
 - [ ] Search finds places by name or dish
 - [ ] The map and list always match
 - [ ] The module has no browser dependencies, so the connector can use it
-- [ ] Aircon and CDC filters are not shown yet
+- [ ] Aircon, CDC and date-night filters are not shown yet

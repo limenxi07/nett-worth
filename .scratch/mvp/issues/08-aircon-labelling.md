@@ -1,20 +1,23 @@
-# 08. Work out aircon and evaluate it
+# 08. Label aircon, CDC, queues and categories, and evaluate aircon
 
 Status: ready-for-agent
 Blocked by: 02, 04
 Slice: 0
-Spec: `.scratch/mvp/spec.md`, story 6, 6.7, 8.1
-Needs from owner: None
+Spec: `.scratch/mvp/spec.md`, stories 6, 7 and 8, 6.4, 6.7, 6.12, 8.1
+Needs from owner: OK for the cost of collecting any test places outside the trial
 
 ## What to build
 
-Label aircon evidence from reviews and photos and apply the rules. This is built now because slice 0 needs every evaluation pass mark; it appears in the app in ticket 19.
+Label everything else that comes from reviews and photos in one pass, then apply and evaluate the aircon rules. Raw data is deleted after each run, so nothing can be labelled later. Slices only decide what is shown: categories in ticket 10, aircon in 19, CDC vouchers in 20 and queues in 21. Date night photos are scored in ticket 25.
 
 ## Acceptance criteria
 
-- [ ] Needs at least 2 pieces of evidence with at least 80% agreement, giving Yes, No or Partial; otherwise Unknown. Unit tested
+- [ ] Each review record stores labels for aircon, CDC vouchers accepted or not, queues with their mealtime (the five in section 6.9), and mentions of cuisines, coffee, matcha, desserts and alcoholic drinks
+- [ ] Each photo record stores its aircon label
+- [ ] Aircon needs at least 2 pieces of evidence with at least 80% agreement, giving Yes, No or Partial; otherwise Unknown. Unit tested
 - [ ] Reviews and photos that disagree give Unknown
 - [ ] Stalls in a hawker centre use the centre's value from `areas.yaml`
 - [ ] The evidence count is stored, e.g. 3 reviews and 2 photos
+- [ ] The 20 test places are fixed before any prompt tuning and are not trial places. Prompts are tuned on the trial places, and the test places are used only for the final score
 - [ ] The evaluation uses 10 open-air hawker stalls and 10 restaurants in air-conditioned malls, without telling the AI where they are or using the centre-wide value
 - [ ] The report scores answers other than Unknown against 85% correct, and also shows how many were Unknown

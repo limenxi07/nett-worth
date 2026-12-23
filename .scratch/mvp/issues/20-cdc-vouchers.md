@@ -8,7 +8,7 @@ Needs from owner: None
 
 ## What to build
 
-Match places to the official CDC voucher list and use recent reviews as a second source.
+Match places to the official CDC voucher list and use recent reviews as a second source. The review labels are already stored by `make refresh` (ticket 13).
 
 ## Acceptance criteria
 

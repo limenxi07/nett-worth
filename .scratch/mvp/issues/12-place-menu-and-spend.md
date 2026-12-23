@@ -3,7 +3,7 @@
 Status: ready-for-agent
 Blocked by: 10
 Slice: 1
-Spec: `.scratch/mvp/spec.md`, stories 4 and 5
+Spec: `.scratch/mvp/spec.md`, stories 4 and 5, 6.5, 6.6
 Needs from owner: None
 
 ## What to build
@@ -12,9 +12,11 @@ Add nett prices and typical spend to each place.
 
 ## Acceptance criteria
 
-- [ ] Shows dishes with nett prices and the charge rule used
-- [ ] Unclear charges show both prices, e.g. "$10.00, or $11.99 if service charge and GST apply"
+- [ ] Shows one nett price per dish and the charge rule used
+- [ ] Unclear charges show only the higher price, e.g. "$11.99 est."
+- [ ] The printed price, the price without charges and the exact spend figure appear nowhere in the app or its data
 - [ ] Shows "Menu photo posted: [month year]" or "Photo date unknown", with a warning after 12 months
 - [ ] No menu shows "No menu found" and a Google Maps link
-- [ ] Typical spend shows its source label, "Prices may have changed" where it applies, or "Unknown"
+- [ ] Typical spend shows one $10 band, e.g. "$10–20", marked "est." where it applies, with its source label, "Prices may have changed" where it applies, or "Unknown"
+- [ ] Shows when the menu and spend were last updated
 - [ ] Browser tests cover these at 375 px
