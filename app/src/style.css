@@ -104,10 +104,28 @@ main {
 
 /* List */
 .count {
-  margin: 0.9rem 0 0.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+}
+
+.count h1 {
+  margin: 0;
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--soft);
+}
+
+.count button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 0.875rem system-ui, sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .places {
@@ -283,6 +301,10 @@ tr[aria-current] > * {
   width: 34px;
   height: 34px;
   background: var(--ink);
+}
+
+.pin.group[aria-pressed="true"]::before {
+  background: var(--pin);
 }
 
 .pin.current {

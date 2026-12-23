@@ -33,6 +33,7 @@ FIELDS: dict[str, Visibility] = {
     "date_night": SHOWN,
     "date_night_reviews": INTERNAL,
     "address": SHOWN,
+    "unit_number": SHOWN,  # also in the address, but easier to compare on its own
     "lat": SHOWN,
     "lon": SHOWN,
     "google_maps": SHOWN,

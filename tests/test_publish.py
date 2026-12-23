@@ -67,6 +67,7 @@ def test_publishes_the_basics_of_a_place(data: Data) -> None:
         "cuisines": None,
         "categories": [],
         "address": "7 Test Rd, #01-01, Singapore 069111",
+        "unit_number": "#01-01",
         "lat": 1.2793,
         "lon": 103.8467,
         "google_maps": "https://www.google.com/maps/search/?api=1&query=Test+Noodles"
@@ -171,3 +172,30 @@ def test_the_address_does_not_repeat_the_name(
 ) -> None:
     data.listings(row(title=name, address=address))
     assert data.publish()[0]["address"] == expected
+
+
+@pytest.mark.parametrize(
+    ("address", "expected"),
+    [
+        ("1 Kadayanallur St, #01-10/11, Maxwell Food Centre, Singapore 069184", "#01-10/11"),
+        ("18 Raffles Quay, Stall 5 & 6, Lau Pa Sat, Singapore 048582", "Stall 5 & 6"),
+        ("Raffles Quay, Stall #25 18, Singapore 048582", "Stall #25"),
+        ("1 Kadayanallur St, #01 26, Singapore 069184", "#01 26"),
+        ("Kadayanallur St, #01-K1, Next to Maxwell MRT Exit 2", "#01-K1"),
+        ("7 Wallich St, #B2 - 22 / 23 / 24, Singapore 078884", "#B2 - 22 / 23 / 24"),
+        ("181 S Bridge Rd, #01-05 & #K1-04, Singapore 058743", "#01-05 & #K1-04"),
+        ("1 Kadayanallur St, Unit No. 01-33, Singapore 069184", "01-33"),
+        ("7 Wallich St, B2-33, Guoco Tower, Singapore 078884", "B2-33"),
+        ("8 Club St, #01-06 Mercure, Singapore 069472", "#01-06"),
+        # Not unit numbers
+        ("42-44 Boat Quay, Singapore 049831", None),
+        ("4-5 Lor Telok, Singapore 049018", None),
+        ("27 Boon Tat St, #01, Singapore 069623", None),  # a floor
+        ("24 Robinson Rd, Singapore 048545", None),
+    ],
+)
+def test_reads_the_unit_number_from_the_address(
+    data: Data, address: str, expected: str | None
+) -> None:
+    data.listings(row(title="Tian", address=address))
+    assert data.publish()[0]["unit_number"] == expected

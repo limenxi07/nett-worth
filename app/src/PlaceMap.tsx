@@ -7,7 +7,7 @@ import {
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { groupPins } from "./groupPins";
 import { linkTo, type Place } from "./places";
 
@@ -23,7 +23,14 @@ const SINGAPORE: [number, number, number, number] = [103.502, 1.16, 104.11475, 1
 const PIN_SIZE = 44; // pixels: big enough for a thumb
 const PLACE_ZOOM = 16.5;
 
-export default function PlaceMap({ places, open }: { places: Place[]; open: Place | undefined }) {
+interface Props {
+  places: Place[];
+  open: Place | undefined;
+  group: string[] | undefined; // the IDs in the group pin last tapped
+  onGroup: (ids: string[] | undefined) => void;
+}
+
+export default function PlaceMap({ places, open, group, onGroup }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibreMap | "failed">();
 
@@ -39,20 +46,48 @@ export default function PlaceMap({ places, open }: { places: Place[]; open: Plac
     return () => created.remove();
   }, [places]);
 
+  const tapGroup = useEffectEvent((map: MapLibreMap, ids: string[]) => {
+    // The open place has a pin of its own. Closing it can put it back in this group, so look the
+    // group up as it will be then.
+    const whole = groupPlaces(map, places).find((one) => one.includes(ids[0]!))!;
+    onGroup(sameGroup(whole, group) ? undefined : whole);
+    if (open) window.location.hash = "#/";
+  });
+
+  const markGroup = useEffectEvent((markers: Marker[]) => {
+    for (const marker of markers) {
+      const element = marker.getElement();
+      if (element.dataset.ids) element.ariaPressed = String(sameGroup(element.dataset.ids.split(" "), group));
+    }
+  });
+
+  // Opening a place zooms the map too, but going back should still show the same group. So only
+  // a zoom by the user can end it, once no pin stands for those places.
+  const endGroup = useEffectEvent((map: MapLibreMap) => {
+    if (group && !groupPlaces(map, places).some((one) => sameGroup(one, group))) onGroup(undefined);
+  });
+
+  const pins = useRef<Marker[]>([]);
   useEffect(() => {
     if (!map || map === "failed") return;
-    let markers: Marker[] = [];
     const draw = () => {
-      markers.forEach((marker) => marker.remove());
-      markers = drawPins(map, places, open);
+      pins.current.forEach((marker) => marker.remove());
+      pins.current = drawPins(map, places, open, (ids) => tapGroup(map, ids));
+      markGroup(pins.current);
+    };
+    const onZoomEnd = (event: { originalEvent?: unknown }) => {
+      if (event.originalEvent) endGroup(map);
+      draw(); // moving sideways does not change which pins overlap, so only zooming needs this
     };
     draw();
-    map.on("zoomend", draw); // moving sideways does not change which pins overlap
+    map.on("zoomend", onZoomEnd);
     return () => {
-      map.off("zoomend", draw);
-      markers.forEach((marker) => marker.remove());
+      map.off("zoomend", onZoomEnd);
+      pins.current.forEach((marker) => marker.remove());
     };
   }, [map, places, open]);
+
+  useEffect(() => markGroup(pins.current), [group]);
 
   useEffect(() => {
     if (!map || map === "failed" || !open) return;
@@ -102,17 +137,31 @@ function createMap(container: HTMLElement, places: Place[]): MapLibreMap {
   return map;
 }
 
-function drawPins(map: MapLibreMap, places: Place[], open: Place | undefined): Marker[] {
+function drawPins(
+  map: MapLibreMap,
+  places: Place[],
+  open: Place | undefined,
+  onTapGroup: (ids: string[]) => void,
+): Marker[] {
+  const byId = new Map(places.map((place) => [place.id, place]));
+  return groupPlaces(map, places, open).map((ids) => {
+    const first = byId.get(ids[0]!)!;
+    const element = ids.length > 1 ? groupPin(ids, onTapGroup) : placePin(first, first === open);
+    return new Marker({ element }).setLngLat(first).addTo(map);
+  });
+}
+
+/** The IDs of the places each pin stands for, at the map's present zoom. */
+function groupPlaces(map: MapLibreMap, places: Place[], alone?: Place): string[][] {
   const pins = places.map((place) => {
     const { x, y } = map.project(place);
-    return { id: place.id, x, y, place };
+    return { id: place.id, x, y };
   });
-  return groupPins(pins, PIN_SIZE, open?.id).map((group) => {
-    const members = group.map((pin) => pin.place);
-    const [first] = members;
-    const element = members.length > 1 ? groupPin(map, members) : placePin(first!, first === open);
-    return new Marker({ element }).setLngLat(first!).addTo(map);
-  });
+  return groupPins(pins, PIN_SIZE, alone?.id).map((group) => group.map((pin) => pin.id));
+}
+
+function sameGroup(one: string[], other: string[] | undefined): boolean {
+  return one.join(" ") === other?.join(" ");
 }
 
 function placePin(place: Place, selected: boolean): HTMLElement {
@@ -125,13 +174,15 @@ function placePin(place: Place, selected: boolean): HTMLElement {
   return pin;
 }
 
-/** Tapping a group zooms in until its places have pins of their own. */
-function groupPin(map: MapLibreMap, places: Place[]): HTMLElement {
+/** Tapping a group shows its places in the list. Some share one exact spot, so zooming in could
+ * never give each its own pin. */
+function groupPin(ids: string[], onTap: (ids: string[]) => void): HTMLElement {
   const pin = document.createElement("button");
   pin.className = "pin group";
-  pin.textContent = String(places.length);
-  pin.ariaLabel = `${places.length} places here. Zoom in`;
-  pin.addEventListener("click", () => map.fitBounds(around(places), { padding: PIN_SIZE * 1.5 }));
+  pin.textContent = String(ids.length);
+  pin.ariaLabel = `${ids.length} places here. Show them in the list`;
+  pin.dataset.ids = ids.join(" ");
+  pin.addEventListener("click", () => onTap(ids));
   return pin;
 }
 

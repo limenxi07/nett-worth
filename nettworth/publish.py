@@ -10,7 +10,6 @@ from urllib.parse import urlencode
 
 import yaml
 
-from nettworth.areas import UNIT
 from nettworth.categories import find_categories
 from nettworth.cuisines import CuisineRules, find_cuisines, load_cuisine_rules
 from nettworth.hours import opening_hours
@@ -23,6 +22,14 @@ from nettworth.store import ListingStore
 
 ROOT = Path(__file__).parent.parent
 OUTPUT = ROOT / "app" / "public" / "data" / "places.json"
+UNIT_NUMBER = re.compile(
+    r"\bstall #?\d+( & \d+)*"  # "Stall 5 & 6"
+    r"|#\w+ ?- ?\w+( ?[-/] ?\w+)*( & #?\w+-\w+)*"  # "#01-10/11", "#B1 - 03", "#01-05 & #K1-04"
+    r"|#\d\d \d\d\b"  # "#01 26"
+    # Without a "#", only a floor such as 01 or B2, because "42-44 Boat Quay" is a street number.
+    r"|\b(0\d|B\d)-\d+\w?([-/]\w+)*",
+    re.I,
+)
 
 
 def main() -> None:
@@ -70,7 +77,8 @@ def publish(
                     [one.categories for one in counted],
                     saved.menu.dishes if saved and saved.menu else (),
                 ),
-                "address": _address(listing),
+                "address": (address := _address(listing)),
+                "unit_number": unit[0] if (unit := UNIT_NUMBER.search(address)) else None,
                 "lat": round(listing.lat, 6),
                 "lon": round(listing.lon, 6),
                 "google_maps": _maps_link(listing),
@@ -93,7 +101,7 @@ def publish(
 def _address(listing: Listing) -> str:
     """Google puts the place's name inside its address: "7 Craig Rd, Fortuna, Singapore 089667"."""
     without_name = re.sub(rf" {re.escape(listing.name)}(?=,|$)", "", listing.address)
-    if UNIT.search(listing.address) and not UNIT.search(without_name):
+    if UNIT_NUMBER.search(listing.address) and not UNIT_NUMBER.search(without_name):
         return listing.address  # the unit number is part of the name
     return re.sub(r",\s*(?=,|$)", "", without_name)
 

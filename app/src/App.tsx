@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { PlaceDetails } from "./PlaceDetails";
 import { PlaceList } from "./PlaceList";
 import { loadPlaces, type Place, PLACE_LINK } from "./places";
@@ -17,6 +17,14 @@ export function App() {
   }, []);
   const hash = useSyncExternalStore(onHashChange, () => window.location.hash);
   const now = useNow();
+  // The IDs of the places in the group pin last tapped. The list shows only those.
+  const [group, setGroup] = useState<string[]>();
+  const listScroll = useRef<HTMLDivElement>(null);
+
+  function showGroup(ids: string[] | undefined) {
+    setGroup(ids);
+    listScroll.current?.scrollTo(0, 0);
+  }
 
   if (places === "loading") return <p className="message">Loading places…</p>;
   if (places === "failed") {
@@ -38,18 +46,18 @@ export function App() {
       </header>
       <div className="map">
         <Suspense fallback={<p className="message">Loading map…</p>}>
-          <PlaceMap places={places} open={open} />
+          <PlaceMap places={places} open={open} group={group} onGroup={showGroup} />
         </Suspense>
       </div>
       <main>
         {/* Hidden rather than removed, so that going back keeps its scroll position. */}
-        <div className="scroll" hidden={openId !== undefined}>
-          <PlaceList places={places} now={now} />
+        <div className="scroll" ref={listScroll} hidden={openId !== undefined}>
+          <PlaceList places={places} group={group} onShowAll={() => showGroup(undefined)} now={now} />
         </div>
         {openId !== undefined ? (
           <div className="scroll" key={openId}>
             <a className="back" href="#/">
-              ‹ All places
+              ‹ Back to the list
             </a>
             {open ? <PlaceDetails place={open} now={now} /> : <p>This place is not in the app.</p>}
           </div>

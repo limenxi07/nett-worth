@@ -27,8 +27,8 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - [ ] Raw data is deleted after a successful run, and after 7 days at most if a run fails. Tested
 - [ ] The pipeline test runs on invented data without internet access
 - [ ] Cuisine is also worked out from each place's stored menu, by Sonnet from the text of its dish names (see the comment of 24 December 2026 below)
-- [ ] Tapping a group pin filters the list to the places in that group, instead of zooming in. Browser tested at 375 px, including places at exactly the same spot
-- [ ] The filtered list says how many places it shows, gives each one's stall number where known, and has a "Show all places" button
+- [x] Tapping a group pin filters the list to the places in that group, instead of zooming in. Browser tested at 375 px, including places at exactly the same spot
+- [x] The filtered list says how many places it shows, gives each one's stall number where known, and has a "Show all places" button
 - [ ] A hawker stall with no stall number in its address gets one from its photos if a sign shows it. Otherwise the number is left out
 - [ ] The live site shows the full set of places
 
@@ -102,3 +102,11 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - Going back from a place opened this way returns to the filtered list.
 - Pinching and the + button still zoom in, and groups still split as they do now.
 - If the map is zoomed and the tapped group splits or grows, show all places again, because that group no longer exists.
+
+**24 December 2026: group pins built early, at the owner's request.** The rest of this ticket is still to do.
+
+- Built as planned above, and tested in both engines at 375 px with two invented places at exactly the same spot. Tapping the same pin again also shows every place.
+- `publish` writes a new `unit_number` field, read from the address by `UNIT_NUMBER` in `nettworth/publish.py`. It covers "Stall 25" and "#01 26", and does not mistake a street number such as "42-44 Boat Quay" for a unit. 13 of the 20 trial places have one. A number found in photos should fill the same field.
+- `UNIT` in `nettworth/areas.py` is unchanged, because it decides which places are picked.
+- Two quick taps on a group pin count as the map's own double-tap zoom, so only the first one filters.
+- **Not checked:** the live groups of stalls at one spot, because no trial place shares one. Look at Amoy Street and Maxwell once all 200 places are published.

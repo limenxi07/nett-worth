@@ -16,6 +16,7 @@ const place = (id: string, name: string, changes: Partial<Place>): Place => ({
   cuisines: null,
   categories: [],
   address: "1 Test St, #01-02, Singapore 069111",
+  unit_number: "#01-02",
   lat: 1.28,
   lon: 103.846,
   google_maps: `https://www.google.com/maps/search/?api=1&query=Test&query_place_id=${id}`,
@@ -41,8 +42,8 @@ const NOODLES = place("noodles", "Test Noodles", {
   }),
 });
 const NO_HOURS = place("nohours", "日日茶 " + "Averyveryverylongplacename".repeat(2), {
-  lat: 1.2766,
-  lon: 103.84604, // about 4 metres from Test Noodles
+  lat: 1.2766, // exactly where Test Noodles is, as Google does with some stalls
+  unit_number: null,
 });
 const PLACES = [LATE_BAR, NOODLES, NO_HOURS];
 
@@ -94,12 +95,64 @@ test("the map shows the same places, and tapping a pin opens that place", async 
   await expect(page.getByRole("heading", { name: "Late Bar" })).toBeVisible();
 });
 
-test("a group pin counts its places, and zooms in until each has its own pin", async ({ page }) => {
+test("tapping a group pin shows only its places in the list", async ({ page }) => {
   await openApp(page);
-  // Two stalls 4 metres apart share a pin until the map is close enough to tap each one.
-  await map(page).getByRole("button", { name: "2 places here" }).tap();
-  await map(page).getByRole("link", { name: "Test Noodles" }).tap();
+  const group = map(page).getByRole("button", { name: "2 places here" });
+  await group.tap();
+  await expect(page.getByRole("heading", { name: "2 places here" })).toBeVisible();
+  await expect(list(page)).toHaveCount(2);
+  await expect(list(page).filter({ hasText: "Test Noodles" })).toContainText("#01-02");
+  await expect(list(page).filter({ hasText: "Late Bar" })).toHaveCount(0);
+  await expect(group).toHaveAttribute("aria-pressed", "true"); // still there, so the map did not zoom
+  await expect(map(page).getByRole("link", { name: "Late Bar" })).toBeVisible();
+  await expectNoSidewaysScrolling(page);
+
+  // Both are at exactly the same spot, so the list is the only way to open one.
+  await list(page).getByRole("link", { name: "Test Noodles" }).tap();
   await expect(page.getByRole("heading", { name: "Test Noodles" })).toBeVisible();
+  await page.getByRole("link", { name: "Back" }).tap();
+  await expect(list(page)).toHaveCount(2);
+
+  await page.getByRole("button", { name: "Show all places" }).tap();
+  await expect(list(page)).toHaveCount(3);
+});
+
+test("tapping the same group pin again shows every place", async ({ page }) => {
+  await openApp(page);
+  await map(page).getByRole("button", { name: "2 places here" }).tap();
+  await expect(list(page)).toHaveCount(2);
+  await page.waitForTimeout(600); // two quick taps would be the map's double-tap zoom
+  await map(page).getByRole("button", { name: "2 places here" }).tap();
+  await expect(list(page)).toHaveCount(3);
+});
+
+test("tapping a group pin while a place is open goes back to the list", async ({ page }) => {
+  await openApp(page);
+  await map(page).getByRole("link", { name: "Late Bar" }).tap();
+  await expect(page.getByRole("article")).toBeVisible();
+  for (let tap = 0; tap < 3; tap++) {
+    await map(page).getByRole("button", { name: "Zoom out" }).tap();
+    await page.waitForTimeout(400); // until the zoom ends
+  }
+  await map(page).getByRole("button", { name: "2 places here" }).tap();
+  await expect(page.getByRole("article")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "places here" })).toBeVisible();
+});
+
+test("zooming until a group splits shows every place again", async ({ page }) => {
+  await openApp(page);
+  await expect(map(page).getByRole("link", { name: "Late Bar" })).toBeVisible();
+  for (let tap = 0; tap < 4; tap++) {
+    await map(page).getByRole("button", { name: "Zoom out" }).tap();
+    await page.waitForTimeout(400);
+  }
+  await map(page).getByRole("button", { name: "3 places here" }).tap();
+  await expect(page.getByRole("heading", { name: "3 places here" })).toBeVisible();
+  for (let tap = 0; tap < 4; tap++) {
+    await map(page).getByRole("button", { name: "Zoom in" }).tap();
+    await page.waitForTimeout(400);
+  }
+  await expect(page.getByRole("heading", { name: "3 places", exact: true })).toBeVisible();
 });
 
 test("opening a place from the list shows its details and marks its pin", async ({ page }) => {

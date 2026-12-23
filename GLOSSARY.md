@@ -12,7 +12,7 @@ The words this project uses, in code, tests and the app. Rules are in `.scratch/
 - **Cuisine**: 1 to 3 labels such as Teochew, or Unknown. From Google's categories, and from counted reviews if at least 3 name it.
 - **Category**: any of Coffee, Matcha, Desserts and Drinks, or none. Drinks means alcohol. Not the same as Google's categories, such as "Dessert shop".
 - **Shown / Internal**: whether a field may be public, or stays in SQLite.
-- **Group pin**: one pin on the map for places too close together to tap separately.
+- **Group pin**: one pin on the map for places too close together to tap separately. Tapping it shows only those places in the list.
 - **Counted review**: a review that Reviews+ uses. Blank, low-detail and freebie reviews are not counted, whatever their star rating.
 - **Dish mention**: one counted review naming a dish, with a positive, neutral or negative opinion of it. A review counts once for each dish. How many there are is internal. A positive or negative one is a **clear opinion**; only those decide the dish lists.
 - **Reviews+**: the app's stricter rating. It is the mean star rating of a place's newest 50 counted reviews.

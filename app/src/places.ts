@@ -24,6 +24,7 @@ export interface Place {
   cuisines: string[] | null; // null means Unknown
   categories: ("Coffee" | "Matcha" | "Desserts" | "Drinks")[];
   address: string;
+  unit_number: string | null; // e.g. "#01-56" or "Stall 25"
   lat: number;
   lon: number;
   google_maps: string;
