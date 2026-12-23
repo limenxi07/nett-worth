@@ -1,4 +1,4 @@
-.PHONY: install test typecheck listings trial
+.PHONY: install test typecheck listings trial reviews clean-raw
 
 install:
 	uv sync
@@ -16,3 +16,11 @@ listings:
 # Pick places again from the listings already stored, without scraping.
 trial:
 	uv run python -m nettworth.collect --stored
+
+# Collect the newest reviews and photos of the trial places (needs APIFY_TOKEN in .env).
+reviews:
+	uv run --env-file .env python -m nettworth.collect_reviews
+
+# Delete raw reviews and photos now. Records in SQLite are kept.
+clean-raw:
+	uv run python -m nettworth.raw

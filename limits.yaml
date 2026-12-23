@@ -1,0 +1,2 @@
+# Monthly spending limits in US dollars. A run that would go over one stops before it spends.
+apify_usd_per_month: 5

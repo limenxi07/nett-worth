@@ -10,6 +10,8 @@
 - Type-check: `make typecheck`
 - Collect listings and pick the trial places: `make listings` (needs Docker running; scrapes Google Maps)
 - Pick places again from stored listings, without scraping: `make trial`
+- Collect the trial places' newest reviews and photos: `make reviews` (needs `APIFY_TOKEN` in `.env`; spends Apify credit, limited by `limits.yaml`)
+- Delete raw reviews and photos now: `make clean-raw` (files over 7 days old are deleted whenever a collection command runs)
 
 ## Constraints
 
