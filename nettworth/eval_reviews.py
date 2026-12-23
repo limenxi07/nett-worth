@@ -28,8 +28,8 @@ MOST_FAILURES_SHOWN = 15
 
 NOTES = f"""\
 The score is the average of {RUNS} runs, because the AI's answers change between runs. The \
-baseline uses no AI: it looks for words such as "free" together with "review", and for common food, price \
-and service words.
+baseline uses no AI: it looks for words such as "free" together with "review", and for common \
+food, price and service words.
 
 These reviews are invented, and were written with help from an AI made by the same company as the \
 one being tested. They are tidier than real reviews, so real accuracy may be lower. Tricky kinds \
