@@ -1,12 +1,15 @@
 """Seam 2: a scraper output file in, stored listings out. All rows are invented."""
 
 import json
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from nettworth.store import ListingStore
+
+TODAY = date(2026, 12, 23)
 
 
 def row(**changes: Any) -> dict[str, Any]:
@@ -55,7 +58,7 @@ def store(tmp_path: Path) -> ListingStore:
 
 
 def test_stores_every_field_the_app_needs(store: ListingStore, tmp_path: Path) -> None:
-    store.replace_from([write(tmp_path / "raw.jsonl", row())])
+    store.replace_from([write(tmp_path / "raw.jsonl", row())], TODAY)
 
     [saved] = store.all()
     assert (saved.name, saved.categories) == ("Test Noodles", ("Hawker Stall", "Cafe"))
@@ -67,17 +70,18 @@ def test_stores_every_field_the_app_needs(store: ListingStore, tmp_path: Path) -
     assert saved.photo_links == ("https://example.com/thumb.jpg", "https://example.com/menu.jpg")
     assert saved.hours == {"Monday": ["9 am–2:30 pm"]}
     assert saved.popular_times == {"Monday": {"12": 80}}
+    assert saved.collected == "2026-12-23"
 
 
 def test_a_place_found_by_two_searches_is_stored_once(store: ListingStore, tmp_path: Path) -> None:
     first = write(tmp_path / "a.jsonl", row(), row())
     second = write(tmp_path / "b.jsonl", row(), row(place_id="id-2"))
-    store.replace_from([first, second])
+    store.replace_from([first, second], TODAY)
     assert [saved.place_id for saved in store.all()] == ["id-1", "id-2"]
 
 
 def test_reviewer_and_owner_details_are_never_stored(store: ListingStore, tmp_path: Path) -> None:
-    store.replace_from([write(tmp_path / "raw.jsonl", row())])
+    store.replace_from([write(tmp_path / "raw.jsonl", row())], TODAY)
     database = (tmp_path / "test.sqlite").read_bytes()
     assert b"Test Noodles" in database
     for private in (b"REVIEWER-NAME", b"REVIEW-TEXT", b"PROFILE-LINK", b"REVIEW-PHOTO", b"OWNER"):
@@ -86,7 +90,7 @@ def test_reviewer_and_owner_details_are_never_stored(store: ListingStore, tmp_pa
 
 def test_missing_details_stay_unknown(store: ListingStore, tmp_path: Path) -> None:
     empty = row(images=None, thumbnail="", popular_times=None, open_hours=None, review_rating=0)
-    store.replace_from([write(tmp_path / "raw.jsonl", empty)])
+    store.replace_from([write(tmp_path / "raw.jsonl", empty)], TODAY)
     [saved] = store.all()
     assert (saved.rating, saved.photo_links, saved.hours, saved.popular_times) == (None, (), {}, {})
 
@@ -98,14 +102,14 @@ def test_missing_details_stay_unknown(store: ListingStore, tmp_path: Path) -> No
 def test_reads_whether_google_marks_the_business_closed(
     store: ListingStore, tmp_path: Path, status: str, closed: bool
 ) -> None:
-    store.replace_from([write(tmp_path / "raw.jsonl", row(status=status))])
+    store.replace_from([write(tmp_path / "raw.jsonl", row(status=status))], TODAY)
     assert store.all()[0].closed is closed
 
 
 def test_a_broken_file_keeps_the_previous_listings(store: ListingStore, tmp_path: Path) -> None:
-    store.replace_from([write(tmp_path / "good.jsonl", row())])
+    store.replace_from([write(tmp_path / "good.jsonl", row())], TODAY)
     broken = write(tmp_path / "broken.jsonl", row(place_id="id-2"))
     broken.write_text(broken.read_text() + "{cut off")
     with pytest.raises(json.JSONDecodeError):
-        store.replace_from([broken])
+        store.replace_from([broken], TODAY)
     assert [saved.place_id for saved in store.all()] == ["id-1"]

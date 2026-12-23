@@ -1,0 +1,153 @@
+import { expect, type Page, test } from "@playwright/test";
+import { DAYS, type Hours, type Place } from "../src/places";
+
+// Invented places. The clock is set to a Tuesday, 1 am in Singapore.
+const NOW = new Date("2026-12-22T01:00:00+08:00");
+
+const closedExcept = (hours: Partial<Hours>): Hours => ({
+  ...(Object.fromEntries(DAYS.map((day) => [day, []])) as unknown as Hours),
+  ...hours,
+});
+
+const place = (id: string, name: string, changes: Partial<Place>): Place => ({
+  id,
+  name,
+  place_type: "Restaurant",
+  cuisines: null,
+  categories: [],
+  address: "1 Test St, #01-02, Singapore 069111",
+  lat: 1.28,
+  lon: 103.846,
+  google_maps: `https://www.google.com/maps/search/?api=1&query=Test&query_place_id=${id}`,
+  hours: null,
+  basics_updated: "2026-12-23",
+  ...changes,
+});
+
+const LATE_BAR = place("late", "Late Bar", {
+  place_type: "Bar",
+  cuisines: ["Teochew", "Chinese"],
+  categories: ["Coffee", "Drinks"],
+  hours: closedExcept({ monday: [["18:00", "02:00"]] }),
+});
+const NOODLES = place("noodles", "Test Noodles", {
+  place_type: "Hawker",
+  lat: 1.2766,
+  hours: closedExcept({
+    tuesday: [
+      ["11:00", "15:00"],
+      ["17:30", "21:00"],
+    ],
+  }),
+});
+const NO_HOURS = place("nohours", "日日茶 " + "Averyveryverylongplacename".repeat(2), {
+  lat: 1.2766,
+  lon: 103.84604, // about 4 metres from Test Noodles
+});
+const PLACES = [LATE_BAR, NOODLES, NO_HOURS];
+
+const TILE = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+async function openApp(page: Page, path = "/"): Promise<void> {
+  await page.clock.install({ time: NOW }); // it keeps running, as the map needs
+  await page.route("**/data/places.json", (route) => route.fulfill({ json: { places: PLACES } }));
+  await page.route("https://www.onemap.gov.sg/**", (route) =>
+    route.fulfill({ body: TILE, contentType: "image/png", headers: { "access-control-allow-origin": "*" } }),
+  );
+  await page.goto(path);
+}
+
+const map = (page: Page) => page.locator(".map");
+const list = (page: Page) => page.getByRole("main").getByRole("listitem");
+
+async function expectNoSidewaysScrolling(page: Page): Promise<void> {
+  const tooWide = await page.evaluate(() =>
+    [document.documentElement, ...document.querySelectorAll(".scroll")]
+      .filter((element) => element.scrollWidth > element.clientWidth)
+      .map((element) => element.className || element.tagName),
+  );
+  expect(tooWide).toEqual([]);
+}
+
+test("the list shows each place with its type, cuisine, categories and status", async ({ page }) => {
+  await openApp(page);
+  await expect(list(page)).toHaveCount(3);
+  const bar = list(page).filter({ hasText: "Late Bar" });
+  await expect(bar).toContainText("Bar · Teochew · Chinese");
+  await expect(bar).toContainText("Drinks (alcohol)");
+  await expect(bar).toContainText("Open now"); // since 6 pm on Monday, until 2 am
+  await expect(list(page).filter({ hasText: "Test Noodles" })).toContainText("Closed");
+  const noHours = list(page).filter({ hasText: "日日茶" });
+  await expect(noHours).toContainText("Hours unknown");
+  await expect(noHours).not.toContainText("Open now");
+  await expectNoSidewaysScrolling(page);
+});
+
+test("the map shows the same places, and tapping a pin opens that place", async ({ page }) => {
+  await openApp(page);
+  await expect(page.locator("canvas")).toBeInViewport({ ratio: 1 });
+  await map(page).getByRole("link", { name: "Late Bar" }).tap();
+  await expect(page.getByRole("heading", { name: "Late Bar" })).toBeVisible();
+});
+
+test("a group pin counts its places, and zooms in until each has its own pin", async ({ page }) => {
+  await openApp(page);
+  // Two stalls 4 metres apart share a pin until the map is close enough to tap each one.
+  await map(page).getByRole("button", { name: "2 places here" }).tap();
+  await map(page).getByRole("link", { name: "Test Noodles" }).tap();
+  await expect(page.getByRole("heading", { name: "Test Noodles" })).toBeVisible();
+});
+
+test("opening a place from the list shows its details and marks its pin", async ({ page }) => {
+  await openApp(page);
+  await list(page).getByRole("link", { name: "Test Noodles" }).tap();
+  const details = page.getByRole("article");
+  await expect(details).toContainText("Hawker");
+  await expect(details).toContainText("CuisineUnknown");
+  await expect(details).toContainText("1 Test St, #01-02, Singapore 069111");
+  await expect(details.getByRole("link", { name: "Open in Google Maps" })).toHaveAttribute(
+    "href",
+    NOODLES.google_maps,
+  );
+  await expect(details.getByRole("row", { name: "tuesday" })).toContainText("11 am – 3 pm5:30 pm – 9 pm");
+  await expect(details.getByRole("row", { name: "monday" })).toContainText("Closed");
+  await expect(details).toContainText("last updated 23 December 2026");
+  await expect(map(page).getByRole("link", { name: "Test Noodles" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await expectNoSidewaysScrolling(page);
+
+  await page.goBack();
+  await expect(list(page)).toHaveCount(3);
+});
+
+test("a place with no hours says Unknown and never Open now", async ({ page }) => {
+  await openApp(page, "/#/places/nohours"); // a shared link opens the place directly
+  const details = page.getByRole("article");
+  await expect(details).toContainText("Opening hours Unknown");
+  await expect(details).not.toContainText("Open now");
+  await expectNoSidewaysScrolling(page);
+});
+
+test("the map credits OneMap, as its terms require", async ({ page }) => {
+  await openApp(page);
+  await expect(map(page).getByRole("link", { name: "OneMap" })).toBeVisible();
+  await expect(map(page).getByRole("link", { name: "Singapore Land Authority" })).toBeVisible();
+  await expect(map(page).locator('img[src*="om_logo"]')).toBeVisible();
+});
+
+test("details from later slices are left out", async ({ page }) => {
+  await openApp(page, "/#/places/late");
+  await expect(page.getByRole("article")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(/Reviews\+|aircon|voucher|menu|MRT|date night/i);
+});
+
+test("says so if the places cannot be loaded", async ({ page }) => {
+  await page.route("**/data/places.json", (route) => route.abort());
+  await page.goto("/");
+  await expect(page.getByRole("alert")).toContainText("could not be loaded");
+});

@@ -1,0 +1,62 @@
+import { useEffect, useRef } from "react";
+import { Categories } from "./Categories";
+import { formatTimes, today } from "./hours";
+import { OpenStatus } from "./OpenStatus";
+import { DAYS, type Hours, type Place } from "./places";
+
+const LONG_DATE = new Intl.DateTimeFormat("en-SG", { dateStyle: "long", timeZone: "UTC" });
+
+export function PlaceDetails({ place, now }: { place: Place; now: Date }) {
+  // So that a screen reader, or a tap on the map, moves on to the place just opened.
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
+
+  return (
+    <article>
+      <title>{`${place.name} · Nett Worth`}</title>
+      <h1 ref={heading} tabIndex={-1}>
+        {place.name}
+      </h1>
+      <Categories of={place} />
+      <dl>
+        <dt>Type</dt>
+        <dd>{place.place_type}</dd>
+        <dt>Cuisine</dt>
+        <dd>{place.cuisines?.join(", ") ?? "Unknown"}</dd>
+        <dt>Address</dt>
+        <dd>
+          {place.address}
+          <a className="maps" href={place.google_maps} target="_blank" rel="noopener noreferrer">
+            Open in Google Maps
+          </a>
+        </dd>
+      </dl>
+      <h2>
+        Opening hours {place.hours ? <OpenStatus hours={place.hours} now={now} /> : null}
+      </h2>
+      {place.hours ? <WeekHours hours={place.hours} now={now} /> : <p>Unknown</p>}
+      <p className="updated">
+        Details and hours last updated {LONG_DATE.format(new Date(place.basics_updated))}
+      </p>
+    </article>
+  );
+}
+
+function WeekHours({ hours, now }: { hours: Hours; now: Date }) {
+  return (
+    <table>
+      <tbody>
+        {DAYS.map((day) => (
+          <tr key={day} aria-current={day === today(now) ? "date" : undefined}>
+            <th scope="row">{day}</th>
+            <td>
+              {hours[day].length === 0
+                ? "Closed"
+                : hours[day].map((times) => <div key={times[0]}>{formatTimes(times)}</div>)}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

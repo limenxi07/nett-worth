@@ -1,0 +1,115 @@
+# How cuisine labels are tidied up: spec section 6.12. A label that is not in this file is still
+# accepted, and `make places` lists it so that it can be added here.
+
+same_as: # other spellings and narrower Google categories, and the label to use instead
+  Authentic Japanese: Japanese
+  Asian fusion: Fusion
+  Burrito: Mexican
+  Cantonese style: Cantonese
+  Dim sum: Cantonese
+  French steakhouse: French
+  Hainan: Hainanese
+  Hong Kong style: Hong Kong
+  Hong Kong style fast food: Hong Kong
+  Izakaya: Japanese
+  Japanese sweets: Japanese
+  Korean barbecue: Korean
+  Kushiyaki: Japanese
+  Modern Australian: Australian
+  Modern European: European
+  Modern French: French
+  Modern Indian: Indian
+  Modern izakaya: Japanese
+  Nonya: Peranakan
+  Nyonya: Peranakan
+  Pho: Vietnamese
+  Seafood donburi: Japanese
+  Shabu-shabu: Japanese
+  Sushi: Japanese
+  Switzerland: Swiss
+  Szechuan: Sichuan
+  Tonkatsu: Japanese
+  Unagi: Japanese
+  Yakitori: Japanese
+
+parents: # a regional label also gets its parent, so that both filters find the place
+  Cantonese: Chinese
+  Fujian: Chinese
+  Hainanese: Chinese
+  Hakka: Chinese
+  Hokkien: Chinese
+  Hong Kong: Chinese
+  Hunan: Chinese
+  Neapolitan: Italian
+  North Indian: Indian
+  Northern Italian: Italian
+  Shanghainese: Chinese
+  Sichuan: Chinese
+  Sicilian: Italian
+  South Indian: Indian
+  Southern Italian: Italian
+  Teochew: Chinese
+
+no_parent: # checked labels that stand alone
+  - American
+  - Asian
+  - Australian
+  - British
+  - Chinese
+  - European
+  - Filipino
+  - French
+  - Fusion
+  - Greek
+  - Indian
+  - Indonesian
+  - Israeli
+  - Italian
+  - Japanese
+  - Korean
+  - Latin American
+  - Malaysian
+  - Mediterranean
+  - Mexican
+  - Middle Eastern
+  - New Zealand
+  - Peranakan
+  - Singaporean
+  - Southeast Asian
+  - Spanish
+  - Swiss
+  - Taiwanese
+  - Thai
+  - Vietnamese
+  - West African
+  - Western
+
+not_cuisines: # words Google puts before "restaurant" that name a dish, a diet or a style
+  - Barbecue
+  - Biryani
+  - Breakfast
+  - Brunch
+  - Chicken
+  - Delivery
+  - Dessert
+  - Dumpling
+  - Family
+  - Fast food
+  - Fine dining
+  - Fish & chips
+  - Fondue
+  - Halal
+  - Hamburger
+  - Health food
+  - Hot pot
+  - Lunch
+  - Meat dish
+  - Organic
+  - Oyster bar
+  - Pizza
+  - Satay
+  - Seafood
+  - Self service
+  - Steamboat
+  - Vegan
+  - Vegetarian

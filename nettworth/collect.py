@@ -3,6 +3,7 @@
 import argparse
 import shutil
 import sys
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -29,7 +30,7 @@ def main() -> None:
     if not args.stored:
         print("Collecting listings. This takes several minutes.", flush=True)
         try:
-            collect_listings(store, areas)
+            collect_listings(store, areas, date.today())
         except ScrapeError as error:
             sys.exit(str(error))
         finally:
@@ -48,7 +49,7 @@ def main() -> None:
         print(f"{number:>3}. {trial['name']} | {trial['hawker_centre'] or '-'}")
 
 
-def collect_listings(store: ListingStore, areas: Areas) -> None:
+def collect_listings(store: ListingStore, areas: Areas, today: date) -> None:
     """Search the area, then look up by name any stored candidate the search missed.
 
     One search misses roughly a sixth of places, and never shows closed businesses. Looking
@@ -60,7 +61,7 @@ def collect_listings(store: ListingStore, areas: Areas) -> None:
     missed = [listing for listing in known if listing.place_id not in found]
     if missed:
         files.append(scrape_by_name(missed, RAW))
-    store.replace_from(files)
+    store.replace_from(files, today)
 
 
 def _save_trial(trial: list[Candidate]) -> None:

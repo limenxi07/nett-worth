@@ -37,9 +37,18 @@ def place_type(listing: Listing, hawker_centre: str | None) -> PlaceType:
         return PlaceType.HAWKER
 
     # Google lists the main category first. The others are too loose: many restaurants add "Bar".
-    main = set(re.findall(r"[a-zé]+", categories[0])) if categories else set()
-    if main & BAR_WORDS and not main & NOT_BAR_WORDS:
+    main = categories[0] if categories else ""
+    if is_bar(main):
         return PlaceType.BAR
-    if main & CAFE_WORDS:
+    if words(main) & CAFE_WORDS:
         return PlaceType.CAFE
     return PlaceType.RESTAURANT
+
+
+def is_bar(category: str) -> bool:
+    """Whether this Google category is a place for alcoholic drinks."""
+    return bool(words(category) & BAR_WORDS) and not words(category) & NOT_BAR_WORDS
+
+
+def words(category: str) -> set[str]:
+    return set(re.findall(r"[a-zé]+", category.lower()))

@@ -1,13 +1,28 @@
-.PHONY: install test typecheck listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus eval eval-tuning menu-images clean-raw
+.PHONY: install test test-browser typecheck app build listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
 
 install:
 	uv sync
+	cd app && npm ci && npx playwright install chromium webkit
 
 test:
 	uv run pytest -q
+	cd app && npm test
+
+# Test the finished app at phone size in Chrome and Safari engines.
+test-browser: build
+	cd app && npm run test:browser
 
 typecheck:
 	uv run mypy
+	cd app && npm run typecheck
+
+# Run the app on this computer while working on it.
+app:
+	cd app && npm run dev
+
+# Build the app into app/dist. Fails if a public file has an Internal field or one not on the list.
+build:
+	cd app && npm run build
 
 # Scrape listings with gosom (needs Docker running), then pick places.
 listings:
@@ -48,6 +63,10 @@ date-night-test-places:
 # Read menus with AI from photos, or from websites if there is no photo, then print nett menus and typical spend for each place.
 menus:
 	uv run python -m nettworth.read_menus
+
+# Write the file the app reads from what is stored in SQLite. Uses no AI.
+places:
+	uv run python -m nettworth.publish
 
 # Test the AI on examples with known answers and write eval/report.md, with the final scores.
 eval:

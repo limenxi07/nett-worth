@@ -5,9 +5,11 @@
 
 ## Commands
 
-- Install: `make install` (needs uv)
-- Test: `make test`
+- Install: `make install` (needs uv and Node)
+- Test: `make test`, and `make test-browser` for the app at phone size in Chrome and Safari engines
 - Type-check: `make typecheck`
+- Run the app: `make app`. Build it: `make build`, which fails if a public file has an Internal field, or one not listed in `nettworth/public_fields.py`
+- Write the app's data file, `app/public/data/places.json`, from SQLite: `make places` (no AI; lists new cuisines to add to `cuisines.yaml`)
 - Collect listings and pick the trial places: `make listings` (needs Docker running; scrapes Google Maps)
 - Pick places again from stored listings, without scraping: `make trial`
 - Collect the trial places' newest reviews and photos: `make reviews` (needs `APIFY_TOKEN` in `.env`; spends Apify credit, limited by `limits.yaml`)

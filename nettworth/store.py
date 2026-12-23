@@ -8,6 +8,7 @@ import json
 import sqlite3
 from collections.abc import Iterable
 from dataclasses import asdict
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -22,8 +23,8 @@ class ListingStore:
             "CREATE TABLE IF NOT EXISTS listings (place_id TEXT PRIMARY KEY, data TEXT NOT NULL)"
         )
 
-    def replace_from(self, raw_files: Iterable[Path]) -> None:
-        """Replace every stored listing with the ones in these files.
+    def replace_from(self, raw_files: Iterable[Path], collected: date) -> None:
+        """Replace every stored listing with the ones in these files, scraped on this date.
 
         Either all of it happens or none of it does, so a bad file keeps the old data.
         """
@@ -32,7 +33,7 @@ class ListingStore:
             for path in raw_files:
                 with path.open(encoding="utf-8") as lines:
                     for line in lines:
-                        self._save(_parse(json.loads(line)))
+                        self._save(_parse(json.loads(line), collected))
 
     def all(self) -> list[Listing]:
         rows = self._db.execute("SELECT data FROM listings ORDER BY place_id")
@@ -54,7 +55,7 @@ def place_ids(raw_files: Iterable[Path]) -> set[str]:
     return ids
 
 
-def _parse(row: dict[str, Any]) -> Listing:
+def _parse(row: dict[str, Any], collected: date) -> Listing:
     photos = [row["thumbnail"], *(image["image"] for image in row["images"] or [])]
     return Listing(
         place_id=row["place_id"],
@@ -75,6 +76,7 @@ def _parse(row: dict[str, Any]) -> Listing:
         popular_times=row["popular_times"] or {},
         # Otherwise `status` is empty or a short blurb such as "Brunch".
         closed=row["status"] == "CLOSED",
+        collected=collected.isoformat(),
     )
 
 

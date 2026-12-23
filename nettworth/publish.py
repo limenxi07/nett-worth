@@ -1,0 +1,104 @@
+"""`make places`: write the file the app reads, from what is stored in SQLite. Uses no AI."""
+
+import json
+import re
+import sys
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlencode
+
+import yaml
+
+from nettworth.categories import find_categories
+from nettworth.cuisines import CuisineRules, find_cuisines, load_cuisine_rules
+from nettworth.hours import opening_hours
+from nettworth.label_store import LabelStore
+from nettworth.listings import Listing
+from nettworth.menu_store import MenuStore
+from nettworth.place_type import place_type
+from nettworth.reviews import ReviewStore
+from nettworth.store import ListingStore
+
+ROOT = Path(__file__).parent.parent
+OUTPUT = ROOT / "app" / "public" / "data" / "places.json"
+
+
+def main() -> None:
+    trial = yaml.safe_load((ROOT / "trial_places.yaml").read_text())
+    publish(
+        {place["place_id"]: place["hawker_centre"] for place in trial},
+        ROOT / "data" / "nettworth.sqlite",
+        load_cuisine_rules(ROOT / "cuisines.yaml"),
+        OUTPUT,
+    )
+
+
+def publish(
+    places: Mapping[str, str | None], database: Path, rules: CuisineRules, output: Path
+) -> None:
+    """Write every open place in `places` (ID to hawker centre, if any) to `output`.
+
+    Every field written here must be marked Shown in `public_fields.py`, or the app will not build.
+    """
+    listings = {listing.place_id: listing for listing in ListingStore(database).all()}
+    if missing := [place_id for place_id in places if place_id not in listings]:
+        sys.exit(f"No listing is stored for {', '.join(missing)}. Run `make listings` first.")
+
+    reviews, labels, menus = ReviewStore(database), LabelStore(database), MenuStore(database)
+    rows: list[dict[str, Any]] = []
+    new_cuisines: list[str] = []
+    for place_id, hawker_centre in places.items():
+        listing = listings[place_id]
+        if listing.closed:
+            continue
+        topics = labels.topics(place_id)
+        counted = [topics[one] for one in reviews.counted(place_id) if one in topics]
+        saved = menus.menu(place_id)
+        cuisines = find_cuisines(listing.categories, [one.cuisines for one in counted], rules)
+        new_cuisines += [f"{label} ({listing.name})" for label in cuisines.new]
+        rows.append(
+            {
+                "id": place_id,
+                "name": listing.name,
+                "place_type": place_type(listing, hawker_centre),
+                "cuisines": cuisines.labels or None,  # None means "Unknown"
+                "categories": find_categories(
+                    listing.categories,
+                    [one.categories for one in counted],
+                    saved.menu.dishes if saved and saved.menu else (),
+                ),
+                "address": _address(listing),
+                "lat": round(listing.lat, 6),
+                "lon": round(listing.lon, 6),
+                "google_maps": _maps_link(listing),
+                "hours": opening_hours(listing.hours),  # None means "Unknown"
+                # The oldest source of this group. Labels from reviews and menus are newer.
+                "basics_updated": listing.collected,
+            }
+        )
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    lines = ",\n".join(json.dumps(row, ensure_ascii=False) for row in rows)  # one place a line
+    output.write_text(f'{{"places": [\n{lines}\n]}}\n', encoding="utf-8")
+    print(f"{len(rows)} places written to {output}")
+    print(f"Cuisine unknown: {sum(row['cuisines'] is None for row in rows)}")
+    print(f"Hours unknown: {sum(row['hours'] is None for row in rows)}")
+    if new_cuisines:
+        print("New cuisine labels to check and add to cuisines.yaml:", *new_cuisines, sep="\n  ")
+
+
+def _address(listing: Listing) -> str:
+    """Google puts the place's name inside its address: "7 Craig Rd, Fortuna, Singapore 089667"."""
+    without_name = re.sub(rf" {re.escape(listing.name)}(?=,|$)", "", listing.address)
+    return re.sub(r",\s*(?=,|$)", "", without_name)
+
+
+def _maps_link(listing: Listing) -> str:
+    """A link in the form Google documents, because scraped ones are long and vary in form."""
+    query = {"api": 1, "query": listing.name, "query_place_id": listing.place_id}
+    return f"https://www.google.com/maps/search/?{urlencode(query)}"
+
+
+if __name__ == "__main__":
+    main()

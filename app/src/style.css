@@ -1,0 +1,313 @@
+:root {
+  --ink: #14213d;
+  --soft: #5b6478;
+  --line: #dfe3ea;
+  --tint: #f2f4f8;
+  --pin: #cf3a1c;
+  --open: #17703f;
+  --closed: #a12c2c;
+  color: var(--ink);
+  background: #fff;
+  font: 16px/1.45 system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid #3b6fd4;
+  outline-offset: 2px;
+}
+
+h1,
+h2 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* Phone: the map above, and the list or a place below, which scrolls by itself. */
+.app {
+  display: grid;
+  grid-template: auto minmax(0, 42fr) minmax(0, 58fr) / minmax(0, 1fr);
+  grid-template-areas: "header" "map" "main";
+  height: 100dvh;
+}
+
+header {
+  grid-area: header;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: #fff;
+}
+
+header a {
+  font-size: 1.2rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+header span {
+  font-size: 0.875rem;
+  color: #c9d1e2;
+}
+
+.map {
+  grid-area: map;
+  position: relative;
+  background: var(--tint);
+}
+
+/* Two classes, because MapLibre's own styles load later and set the position too. */
+.map .canvas {
+  position: absolute;
+  inset: 0;
+}
+
+main {
+  grid-area: main;
+  border-top: 1px solid var(--line);
+}
+
+.scroll {
+  height: 100%;
+  overflow-y: auto;
+  padding: 0 1rem max(1.5rem, env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+}
+
+.message {
+  margin: 0;
+  padding: 1.5rem 1rem;
+}
+
+.map .message {
+  position: relative;
+}
+
+/* List */
+.count {
+  margin: 0.9rem 0 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.places {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.places a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.1rem 0.75rem;
+  align-items: baseline;
+  margin: 0 -1rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.places a:hover {
+  background: var(--tint);
+}
+
+.name {
+  font-weight: 650;
+}
+
+.kind {
+  grid-column: 1 / -1;
+  font-size: 0.9rem;
+  color: var(--soft);
+}
+
+.status {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.status.open {
+  color: var(--open);
+}
+
+.status.closed {
+  color: var(--closed);
+}
+
+.categories {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.categories span {
+  padding: 0.05rem 0.5rem;
+  border-radius: 0.3rem;
+  background: var(--tint);
+  font-size: 0.8125rem;
+}
+
+/* One place */
+.back {
+  display: inline-block;
+  padding: 0.75rem 0.75rem 0.75rem 0;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+article h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+article h1:focus {
+  outline: none; /* focused only to move screen readers here, so a ring would mislead */
+}
+
+article h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 1.5rem 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 1.25rem;
+  margin: 1rem 0 0;
+}
+
+dt {
+  color: var(--soft);
+}
+
+dd {
+  margin: 0;
+}
+
+.maps {
+  display: block;
+  padding: 0.4rem 0;
+  font-weight: 600;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  text-transform: capitalize;
+}
+
+td {
+  text-align: right;
+}
+
+tr[aria-current] > * {
+  font-weight: 700;
+}
+
+.updated {
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+
+/* Pins: 44 pixels to tap, with a smaller dot to look at. */
+.pin {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.pin::before {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--pin);
+  box-shadow: 0 1px 4px rgb(20 33 61 / 45%);
+}
+
+.pin.group {
+  color: #fff;
+  font: 700 0.875rem system-ui, sans-serif;
+}
+
+.pin.group::before {
+  z-index: -1;
+  width: 34px;
+  height: 34px;
+  background: var(--ink);
+}
+
+.pin.current {
+  z-index: 1;
+}
+
+.pin.current::before {
+  width: 30px;
+  height: 30px;
+  border-width: 6px;
+}
+
+.maplibregl-ctrl-attrib img {
+  vertical-align: -3px;
+}
+
+/* Wide screens: the list beside the map. */
+@media (min-width: 800px) {
+  .app {
+    grid-template: auto minmax(0, 1fr) / 25rem minmax(0, 1fr);
+    grid-template-areas: "header header" "main map";
+  }
+
+  main {
+    border-top: 0;
+    border-right: 1px solid var(--line);
+  }
+}

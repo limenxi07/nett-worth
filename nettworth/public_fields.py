@@ -1,0 +1,148 @@
+"""The one list of every field of a place, and the check that keeps Internal ones private.
+
+`npm run build` runs this file on the finished site, so a build with an Internal field, or a field
+nobody has listed, fails (spec 6.4 and 6.14).
+"""
+
+import json
+import re
+import sys
+from collections.abc import Iterator
+from enum import StrEnum
+from pathlib import Path
+from typing import Any
+
+from nettworth.hours import DAYS
+
+
+class Visibility(StrEnum):
+    SHOWN = "Shown"  # in the app and public data
+    INTERNAL = "Internal"  # in SQLite only
+
+
+SHOWN, INTERNAL = Visibility.SHOWN, Visibility.INTERNAL
+
+# In the order of the table in spec 6.14. A dot means "inside": hours.monday is in hours.
+FIELDS: dict[str, Visibility] = {
+    # Basics
+    "id": SHOWN,  # Google's ID for the place, which is also in its Google Maps link
+    "name": SHOWN,
+    "place_type": SHOWN,
+    "cuisines": SHOWN,
+    "categories": SHOWN,
+    "date_night": SHOWN,
+    "date_night_reviews": INTERNAL,
+    "address": SHOWN,
+    "lat": SHOWN,
+    "lon": SHOWN,
+    "google_maps": SHOWN,
+    "nearest_stations.name": SHOWN,
+    "nearest_stations.walking_minutes": SHOWN,
+    **{f"hours.{day.lower()}": SHOWN for day in DAYS},
+    "basics_updated": SHOWN,
+    # Reviews+
+    "reviews_plus.rating": SHOWN,
+    "reviews_plus.counted": SHOWN,
+    "reviews_plus.oldest": SHOWN,
+    "reviews_plus.newest": SHOWN,
+    "reviews_plus.freebies_for_reviews": SHOWN,
+    "reviews_plus.order_this": SHOWN,
+    "reviews_plus.maybe_skip": SHOWN,
+    "reviews_plus.updated": SHOWN,
+    "exclusion_tallies": INTERNAL,
+    "dish_mention_counts": INTERNAL,
+    # Menu
+    "menu.dishes.name": SHOWN,
+    "menu.dishes.type": SHOWN,
+    "menu.dishes.nett_price": SHOWN,
+    "menu.dishes.estimated": SHOWN,
+    "menu.dishes.printed_price": INTERNAL,
+    "menu.dishes.price_without_charges": INTERNAL,
+    "menu.charges": SHOWN,
+    "menu.photo_posted": SHOWN,
+    "menu.website": SHOWN,
+    "menu.promotions.name": SHOWN,
+    "menu.promotions.nett_price": SHOWN,
+    "menu.promotions.estimated": SHOWN,
+    "menu.promotions.month": SHOWN,
+    "menu.promotions.printed_price": INTERNAL,
+    "menu.promotions.price_without_charges": INTERNAL,
+    "menu.updated": SHOWN,
+    # Spend
+    "spend.band": SHOWN,
+    "spend.estimated": SHOWN,
+    "spend.exact_spend": INTERNAL,
+    "spend.source": SHOWN,
+    "spend.may_have_changed": SHOWN,
+    "spend.updated": SHOWN,
+    # Practical
+    "aircon.answer": SHOWN,
+    "aircon.reviews": SHOWN,
+    "aircon.photos": SHOWN,
+    "aircon.updated": SHOWN,
+    "cdc_vouchers.answer": SHOWN,
+    "cdc_vouchers.reviews": SHOWN,
+    "cdc_vouchers.date": SHOWN,
+    "peak_times.busiest": SHOWN,
+    "peak_times.updated": SHOWN,
+}
+INTERNAL_NAMES = {
+    field.split(".")[-1] for field, visibility in FIELDS.items() if visibility is INTERNAL
+}
+CODE = {".js", ".css", ".html", ".txt", ".map"}
+
+
+def main() -> None:
+    folder = Path(sys.argv[1])
+    found = problems(folder)
+    if found:
+        sys.exit("\n".join(["These must not be public:", *found]))
+    print(f"Every field in {folder} is marked Shown.")
+
+
+def problems(folder: Path) -> list[str]:
+    """What is wrong with the files in this folder, if they were made public."""
+    files = sorted(path for path in folder.rglob("*") if path.is_file())
+    found = [] if files else [f"{folder} has no files to check"]
+    for path in files:
+        name = path.relative_to(folder)
+        if path.suffix == ".json":
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for field, empty in sorted(set(_fields(data))):
+                if problem := _problem(field.removeprefix("places."), empty):
+                    found.append(f"{name}: {field} is {problem}")
+        elif path.suffix in CODE:
+            text = path.read_text(encoding="utf-8")
+            inside = [one for one in sorted(INTERNAL_NAMES) if re.search(rf"\b{one}\b", text)]
+            found += [f"{name}: {one} is an Internal field" for one in inside]
+    return found
+
+
+def _problem(field: str, empty: bool) -> str | None:
+    if FIELDS.get(field) is SHOWN:
+        return None
+    if any(f"{field}.".startswith(f"{one}.") for one in FIELDS if FIELDS[one] is INTERNAL):
+        return "an Internal field"
+    # A group can have nothing in it, such as "hours" when they are Unknown.
+    if empty and any(one.startswith(f"{field}.") for one in FIELDS):
+        return None
+    return "not on the list in public_fields.py"
+
+
+def _fields(value: Any, path: str = "") -> Iterator[tuple[str, bool]]:
+    """The path of every value, such as "places.hours.monday", and whether it is empty.
+
+    Positions in lists are left out.
+    """
+    if isinstance(value, dict) and value:
+        for key, inside in value.items():
+            yield from _fields(inside, f"{path}.{key}" if path else key)
+    elif isinstance(value, list) and any(isinstance(item, dict) for item in value):
+        for item in value:
+            yield from _fields(item, path)
+    else:
+        yield path, value in (None, [], {})
+
+
+if __name__ == "__main__":
+    main()

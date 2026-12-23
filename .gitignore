@@ -13,9 +13,11 @@ build/
 eval/tuning.md
 
 # Working data: SQLite, raw scraper output, reviews and photos
-data/
+/data/
 *.sqlite
 *.sqlite3
 *.db
+test-results/
+playwright-report/
 .mypy_cache/
 .pytest_cache/
