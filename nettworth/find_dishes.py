@@ -3,7 +3,7 @@ and what to skip at each place."""
 
 import json
 import sys
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from hashlib import sha256
 from pathlib import Path
 
@@ -45,36 +45,15 @@ def find_dishes(
     raw: Path,
 ) -> None:
     """Read any new or changed reviews of `places` (ID to name), then print each one's dishes."""
-    todo: dict[str, dict[str, str]] = {}  # place ID to its counted reviews: ID to English text
-    not_again: list[str] = []
-    for place_id, name in places.items():
-        texts = {review.review_id: review.english for review in load_reviews(raw, place_id)}
-        counted = review_store.counted(place_id)
-        if not all(review_id in texts for review_id in counted):
-            if dish_store.made_from(place_id):
-                not_again.append(name)  # keep what was read before
-            continue
-        reviews = {review_id: texts[review_id] for review_id in counted}
-        if reviews and dish_store.made_from(place_id) != _made_from(reviews, model):
-            todo[place_id] = reviews
+    todo = unread(places, model, review_store, dish_store, raw)
     print(f"{len(todo)} AI call{'' if len(todo) == 1 else 's'}, one for each place.", flush=True)
-
-    def read(place_id: str) -> list[dict[str, Opinion]]:
-        return read_dishes(list(todo[place_id].values()), ask)
-
-    def save(place_id: str, opinions: list[dict[str, Opinion]]) -> None:
-        by_review = dict(zip(todo[place_id], opinions, strict=True))
-        dish_store.save(place_id, _made_from(todo[place_id], model), by_review)
-
-    ask_all(list(todo), read, save)
+    read_places(todo, ask, model, dish_store)
 
     print()
     found = 0
     for place_id, name in places.items():
         counted = review_store.counted(place_id)
-        opinions = dish_store.opinions(place_id)
-        # Only reviews that count now, in case some stopped counting after they were read.
-        lists = choose_dishes(opinions[review] for review in counted if review in opinions)
+        lists = choose_dishes(counted_opinions(place_id, review_store, dish_store).values())
         found += bool(lists.order or lists.skip)
         if review_store.reviews(place_id) and not review_store.labelled(place_id):
             result = "Unknown: run `make ratings` first"
@@ -85,8 +64,61 @@ def find_dishes(
             result = " | ".join(f"{title}: {', '.join(names)}" for title, names in named if names)
         print(f"{name} | {result or 'Not enough dish mentions'}")
     print(f"\n{found} of {len(places)} places have a dish to order or skip")
+    not_again = [
+        name
+        for place_id, name in places.items()
+        if dish_store.made_from(place_id) and _counted_text(place_id, review_store, raw) is None
+    ]
     if not_again:
         print(f"Not read again, because some review text is deleted: {', '.join(not_again)}")
+
+
+def unread(
+    places: Iterable[str], model: str, review_store: ReviewStore, dish_store: DishStore, raw: Path
+) -> dict[str, dict[str, str]]:
+    """The places whose counted reviews are new or have changed: place ID to those reviews.
+
+    A place is left out if some of its text is deleted, so what was read before is kept.
+    """
+    todo = {}
+    for place_id in places:
+        reviews = _counted_text(place_id, review_store, raw)
+        if reviews and dish_store.made_from(place_id) != _made_from(reviews, model):
+            todo[place_id] = reviews
+    return todo
+
+
+def read_places(
+    todo: Mapping[str, Mapping[str, str]], ask: Ask, model: str, dish_store: DishStore
+) -> None:
+    """Read the reviews that `unread` gave, with one AI call a place, saving each answer."""
+
+    def read(place_id: str) -> list[dict[str, Opinion]]:
+        return read_dishes(list(todo[place_id].values()), ask)
+
+    def save(place_id: str, opinions: list[dict[str, Opinion]]) -> None:
+        by_review = dict(zip(todo[place_id], opinions, strict=True))
+        dish_store.save(place_id, _made_from(todo[place_id], model), by_review)
+
+    ask_all(list(todo), read, save)
+
+
+def counted_opinions(
+    place_id: str, review_store: ReviewStore, dish_store: DishStore
+) -> dict[str, dict[str, Opinion]]:
+    """Review ID to its opinions, for reviews that count now. Some may have stopped counting
+    after they were read."""
+    opinions = dish_store.opinions(place_id)
+    return {review: opinions.get(review, {}) for review in review_store.counted(place_id)}
+
+
+def _counted_text(place_id: str, review_store: ReviewStore, raw: Path) -> dict[str, str] | None:
+    """Review ID to English text for each counted review, or None if any text is deleted."""
+    texts = {review.review_id: review.english for review in load_reviews(raw, place_id)}
+    counted = review_store.counted(place_id)
+    if not all(review_id in texts for review_id in counted):
+        return None
+    return {review_id: texts[review_id] for review_id in counted}
 
 
 def _made_from(reviews: Mapping[str, str], model: str) -> str:

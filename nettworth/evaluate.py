@@ -17,7 +17,9 @@ from pathlib import Path
 import yaml
 
 from nettworth.ai import AI, AIError, connect, connect_to_files
-from nettworth.eval_dishes import DishSection
+from nettworth.dish_store import DishStore
+from nettworth.eval_dish_agreement import AgreementSection
+from nettworth.eval_dishes import dimabsa_section, semeval_section
 from nettworth.eval_menus import GeneratedMenuSection
 from nettworth.eval_menus import load as load_menus
 from nettworth.eval_real_menus import PAGE_NOTES, PHOTO_NOTES, RealMenuSection, load_real
@@ -25,8 +27,10 @@ from nettworth.eval_reviews import ReviewSection, load
 from nettworth.eval_section import Section
 from nettworth.menu_reading import PAGE_INSTRUCTIONS, PHOTO_INSTRUCTIONS
 from nettworth.raw import RAW
+from nettworth.reviews import ReviewStore
 
 ROOT = Path(__file__).parent.parent
+VERDICTS = {True: "Pass", False: "Fail", None: "No pass mark"}
 
 
 def main() -> None:
@@ -34,6 +38,8 @@ def main() -> None:
     reviewer, reader = models["review_model"], models["menu_model"]
     second = models["second_menu_model"]
     examples, menus = ROOT / "eval" / "reviews", ROOT / "eval" / "menus"
+    data = ROOT / "data"
+    trial = yaml.safe_load((ROOT / "trial_places.yaml").read_text())
     final = "--tuning" not in sys.argv
     report = ROOT / "eval" / ("report.md" if final else "tuning.md")
     try:
@@ -60,7 +66,17 @@ def main() -> None:
                 models=two_models,
             ),
             ReviewSection(load(examples / "tuning.yaml"), load(examples / "kept_aside.yaml")),
-            DishSection(ROOT / "data" / "semeval2014"),
+            semeval_section(data / "semeval2014"),
+            dimabsa_section(data / "dimabsa"),
+            AgreementSection(
+                {place["place_id"]: place["name"] for place in trial},
+                {
+                    reviewer: (ai.ask, DishStore(data / "nettworth.sqlite")),
+                    reader: (connect(reader), DishStore(data / "second_dishes.sqlite")),
+                },
+                ReviewStore(data / "nettworth.sqlite"),
+                RAW,
+            ),
         ]
         described = f"{reviewer} for reviews, {reader} for menus"
         evaluate(sections, ai, described, report, date.today(), final)
@@ -77,7 +93,7 @@ def evaluate(
 
     results = [(section.title, section.run(ai, final)) for section in sections]
     summary = [
-        f"| {title} | {result.score} | {result.pass_mark} | {'Pass' if result.passed else 'Fail'} |"
+        f"| {title} | {result.score} | {result.pass_mark} | {VERDICTS[result.passed]} |"
         for title, result in results
     ]
     kind = (

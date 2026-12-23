@@ -1,12 +1,14 @@
-"""Evaluation section: does the AI find dishes, and tell whether the reviewer liked them?
+"""Evaluation sections: does the AI find dishes, and tell whether the reviewer liked them?
 
-It reads restaurant review sentences from SemEval-2014 Task 4, where people marked each thing
-mentioned and the opinion of it. It uses the same code and prompt as `make dishes`.
+There is one for each of two public datasets, where people marked each thing a review sentence
+mentions and the opinion of it. Both use the same code and prompt as `make dishes`.
 
-The dataset's licence (MS-NC-NoReD) allows academic, non-commercial use and forbids sharing it.
-So it is kept in `data/`, which is never committed, and the report quotes none of it.
+SemEval-2014's licence (MS-NC-NoReD) allows academic, non-commercial use and forbids sharing it.
+DimABSA forbids commercial use and has no licence for sharing. So both are kept in `data/`, which
+is never committed, and the report quotes neither.
 """
 
+import json
 import xml.etree.ElementTree as ET
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -27,39 +29,59 @@ SENTENCES_PER_CALL = 40  # about as many as one place has counted reviews
 MOST_TUNING_SENTENCES = 400  # enough to improve a prompt with, at 10 calls a run
 MOST_FAILURES_SHOWN = 15
 
-TUNING_FILE = "Restaurants_Train*.xml"
-FINAL_FILE = "Restaurants*Gold.xml"
-PAGES = "http://metashare.ilsp.gr:8080/repository/browse"
-
-HOW_TO_GET_IT = f"""\
-The SemEval-2014 dataset is not on this computer, so this was not tested. Its licence forbids \
-sharing it, so it is not in this repository. The AI may have seen this dataset in training, so \
-once tested, its score on new reviews could be lower. To get it, make a free META-SHARE account, download \
-both of these, and put the two restaurant files in `data/semeval2014/`:
-
-- Training sentences (`Restaurants_Train_v2.xml`): \
-{PAGES}/semeval-2014-absa-train-data-v20/683b709298b811e3a0e2842b2b6a04d7c7a19307f18a4940beef6a6143f937f0/
-- Test sentences with answers (a name ending in `Gold.xml`): \
-{PAGES}/semeval-2014-absa-test-data-gold-annotations/b98d11cec18211e38229842b2b6a04d77591d40acd7542b7af823a54fb03a155/"""
-
-NOTES = """\
-The sentences come from SemEval-2014 Task 4, a public dataset of restaurant reviews labelled by \
-people. **The AI may have seen this dataset in training**, so its score on new reviews could be \
-lower. They are single sentences in English about restaurants in the United States, not whole \
-reviews of places in Singapore.
-
+RULES = """\
 A dish is right only if the AI found it and gave the same opinion as the people did. A dish it \
-missed counts as wrong. The dataset does not say which words are dishes, so a rule chooses them: \
-sentences marked as being only about food, without general words such as "food" or "menu". Dishes \
-with a conflicting opinion are left out, as is usual with this dataset. Sentences that also \
-discuss service, price or atmosphere are left out too, and those may be harder.
+missed counts as wrong. General words such as "food" or "menu" are not used, and nor are dishes \
+with two different opinions, because they have no one right answer.
 
 The baseline uses no AI. It is told which dishes to judge, so it cannot miss one, and it counts \
 praising and complaining words in the sentence. "Always positive" shows what guessing would score. \
-If that is higher than the baseline, it is the fairer number to compare with.
+If that is higher than the baseline, it is the fairer number to compare with."""
+
+SEMEVAL_NOTES = f"""\
+The sentences come from SemEval-2014 Task 4, a well-known public dataset of restaurant reviews \
+labelled by people. **The AI may have seen this dataset in training**, so its score on new reviews \
+could be lower. The reviews are more than ten years old, in English, and about restaurants in the \
+United States. They are single sentences, not whole reviews.
+
+{RULES}
+
+The dataset does not say which words are dishes, so a rule chooses them: sentences marked as being \
+only about food. Sentences that also discuss service, price or atmosphere are left out, and those \
+may be harder.
 
 The dataset's licence allows academic, non-commercial use and forbids sharing it. So sentences \
 are given here by their number only."""
+
+PAGES = "http://metashare.ilsp.gr:8080/repository/browse"
+GET_SEMEVAL = f"""\
+The SemEval-2014 dataset is not on this computer, so this was not tested. Its licence forbids \
+sharing it, so it is not in this repository. The AI may have seen this dataset in training, so \
+once tested, its score on new reviews could be lower. To get it, make a free META-SHARE account, \
+download both of these, and put the two restaurant files in `data/semeval2014/`:
+
+- Training sentences (`Restaurants_Train_v2.xml`): \
+{PAGES}/semeval-2014-absa-train-data-v20/683b709298b811e3a0e2842b2b6a04d7c7a19307f18a4940beef6a6143f937f0/
+- Test sentences with answers (`Restaurants_Test_Gold.xml`): \
+{PAGES}/semeval-2014-absa-test-data-gold-annotations/b98d11cec18211e38229842b2b6a04d77591d40acd7542b7af823a54fb03a155/"""
+
+DIMABSA_NOTES = f"""\
+The sentences come from the English restaurant part of DimABSA, made for SemEval-2026 from Yelp \
+reviews and labelled by people. It was added because SemEval-2014 is old. Its answers were \
+published in February 2026, so the AI is less likely to have seen them in training, but it may \
+have seen the reviews. They are single sentences, and none are known to be about Singapore.
+
+{RULES}
+
+The dataset marks which words are about food or drink, so no rule is needed to choose them. Its \
+authors forbid commercial use and give no licence for sharing it. So sentences are given here by \
+their number only."""
+
+GET_DIMABSA = """\
+The DimABSA dataset is not on this computer, so this was not tested. To get it, download \
+`eng_restaurant_dev_task3_polarity.jsonl` and `eng_restaurant_test_task3_polarity.jsonl` into \
+`data/dimabsa/` from \
+https://github.com/DimABSA/DimABSA2026/tree/main/task-dataset/track_a/categorical/subtask_3/eng"""
 
 # Food words that are not a dish. The AI is told to leave these out too.
 GENERAL_WORDS = {
@@ -72,6 +94,7 @@ GENERAL_WORDS = {
 }
 # A term with one of these is many dishes, such as "wine list" or "sushi menu".
 COLLECTION_WORDS = {"list", "menu", "menus", "selection", "selections", "variety", "options"}
+DIMABSA_OPINIONS = {"POS": Opinion.POSITIVE, "NEU": Opinion.NEUTRAL, "NEG": Opinion.NEGATIVE}
 SMALL_WORDS = {"a", "an", "and", "in", "of", "on", "or", "the", "to", "with"}
 
 # The baseline's words. Chosen before any results were seen, and not adjusted since.
@@ -120,21 +143,37 @@ def load_semeval(path: Path) -> list[KnownSentence]:
     return sentences
 
 
-class DishSection:
-    title = "Dish opinions"
+def load_dimabsa(path: Path) -> list[KnownSentence]:
+    """The sentences in one DimABSA file that name a dish and hold one opinion of it."""
+    sentences = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        opinions: dict[str, set[Opinion]] = {}  # a dish can be marked more than once
+        for marked in row["Quadruplet"]:
+            if marked["Category"].startswith(("FOOD#", "DRINKS#")) and _is_dish(marked["Aspect"]):
+                dish = marked["Aspect"].lower()
+                opinions.setdefault(dish, set()).add(DIMABSA_OPINIONS[marked["Polarity"]])
+        dishes = tuple((dish, held.pop()) for dish, held in opinions.items() if len(held) == 1)
+        if dishes:
+            sentences.append(KnownSentence(row["ID"], row["Text"], dishes))
+    return sentences
 
-    def __init__(self, folder: Path) -> None:
-        tuning, final = (sorted(folder.glob(name)) for name in (TUNING_FILE, FINAL_FILE))
-        self.found = bool(tuning and final)
-        if self.found:
-            every = load_semeval(tuning[0])
-            # The seed is fixed, so every run uses the same sentences.
-            self.tuning = Random(0).sample(every, min(len(every), MOST_TUNING_SENTENCES))
-            self.kept_aside = load_semeval(final[0])
+
+class DishSection:
+    """Scores the AI on one dataset. Without the dataset, says how to get it."""
+
+    def __init__(
+        self,
+        title: str,
+        notes: str,
+        how_to_get: str,
+        tuning: Sequence[KnownSentence] = (),
+        kept_aside: Sequence[KnownSentence] = (),
+    ) -> None:
+        self.title, self.notes, self.how_to_get = title, notes, how_to_get
+        self.tuning, self.kept_aside = tuning, kept_aside
 
     def calls(self, final: bool) -> int:
-        if not self.found:
-            return 0
         sets = [self.tuning, self.kept_aside] if final else [self.tuning]
         return sum(ceil(len(sentences) / SENTENCES_PER_CALL) for sentences in sets)
 
@@ -142,8 +181,8 @@ class DishSection:
         pass_mark = (
             f"{percent(PASS_MARK)} accuracy, and {MARGIN * 100:.0f} points above the baseline"
         )
-        if not self.found:
-            return Result("Not tested: no dataset", pass_mark, False, HOW_TO_GET_IT)
+        if not self.tuning:
+            return Result("Not tested: no dataset", pass_mark, False, self.how_to_get)
         tuning, extra = _mark(self.tuning, ai.ask)
         rows = [_row("Tuning", self.tuning, tuning, extra)]
         judged, where = tuning, _count(len(tuning), "tuning dish")
@@ -159,9 +198,31 @@ class DishSection:
             passed=right >= round(PASS_MARK * len(judged), 6)
             and right - baseline_right >= round(MARGIN * len(judged), 6),
             details="\n".join(
-                [NOTES, "", *_scores(rows), "", *_opinions(tuning), "", *_wrong(tuning)]
+                [self.notes, "", *_scores(rows), "", *_opinions(tuning), "", *_wrong(tuning)]
             ),
         )
+
+
+def semeval_section(folder: Path) -> DishSection:
+    described = "Dish opinions, SemEval-2014", SEMEVAL_NOTES, GET_SEMEVAL
+    tuning, final = folder / "Restaurants_Train_v2.xml", folder / "Restaurants_Test_Gold.xml"
+    if not (tuning.exists() and final.exists()):
+        return DishSection(*described)
+    every = load_semeval(tuning)
+    # The seed is fixed, so every run uses the same sentences.
+    sample = Random(0).sample(every, min(len(every), MOST_TUNING_SENTENCES))
+    return DishSection(*described, sample, load_semeval(final))
+
+
+def dimabsa_section(folder: Path) -> DishSection:
+    described = "Dish opinions, DimABSA", DIMABSA_NOTES, GET_DIMABSA
+    # Its training file is not used: those sentences are from an older dataset, not from Yelp.
+    tuning, final = (
+        folder / f"eng_restaurant_{part}_task3_polarity.jsonl" for part in ("dev", "test")
+    )
+    if not (tuning.exists() and final.exists()):
+        return DishSection(*described)
+    return DishSection(*described, load_dimabsa(tuning), load_dimabsa(final))
 
 
 def _mark(sentences: Sequence[KnownSentence], ask: Ask) -> tuple[list[Marked], int]:
@@ -172,14 +233,14 @@ def _mark(sentences: Sequence[KnownSentence], ask: Ask) -> tuple[list[Marked], i
         given = [dishes for batch in answers for dishes in batch]
     marked, extra = [], 0
     for sentence, named in zip(sentences, given, strict=True):
-        matches = _match([term for term, _ in sentence.dishes], list(named))
+        matches = match_names([term for term, _ in sentence.dishes], list(named))
         extra += len(named) - sum(match is not None for match in matches)
         for (_, right), match in zip(sentence.dishes, matches, strict=True):
             marked.append(Marked(sentence, right, named[match] if match else None))
     return marked, extra
 
 
-def _match(terms: Sequence[str], named: Sequence[str]) -> list[str | None]:
+def match_names(terms: Sequence[str], named: Sequence[str]) -> list[str | None]:
     """The name the AI gave for each term, or None. Closest pairs first, and each name once.
 
     A pair matches if either holds all of the other's words. So "tuna roll" matches "Spicy Tuna
@@ -209,7 +270,9 @@ def _words(name: str) -> frozenset[str]:
     """
     words = (word.strip(".,!?:()\"'").lower() for word in name.replace("-", " ").split())
     return frozenset(
-        word.rstrip("eiys") or word for word in words if word and word not in GENERAL_WORDS | SMALL_WORDS
+        word.rstrip("eiys") or word
+        for word in words
+        if word and word not in GENERAL_WORDS | SMALL_WORDS
     )
 
 

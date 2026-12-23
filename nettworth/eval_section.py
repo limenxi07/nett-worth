@@ -10,7 +10,7 @@ from nettworth.ai import AI
 class Result:
     score: str  # for example "94% on 80 tuning reviews"
     pass_mark: str
-    passed: bool
+    passed: bool | None  # None means there is no pass mark
     details: str  # Markdown: the baseline, example failures and anything readers should know
 
 

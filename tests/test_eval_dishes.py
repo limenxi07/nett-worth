@@ -10,7 +10,7 @@ import pytest
 
 from nettworth.ai import AI
 from nettworth.dishes import Opinion
-from nettworth.eval_dishes import DishSection, baseline, load_semeval
+from nettworth.eval_dishes import baseline, dimabsa_section, load_semeval, semeval_section
 from nettworth.evaluate import evaluate
 
 
@@ -28,7 +28,8 @@ def sentence(number: int, text: str, terms: Mapping[str, str], category: str = "
 
 
 def dataset(folder: Path, tuning: list[str], final: list[str]) -> Path:
-    for name, sentences in [("Restaurants_Train_v2.xml", tuning), ("Restaurants_Gold.xml", final)]:
+    files = {"Restaurants_Train_v2.xml": tuning, "Restaurants_Test_Gold.xml": final}
+    for name, sentences in files.items():
         (folder / name).write_text(f"<sentences>{''.join(sentences)}</sentences>")
     return folder
 
@@ -63,7 +64,8 @@ def no_files(instructions: str, file: Path, schema: Mapping[str, Any]) -> Any:
 
 def run(folder: Path, ai: FakeAI, final: bool = False) -> str:
     report = folder / "report.md"
-    evaluate([DishSection(folder)], AI(ai, no_files), "small", report, date(2026, 12, 24), final)
+    section = semeval_section(folder)
+    evaluate([section], AI(ai, no_files), "small", report, date(2026, 12, 24), final)
     return report.read_text()
 
 
@@ -86,7 +88,7 @@ def test_scores_the_opinion_of_every_dish_and_counts_a_missed_dish_as_wrong(tmp_
         }
     )
     report = run(tmp_path, ai)
-    assert "| Dish opinions | 50% on 4 tuning dishes |" in report
+    assert "| Dish opinions, SemEval-2014 | 50% on 4 tuning dishes |" in report
 
 
 def test_only_dishes_with_a_clear_opinion_are_used(tmp_path: Path) -> None:
@@ -156,7 +158,8 @@ def test_without_the_dataset_it_is_reported_as_not_tested(
 ) -> None:
     ai = FakeAI({})
     report = run(tmp_path, ai)
-    assert "| Dish opinions | Not tested: no dataset |" in report and "| Fail |" in report
+    assert "| Dish opinions, SemEval-2014 | Not tested: no dataset |" in report
+    assert "| Fail |" in report
     assert "metashare.ilsp.gr" in report  # where to get it
     assert "may have seen this dataset in training" in report
     assert ai.read == []
@@ -184,7 +187,7 @@ def test_one_answer_from_the_ai_cannot_score_two_dishes(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     ("many", "one"),
-    [("sandwiches", "Sandwich"), ("berries", "Berry"), ("cookies", "Cookie"), ("noodles", "Noodle")],
+    [("sandwiches", "Sandwich"), ("berries", "Berry"), ("cookies", "Cookie"), ("eggs", "Egg")],
 )
 def test_plurals_match(tmp_path: Path, many: str, one: str) -> None:
     dataset(tmp_path, [sentence(1, f"Great {many}", {many: "positive"})], [])
@@ -204,3 +207,58 @@ def test_plurals_match(tmp_path: Path, many: str, one: str) -> None:
 )
 def test_the_baseline_counts_opinion_words(text: str, opinion: Opinion) -> None:
     assert baseline(text) is opinion
+
+
+def yelp(number: int, text: str, *marked: tuple[str, str, str]) -> str:
+    """One sentence as DimABSA writes it, from (dish, category, polarity)."""
+    quadruplets = [
+        {"Aspect": aspect, "Category": category, "Opinion": "x", "Polarity": polarity}
+        for aspect, category, polarity in marked
+    ]
+    return json.dumps({"ID": f"rest26_{number}", "Text": text, "Quadruplet": quadruplets}) + "\n"
+
+
+def run_dimabsa(folder: Path, ai: FakeAI, *tuning: str, final: tuple[str, ...] = ()) -> str:
+    (folder / "eng_restaurant_dev_task3_polarity.jsonl").write_text("".join(tuning))
+    (folder / "eng_restaurant_test_task3_polarity.jsonl").write_text("".join(final))
+    report = folder / "report.md"
+    section = dimabsa_section(folder)
+    evaluate([section], AI(ai, no_files), "small", report, date(2026, 12, 24), bool(final))
+    return report.read_text()
+
+
+def test_dimabsa_is_scored_in_the_same_way_on_food_and_drink_only(tmp_path: Path) -> None:
+    ai = FakeAI({"Great ale": {"Ale": "positive"}, "Good then bad soup": {"Soup": "neutral"}})
+    report = run_dimabsa(
+        tmp_path,
+        ai,
+        yelp(1, "Great ale", ("ale", "DRINKS#QUALITY", "POS")),
+        yelp(2, "Dry pie, rude staff", ("pie", "FOOD#QUALITY", "NEG"), ("staff", "SERVICE", "NEG")),
+        yelp(3, "Rude staff", ("staff", "SERVICE#GENERAL", "NEG")),
+        yelp(4, "Good food", ("food", "FOOD#QUALITY", "POS")),  # not a dish
+        yelp(
+            5,
+            "Good then bad soup",
+            ("soup", "FOOD#QUALITY", "POS"),
+            ("soup", "FOOD#PRICES", "NEG"),  # two opinions, so there is no one right answer
+        ),
+    )
+    assert "| Dish opinions, DimABSA | 50% on 2 tuning dishes |" in report
+    assert ai.read == ["Great ale", "Dry pie, rude staff"]
+    assert "| rest26_2 | negative | not found |" in report
+    assert "Dry pie" not in report
+
+
+def test_dimabsa_counts_a_dish_with_two_like_opinions_once(tmp_path: Path) -> None:
+    marked = ("ale", "DRINKS#QUALITY", "POS"), ("Ale", "DRINKS#PRICES", "POS")
+    ai = FakeAI({"Great cheap ale": {"Ale": "positive"}})
+    assert "| 100% on 1 tuning dish |" in run_dimabsa(
+        tmp_path, ai, yelp(1, "Great cheap ale", *marked)
+    )
+
+
+def test_the_dimabsa_test_set_is_read_only_in_the_final_run(tmp_path: Path) -> None:
+    ai = FakeAI({"Great ale": {"Ale": "positive"}})
+    tuning = yelp(1, "Great ale", ("ale", "DRINKS#QUALITY", "POS"))
+    kept = yelp(2, "Great eel", ("eel", "FOOD#QUALITY", "POS"))
+    assert "| 0% on 1 dish kept aside |" in run_dimabsa(tmp_path, ai, tuning, final=(kept,))
