@@ -17,6 +17,7 @@ from pathlib import Path
 import yaml
 
 from nettworth.ai import AI, AIError, connect, connect_to_files
+from nettworth.eval_dishes import DishSection
 from nettworth.eval_menus import GeneratedMenuSection
 from nettworth.eval_menus import load as load_menus
 from nettworth.eval_real_menus import PAGE_NOTES, PHOTO_NOTES, RealMenuSection, load_real
@@ -59,6 +60,7 @@ def main() -> None:
                 models=two_models,
             ),
             ReviewSection(load(examples / "tuning.yaml"), load(examples / "kept_aside.yaml")),
+            DishSection(ROOT / "data" / "semeval2014"),
         ]
         described = f"{reviewer} for reviews, {reader} for menus"
         evaluate(sections, ai, described, report, date.today(), final)

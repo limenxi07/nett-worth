@@ -1,4 +1,4 @@
-.PHONY: install test typecheck listings trial reviews ratings menus eval eval-tuning menu-images clean-raw
+.PHONY: install test typecheck listings trial reviews ratings dishes menus eval eval-tuning menu-images clean-raw
 
 install:
 	uv sync
@@ -24,6 +24,10 @@ reviews:
 # Label the reviews with AI (Claude Code on the Pro plan), then print Reviews+ for each place.
 ratings:
 	uv run python -m nettworth.rate
+
+# Find the dishes counted reviews praise or criticise, with AI, then print what to order and skip. Run `make ratings` first.
+dishes:
+	uv run python -m nettworth.find_dishes
 
 # Read menus with AI from photos, or from websites if there is no photo, then print nett menus and typical spend for each place.
 menus:

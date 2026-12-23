@@ -1,0 +1,166 @@
+"""Seam 11 again: a whole `make eval` run for dish opinions. Every sentence here is invented."""
+
+import json
+from collections.abc import Mapping
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from nettworth.ai import AI
+from nettworth.eval_dishes import DishSection, load_semeval
+from nettworth.evaluate import evaluate
+
+
+def sentence(number: int, text: str, terms: Mapping[str, str], category: str = "food") -> str:
+    """One sentence as SemEval-2014 writes it."""
+    marked = "".join(
+        f'<aspectTerm term="{term}" polarity="{polarity}" from="0" to="1"/>'
+        for term, polarity in terms.items()
+    )
+    return (
+        f'<sentence id="{number}"><text>{text}</text><aspectTerms>{marked}</aspectTerms>'
+        f'<aspectCategories><aspectCategory category="{category}" polarity="positive"/>'
+        "</aspectCategories></sentence>"
+    )
+
+
+def dataset(folder: Path, tuning: list[str], final: list[str]) -> Path:
+    for name, sentences in [("Restaurants_Train_v2.xml", tuning), ("Restaurants_Gold.xml", final)]:
+        (folder / name).write_text(f"<sentences>{''.join(sentences)}</sentences>")
+    return folder
+
+
+class FakeAI:
+    """Gives set answers: a sentence to the dishes it names. Other sentences have no dish."""
+
+    def __init__(self, answers: Mapping[str, Mapping[str, str]]) -> None:
+        self.answers = answers
+        self.read: list[str] = []
+
+    def __call__(self, instructions: str, text: str, schema: Mapping[str, Any]) -> Any:
+        asked = json.loads(text)
+        self.read += [item["text"] for item in asked]
+        return {
+            "reviews": [
+                {
+                    "number": item["number"],
+                    "dishes": [
+                        {"name": name, "opinion": opinion}
+                        for name, opinion in self.answers.get(item["text"], {}).items()
+                    ],
+                }
+                for item in asked
+            ]
+        }
+
+
+def no_files(instructions: str, file: Path, schema: Mapping[str, Any]) -> Any:
+    raise AssertionError("this section reads no files")
+
+
+def run(folder: Path, ai: FakeAI, final: bool = False) -> str:
+    report = folder / "report.md"
+    evaluate([DishSection(folder)], AI(ai, no_files), "small", report, date(2026, 12, 24), final)
+    return report.read_text()
+
+
+def test_scores_the_opinion_of_every_dish_and_counts_a_missed_dish_as_wrong(tmp_path: Path) -> None:
+    dataset(
+        tmp_path,
+        [
+            sentence(1, "Tuna roll was fresh", {"tuna roll": "positive"}),
+            sentence(2, "Pad thai was bland", {"pad thai": "negative"}),
+            sentence(3, "We had ramen", {"ramen": "neutral"}),
+            sentence(4, "Gyoza were great", {"gyoza": "positive"}),
+        ],
+        [],
+    )
+    ai = FakeAI(
+        {
+            "Tuna roll was fresh": {"Tuna Rolls": "positive"},
+            "Pad thai was bland": {"Pad Thai": "negative"},
+            "We had ramen": {"Ramen": "positive"},
+        }
+    )
+    report = run(tmp_path, ai)
+    assert "| Dish opinions | 50% on 4 tuning dishes |" in report
+
+
+def test_only_dishes_with_a_clear_opinion_are_used(tmp_path: Path) -> None:
+    dataset(
+        tmp_path,
+        [
+            sentence(1, "Tuna was fresh", {"tuna": "positive"}),
+            sentence(2, "The waiter was rude", {"waiter": "negative"}, category="service"),
+            sentence(3, "The food was great", {"food": "positive"}),  # not a dish
+            sentence(4, "Good then bad soup", {"soup": "conflict"}),
+            sentence(5, "Long wine list", {"wine list": "positive"}),  # many drinks, not one
+        ],
+        [],
+    )
+    ai = FakeAI({"Tuna was fresh": {"Tuna": "positive"}})
+    assert "| 100% on 1 tuning dish |" in run(tmp_path, ai)
+    assert ai.read == ["Tuna was fresh"]
+
+
+@pytest.mark.parametrize(("ai_right", "result"), [(8, "Pass"), (7, "Fail")])
+def test_passes_at_80_percent(tmp_path: Path, ai_right: int, result: str) -> None:
+    texts = [f"Tuna {n}" for n in range(10)]  # no opinion words, so the baseline gets none right
+    dataset(tmp_path, [sentence(n, t, {"tuna": "positive"}) for n, t in enumerate(texts)], [])
+    ai = FakeAI({text: {"Tuna": "positive"} for text in texts[:ai_right]})
+    assert f"| {ai_right * 10}% on 10 tuning dishes | 80% accuracy" in run(tmp_path, ai)
+    assert f"| {result} |" in run(tmp_path, ai)
+
+
+@pytest.mark.parametrize(("baseline_right", "result"), [(9, "Pass"), (10, "Fail")])
+def test_must_also_beat_the_keyword_baseline_by_10_points(
+    tmp_path: Path, baseline_right: int, result: str
+) -> None:
+    texts = [f"Delicious tuna {n}" if n < baseline_right else f"Tuna {n}" for n in range(10)]
+    dataset(tmp_path, [sentence(n, t, {"tuna": "positive"}) for n, t in enumerate(texts)], [])
+    ai = FakeAI({text: {"Tuna": "positive"} for text in texts})
+    report = run(tmp_path, ai)
+    assert f"| {baseline_right * 10}% |" in report
+    assert f"| {result} |" in report
+
+
+def test_the_official_test_set_is_read_only_in_the_final_run(tmp_path: Path) -> None:
+    dataset(
+        tmp_path,
+        [sentence(1, "Tuna was fresh", {"tuna": "positive"})],
+        [sentence(2, "Eel was fresh", {"eel": "positive"})],
+    )
+    ai = FakeAI({"Tuna was fresh": {"Tuna": "positive"}})
+    assert "| 100% on 1 tuning dish |" in run(tmp_path, ai)
+    assert ai.read == ["Tuna was fresh"]
+    assert "| 0% on 1 dish kept aside |" in run(tmp_path, ai, final=True)
+
+
+def test_the_report_quotes_no_sentence_because_the_licence_forbids_it(tmp_path: Path) -> None:
+    dataset(tmp_path, [sentence(77, "Tuna was fresh", {"tuna": "positive"})], [])
+    report = run(tmp_path, FakeAI({}))
+    assert "| 77 | positive | not found |" in report
+    assert "fresh" not in report and "tuna" not in report.lower()
+
+
+def test_the_report_warns_that_the_ai_may_have_seen_the_dataset(tmp_path: Path) -> None:
+    dataset(tmp_path, [sentence(1, "Tuna was fresh", {"tuna": "positive"})], [])
+    assert "may have seen this dataset in training" in run(tmp_path, FakeAI({}))
+
+
+def test_without_the_dataset_it_is_reported_as_not_tested(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ai = FakeAI({})
+    report = run(tmp_path, ai)
+    assert "| Dish opinions | Not tested: no dataset |" in report and "| Fail |" in report
+    assert "metashare.ilsp.gr" in report  # where to get it
+    assert ai.read == []
+    assert capsys.readouterr().out.startswith("0 AI calls")
+
+
+def test_a_sentence_with_no_dish_is_left_out(tmp_path: Path) -> None:
+    path = dataset(tmp_path, [sentence(1, "Yum", {})], []) / "Restaurants_Train_v2.xml"
+    assert load_semeval(path) == []

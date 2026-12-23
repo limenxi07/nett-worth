@@ -8,7 +8,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from nettworth.reviews_plus import Label, LabelledReview
+from nettworth.reviews_plus import NEWEST_USED, Label, LabelledReview
 
 
 @dataclass(frozen=True)
@@ -91,6 +91,15 @@ class ReviewStore:
             (place_id,),
         )
         return [LabelledReview(date, stars, Label(label)) for date, stars, label in rows]
+
+    def counted(self, place_id: str) -> list[str]:
+        """The IDs of the reviews that Reviews+ uses: the newest 50 that count, newest first."""
+        rows = self._db.execute(
+            "SELECT review_id FROM reviews JOIN labels USING (review_id) "
+            "WHERE place_id = ? AND label = ? ORDER BY date DESC, review_id LIMIT ?",
+            (place_id, Label.COUNTED, NEWEST_USED),
+        )
+        return [review_id for (review_id,) in rows]
 
     def reviews(self, place_id: str) -> list[tuple[str, str, int, bool]]:
         """(ID, date, stars, has text) for each review, newest first."""
