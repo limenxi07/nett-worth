@@ -6,6 +6,8 @@ from pathlib import Path
 
 import yaml
 
+from nettworth.aircon import Aircon
+
 EARTH_RADIUS_M = 6_371_000
 
 
@@ -23,6 +25,7 @@ class Circle:
 @dataclass(frozen=True)
 class HawkerCentre(Circle):
     postal_code: str
+    aircon: Aircon  # for every stall in it. Unknown if it could not be confirmed
     aliases: tuple[str, ...] = ()
 
 
@@ -44,7 +47,9 @@ def load_areas(path: Path) -> Areas:
     return Areas(
         stations=tuple(Circle(**s) for s in data["stations"]),
         hawker_centres=tuple(
-            HawkerCentre(**{**c, "aliases": tuple(c.get("aliases", ()))})
+            HawkerCentre(
+                **{**c, "aliases": tuple(c.get("aliases", ())), "aircon": Aircon(c["aircon"])}
+            )
             for c in data["hawker_centres"]
         ),
     )

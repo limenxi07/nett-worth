@@ -1,0 +1,28 @@
+# The 20 aircon test places, fixed on 24 December 2026 before any of their reviews or photos were
+# collected. None is a trial place. The AI is never told their names or where they are.
+#
+# How they were chosen, from the listings already stored:
+# - No: the 5 most reviewed stalls each in Maxwell and Amoy Street Food Centres, both open-air.
+# - Yes: the 10 most reviewed restaurants inside malls, in a basement or on an upper floor. Ground
+#   floors are left out because many have outdoor tables. So are Marina One's upper floors, which
+#   face an open-air garden, and Clarke Quay Central, where some units face the river.
+- {place_id: ChIJ3x7is3IZ2jERFSd4jaEqTC8, name: Old Nyonya, where: Maxwell Food Centre, aircon: "No"}
+- {place_id: ChIJAcXdSk4Z2jERocH0DosdBek, name: Ah Tai Hainanese Chicken Rice, where: Maxwell Food Centre, aircon: "No"}
+- {place_id: ChIJ3x7is3IZ2jERQ0qiqFK8cOE, name: Zhen Zhen Porridge, where: Maxwell Food Centre, aircon: "No"}
+- {place_id: ChIJSXHdU48Z2jERRJPge-267yI, name: Dan Lao Scrambled Egg Rice, where: Maxwell Food Centre, aircon: "No"}
+- {place_id: ChIJ3x7is3IZ2jERj5SRybs_E2Y, name: Maxwell Fuzhou Oyster Cake, where: Maxwell Food Centre, aircon: "No"}
+- {place_id: ChIJ642LmRIZ2jERuJkC1M3zWF0, name: Han Kee Fish Soup, where: Amoy Street Food Centre, aircon: "No"}
+- {place_id: ChIJ642LmRIZ2jERmrWQ_LDYBsM, name: Coffee Break, where: Amoy Street Food Centre, aircon: "No"}
+- {place_id: ChIJ48mlTHgZ2jERbnVVwQSmDMM, name: Spicy Wife Nasi Lemak, where: Amoy Street Food Centre, aircon: "No"}
+- {place_id: ChIJ642LmRIZ2jERWczG03orPNU, name: Piao Ji Fish Porridge, where: Amoy Street Food Centre, aircon: "No"}
+- {place_id: ChIJ642LmRIZ2jERkz20c4ECaYw, name: J2 Famous Crispy Curry Puff, where: Amoy Street Food Centre, aircon: "No"}
+- {place_id: ChIJGXoEwloZ2jERIUSR4jA7ogQ, name: ALC Rice Bowls, where: Guoco Tower basement, aircon: "Yes"}
+- {place_id: ChIJK346XWsZ2jERuwY49CgaaNE, name: Spicy Chef, where: 100AM level 2, aircon: "Yes"}
+- {place_id: ChIJM4jJJwEZ2jERD6kPpo0B95k, name: Aburi-EN, where: Guoco Tower basement, aircon: "Yes"}
+- {place_id: ChIJqRsUJisZ2jER3oBQkEAhDUk, name: Daily Dim Sum, where: Guoco Tower basement, aircon: "Yes"}
+- {place_id: ChIJoZV8MIgZ2jERKGjKtfovGp4, name: Maguro Brothers, where: 100AM level 3, aircon: "Yes"}
+- {place_id: ChIJc2oLNvoZ2jERHt6au2a-HjM, name: Gyushi, where: Downtown Gallery level 2, aircon: "Yes"}
+- {place_id: ChIJkWljkl4Z2jERIrv1Iqo98Tc, name: OGOG, where: Marina One basement, aircon: "Yes"}
+- {place_id: ChIJ7-YIfOEZ2jEReee1jVOdrM8, name: Chuan Noooodle, where: Marina One basement, aircon: "Yes"}
+- {place_id: ChIJsTZX_BQZ2jERRZTgXMlBg3c, name: Janet's Pinsa & Tiramisu, where: Marina One basement, aircon: "Yes"}
+- {place_id: ChIJpTrZ-qEZ2jERARsdEgGqwf4, name: Delibowl Express, where: Marina One basement, aircon: "Yes"}

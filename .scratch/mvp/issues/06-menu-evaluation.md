@@ -123,3 +123,31 @@ Add the two menu sections to the evaluation: generated menus with known answers,
 - Hawker stalls keep the old rule: their website is used only if photos give no menu.
 - Cafes' and bars' websites are now opened on every `make menus`, even when photos already give a menu.
 - Group Therapy's website menu was last changed in August 2025. Its prices match on all 8 dishes also read from an August 2026 photo.
+
+**24 December 2026: `make eval` run again, with Sonnet 5.6 reading menus.** 156 AI calls, 41 of them to Opus 5.6. `eval/report.md` now describes the models the app uses.
+
+| AI task | Before, with Haiku reading menus | Now, with Sonnet | Pass mark | Result |
+|---|---|---|---|---|
+| Generated menus, clean and distorted | 100% and 100% | 100% and 100% | 95% and 85% | Pass |
+| Real menu photos | 47.5% agreement | 84.7% agreement | 90% | **Fail** |
+| Restaurants' websites | 79.6% agreement | 84.7% agreement | 90% | **Fail** |
+| Freebie and low-detail reviews (Haiku both times) | 96.7% | 100% | 90% | Pass |
+
+- **The agreement scores before and now compare different pairs:** Haiku and Sonnet, then Sonnet and Opus. Both real menu scores being 84.7% is a coincidence.
+- **On websites, the models differ almost only in wording.** Where both read a dish, 100% of prices are the same. Comparing only the prices on each page, 852 of 860 (99.1%) match. For example, one wrote "Classic Tarte Flambée" and the other "Alsatian Tarte Flambée (Classic)". This figure was worked out afterwards, so it is an explanation and not a pass.
+- **Reviews did not really improve.** It is the same model and instructions, and only 20 reviews are kept aside, so one answer moves the score by 5 points.
+- **Not checked:** Sonnet's website prices against the websites themselves. The earlier check of 851 prices was of Haiku's readings.
+
+**24 December 2026: the agreement check now ignores wording, decided by the owner after seeing the scores.** The strict score is no longer in the report, also the owner's choice. The report says that the rule was changed and that both tests failed before.
+
+| Test | Matched by name only | Wording ignored | Pass mark | Result |
+|---|---|---|---|---|
+| Real menu photos, Sonnet and Opus | 84.7% of 784 | 91.3% of 757 | 90% | Pass |
+| Restaurants' websites, Sonnet and Opus | 84.7% of 927 | 99.1% of 860 | 90% | Pass |
+
+- **How it works:** dishes are matched by name first, as before. Any left over are matched if they have the same price. One dish read at two prices is still a disagreement, and so is a dish only one model read.
+- **Its weakness:** two different dishes at the same price can count as agreement, for example if each model missed the other's dish. Photos pass by only 1.3 points.
+- **It still finds a weak reader:** under the new rule, Haiku and Sonnet agree on 54.9% of prices in photos, a fail.
+- The earlier 91.4% compared only the prices in each photo. This rule is slightly stricter.
+- Generated menus are still marked by name, because their right answers are known.
+- No AI calls were made. The two sections of the report were written again from the saved readings.

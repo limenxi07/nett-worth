@@ -24,3 +24,7 @@ Show busy periods from popular times, falling back to review mentions. The queue
 **23 December 2026: notes from ticket 03.**
 
 - No listing has popular times (0 of 662, ticket 01), so review mentions are the only source for now. A rough keyword search found queues or crowds in 37 reviews across 14 of the 20 places, before asking for 3 that agree on a mealtime. Expect many Unknowns.
+
+**24 December 2026: notes from ticket 08.**
+
+- Labels are in `Topics.queues`. Of the queue mentions in the trial, 40 give no time and 26 name a mealtime, mostly Lunch (11) or Dinner (10).

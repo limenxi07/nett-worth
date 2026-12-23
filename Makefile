@@ -1,4 +1,4 @@
-.PHONY: install test typecheck listings trial reviews ratings dishes menus eval eval-tuning menu-images clean-raw
+.PHONY: install test typecheck listings trial reviews ratings dishes labels aircon-test-places menus eval eval-tuning menu-images clean-raw
 
 install:
 	uv sync
@@ -28,6 +28,14 @@ ratings:
 # Find the dishes counted reviews praise or criticise, with AI, then print what to order and skip. Run `make ratings` first.
 dishes:
 	uv run python -m nettworth.find_dishes
+
+# Label what reviews and photos say about aircon, CDC vouchers, queues, cuisines and categories, with AI, then decide aircon.
+labels:
+	uv run python -m nettworth.label_places
+
+# Collect the 20 aircon test places' reviews and photos (needs APIFY_TOKEN in .env).
+aircon-test-places:
+	uv run --env-file .env python -m nettworth.collect_aircon_test
 
 # Read menus with AI from photos, or from websites if there is no photo, then print nett menus and typical spend for each place.
 menus:

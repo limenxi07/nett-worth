@@ -1,13 +1,17 @@
 # AI evaluation
 
-Model: claude-haiku-5-5. Run on 2026-12-24. This is a final run: where answers are known, scores come from examples kept aside while prompts were improved.
+Model: claude-haiku-5-5 for reviews and aircon, claude-sonnet-5-6 for menus. Run on 2026-12-24. This is a final run: where answers are known, scores come from examples kept aside while prompts were improved.
 
 | AI task | Score | Pass mark | Result |
 |---|---|---|---|
 | Reading generated menus | 100% of 163 prices on clean images, 100% of 167 on distorted ones, kept aside | 95% clean, 85% distorted | Pass |
-| Reading real menu photos | 47.5% agreement on 790 prices in 30 files | 90% agreement | Fail |
-| Reading restaurants' websites | 79.6% agreement on 953 prices in 41 files | 90% agreement | Fail |
-| Freebie and low-detail reviews | 96.7% on 20 reviews kept aside | 90% accuracy | Pass |
+| Reading real menu photos | 91.3% agreement on 757 prices in 30 files | 90% agreement | Pass |
+| Reading restaurants' websites | 99.1% agreement on 860 prices in 41 files | 90% agreement | Pass |
+| Freebie and low-detail reviews | 100% on 20 reviews kept aside | 90% accuracy | Pass |
+| Dish opinions, SemEval-2014 | 94.3% on 265 dishes found, kept aside | 80% accuracy, and 10 points above the baseline | Pass |
+| Dish opinions, DimABSA | 93.2% on 439 dishes found, kept aside | 80% accuracy, and 10 points above the baseline | Pass |
+| Dish opinions, trial places | 77.3% agreement on 1346 dish mentions | None | No pass mark |
+| Aircon | 100%: 6 of 6 answers right, 14 Unknown | 85% of answers other than Unknown | Pass |
 
 ## Reading generated menus
 
@@ -40,99 +44,91 @@ None.
 
 Two AI models read the same files, each without seeing the other's answers. This is agreement, not a measure of how often they are right: both can be wrong in the same way. That is more likely here because one company, Anthropic, made both models.
 
-A dish that only one model read counts as a disagreement. So does a dish the models named very differently, such as two translations of one Chinese name, even if the price is the same.
+Dishes are matched by name first. Any left over are then matched by price alone, because the models often word one dish differently. So two different dishes that happen to cost the same can count as agreement. A dish that only one model read counts as a disagreement, and so does one dish read at two prices.
+
+This rule was changed on 24 December 2026, after the scores had been seen. Before that, dishes were matched by name only, and both tests of real menus failed.
 
 The photos come from the trial places, and were chosen because the first model had already found prices in them. So a menu it cannot read at all is not in this test. Some photos show the same board.
 
-claude-haiku-5-5 read 436 prices and claude-sonnet-5-6 read 742. Of the dishes both models read, 96.6% have the same price.
+claude-sonnet-5-6 read 742 prices and claude-opus-5-6 read 707. Of the dishes both models named alike, 99.8% have the same price.
 
 | Place | Prices | Agreement |
 |---|---|---|
-| Tian Tian Hainanese Chicken Rice | 32 | 62.5% |
+| Tian Tian Hainanese Chicken Rice | 27 | 92.6% |
 | Lao Ban Soya Beancurd | 14 | 100% |
-| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 142 | 62.7% |
-| Rojak · Popiah & Cockle (#01-56) | 35 | 48.6% |
-| Ah Zhong Roasted Delights | 261 | 21.1% |
-| Petite Krumbs | 32 | 81.2% |
+| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 130 | 99.2% |
+| Rojak · Popiah & Cockle (#01-56) | 31 | 93.5% |
+| Ah Zhong Roasted Delights | 253 | 84.2% |
+| Petite Krumbs | 33 | 90.9% |
 | Lin Da Ma @ Amoy Street Food Centre | 11 | 100% |
-| James’ Quesadillas & Brunch | 160 | 41.2% |
-| Izakaya Unatoto Guoco Tower | 8 | 37.5% |
-| Cenzo: Australian Italian Restaurant & Bar (Club st) | 2 | 50% |
-| Upward Taproom Craft Beer Bar, Club Street (Telok Ayer, Chinatown) | 32 | 96.9% |
+| James’ Quesadillas & Brunch | 158 | 92.4% |
+| Izakaya Unatoto Guoco Tower | 6 | 100% |
+| Cenzo: Australian Italian Restaurant & Bar (Club st) | 2 | 100% |
+| Upward Taproom Craft Beer Bar, Club Street (Telok Ayer, Chinatown) | 32 | 100% |
 | The Wired Monkey SG (The Hole) | 33 | 97% |
-| Gong He Guan | 28 | 35.7% |
+| Gong He Guan | 27 | 81.5% |
 
 ### Prices the models read differently
 
-415 in total. This lists up to 20, spread over the files. Neither model is known to be right.
+66 in total. This lists up to 20, spread over the files. Neither model is known to be right.
 
-| Place | File | claude-haiku-5-5 | claude-sonnet-5-6 |
+| Place | File | claude-sonnet-5-6 | claude-opus-5-6 |
 |---|---|---|---|
-| Tian Tian Hainanese Chicken Rice | 39c77c3460b7 | Chilli $0.30 | not read |
-| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 63d58503e8eb | not read | Chicken + Roasted Pork Set without Veg (Small) $7.00 |
-| Ah Zhong Roasted Delights | f742c64a7fdf | not read | 4 Combo Rice/Noodle (1) $12.00 |
-| Ah Zhong Roasted Delights | f742c64a7fdf | not read | Soy Sauce Chicken Noodle (4) $12.00 |
-| Ah Zhong Roasted Delights | f742c64a7fdf | not read | Braised Mushroom Chicken Feet & Dumpling (2) $10.00 |
-| James’ Quesadillas & Brunch | 56c60ffbf321 | not read | Upsize Burrito (10" to 12") $1.50 |
-| Gong He Guan | 4546f974a030 | 24 Herbs Original Herbal Tea with Cough or Sore Throat Powder $4.20 | not read |
-| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 20c97e8589c0 | Liver/Gizzard (Per Plate) $0.80 | Liver/Gizzard (Per Plate) $3.00 |
-| Ah Zhong Roasted Delights | 3e8f01b35794 | not read | Roasted Pork Char Siew Rice/Noodle (1) $5.00 |
-| Ah Zhong Roasted Delights | 3e8f01b35794 | not read | Soy Sauce Chicken Char Siew Rice/Noodle (1) $5.00 |
-| Ah Zhong Roasted Delights | 3e8f01b35794 | not read | Soy Sauce Chicken Char Siew Noodle/Rice (2) $8.00 |
-| Petite Krumbs | 48308b861d29 | not read | Valrhona Chocolate Tart $3.20 |
-| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Mozzarella Cheese $1.00 |
-| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Eggplant Burrito (Healthy Choice) $11.00 |
-| Izakaya Unatoto Guoco Tower | eb2a41e351e5 | not read | Tonkotsu Ramen Set $25.00 |
-| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 667af4b89a8c | Char Siew + Roasted Pork + Veg Set (4 pax) $46.00 | not read |
-| Ah Zhong Roasted Delights | 5807fbf9557f | not read | 3 Combo Rice/Noodle with Roasted Duck (2) $10.00 |
-| Ah Zhong Roasted Delights | 5807fbf9557f | not read | Soy Sauce Chicken Roasted Pork Rice/Noodle (4) $12.00 |
-| Ah Zhong Roasted Delights | 5807fbf9557f | not read | Soy Sauce Chicken Roasted Pork Noodle/Rice (5) $15.00 |
-| Ah Zhong Roasted Delights | 5807fbf9557f | not read | Soy Sauce Chicken Noodle (1) $5.00 |
+| Tian Tian Hainanese Chicken Rice | 39c77c3460b7 | Condiments (Ginger) $0.30 | not read |
+| Rojak · Popiah & Cockle (#01-56) | 9b396b8724b1 | Popiah (Large) $4.00 | not read |
+| Ah Zhong Roasted Delights | f742c64a7fdf | 4 Combo Rice/Noodle (3) $18.00 | not read |
+| Ah Zhong Roasted Delights | f742c64a7fdf | 4 Pcs Wanton + 2 Pcs Dumpling Soup (Small) $3.00 | not read |
+| Ah Zhong Roasted Delights | f742c64a7fdf | Braised Mushroom Chicken Feet (3) $9.00 | not read |
+| Gong He Guan | 4546f974a030 | Yang Zhi Gan Lu $6.80 | not read |
+| Ah Zhong Roasted Delights | 3e8f01b35794 | 4 Combo Rice/Noodle (Small) $12.00 | not read |
+| Ah Zhong Roasted Delights | 3e8f01b35794 | Soy Sauce Chicken Roasted Pork Noodle/Rice (3) $10.00 | not read |
+| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Bacon Quesadilla (Ala Carte) $7.00 |
+| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Bacon Quesadilla (Healthy Choice) $11.50 |
+| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Pork Burrito (Healthy Choice) $11.00 |
+| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Beef Burrito (Garden Salad) $9.00 |
+| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 667af4b89a8c | not read | Liver/Gizzard (Per Plate) $3.00 |
+| Ah Zhong Roasted Delights | 5807fbf9557f | Roasted Duck Roasted Pork Noodle/Rice (3) $10.00 | not read |
+| Ah Zhong Roasted Delights | 5807fbf9557f | Soy Sauce Chicken Roasted Pork Noodle/Rice (2) $8.00 | not read |
+| Ah Zhong Roasted Delights | 5807fbf9557f | Soy Sauce Chicken Roasted Pork Noodle/Rice (5) $15.00 | not read |
+| Ah Zhong Roasted Delights | 5807fbf9557f | Roasted Duck Char Siew Noodle/Rice (3) $10.00 | not read |
+| Ah Zhong Roasted Delights | 5807fbf9557f | Soy Sauce Chicken Char Siew Noodle/Rice (2) $8.00 | not read |
+| Ah Zhong Roasted Delights | 5807fbf9557f | Soy Sauce Chicken Char Siew Noodle/Rice (5) $15.00 | not read |
+| Ah Zhong Roasted Delights | 5807fbf9557f | not read | Roasted Duck (Whole) $50.00 |
 
 ## Reading restaurants' websites
 
 Two AI models read the same files, each without seeing the other's answers. This is agreement, not a measure of how often they are right: both can be wrong in the same way. That is more likely here because one company, Anthropic, made both models.
 
-A dish that only one model read counts as a disagreement. So does a dish the models named very differently, such as two translations of one Chinese name, even if the price is the same.
+Dishes are matched by name first. Any left over are then matched by price alone, because the models often word one dish differently. So two different dishes that happen to cost the same can count as agreement. A dish that only one model read counts as a disagreement, and so does one dish read at two prices.
+
+This rule was changed on 24 December 2026, after the scores had been seen. Before that, dishes were matched by name only, and both tests of real menus failed.
 
 These are all the menu pages, PDFs and pictures found on the websites of the trial restaurants. There are only a few restaurants, so one unusual menu moves the score a lot.
 
-claude-haiku-5-5 read 853 prices and claude-sonnet-5-6 read 859. Of the dishes both models read, 100% have the same price.
+claude-sonnet-5-6 read 859 prices and claude-opus-5-6 read 853. Of the dishes both models named alike, 100% have the same price.
 
 | Place | Prices | Agreement |
 |---|---|---|
-| Fortuna - Italian Pizza & Pasta Restaurant | 179 | 82.1% |
-| Izakaya Unatoto Guoco Tower | 230 | 86.1% |
-| Bar-Roque Grill | 137 | 64.2% |
-| Shukuu Japanese Izakaya and Bar | 187 | 62% |
-| Cenzo: Australian Italian Restaurant & Bar (Club st) | 220 | 95.5% |
+| Fortuna - Italian Pizza & Pasta Restaurant | 166 | 99.4% |
+| Izakaya Unatoto Guoco Tower | 214 | 100% |
+| Bar-Roque Grill | 111 | 99.1% |
+| Shukuu Japanese Izakaya and Bar | 151 | 97.4% |
+| Cenzo: Australian Italian Restaurant & Bar (Club st) | 218 | 99.1% |
 
 ### Prices the models read differently
 
-194 in total. This lists up to 20, spread over the files. Neither model is known to be right.
+8 in total. This lists up to 20, spread over the files. Neither model is known to be right.
 
-| Place | File | claude-haiku-5-5 | claude-sonnet-5-6 |
+| Place | File | claude-sonnet-5-6 | claude-opus-5-6 |
 |---|---|---|---|
-| Fortuna - Italian Pizza & Pasta Restaurant | 66898484e3fc | Wood Fire Bread $18.00 | not read |
-| Fortuna - Italian Pizza & Pasta Restaurant | 49ae3f6b9bf1 | Chianti Tuscany (Half Bottle) $68.00 | not read |
-| Fortuna - Italian Pizza & Pasta Restaurant | 49ae3f6b9bf1 | not read | Chianti, Tuscany (Half Bottle 375ml) $68.00 |
-| Fortuna - Italian Pizza & Pasta Restaurant | 49ae3f6b9bf1 | not read | Mocktails $12.00 |
-| Izakaya Unatoto Guoco Tower | 9291517ac3d8 | Kawagoe (Glass) $12.80 | not read |
-| Izakaya Unatoto Guoco Tower | 9291517ac3d8 | not read | Tomino Hozan [Sweet Potato] (Glass) $12.80 |
-| Izakaya Unatoto Guoco Tower | 312dbf928230 | Teriyaki Salmon topped with Ikura Set (Single Item) $15.90 | not read |
-| Bar-Roque Grill | 84fe4fa25bc5 | Snails Tarte Flambée $24.00 | not read |
-| Bar-Roque Grill | 84fe4fa25bc5 | not read | Alsatian Tarte Flambée (Classic) $20.00 |
-| Bar-Roque Grill | 84fe4fa25bc5 | not read | Wagyu Patty Burger (200g), Morbier Cheese, Baby Romaine, Fries $36.00 |
-| Bar-Roque Grill | faf7ea545f9a | Bone Marrow Top Up $30.00 | not read |
-| Bar-Roque Grill | faf7ea545f9a | not read | Beef Wellington Mushroom & Spinach, Red Wine Jus $55.00 |
-| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Sake 360ml (Standard) $60.00 | not read |
-| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Chita (45ml) $16.00 | not read |
-| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Mugiichi (2) $118.00 | not read |
-| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Sunagimo (Gizzard) $5.00 | not read |
-| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | not read | Sake of the Week (180ml, Premium) $37.00 |
-| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | not read | Ikkomon Sweet Potato Shochu (Bottle) $118.00 |
-| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | not read | Gentei Kawabe Rice Shochu (Bottle) $118.00 |
-| Cenzo: Australian Italian Restaurant & Bar (Club st) | dc56bf012a0c | Caserecce Cacio e Pepe (2-3 pax) $68.00 | not read |
+| Fortuna - Italian Pizza & Pasta Restaurant | 66898484e3fc | not read | Pizza Upgrade to 11 Inches (6 Slices) $10.00 |
+| Bar-Roque Grill | 84fe4fa25bc5 | Premium Sorbet (per scoop) $6.00 | not read |
+| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Sprite $4.50 | not read |
+| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Ginger Ale $4.50 | not read |
+| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Soda $4.50 | not read |
+| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Shiitake Skewer $4.50 | not read |
+| Cenzo: Australian Italian Restaurant & Bar (Club st) | dc56bf012a0c | Chef's Menu, per person (Small) $78.00 | not read |
+| Cenzo: Australian Italian Restaurant & Bar (Club st) | dc56bf012a0c | Chef's Menu, per person (Large) $130.00 | not read |
 
 ## Freebie and low-detail reviews
 
@@ -142,8 +138,8 @@ These reviews are invented, and were written with help from an AI made by the sa
 
 | Reviews | How many | AI, average | AI, lowest to highest run | Baseline |
 |---|---|---|---|---|
-| Tuning | 80 | 98.3% | 97.5% to 98.8% | 83.8% |
-| Kept aside | 20 | 96.7% | 90% to 100% | 70% |
+| Tuning | 80 | 98.8% | 98.8% to 98.8% | 83.8% |
+| Kept aside | 20 | 100% | 100% to 100% | 70% |
 
 ### By kind of tuning review
 
@@ -152,7 +148,7 @@ These reviews are invented, and were written with help from an AI made by the sa
 | General praise | low-detail | 12 | 100% | 100% |
 | General complaint | low-detail | 12 | 100% | 100% |
 | Short, names a dish or drink | counted | 8 | 100% | 50% |
-| Short, about the staff | counted | 8 | 83.3% | 62.5% |
+| Short, about the staff | counted | 8 | 87.5% | 62.5% |
 | Short, about price, portion, wait or place | counted | 8 | 100% | 87.5% |
 | Reward for a review | freebie | 12 | 100% | 75% |
 | Reward for a review, in under 5 words | freebie | 4 | 100% | 75% |
@@ -162,10 +158,172 @@ These reviews are invented, and were written with help from an AI made by the sa
 
 ### Tuning reviews the AI got wrong
 
-3 of 80 went wrong at least once. This lists up to 15, worst first.
+1 of 80 went wrong at least once. This lists up to 15, worst first.
 
 | Review | Right label | AI said | Wrong in |
 |---|---|---|---|
-| Friendly staff | counted | low-detail | 2 of 3 |
-| Thanks Kumar! | counted | low-detail | 1 of 3 |
-| Boss remembers regulars | counted | low-detail | 1 of 3 |
+| Friendly staff | counted | low-detail | 3 of 3 |
+
+## Dish opinions, SemEval-2014
+
+The sentences come from SemEval-2014 Task 4, a well-known public dataset of restaurant reviews labelled by people. **The AI may have seen this dataset in training**, so its score on new reviews could be lower. The reviews are more than ten years old, in English, and about restaurants in the United States. They are single sentences, not whole reviews.
+
+The score is how often the AI gave the same opinion as the people did, on the dishes it found. Dishes it missed are not counted, but the table shows how many it found. **This rule was changed after scores on tuning sentences were seen, and before the sentences kept aside were read.** At first a missed dish counted as wrong. Most of what the AI missed was not a dish: people had marked ingredients such as garlic or crust, which this app should not list. The table still shows the score under the first rule.
+
+General words such as "food" or "menu" are not used, and nor are dishes with two different opinions, because they have no one right answer.
+
+The baseline uses no AI. It judges the same dishes, by counting praising and complaining words in the sentence. "Always positive" shows what guessing would score. If that is higher than the baseline, it is the fairer number to compare with.
+
+The dataset does not say which words are dishes, so a rule chooses them: sentences marked as being only about food. Sentences that also discuss service, price or atmosphere are left out, and those may be harder.
+
+The dataset's licence allows academic, non-commercial use and forbids sharing it. So sentences are given here by their number only.
+
+| Sentences | How many | Dishes | Found by the AI | AI | Baseline | Always positive | AI, if missed is wrong | Names the AI gave that were not scored |
+|---|---|---|---|---|---|---|---|---|
+| Tuning | 400 | 696 | 69.3% | 93.6% | 59.8% | 73.4% | 64.8% | 32 |
+| Kept aside | 192 | 346 | 76.6% | 94.3% | 64.5% | 73.2% | 72.3% | 20 |
+
+### By right answer, tuning dishes
+
+| Right answer | How many | Found by the AI | AI | Baseline |
+|---|---|---|---|---|
+| positive | 467 | 75.8% | 96.6% | 61.6% |
+| neutral | 104 | 54.8% | 75.4% | 82.5% |
+| negative | 125 | 56.8% | 93% | 32.4% |
+
+### Tuning dishes the AI got wrong or missed
+
+245 of 696. This lists up to 15.
+
+| Sentence number | Right answer | AI said |
+|---|---|---|
+| 1514 | neutral | not found |
+| 1344 | positive | not found |
+| 3003 | positive | not found |
+| 3003 | positive | not found |
+| 3003 | positive | not found |
+| 3003 | positive | not found |
+| 911 | negative | not found |
+| 3004 | neutral | not found |
+| 3693 | positive | not found |
+| 3693 | positive | not found |
+| 3095 | neutral | negative |
+| 447 | negative | not found |
+| 3698 | positive | neutral |
+| 448 | negative | not found |
+| 448 | negative | not found |
+
+## Dish opinions, DimABSA
+
+The sentences come from the English restaurant part of DimABSA, made for SemEval-2026 from Yelp reviews and labelled by people. It was added because SemEval-2014 is old. Its answers were published in February 2026, so the AI is less likely to have seen them in training, but it may have seen the reviews. They are single sentences, and none are known to be about Singapore.
+
+The score is how often the AI gave the same opinion as the people did, on the dishes it found. Dishes it missed are not counted, but the table shows how many it found. **This rule was changed after scores on tuning sentences were seen, and before the sentences kept aside were read.** At first a missed dish counted as wrong. Most of what the AI missed was not a dish: people had marked ingredients such as garlic or crust, which this app should not list. The table still shows the score under the first rule.
+
+General words such as "food" or "menu" are not used, and nor are dishes with two different opinions, because they have no one right answer.
+
+The baseline uses no AI. It judges the same dishes, by counting praising and complaining words in the sentence. "Always positive" shows what guessing would score. If that is higher than the baseline, it is the fairer number to compare with.
+
+The dataset marks which words are about food or drink, so no rule is needed to choose them. Its authors forbid commercial use and give no licence for sharing it. So sentences are given here by their number only.
+
+| Sentences | How many | Dishes | Found by the AI | AI | Baseline | Always positive | AI, if missed is wrong | Names the AI gave that were not scored |
+|---|---|---|---|---|---|---|---|---|
+| Tuning | 83 | 121 | 81.8% | 96% | 85.9% | 85.9% | 78.5% | 9 |
+| Kept aside | 385 | 564 | 77.8% | 93.2% | 76.8% | 79.7% | 72.5% | 60 |
+
+### By right answer, tuning dishes
+
+| Right answer | How many | Found by the AI | AI | Baseline |
+|---|---|---|---|---|
+| positive | 102 | 83.3% | 96.5% | 91.8% |
+| neutral | 9 | 66.7% | 83.3% | 50% |
+| negative | 10 | 80% | 100% | 50% |
+
+### Tuning dishes the AI got wrong or missed
+
+26 of 121. This lists up to 15.
+
+| Sentence number | Right answer | AI said |
+|---|---|---|
+| rest26_asqp_dev_3 | positive | not found |
+| rest26_asqp_dev_3 | positive | not found |
+| rest26_asqp_dev_13 | positive | not found |
+| rest26_asqp_dev_19 | positive | not found |
+| rest26_asqp_dev_19 | positive | not found |
+| rest26_asqp_dev_19 | positive | not found |
+| rest26_asqp_dev_45 | positive | neutral |
+| rest26_asqp_dev_45 | positive | not found |
+| rest26_asqp_dev_58 | positive | not found |
+| rest26_asqp_dev_67 | positive | not found |
+| rest26_asqp_dev_67 | positive | not found |
+| rest26_asqp_dev_68 | positive | not found |
+| rest26_asqp_dev_68 | positive | not found |
+| rest26_asqp_dev_77 | positive | not found |
+| rest26_asqp_dev_77 | positive | not found |
+
+## Dish opinions, trial places
+
+Two AI models read the same reviews of the trial places, each without seeing the other's answers. This is agreement, not accuracy: both can be wrong in the same way. That is more likely here because one company, Anthropic, made both models. It has no pass mark. It is here because the other two tests have no Singapore food.
+
+A dish that only one model found in a review counts as a disagreement, and so does a different opinion. Dishes are matched if either name holds all of the other's words.
+
+The models gave the same opinion for 94.9% of the 1096 mentions both models found.
+
+### What each model would list
+
+| Place | claude-haiku-5-5 | claude-sonnet-5-6 |
+|---|---|---|
+| Tian Tian Hainanese Chicken Rice | Order: Chili Sauce | Not enough dish mentions |
+| Lao Ban Soya Beancurd | Order: Tofu Pudding, Almond Tofu Pudding | Order: Tofu Pudding, Almond Tofu Pudding |
+| Uncle Louis Famous Chicken Rice Maxwell Food Centre | Order: Hainanese Chicken Rice, Chili Sauce, Roast Pork; Skip: Steamed Chicken | Order: Chicken, Rice, Chicken Rice, Chilli Sauce, Roast Pork; Skip: Steamed Chicken |
+| Rojak · Popiah & Cockle (#01-56) | Skip: Cockles | Skip: Cockles |
+| Ah Zhong Roasted Delights | Order: Roast Pork, Char Siew, Noodles, Roast Meat, Duck Rice | Order: Roast Pork, Char Siew, Noodles, Roast Meat, Duck Rice |
+| Petite Krumbs | Order: Taro Mochi Tart, Banana Cake, Butter Cake, Carrot Cake, Sourdough Brownie; Skip: Strawberry Matcha Madeleine, Chocolate Tart | Order: Taro Mochi Tart, Banana Cake, Madeleine, Butter Cake, Carrot Cake; Skip: Chocolate Tart, Dubai Chewy Cookie, Strawberry Matcha Madeleine |
+| Lin Da Ma @ Amoy Street Food Centre | Order: Lei Cha, Thunder Tea Rice, Meatballs | Order: Lei Cha, Egg, Meatballs |
+| James’ Quesadillas & Brunch | Order: Salsa, Pulled Pork Quesadilla; Skip: Tortilla Chips | Order: Salsa; Skip: Chips |
+| Fortuna - Italian Pizza & Pasta Restaurant | Order: Pizza, Pasta | Order: Pizza, Pasta |
+| Izakaya Unatoto Guoco Tower | Order: Unadon | Order: Unadon |
+| Bar-Roque Grill | Not enough dish mentions | Not enough dish mentions |
+| Shukuu Japanese Izakaya and Bar | Order: Sake, Rosti Mentai, Skewers, Garlic Fried Rice, Gyu Don | Order: Sake, Rosti Mentai, Garlic Fried Rice, Gyu Don, Kani Gratin |
+| nesuto @ Tanjong Pagar | Order: Cake, Chocolate, Coffee | Order: Cake, Chocolate, Coffee |
+| Cenzo: Australian Italian Restaurant & Bar (Club st) | Order: Pasta, Tiramisu, King Prawn Risotto, Lobster Campanelle | Order: Pasta, Tiramisu, King Prawn Risotto, Lobster Campanelle |
+| Group Therapy Coffee - Cross Street Exchange | Order: Coffee, Pancakes | Order: Coffee, Pancakes |
+| Upward Taproom Craft Beer Bar, Club Street (Telok Ayer, Chinatown) | Order: Beer, Craft Beer | Order: Beer, Craft Beer |
+| The Wired Monkey SG (The Hole) | Order: Coffee, Flat White, Espresso, Pour Over, Black Coffee | Order: Coffee, Espresso, Flat White, Pour Over Coffee, Black Coffee |
+| ICE&TIME / 冰语时光 (Best Kakigori) | Order: Kakigori, Grape Oolong Kakigori, Hojicha Chestnut Kakigori, Pomelo Lemon Kakigori, Strawberry Kakigori | Order: Kakigori, Strawberry Kakigori, Grape Oolong Kakigori, Hojicha Chestnut Kakigori, Pomelo Lemon Kakigori |
+| Gong He Guan | Order: Gui Ling Gao, Mango Gui Ling Gao | Order: Gui Ling Gao, Mango Gui Ling Gao, Milk Pudding |
+| 日日茶 Ri Ri Cha | Order: Ice Cream, Nian Gao Waffle, Waffle, White Peach Oolong Ice Cream, Chrysanthemum Ice Cream | Order: Ice Cream, Nian Gao Waffle, Waffle, Chrysanthemum Ice Cream, Peach Oolong Ice Cream |
+
+## Aircon
+
+Half the places are stalls in two open-air hawker centres, and half are restaurants in basements or on upper floors of malls. The right answers come from the kind of building. Nobody visited them. They were chosen before their reviews and photos were collected, and the instructions were improved only on the trial places.
+
+The AI is not told a place's name or address, but a review or photo may give away where it is. In the app, stalls use the value set for their whole centre, so this test is harder than real use for them. It has no places with both kinds of seating, which are the hardest to judge.
+
+**A high score here is weak evidence.** Most places are Unknown, because customers mostly photograph food, so the score rests on a few answers and one mistake would move it a lot.
+
+The baseline uses no AI: it looks for "aircon" and similar words in reviews, and for "no" or "without" just before them. It goes through the same rules, and cannot see photos.
+
+The baseline gave 1 answers other than Unknown, and 1 were right.
+
+| Place | Where | Right answer | AI and rules | Evidence |
+|---|---|---|---|---|
+| Old Nyonya | Maxwell Food Centre | No | Unknown | 0 reviews, 0 photos |
+| Ah Tai Hainanese Chicken Rice | Maxwell Food Centre | No | No | 1 reviews, 2 photos |
+| Zhen Zhen Porridge | Maxwell Food Centre | No | Unknown | 0 reviews, 1 photos |
+| Dan Lao Scrambled Egg Rice | Maxwell Food Centre | No | Unknown | 0 reviews, 1 photos |
+| Maxwell Fuzhou Oyster Cake | Maxwell Food Centre | No | No | 0 reviews, 3 photos |
+| Han Kee Fish Soup | Amoy Street Food Centre | No | Unknown | 0 reviews, 1 photos |
+| Coffee Break | Amoy Street Food Centre | No | Unknown | 0 reviews, 0 photos |
+| Spicy Wife Nasi Lemak | Amoy Street Food Centre | No | Unknown | 0 reviews, 1 photos |
+| Piao Ji Fish Porridge | Amoy Street Food Centre | No | Unknown | 0 reviews, 0 photos |
+| J2 Famous Crispy Curry Puff | Amoy Street Food Centre | No | Unknown | 0 reviews, 0 photos |
+| ALC Rice Bowls | Guoco Tower basement | Yes | Unknown | 0 reviews, 1 photos |
+| Spicy Chef | 100AM level 2 | Yes | Unknown | 0 reviews, 1 photos |
+| Aburi-EN | Guoco Tower basement | Yes | Yes | 2 reviews, 1 photos |
+| Daily Dim Sum | Guoco Tower basement | Yes | Yes | 0 reviews, 3 photos |
+| Maguro Brothers | 100AM level 3 | Yes | Yes | 0 reviews, 2 photos |
+| Gyushi | Downtown Gallery level 2 | Yes | Unknown | 0 reviews, 1 photos |
+| OGOG | Marina One basement | Yes | Yes | 0 reviews, 4 photos |
+| Chuan Noooodle | Marina One basement | Yes | Unknown | 0 reviews, 0 photos |
+| Janet's Pinsa & Tiramisu | Marina One basement | Yes | Unknown | 0 reviews, 0 photos |
+| Delibowl Express | Marina One basement | Yes | Unknown | 0 reviews, 0 photos |

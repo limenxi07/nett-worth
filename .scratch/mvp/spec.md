@@ -2,7 +2,7 @@
 
 *See what a meal in the CBD really costs.*
 
-Status: approved, 22 December 2026. Revised 23 December 2026: place details, date night, single nett price, spend bands (section 6.14 lists every field).
+Status: approved, 22 December 2026. Revised 23 December 2026: place details, date night, single nett price, spend bands (section 6.14 lists every field). Revised 24 December 2026: aircon rules (section 6.7).
 
 ## 1. Problem, and who has it
 
@@ -281,6 +281,8 @@ Menu selection: use the newest photo with at least 3 priced items, and add items
 ### 6.7 Aircon rules
 - Each review that mentions it, and each photo that shows it, counts as one piece of evidence: aircon, no aircon, or both types of seating.
 - At least 2 pieces of evidence are needed, and at least 80% must agree. The result is Yes, No or Partial accordingly.
+- **Newest first:** if the newest 3 pieces all agree, older evidence cannot overrule them, so aircon installed recently shows up. Older mentions of outdoor seating still count beside a newer Yes.
+- **Yes and Partial do not conflict,** because a photo of an air-conditioned room cannot show the tables outside. If together they reach 80%, the answer is Partial.
 - Otherwise the answer is Unknown, including when photos and reviews disagree.
 - Stalls in a hawker centre use one value set for the whole centre in `areas.yaml`.
 
@@ -412,8 +414,9 @@ Worked out live and not stored: travel time and route, and Open now, Closed or U
 | AI task | Where the correct answers come from | Pass mark |
 |---|---|---|
 | Reading menus | 100 generated menu images made from known dishes and prices, half with blur, tilt, glare or unusual fonts | Exact price match: 95% on clean images, 85% on distorted ones |
-| Reading real menus | Two different AI models read the same 30 real menu photos independently, during a collection run before the photos are deleted | 90% of prices agree |
-| Dish opinions | SemEval-2014 restaurant reviews, a public dataset already labelled by people | 80% accuracy, and at least 10 points above a keyword baseline |
+| Reading real menus | Two different AI models read the same 30 real menu photos independently, during a collection run before the photos are deleted | 90% of prices agree, ignoring how dishes are worded |
+| Dish opinions | SemEval-2014 restaurant reviews and DimABSA (Yelp reviews, 2026), two public datasets already labelled by people | On each: 80% accuracy on the dishes the AI found, and at least 10 points above a keyword baseline. The share found is reported |
+| Dish opinions, trial places | Two AI models read the same reviews | None. Reported as agreement |
 | Aircon | Places with near-certain answers: stalls in open-air hawker centres (No) and restaurants inside air-conditioned malls (Yes), 10 of each, judged without telling the AI where they are | 85% of answers other than Unknown are correct |
 | Date night | 10 restaurants that appear in published lists of romantic restaurants in Singapore, and 10 fast-food or food-court outlets, judged from photos only | 80% correct |
 | Freebie and low-detail reviews | 100 test reviews written to known labels, including traps such as free birthday desserts | 90% accuracy |
@@ -451,7 +454,7 @@ Optional, about 15 minutes: the owner looks at up to 20 cases where the two mode
 - AI cost stays within US$10 for the first load.
 - The GoWhere list can be fetched and reused under its terms.
 - OneMap returns usable ride times for neighbouring stations, for a few hundred requests in one day.
-- The SemEval-2014 dataset can be downloaded and used under its terms.
+- The SemEval-2014 dataset can be downloaded and used under its terms. **Confirmed 24 December 2026:** academic, non-commercial use only, and no sharing.
 
 ### Known risks
 - **Hawker stalls may be thin.** Many have few written reviews or no separate listing, so expect more "Not enough data".

@@ -1,6 +1,6 @@
 # 07. Find dishes to order and dishes to skip
 
-Status: ready-for-human
+Status: done
 Blocked by: 03, 04
 Slice: 0
 Spec: `.scratch/mvp/spec.md`, story 3, 8.1
@@ -17,8 +17,8 @@ Extract dish opinions from counted reviews, apply the order and skip rules, and 
 - [x] Up to 5 dishes in each list, most mentioned first; otherwise "Not enough dish mentions"
 - [x] Positive, neutral and negative mention counts are stored as internal, never as fields to show or publish
 - [x] The SemEval-2014 terms of use are checked and recorded; the dataset is not committed if they forbid it
-- [ ] The report scores 80% accuracy and at least 10 points above a keyword baseline
-- [ ] The report says the AI may have seen this dataset in training
+- [x] The report scores 80% accuracy and at least 10 points above a keyword baseline (on the dishes the AI found: the owner agreed to this change, see Comments)
+- [x] The report says the AI may have seen this dataset in training
 
 ## Comments
 
@@ -34,9 +34,8 @@ Extract dish opinions from counted reviews, apply the order and skip rules, and 
 - `make eval` gives the final scores. Use `make eval-tuning` while improving a prompt, because it leaves out the examples kept aside.
 - A result decides its own pass or fail, so it can also require 10 points above the baseline.
 
-**24 December 2026: built and run for real. Not finished: the evaluation has not run, because the dataset needs the owner's account.**
+**24 December 2026: built and run for real. The evaluation was still waiting for the dataset.**
 
-- **To finish:** the owner makes an account at http://metashare.ilsp.gr:8080, accepts the licence and downloads the two sets linked in `HOW_TO_GET_IT` in `nettworth/eval_dishes.py`. The restaurant files go in `data/semeval2014/`. Then run `make eval-tuning`, improve the prompt only if needed, and run `make eval`. Reading the real files is untested: the format was coded from knowledge of it, and tests use invented sentences.
 - **Terms of use, checked on the official pages:** licence MS-NC-NoReD, "Academic - Non Commercial Use, No Redistribution". So the dataset is never committed, and the report gives sentence numbers, not sentences. The full licence text could not be opened, only this summary. Unofficial copies exist online, and were not used.
 - **`make dishes`:** one call per place with all its counted reviews (up to 50), so the AI can give a dish the same name in all of them. 20 calls take about 3 minutes. SQLite keeps each review's opinion of each dish, and no text.
 - **Result: 20 of 20 places have a dish to order or skip.** There was no answer key, but word searches of the raw reviews found few misses: 32 of 32 reviews with "chicken" at Tian Tian, and 10 of 10 with "pizza" at Fortuna.
@@ -45,3 +44,21 @@ Extract dish opinions from counted reviews, apply the order and skip rules, and 
 - **Names are not perfectly merged:** "Beer" and "Craft Beer", or "Egg" and "Braised Egg", stay apart. Some types are listed beside their own varieties, such as Kakigori.
 - **Answers change between runs,** so a dish near a threshold can come and go. Lao Ban's Tofu Pudding went from 65% to 79% positive, though the prompt changed too.
 - **Choices in the evaluation, all made before any score was seen:** a missed dish counts as wrong; one answer from the AI scores at most one dish; only sentences marked as being about food alone are used; "conflict" opinions are left out; the official test sentences are the ones kept aside, with 400 training sentences for tuning.
+
+**24 December 2026: evaluated. Ticket done.**
+
+| Kept aside | Dishes | Found by the AI | AI, on those | Baseline | Always positive | AI, if missed is wrong |
+|---|---|---|---|---|---|---|
+| SemEval-2014 | 346 | 76.6% | 94.3% | 64.5% | 73.2% | 72.3% |
+| DimABSA | 564 | 77.8% | 93.2% | 76.8% | 79.7% | 72.5% |
+
+- **DimABSA was added** because the owner found SemEval-2014 dated. It has Yelp sentences labelled for SemEval-2026. Its training file reuses older reviews, so it is not used. Both datasets must pass.
+- **The pass rule changed, with the owner's agreement,** after tuning scores were seen and before the kept-aside sentences were read. At first a missed dish counted as wrong, and both would fail that. Most tuning misses were ingredients ("garlic", "crust"), which the app should not list. The prompt was not changed to list them. The report says all this.
+- **Not checked:** how many of the kept-aside misses are real dishes. That part of the claim rests on reading the tuning misses.
+- **One prompt change from tuning:** mild praise, such as "good", is positive.
+- **Weakest point:** neutral opinions, 75% right on SemEval-2014 tuning dishes, where the keyword baseline gets 83%.
+- **Trial places:** Haiku and Sonnet agree on 77.3% of 1,346 mentions, and on 94.9% of the opinions where both found the dish. Their lists are nearly the same for most places. This is agreement, not accuracy.
+- **Known mistake:** Lin Da Ma lists "Lei Cha" and "Thunder Tea Rice", which are one dish. The prompt already asks for one name, so fixing this may need a merging step. Tickets 11 and 13 should expect it.
+- With the new prompt 19 of 20 places have a dish. Bar-Roque Grill fell just short.
+- **The report was joined from two runs.** Ticket 08 updated it at the same time, so this ticket's three sections were added to that report as generated. No score was edited.
+- `make eval` keeps the second model's answers in `data/second_dishes.sqlite`, so they are asked for once.

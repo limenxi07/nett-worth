@@ -1,5 +1,5 @@
 # The Claude models the app uses, through Claude Code on the owner's Pro plan.
-# Reads reviews. It passes that check, and uses the least of the plan.
+# Reads reviews, and judges aircon in photos. It passes the review check, and uses the least of the plan.
 review_model: claude-haiku-5-5
 # Reads menu photos and websites. Haiku left out many dishes: see ticket 06.
 menu_model: claude-sonnet-5-6

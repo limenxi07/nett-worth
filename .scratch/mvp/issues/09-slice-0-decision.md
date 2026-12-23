@@ -64,14 +64,22 @@ Bring the trial results into one report so the owner can decide whether to start
 
 **24 December 2026: the owner chose Sonnet 5.6 for menus.** Everything was read again. Details are in ticket 06. Before deciding slice 0:
 
-- Run `make eval` again. `eval/report.md` still describes Haiku as the menu reader.
+- Done: `make eval` was run again with Sonnet. Generated menus and reviews pass. Real photos and websites both fail, each with 84.7% agreement against 90%. With wording ignored they score 91.4% and 99.1%, worked out afterwards.
 - Done: a cafe's or bar's website is now used when it lists at least twice as many dishes as its photos. Group Therapy is back to a full menu.
-- Decide whether the agreement check should ignore wording.
+- Done: the owner chose to ignore wording in the agreement check, after seeing the scores. Real photos now pass with 91.3% and websites with 99.1%. By name only, both scored 84.7% and failed. Say this openly in the decision.
+
+**24 December 2026: notes from ticket 08.**
+
+- **Aircon check: passes,** with 6 of 6 answers right. 14 of the 20 test places were Unknown, so this is weak evidence.
+- **The 60% aircon target may be missed.** 16 of 20 trial places have an answer, but only 4 of 10 mall restaurants in the test. Options: more photos per place, or a value set once per mall, as for hawker centres.
+- Labels for aircon, CDC vouchers, queues, cuisines and categories are stored for all 20 trial places.
+- AI use: 48 calls for reviews and 295 for photos, so 200 places need about 3,500 calls. The share of the plan this uses was not measured.
+- `make clean-raw` also deletes the aircon test places' reviews and photos. The report can still be written afterwards from `eval/aircon/readings.json`.
 
 **24 December 2026: notes from ticket 07.**
 
-- **Dish opinions check: not run yet.** The dataset needs an account the owner has to make. Details are in ticket 07.
-- 20 of 20 places have a dish to order or skip.
-- **Decide whether neutral mentions count.** Tian Tian's chicken rice has 13 positive, 10 neutral and 6 negative mentions, so it is not listed. Without neutral ones it would be 68%, still just under 70%.
+- **Dish opinions check: passes on both datasets.** 94.3% on SemEval-2014 and 93.2% on DimABSA, each at least 16 points above the baseline. **Say openly in the decision that the pass rule changed after tuning scores were seen:** it now judges only the dishes the AI found. Under the first rule, where a missed dish is wrong, the scores are 72.3% and 72.5%, which fail.
+- 19 of 20 places have a dish to order or skip. The exception is Bar-Roque Grill.
+- **Decide whether neutral mentions count** towards the 70%. Tian Tian's chicken rice is not listed: 16 positive, 11 neutral and 8 negative mentions, so 46% are positive. Without neutral ones it would be 67%, still just under 70%.
 - AI use: one call per place, so 200 places need about 200 calls. The share of the plan this uses was not measured.
-- The SemEval-2014 dataset can be used for academic, non-commercial work but not shared. It needs a free account.
+- The SemEval-2014 dataset can be used for academic, non-commercial work but not shared. It needs a free account, which the owner made.

@@ -13,8 +13,10 @@
 - Collect the trial places' newest reviews and photos: `make reviews` (needs `APIFY_TOKEN` in `.env`; spends Apify credit, limited by `limits.yaml`)
 - Label the reviews with AI and print Reviews+ for the trial places: `make ratings` (needs Claude Code signed in to the Pro plan; model set in `ai.yaml`)
 - Find dishes to order and to skip at the trial places: `make dishes` (run `make ratings` first; about 20 AI calls on the Pro plan)
+- Label what the trial places' reviews and photos say about aircon, CDC vouchers, queues, cuisines and categories, and decide aircon: `make labels` (about 340 AI calls on the Pro plan the first time, then only what changed)
+- Collect the 20 aircon test places' reviews and photos: `make aircon-test-places` (spends Apify credit; ask the owner first. Never improve a prompt to suit these places)
 - Read the trial places' menus with AI, from restaurants' websites and other places' photos (or a cafe's or bar's website if it lists far more), and print nett menus and typical spend: `make menus` (about 340 AI calls on the Pro plan the first time; charge rates set in `charges.yaml`)
-- Test the AI and write `eval/report.md`: `make eval` (needs the SemEval-2014 files in `data/semeval2014/`, or dish opinions are "Not tested"; about 135 AI calls on the Pro plan, plus up to 142 if the menu prompt, a model or a restaurant's website pages changed)
+- Test the AI and write `eval/report.md`: `make eval` (needs two public datasets in `data/`, or those sections say "Not tested" and how to get them; 143 AI calls on the Pro plan, plus 40 if the dish prompt changed, up to 142 if the menu prompt, a model or a restaurant's website pages changed, and about 360 if the aircon prompts or the review model changed)
 - The same while improving a prompt: `make eval-tuning` (leaves out the examples kept aside; never improve a prompt to suit those)
 - Draw the 100 test menus: `make menu-images` (already done and committed; needs a Mac. Never redraw them to get a better score)
 - Delete raw reviews and photos: `make clean-raw` (asks first)
@@ -26,7 +28,7 @@
 - AI for the 20-place trial runs through `claude -p` on the owner's Pro plan, with no API key. Ask the owner before using AI for anything else: another provider or model company, a paid key, or more than the trial places.
 - Never set `ANTHROPIC_API_KEY` in `.env` during the trial: Claude Code would bill it instead of the plan.
 - Build in slices, in order. Slice 0 (the 20-place trial) must pass before any interface work.
-- Never commit or quote the SemEval-2014 dataset: its licence forbids sharing it, and allows only academic, non-commercial use.
+- Never commit or quote the SemEval-2014 or DimABSA datasets. SemEval-2014's licence forbids sharing it and allows only academic, non-commercial use. DimABSA forbids commercial use and has no licence for sharing.
 - Never commit raw review text, reviewer names, scraped photos, SQLite files or secrets. Derived data is committed.
 - Keep the trial places' raw reviews and photos until slice 0 ends (ticket 09). Then ask the owner to confirm before deleting them.
 - Never scrape while signed in to a Google account, and never try to evade a block.

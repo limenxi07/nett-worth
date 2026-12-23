@@ -19,3 +19,9 @@ Match places to the official CDC voucher list and use recent reviews as a second
 - [ ] Never says "Not accepted" because of a missing match
 - [ ] The filter includes "On official list" and "Reviews say yes", each keeping its label
 - [ ] The list is updated by `make refresh`
+
+## Comments
+
+**24 December 2026: notes from ticket 08.**
+
+- Only 1 of 956 trial reviews mentions CDC vouchers, so nearly every answer will come from the official list. Labels are in `Topics.vouchers`.

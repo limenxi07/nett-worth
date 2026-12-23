@@ -17,3 +17,10 @@ Show the aircon answers that `make refresh` (ticket 13) already stores. Nothing 
 - [ ] Uses stored labels only, with no new scraping or AI cost
 - [ ] Shows when the aircon answer was last updated
 - [ ] Reports the share of places with an answer other than Unknown, against the 60% success measure
+
+## Comments
+
+**24 December 2026: notes from ticket 08.**
+
+- `LabelStore.answer` gives the answer and evidence count. The date it was worked out is in the `updated` column of `place_aircon`, which `answer` does not return yet.
+- A stall's answer comes from its hawker centre, so it can have 0 reviews and 0 photos. Show the source instead, or "0 reviews, 0 photos" will look wrong.
