@@ -14,8 +14,8 @@ Label everything else that comes from reviews and photos in one pass, then apply
 
 - [ ] Each review record stores labels for aircon, CDC vouchers accepted or not, queues with their mealtime (the five in section 6.9), and mentions of cuisines, coffee, matcha, desserts and alcoholic drinks
 - [ ] Each photo record stores its aircon label
-- [ ] Aircon needs at least 2 pieces of evidence with at least 80% agreement, giving Yes, No or Partial; otherwise Unknown. Unit tested
-- [ ] Reviews and photos that disagree give Unknown
+- [x] Aircon needs at least 2 pieces of evidence with at least 80% agreement, giving Yes, No or Partial; otherwise Unknown. Unit tested
+- [x] Reviews and photos that disagree give Unknown
 - [ ] Stalls in a hawker centre use the centre's value from `areas.yaml`
 - [ ] The evidence count is stored, e.g. 3 reviews and 2 photos
 - [ ] The 20 test places are fixed before any prompt tuning and are not trial places. Prompts are tuned on the trial places, and the test places are used only for the final score
@@ -37,3 +37,10 @@ Label everything else that comes from reviews and photos in one pass, then apply
 - All 20 aircon test places are for the final score only, so this section makes no calls in a tuning run and needs to say so in its result.
 
 **24 December 2026: note from ticket 06.** `Section.run` now receives `AI`, which has `ask` for text and `ask_about_file` for photos.
+
+**24 December 2026: started, not finished.** Branch `ticket-08-aircon-labelling` starts from `main`, without ticket 07.
+
+- **Done:** the aircon rule, `decide_aircon` in `nettworth/aircon.py`, with unit tests. Nothing calls it yet, and no AI has been used.
+- **How "disagree" was read:** the final answer must be the most common one among the reviews and also among the photos. So 8 reviews saying Yes and 2 photos saying No give Unknown, even though 80% agree.
+- **Still to do:** the prompts and storage for review and photo labels, centre values in `areas.yaml` (`decide_aircon` accepts one, but none is set), storing the answer with its evidence count, choosing the 20 test places, and the evaluation.
+- **Needs the owner:** OK for the cost of collecting the 20 test places.
