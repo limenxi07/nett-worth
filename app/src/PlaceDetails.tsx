@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
 import { Categories } from "./Categories";
+import { LONG_DATE } from "./dates";
 import { formatTimes, today } from "./hours";
 import { OpenStatus } from "./OpenStatus";
 import { DAYS, type Hours, type Place } from "./places";
-
-const LONG_DATE = new Intl.DateTimeFormat("en-SG", { dateStyle: "long", timeZone: "UTC" });
+import { Ratings } from "./Ratings";
 
 export function PlaceDetails({ place, now }: { place: Place; now: Date }) {
   // So that a screen reader, or a tap on the map, moves on to the place just opened.
@@ -31,6 +31,7 @@ export function PlaceDetails({ place, now }: { place: Place; now: Date }) {
           </a>
         </dd>
       </dl>
+      <Ratings reviews={place.reviews_plus} />
       <h2>
         Opening hours {place.hours ? <OpenStatus hours={place.hours} now={now} /> : null}
       </h2>

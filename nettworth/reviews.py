@@ -6,6 +6,7 @@ The records outlast the raw files, so they hold no text, names, links or images.
 import sqlite3
 from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 from nettworth.reviews_plus import NEWEST_USED, Label, LabelledReview
@@ -57,6 +58,10 @@ class ReviewStore:
             "CREATE TABLE IF NOT EXISTS labels (review_id TEXT PRIMARY KEY, "
             "label TEXT NOT NULL, made_from TEXT NOT NULL)"
         )
+        self._db.execute(
+            "CREATE TABLE IF NOT EXISTS reviews_collected "
+            "(place_id TEXT PRIMARY KEY, date TEXT NOT NULL)"
+        )
 
     def save_reviews(self, reviews: Iterable[Review]) -> None:
         """Add new reviews, and update ones seen before in case the reviewer edited them."""
@@ -66,6 +71,21 @@ class ReviewStore:
                 "SET date = excluded.date, stars = excluded.stars, has_text = excluded.has_text",
                 [(r.review_id, r.place_id, r.date, r.stars, bool(r.text)) for r in reviews],
             )
+
+    def save_collected(self, place_id: str, day: date) -> None:
+        """Remember that the place's newest reviews were fetched on this day."""
+        with self._db:
+            self._db.execute(
+                "INSERT OR REPLACE INTO reviews_collected VALUES (?, ?)",
+                (place_id, day.isoformat()),
+            )
+
+    def collected(self, place_id: str) -> str | None:
+        """The date the place's reviews were last fetched, or None if they never were."""
+        row = self._db.execute(
+            "SELECT date FROM reviews_collected WHERE place_id = ?", (place_id,)
+        ).fetchone()
+        return row[0] if row else None
 
     def save_photos(self, place_id: str, photos: Iterable[Photo]) -> None:
         with self._db:

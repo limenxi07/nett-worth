@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { DAYS, type Hours, type Place } from "../src/places";
+import { DAYS, type Hours, type Place, type ReviewsPlus } from "../src/places";
 
 // Invented places. The clock is set to a Tuesday, 1 am in Singapore.
 const NOW = new Date("2026-12-22T01:00:00+08:00");
@@ -7,6 +7,18 @@ const NOW = new Date("2026-12-22T01:00:00+08:00");
 const closedExcept = (hours: Partial<Hours>): Hours => ({
   ...(Object.fromEntries(DAYS.map((day) => [day, []])) as unknown as Hours),
   ...hours,
+});
+
+const reviewsPlus = (changes: Partial<ReviewsPlus>): ReviewsPlus => ({
+  rating: 4,
+  counted: 45,
+  oldest: "2025-11-13",
+  newest: "2026-12-19",
+  freebies_for_reviews: false,
+  order_this: ["Laksa", "Thunder Tea Rice"],
+  maybe_skip: ["Chocolate Tart"],
+  updated: "2026-12-22",
+  ...changes,
 });
 
 const place = (id: string, name: string, changes: Partial<Place>): Place => ({
@@ -22,6 +34,7 @@ const place = (id: string, name: string, changes: Partial<Place>): Place => ({
   google_maps: `https://www.google.com/maps/search/?api=1&query=Test&query_place_id=${id}`,
   hours: null,
   basics_updated: "2026-12-23",
+  reviews_plus: null,
   ...changes,
 });
 
@@ -30,6 +43,7 @@ const LATE_BAR = place("late", "Late Bar", {
   cuisines: ["Teochew", "Chinese"],
   categories: ["Coffee", "Drinks"],
   hours: closedExcept({ monday: [["18:00", "02:00"]] }),
+  reviews_plus: reviewsPlus({}),
 });
 const NOODLES = place("noodles", "Test Noodles", {
   place_type: "Hawker",
@@ -39,6 +53,13 @@ const NOODLES = place("noodles", "Test Noodles", {
       ["11:00", "15:00"],
       ["17:30", "21:00"],
     ],
+  }),
+  reviews_plus: reviewsPlus({
+    rating: null,
+    counted: 19,
+    freebies_for_reviews: true,
+    order_this: [],
+    maybe_skip: [],
   }),
 });
 const NO_HOURS = place("nohours", "日日茶 " + "Averyveryverylongplacename".repeat(2), {
@@ -187,6 +208,59 @@ test("a place with no hours says Unknown and never Open now", async ({ page }) =
   await expectNoSidewaysScrolling(page);
 });
 
+test("a place shows Reviews+ with its count, dates and last update", async ({ page }) => {
+  await openApp(page, "/#/places/late");
+  const reviews = page.getByRole("region", { name: "Reviews+" });
+  await expect(reviews).toContainText("4.0 out of 5");
+  await expect(reviews).toContainText("From 45 reviews, 13 Nov 2025 to 19 Dec 2026");
+  await expect(reviews).toContainText("last updated 22 December 2026");
+  await expect(reviews.getByText("Freebies for reviews", { exact: true })).toHaveCount(0);
+  await expectNoSidewaysScrolling(page);
+});
+
+test("a place lists dishes to order and to skip, by name only", async ({ page }) => {
+  await openApp(page, "/#/places/late");
+  await expect(page.getByRole("list", { name: "Order this" }).getByRole("listitem")).toHaveText([
+    "Laksa",
+    "Thunder Tea Rice",
+  ]);
+  await expect(page.getByRole("list", { name: "Maybe skip" }).getByRole("listitem")).toHaveText([
+    "Chocolate Tart",
+  ]);
+  await expect(page.getByRole("article")).not.toContainText("Not enough dish mentions");
+});
+
+test("too few reviews say Not enough data, with no number", async ({ page }) => {
+  await openApp(page, "/#/places/noodles");
+  const reviews = page.getByRole("region", { name: "Reviews+" });
+  await expect(reviews).toContainText("Not enough data");
+  await expect(reviews).not.toContainText("out of 5");
+  await expect(reviews).not.toContainText("19 reviews");
+  await expect(reviews.getByText("Freebies for reviews", { exact: true })).toBeVisible();
+  await expect(reviews).toContainText("Not enough dish mentions");
+  await expect(reviews).not.toContainText("Order this");
+  await expect(reviews).not.toContainText("Maybe skip");
+});
+
+test("a place whose reviews were never read says Unknown", async ({ page }) => {
+  await openApp(page, "/#/places/nohours");
+  const reviews = page.getByRole("region", { name: "Reviews+" });
+  await expect(reviews).toContainText("Unknown");
+  await expect(reviews).not.toContainText(/Not enough|last updated/);
+});
+
+test("How Reviews+ works explains what is left out", async ({ page }) => {
+  await openApp(page, "/#/places/late");
+  const reviews = page.getByRole("region", { name: "Reviews+" });
+  await expect(reviews.getByText("at least 3 reviewers")).toBeHidden();
+  await reviews.getByText("How Reviews+ works").tap();
+  await expect(reviews.getByText("at least 3 reviewers")).toBeVisible();
+  for (const kind of ["Stars with no text", "too short", "in exchange for a review"]) {
+    await expect(reviews.getByText(kind).first()).toBeVisible();
+  }
+  await expectNoSidewaysScrolling(page);
+});
+
 test("the map credits OneMap, as its terms require", async ({ page }) => {
   await openApp(page);
   await expect(map(page).getByRole("link", { name: "OneMap" })).toBeVisible();
@@ -197,7 +271,7 @@ test("the map credits OneMap, as its terms require", async ({ page }) => {
 test("details from later slices are left out", async ({ page }) => {
   await openApp(page, "/#/places/late");
   await expect(page.getByRole("article")).toBeVisible();
-  await expect(page.locator("body")).not.toContainText(/Reviews\+|aircon|voucher|menu|MRT|date night/i);
+  await expect(page.locator("body")).not.toContainText(/aircon|voucher|menu|MRT|date night/i);
 });
 
 test("says so if the places cannot be loaded", async ({ page }) => {

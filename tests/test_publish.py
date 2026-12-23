@@ -10,6 +10,8 @@ from typing import Any
 import pytest
 
 from nettworth.cuisines import CuisineRules
+from nettworth.dish_store import DishStore
+from nettworth.dishes import Opinion
 from nettworth.label_store import LabelStore
 from nettworth.menu_store import MenuStore, PlaceMenu
 from nettworth.menus import Charges, Dish, DishType, Kind, Menu
@@ -44,8 +46,23 @@ class Data:
         reviews.save_labels([(review.review_id, label, "")])
         LabelStore(self.database).save_topics([(review.review_id, "id-1", topics, "")])
 
+    def reviews(self, *labels: Label, stars: int = 5, collected: str = "2026-12-23") -> None:
+        """Replace the place's reviews with one a day, the first on 1 December 2026."""
+        reviews = ReviewStore(self.database)
+        for number, label in enumerate(labels):
+            day = date.fromordinal(date(2026, 12, 1).toordinal() + number).isoformat()
+            reviews.save_reviews([Review(f"r{number}", "id-1", day, stars, "TEXT", "", "en", ())])
+            reviews.save_labels([(f"r{number}", label, "")])
+        reviews.save_collected("id-1", date.fromisoformat(collected))
+
+    def dishes(self, *said: dict[str, Opinion], same: dict[str, str] | None = None) -> None:
+        """What the first review, the second and so on say of each dish, and any repeated names."""
+        store = DishStore(self.database)
+        store.save("id-1", "", {f"r{number}": one for number, one in enumerate(said)})
+        store.save_names("id-1", "", same or {})
+
     def publish(self, places: dict[str, str | None] | None = None) -> list[dict[str, Any]]:
-        publish(places or dict(TRIAL), self.database, RULES, self.output)
+        publish(places or dict(TRIAL), self.database, RULES, self.output, date(2026, 12, 24))
         found: list[dict[str, Any]] = json.loads(self.output.read_text())["places"]
         return found
 
@@ -82,6 +99,7 @@ def test_publishes_the_basics_of_a_place(data: Data) -> None:
             "sunday": [],
         },
         "basics_updated": "2026-12-23",
+        "reviews_plus": None,
     }
 
 
@@ -121,6 +139,68 @@ def test_nothing_internal_is_published(data: Data) -> None:
     data.publish()
     assert problems(data.output.parent) == []
     assert "REVIEW" not in data.output.read_text()
+
+
+LIKED, NEUTRAL, DISLIKED = Opinion.POSITIVE, Opinion.NEUTRAL, Opinion.NEGATIVE
+
+
+def test_publishes_reviews_plus_and_dishes_without_any_internal_count(data: Data) -> None:
+    data.listings(row())
+    data.reviews(*[Label.COUNTED] * 20, Label.BLANK, Label.LOW_DETAIL, stars=4)
+    data.dishes(
+        {"Thunder Tea Rice": LIKED, "Laksa": LIKED, "Satay": DISLIKED, "Rojak": LIKED},
+        {"Thunder Tea Rice": LIKED, "Laksa": LIKED, "Satay": DISLIKED, "Rojak": LIKED},
+        {"Lei Cha": LIKED, "Laksa": LIKED, "Satay": DISLIKED},
+        {"Lei Cha": NEUTRAL},
+        same={"Lei Cha": "Thunder Tea Rice"},
+    )
+    assert data.publish()[0]["reviews_plus"] == {
+        "rating": 4.0,
+        "counted": 20,
+        "oldest": "2026-12-01",
+        "newest": "2026-12-20",
+        "freebies_for_reviews": False,
+        "order_this": ["Thunder Tea Rice", "Laksa"],
+        "maybe_skip": ["Satay"],
+        "updated": "2026-12-23",
+    }
+    assert problems(data.output.parent) == []
+
+
+def test_too_few_counted_reviews_give_no_rating(data: Data) -> None:
+    data.listings(row())
+    data.reviews(*[Label.COUNTED] * 19)
+    found = data.publish()[0]["reviews_plus"]
+    assert (found["rating"], found["counted"]) == (None, 19)
+
+
+def test_a_freebie_review_in_the_last_12_months_sets_the_label(data: Data) -> None:
+    data.listings(row())
+    data.reviews(Label.FREEBIE)
+    assert data.publish()[0]["reviews_plus"]["freebies_for_reviews"] is True
+
+
+def test_a_place_whose_reviews_were_never_labelled_is_unknown(
+    data: Data, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data.listings(row())
+    ReviewStore(data.database).save_collected("id-1", date(2026, 12, 23))
+    assert data.publish()[0]["reviews_plus"] is None
+    assert "Reviews+ unknown: 1" in capsys.readouterr().out
+
+
+def test_dishes_are_unknown_if_counted_reviews_were_never_read_for_them(
+    data: Data, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data.listings(row())
+    data.reviews(Label.COUNTED)
+    found = data.publish()[0]["reviews_plus"]
+    assert (found["order_this"], found["maybe_skip"]) == (None, None)
+    assert "Dishes unknown: 1" in capsys.readouterr().out
+
+    data.dishes()  # read, and nothing found
+    found = data.publish()[0]["reviews_plus"]
+    assert (found["order_this"], found["maybe_skip"]) == ([], [])
 
 
 def test_new_cuisines_are_listed_for_checking(

@@ -4,6 +4,7 @@ import json
 import sqlite3
 from collections.abc import Sequence
 from dataclasses import replace
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -47,7 +48,13 @@ class FakeApify:
         return Fetched(self.reviews, cost_usd=0.01)
 
 
-def run(folder: Path, apify: FakeApify, limit: float = 5, gone: str = "none") -> ReviewStore:
+def run(
+    folder: Path,
+    apify: FakeApify,
+    limit: float = 5,
+    gone: str = "none",
+    today: date = date(2026, 12, 23),
+) -> ReviewStore:
     store = ReviewStore(folder / "test.sqlite")
     collect_reviews(
         PLACES,
@@ -56,6 +63,7 @@ def run(folder: Path, apify: FakeApify, limit: float = 5, gone: str = "none") ->
         store,
         folder / "raw",
         limit,
+        today,
     )
     return store
 
@@ -104,6 +112,16 @@ def test_a_rerun_that_finds_nothing_for_a_place_keeps_its_raw_reviews(tmp_path: 
     run(tmp_path, FakeApify(review()))
     run(tmp_path, FakeApify(review("r2", place_id="place-2")))
     assert "REVIEW-TEXT" in (tmp_path / "raw/reviews/place-1.jsonl").read_text()
+
+
+def test_remembers_when_each_places_reviews_were_last_collected(tmp_path: Path) -> None:
+    run(tmp_path, FakeApify(review()))
+    second = FakeApify(review("r2", place_id="place-2"))
+    store = run(tmp_path, second, today=date(2027, 1, 4))
+    # Nothing came back for place-1 the second time, so its reviews are still the older ones.
+    assert store.collected("place-1") == "2026-12-23"
+    assert store.collected("place-2") == "2027-01-04"
+    assert store.collected("place-3") is None
 
 
 def test_warns_about_places_with_no_reviews_and_places_not_asked_for(

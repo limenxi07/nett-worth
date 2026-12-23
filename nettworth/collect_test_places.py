@@ -4,6 +4,7 @@ photos of the 20 places used to test one AI task."""
 import argparse
 import os
 import sys
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -43,6 +44,7 @@ def main() -> None:
             ReviewStore(folder / "records.sqlite"),  # not the app's, as these are not places
             folder,
             yaml.safe_load((ROOT / "limits.yaml").read_text())["apify_usd_per_month"],
+            date.today(),
         )
     except (ApifyError, OverBudget) as error:
         sys.exit(str(error))

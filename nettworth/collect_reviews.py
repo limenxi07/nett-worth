@@ -4,6 +4,7 @@ import os
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 from pathlib import Path
 from typing import Protocol
 
@@ -46,6 +47,7 @@ def main() -> None:
             ReviewStore(ROOT / "data" / "nettworth.sqlite"),
             RAW,
             limit,
+            date.today(),
         )
     except (ApifyError, OverBudget) as error:
         sys.exit(str(error))
@@ -58,6 +60,7 @@ def collect_reviews(
     store: ReviewStore,
     raw: Path,
     limit_usd: float,
+    today: date,
 ) -> None:
     """Fetch reviews for `places` (ID to name). Records go to SQLite, text and photos to `raw`."""
     left = _check_budget(len(places) * REVIEWS_PER_PLACE, source.spent_this_month_usd(), limit_usd)
@@ -70,6 +73,7 @@ def collect_reviews(
         if reviews:
             save_reviews(reviews, raw, place_id)
             store.save_reviews(reviews)
+            store.save_collected(place_id, today)
 
     print()
     for place_id, reviews in by_place.items():

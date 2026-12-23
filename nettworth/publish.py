@@ -4,6 +4,7 @@ import json
 import re
 import sys
 from collections.abc import Mapping
+from datetime import date
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
@@ -12,12 +13,16 @@ import yaml
 
 from nettworth.categories import find_categories
 from nettworth.cuisines import CuisineRules, find_cuisines, load_cuisine_rules
+from nettworth.dish_store import DishStore
+from nettworth.dishes import choose_dishes, rename
+from nettworth.find_dishes import counted_opinions
 from nettworth.hours import opening_hours
 from nettworth.label_store import LabelStore
 from nettworth.listings import Listing
 from nettworth.menu_store import MenuStore
 from nettworth.place_type import place_type
 from nettworth.reviews import ReviewStore
+from nettworth.reviews_plus import calculate
 from nettworth.store import ListingStore
 
 ROOT = Path(__file__).parent.parent
@@ -39,11 +44,16 @@ def main() -> None:
         ROOT / "data" / "nettworth.sqlite",
         load_cuisine_rules(ROOT / "cuisines.yaml"),
         OUTPUT,
+        date.today(),
     )
 
 
 def publish(
-    places: Mapping[str, str | None], database: Path, rules: CuisineRules, output: Path
+    places: Mapping[str, str | None],
+    database: Path,
+    rules: CuisineRules,
+    output: Path,
+    today: date,
 ) -> None:
     """Write every open place in `places` (ID to hawker centre, if any) to `output`.
 
@@ -55,6 +65,7 @@ def publish(
         sys.exit(f"No dated listing is stored for {', '.join(missing)}. Run `make listings` first.")
 
     reviews, labels, menus = ReviewStore(database), LabelStore(database), MenuStore(database)
+    dishes = DishStore(database)
     rows: list[dict[str, Any]] = []
     new_cuisines: list[str] = []
     for place_id, hawker_centre in places.items():
@@ -85,6 +96,7 @@ def publish(
                 "hours": opening_hours(listing.hours),  # None means "Unknown"
                 # The oldest source of this group. Labels from reviews and menus are newer.
                 "basics_updated": listing.collected,
+                "reviews_plus": _reviews_plus(place_id, reviews, dishes, today),
             }
         )
 
@@ -94,8 +106,38 @@ def publish(
     print(f"{len(rows)} places written to {output}")
     print(f"Cuisine unknown: {sum(row['cuisines'] is None for row in rows)}")
     print(f"Hours unknown: {sum(row['hours'] is None for row in rows)}")
+    rated = [row["reviews_plus"] for row in rows if row["reviews_plus"]]
+    print(f"Reviews+ unknown: {len(rows) - len(rated)}")
+    print(f"Dishes unknown: {sum(one['order_this'] is None for one in rated)}")
     if new_cuisines:
         print("New cuisine labels to check and add to cuisines.yaml:", *new_cuisines, sep="\n  ")
+
+
+def _reviews_plus(
+    place_id: str, reviews: ReviewStore, dishes: DishStore, today: date
+) -> dict[str, Any] | None:
+    """The rating and dish names, or None ("Unknown") if no reviews were collected and labelled.
+
+    Why reviews were left out, and how often a dish is mentioned, are Internal: never add them.
+    """
+    collected, labelled = reviews.collected(place_id), reviews.labelled(place_id)
+    if not collected or not labelled:
+        return None
+    result = calculate(labelled, today)
+    opinions = counted_opinions(place_id, reviews, dishes).values()
+    lists = choose_dishes(rename(opinions, dishes.names(place_id)))
+    # Two empty lists mean "Not enough dish mentions". None means nobody has looked.
+    read = not result.counted or dishes.made_from(place_id) is not None
+    return {
+        "rating": result.rating,  # None means "Not enough data"
+        "counted": result.counted,
+        "oldest": result.oldest,
+        "newest": result.newest,
+        "freebies_for_reviews": result.freebies_for_reviews,
+        "order_this": lists.order if read else None,
+        "maybe_skip": lists.skip if read else None,
+        "updated": collected,
+    }
 
 
 def _address(listing: Listing) -> str:

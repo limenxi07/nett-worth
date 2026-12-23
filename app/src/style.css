@@ -263,6 +263,36 @@ tr[aria-current] > * {
   font-weight: 700;
 }
 
+article h3 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+.rating {
+  display: block;
+}
+
+.rating strong {
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+.freebies {
+  color: var(--closed);
+  font-weight: 600;
+}
+
+.dishes {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+article summary {
+  padding: 0.75rem 0; /* at least 44 pixels to tap */
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .updated {
   font-size: 0.875rem;
   color: var(--soft);
