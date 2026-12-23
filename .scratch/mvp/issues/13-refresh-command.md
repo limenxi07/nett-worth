@@ -47,3 +47,7 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 **24 December 2026: notes from ticket 08.**
 
 - `label_places` in `nettworth/label_places.py` labels aircon, CDC vouchers, queues, cuisines and categories, and reads only what is new. It needs dates from `ReviewStore`, because the newest evidence counts most.
+
+**24 December 2026: neutral mentions and repeated names (ticket 07).**
+
+- `make dishes` now also joins repeated dish names, which works without review text. That also covers new names from a refresh that mean a dish already stored.

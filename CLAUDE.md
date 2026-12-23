@@ -12,7 +12,7 @@
 - Pick places again from stored listings, without scraping: `make trial`
 - Collect the trial places' newest reviews and photos: `make reviews` (needs `APIFY_TOKEN` in `.env`; spends Apify credit, limited by `limits.yaml`)
 - Label the reviews with AI and print Reviews+ for the trial places: `make ratings` (needs Claude Code signed in to the Pro plan; model set in `ai.yaml`)
-- Find dishes to order and to skip at the trial places: `make dishes` (run `make ratings` first; about 20 AI calls on the Pro plan)
+- Find dishes to order and to skip at the trial places: `make dishes` (run `make ratings` first; about 40 AI calls on the Pro plan, then only what changed)
 - Label what the trial places' reviews and photos say about aircon, CDC vouchers, queues, cuisines and categories, and decide aircon: `make labels` (about 340 AI calls on the Pro plan the first time, then only what changed)
 - Collect the 20 aircon test places' reviews and photos: `make aircon-test-places` (spends Apify credit; ask the owner first. Never improve a prompt to suit these places)
 - Score photos of the trial places' rooms and decide which suit a date night: `make date-night` (180 AI calls on the Pro plan the first time, then only new photos)

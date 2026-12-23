@@ -266,7 +266,7 @@ The dataset marks which words are about food or drink, so no rule is needed to c
 
 Two AI models read the same reviews of the trial places, each without seeing the other's answers. This is agreement, not accuracy: both can be wrong in the same way. That is more likely here because one company, Anthropic, made both models. It has no pass mark. It is here because the other two tests have no Singapore food.
 
-A dish that only one model found in a review counts as a disagreement, and so does a different opinion. Dishes are matched if either name holds all of the other's words.
+A dish that only one model found in a review counts as a disagreement, and so does a different opinion. Dishes are matched if either name holds all of the other's words. The lists are from before `make dishes` joins names that mean the same dish.
 
 The models gave the same opinion for 94.9% of the 1096 mentions both models found.
 
@@ -274,26 +274,26 @@ The models gave the same opinion for 94.9% of the 1096 mentions both models foun
 
 | Place | claude-haiku-5-5 | claude-sonnet-5-6 |
 |---|---|---|
-| Tian Tian Hainanese Chicken Rice | Order: Chili Sauce | Not enough dish mentions |
+| Tian Tian Hainanese Chicken Rice | Order: Chili Sauce | Order: Chicken Rice |
 | Lao Ban Soya Beancurd | Order: Tofu Pudding, Almond Tofu Pudding | Order: Tofu Pudding, Almond Tofu Pudding |
-| Uncle Louis Famous Chicken Rice Maxwell Food Centre | Order: Hainanese Chicken Rice, Chili Sauce, Roast Pork; Skip: Steamed Chicken | Order: Chicken, Rice, Chicken Rice, Chilli Sauce, Roast Pork; Skip: Steamed Chicken |
-| Rojak · Popiah & Cockle (#01-56) | Skip: Cockles | Skip: Cockles |
-| Ah Zhong Roasted Delights | Order: Roast Pork, Char Siew, Noodles, Roast Meat, Duck Rice | Order: Roast Pork, Char Siew, Noodles, Roast Meat, Duck Rice |
-| Petite Krumbs | Order: Taro Mochi Tart, Banana Cake, Butter Cake, Carrot Cake, Sourdough Brownie; Skip: Strawberry Matcha Madeleine, Chocolate Tart | Order: Taro Mochi Tart, Banana Cake, Madeleine, Butter Cake, Carrot Cake; Skip: Chocolate Tart, Dubai Chewy Cookie, Strawberry Matcha Madeleine |
+| Uncle Louis Famous Chicken Rice Maxwell Food Centre | Order: Hainanese Chicken Rice, Chili Sauce, Roast Pork, Char Siew, Roasted Chicken | Order: Chicken, Rice, Chicken Rice, Chilli Sauce, Roast Pork |
+| Rojak · Popiah & Cockle (#01-56) | Order: Popiah; Skip: Cockles | Order: Popiah; Skip: Cockles |
+| Ah Zhong Roasted Delights | Order: Roast Pork, Char Siew, Roast Duck, Noodles, Roast Meat | Order: Roast Pork, Char Siew, Noodles, Roast Meat, Duck Rice |
+| Petite Krumbs | Order: Taro Mochi Tart, Banana Cake, Madeleine, Butter Cake, Carrot Cake; Skip: Strawberry Matcha Madeleine, Chocolate Tart | Order: Taro Mochi Tart, Banana Cake, Canele, Madeleine, Butter Cake; Skip: Chocolate Tart, Dubai Chewy Cookie, Strawberry Matcha Madeleine |
 | Lin Da Ma @ Amoy Street Food Centre | Order: Lei Cha, Thunder Tea Rice, Meatballs | Order: Lei Cha, Egg, Meatballs |
-| James’ Quesadillas & Brunch | Order: Salsa, Pulled Pork Quesadilla; Skip: Tortilla Chips | Order: Salsa; Skip: Chips |
+| James’ Quesadillas & Brunch | Order: Salsa, Pulled Pork Quesadilla; Skip: Quesadilla, Tortilla Chips | Order: Salsa, Pulled Pork Quesadilla, Guacamole; Skip: Chips |
 | Fortuna - Italian Pizza & Pasta Restaurant | Order: Pizza, Pasta | Order: Pizza, Pasta |
-| Izakaya Unatoto Guoco Tower | Order: Unadon | Order: Unadon |
+| Izakaya Unatoto Guoco Tower | Order: Unagi, Unadon | Order: Unagi, Unadon |
 | Bar-Roque Grill | Not enough dish mentions | Not enough dish mentions |
-| Shukuu Japanese Izakaya and Bar | Order: Sake, Rosti Mentai, Skewers, Garlic Fried Rice, Gyu Don | Order: Sake, Rosti Mentai, Garlic Fried Rice, Gyu Don, Kani Gratin |
+| Shukuu Japanese Izakaya and Bar | Order: Sake, Rosti Mentai, Skewers, Garlic Fried Rice, Gyu Don | Order: Sake, Rosti Mentai, Skewers, Garlic Fried Rice, Chicken Karaage |
 | nesuto @ Tanjong Pagar | Order: Cake, Chocolate, Coffee | Order: Cake, Chocolate, Coffee |
 | Cenzo: Australian Italian Restaurant & Bar (Club st) | Order: Pasta, Tiramisu, King Prawn Risotto, Lobster Campanelle | Order: Pasta, Tiramisu, King Prawn Risotto, Lobster Campanelle |
 | Group Therapy Coffee - Cross Street Exchange | Order: Coffee, Pancakes | Order: Coffee, Pancakes |
 | Upward Taproom Craft Beer Bar, Club Street (Telok Ayer, Chinatown) | Order: Beer, Craft Beer | Order: Beer, Craft Beer |
 | The Wired Monkey SG (The Hole) | Order: Coffee, Flat White, Espresso, Pour Over, Black Coffee | Order: Coffee, Espresso, Flat White, Pour Over Coffee, Black Coffee |
 | ICE&TIME / 冰语时光 (Best Kakigori) | Order: Kakigori, Grape Oolong Kakigori, Hojicha Chestnut Kakigori, Pomelo Lemon Kakigori, Strawberry Kakigori | Order: Kakigori, Strawberry Kakigori, Grape Oolong Kakigori, Hojicha Chestnut Kakigori, Pomelo Lemon Kakigori |
-| Gong He Guan | Order: Gui Ling Gao, Mango Gui Ling Gao | Order: Gui Ling Gao, Mango Gui Ling Gao, Milk Pudding |
-| 日日茶 Ri Ri Cha | Order: Ice Cream, Nian Gao Waffle, Waffle, White Peach Oolong Ice Cream, Chrysanthemum Ice Cream | Order: Ice Cream, Nian Gao Waffle, Waffle, Chrysanthemum Ice Cream, Peach Oolong Ice Cream |
+| Gong He Guan | Order: Gui Ling Gao, Mango Gui Ling Gao | Order: Gui Ling Gao, Mango Gui Ling Gao, Milk Pudding, Tang Yuan |
+| 日日茶 Ri Ri Cha | Order: Ice Cream, Nian Gao Waffle, Waffle, White Peach Oolong Ice Cream, Tea | Order: Ice Cream, Nian Gao Waffle, Waffle, Tea, Chrysanthemum Ice Cream |
 
 ## Aircon
 

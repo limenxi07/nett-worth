@@ -22,7 +22,8 @@ because one company, Anthropic, made both models. It has no pass mark. It is her
 other two tests have no Singapore food.
 
 A dish that only one model found in a review counts as a disagreement, and so does a different \
-opinion. Dishes are matched if either name holds all of the other's words."""
+opinion. Dishes are matched if either name holds all of the other's words. \
+The lists are from before `make dishes` joins names that mean the same dish."""
 
 
 class AgreementSection:

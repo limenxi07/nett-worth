@@ -9,8 +9,10 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 FEWEST_REVIEWERS = 3
-ORDER_PERCENT = 70  # at least this share of mentions are positive
-SKIP_PERCENT = 50  # at least this share of mentions are negative
+# Shares of the reviewers with a clear opinion. Neutral mentions are left out: only naming a dish
+# says nothing for or against it.
+ORDER_PERCENT = 70  # at least this share are positive
+SKIP_PERCENT = 50  # at least this share are negative
 MOST_LISTED = 5
 
 
@@ -55,11 +57,23 @@ def count_mentions(reviews: Iterable[Mapping[str, Opinion]]) -> dict[str, dict[O
     return mentions
 
 
+def rename(
+    reviews: Iterable[Mapping[str, Opinion]], names: Mapping[str, str]
+) -> list[dict[str, Opinion]]:
+    """Use one name for each repeated dish. `names` maps a repeated name to the one to use."""
+    use = {name.casefold(): chosen for name, chosen in names.items()}
+    return [
+        one_opinion_each((use.get(dish.casefold(), dish), said) for dish, said in review.items())
+        for review in reviews
+    ]
+
+
 def choose_dishes(reviews: Iterable[Mapping[str, Opinion]]) -> DishLists:
     """Choose from the dishes each review mentions."""
     mentions = count_mentions(reviews)
     total = {dish: sum(counts.values()) for dish, counts in mentions.items()}
-    enough = [dish for dish in mentions if total[dish] >= FEWEST_REVIEWERS]
+    clear = {dish: total[dish] - counts[Opinion.NEUTRAL] for dish, counts in mentions.items()}
+    enough = [dish for dish in mentions if clear[dish] >= FEWEST_REVIEWERS]
     most_mentioned_first = sorted(enough, key=lambda dish: (-total[dish], dish))
 
     def listed(opinion: Opinion, percent: int) -> tuple[str, ...]:
@@ -67,7 +81,7 @@ def choose_dishes(reviews: Iterable[Mapping[str, Opinion]]) -> DishLists:
         chosen = [
             dish
             for dish in most_mentioned_first
-            if mentions[dish][opinion] * 100 >= percent * total[dish]
+            if mentions[dish][opinion] * 100 >= percent * clear[dish]
         ]
         return tuple(chosen[:MOST_LISTED])
 

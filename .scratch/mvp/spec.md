@@ -57,9 +57,10 @@ Data is collected automatically. Anything the system cannot establish is shown a
 
 ### 3. Know what to order and what to avoid
 - Uses only the reviews counted in story 2.
-- A dish appears only if at least 3 different reviewers mention it.
-- "Order this": at least 70% of mentions are positive.
-- "Maybe skip": at least 50% of mentions are negative.
+- A dish appears only if at least 3 different reviewers have a clear opinion of it. Neutral mentions, such as "I had the laksa", do not count for or against a dish.
+- "Order this": at least 70% of clear opinions are positive.
+- "Maybe skip": at least 50% of clear opinions are negative.
+- Names that mean the same dish, such as "Lei Cha" and "Thunder Tea Rice", are joined by AI and listed once. The names first read are kept, so a wrong join can be undone.
 - Lists up to 5 dishes each, most-mentioned first. Mention counts are stored internally and never shown in the app, public data or MCP connector.
 - If no dish qualifies, says "Not enough dish mentions".
 
