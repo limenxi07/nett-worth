@@ -23,6 +23,7 @@ def row(**changes: Any) -> dict[str, Any]:
         "review_count": 212,
         "review_rating": 3.8,
         "price_range": "$1–10",
+        "status": "",
         "link": "https://www.google.com/maps/place/Test+Noodles",
         "menu": {"link": "https://example.com/menu", "source": "example.com"},
         "thumbnail": "https://example.com/thumb.jpg",
@@ -86,6 +87,17 @@ def test_missing_details_stay_unknown(store: ListingStore, tmp_path: Path) -> No
     store.replace_from([write(tmp_path / "raw.jsonl", empty)])
     [saved] = store.all()
     assert (saved.rating, saved.photo_links, saved.hours, saved.popular_times) == (None, (), {}, {})
+
+
+@pytest.mark.parametrize(
+    ("status", "closed"),
+    [("CLOSED", True), ("", False), ("Brunch", False), ("Closed ⋅ Opens 12 pm Tue", False)],
+)
+def test_reads_whether_google_marks_the_business_closed(
+    store: ListingStore, tmp_path: Path, status: str, closed: bool
+) -> None:
+    store.replace_from([write(tmp_path / "raw.jsonl", row(status=status))])
+    assert store.all()[0].closed is closed
 
 
 def test_a_broken_file_keeps_the_previous_listings(store: ListingStore, tmp_path: Path) -> None:

@@ -45,6 +45,15 @@ class ListingStore:
         )
 
 
+def place_ids(raw_files: Iterable[Path]) -> set[str]:
+    """The IDs of every place in these scraper output files."""
+    ids: set[str] = set()
+    for path in raw_files:
+        with path.open(encoding="utf-8") as lines:
+            ids.update(json.loads(line)["place_id"] for line in lines)
+    return ids
+
+
 def _parse(row: dict[str, Any]) -> Listing:
     photos = [row["thumbnail"], *(image["image"] for image in row["images"] or [])]
     return Listing(
@@ -63,6 +72,8 @@ def _parse(row: dict[str, Any]) -> Listing:
         photo_links=tuple(photo for photo in photos if photo),
         hours=row["open_hours"] or {},
         popular_times=row["popular_times"] or {},
+        # Otherwise `status` is empty or a short blurb such as "Brunch".
+        closed=row["status"] == "CLOSED",
     )
 
 

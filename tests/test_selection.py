@@ -68,6 +68,11 @@ def test_a_restaurant_beside_a_hawker_centre_is_not_a_stall() -> None:
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
+def test_a_business_google_marks_closed_is_left_out() -> None:
+    assert not qualifies(listing(closed=True))
+    assert not qualifies(stall(closed=True))
+
+
 def test_a_business_closed_on_every_day_is_left_out() -> None:
     assert not qualifies(listing(hours={day: ["Closed"] for day in DAYS}))
 

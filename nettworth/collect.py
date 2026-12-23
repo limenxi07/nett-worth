@@ -7,10 +7,10 @@ from pathlib import Path
 
 import yaml
 
-from nettworth.areas import load_areas
-from nettworth.scraper import ScrapeError, scrape_area, scrape_stalls
+from nettworth.areas import Areas, load_areas
+from nettworth.scraper import ScrapeError, scrape_area, scrape_by_name, scrape_stalls
 from nettworth.selection import Candidate, find_candidates, pick_places, pick_trial_places
-from nettworth.store import ListingStore
+from nettworth.store import ListingStore, place_ids
 
 ROOT = Path(__file__).parent.parent
 DATA = ROOT / "data"
@@ -28,7 +28,7 @@ def main() -> None:
     if not args.stored:
         print("Collecting listings. This takes several minutes.", flush=True)
         try:
-            store.replace_from([scrape_stalls(areas, RAW), scrape_area(areas, RAW)])
+            collect_listings(store, areas)
         except ScrapeError as error:
             sys.exit(str(error))
         shutil.rmtree(RAW)  # raw rows include reviewer names
@@ -44,6 +44,21 @@ def main() -> None:
     print(f"\nTrial places, fixed in {TRIAL_FILE.name}:")
     for number, trial in enumerate(yaml.safe_load(TRIAL_FILE.read_text()), start=1):
         print(f"{number:>3}. {trial['name']} | {trial['hawker_centre'] or '-'}")
+
+
+def collect_listings(store: ListingStore, areas: Areas) -> None:
+    """Search the area, then look up by name any stored candidate the search missed.
+
+    One search misses roughly a sixth of places, and never shows closed businesses. Looking
+    a place up by name tells the two apart: Google returns it as open or as closed.
+    """
+    files = [scrape_stalls(areas, RAW), scrape_area(areas, RAW)]
+    found = place_ids(files)
+    known = [candidate.listing for candidate in find_candidates(store.all(), areas)]
+    missed = [listing for listing in known if listing.place_id not in found]
+    if missed:
+        files.append(scrape_by_name(missed, RAW))
+    store.replace_from(files)
 
 
 def _save_trial(trial: list[Candidate]) -> None:

@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 
 from nettworth.areas import Areas
+from nettworth.listings import Listing
 
 IMAGE = "gosom/google-maps-scraper:v1.32.0"
 CONTAINER = "nett-worth-listings"
@@ -39,6 +40,13 @@ def scrape_stalls(areas: Areas, folder: Path) -> Path:
     middle = f"{centres[0].lat},{centres[0].lon}"
     options = ["-geo", middle, "-zoom", "17", "-depth", "10"]
     return _scrape("stalls", searches, options, folder)
+
+
+def scrape_by_name(listings: list[Listing], folder: Path) -> Path:
+    """Look up known places one by one."""
+    searches = tuple(f"{listing.name} {listing.postal_code}" for listing in listings)
+    middle = f"{listings[0].lat},{listings[0].lon}"
+    return _scrape("by_name", searches, ["-geo", middle, "-zoom", "17", "-depth", "1"], folder)
 
 
 def _scrape(name: str, searches: tuple[str, ...], options: list[str], folder: Path) -> Path:

@@ -97,12 +97,9 @@ def _serves_food(listing: Listing) -> bool:
 
 
 def _is_closed(listing: Listing) -> bool:
-    """True if Google shows "Closed" on every day of the week.
-
-    gosom does not report "Permanently closed" or "Temporarily closed", so a business with
-    those labels but normal or missing hours is not caught here.
-    """
-    return bool(listing.hours) and all(times == ["Closed"] for times in listing.hours.values())
+    """True if Google marks the business closed, or shows "Closed" on every day of the week."""
+    shut_all_week = bool(listing.hours) and all(t == ["Closed"] for t in listing.hours.values())
+    return listing.closed or shut_all_week
 
 
 def _hawker_centre_of(listing: Listing, centres: Iterable[HawkerCentre]) -> str | None:

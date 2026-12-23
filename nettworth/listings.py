@@ -19,4 +19,5 @@ class Listing:
     menu_link: str = ""
     photo_links: tuple[str, ...] = ()
     hours: dict[str, list[str]] = field(default_factory=dict)
+    closed: bool = False  # Google marks the business itself as closed, not just shut today
     popular_times: dict[str, dict[str, int]] = field(default_factory=dict)
