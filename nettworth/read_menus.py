@@ -1,7 +1,8 @@
 """`make menus`: read the trial places' menus, then print nett prices and typical spend.
 
-A restaurant's menu comes from its own website, and photos only add promotions. Every other
-place's menu comes from customers' photos. If one source gives no menu, the other is used.
+A restaurant's menu comes from its own website, and photos only add promotions. A cafe's or bar's
+comes from customers' photos, unless its website lists far more dishes. A hawker stall's comes from
+photos. If one source gives no menu, the other is used.
 """
 
 import sys
@@ -36,6 +37,7 @@ from nettworth.store import ListingStore
 
 ROOT = Path(__file__).parent.parent
 WEBSITES_AT_ONCE = 8
+FAR_MORE = 2  # a cafe's website is used if it lists this many times the dishes in its photos
 
 
 @dataclass(frozen=True)
@@ -108,13 +110,12 @@ def read_menus(
     photos = {place.place_id: store.readings(place.place_id) for place in places}
     menus = {p.place_id: build_menu(photos[p.place_id], p.type, rates) for p in places}
 
-    # Other places' websites often list only part of the menu, such as what they deliver.
-    online = [p for p in places if p.type is PlaceType.RESTAURANT or not menus[p.place_id]]
+    online = [p for p in places if p.type is not PlaceType.HAWKER or not menus[p.place_id]]
     _read_websites(online, ask, fetch, model, store, raw)
     for place in online:
         pages = store.page_readings(place.place_id)
         menu = build_online_menu(pages, place.website, place.type, rates)
-        if menu:
+        if menu and _prefer_website(menu, menus[place.place_id], place.type):
             menus[place.place_id] = add_promotions(
                 menu, pages, photos[place.place_id], place.type, rates, today
             )
@@ -130,6 +131,13 @@ def read_menus(
         f"\n{len(readable)} of {len(places)} places have a readable menu "
         f"({len(readable) - from_websites} from photos, {from_websites} from websites)"
     )
+
+
+def _prefer_website(website: Menu, photos: Menu | None, its_type: PlaceType) -> bool:
+    """A cafe's or bar's website may list only part of the menu, such as what it delivers."""
+    if its_type is PlaceType.RESTAURANT or not photos:
+        return True
+    return len(website.dishes) >= FAR_MORE * len(photos.dishes)
 
 
 def _read_photos(

@@ -116,3 +116,10 @@ Add the two menu sections to the evaluation: generated menus with known answers,
 - **Typical spend moves with what the AI calls a main.** Shukuu went from $28.46 to $22.85, same band, mostly because Sonnet calls fewer dishes mains. Fortuna went from $49.88 to $50.20, which crosses into the next band.
 - **`eval/report.md` is out of date.** It tests Haiku as the menu reader. `make eval` has not been run with Sonnet, and website prices read by Sonnet have not been checked against the sites.
 - **The flaky test is fixed.** `test_one_failed_call_keeps_the_answers_of_calls_made_at_the_same_time` assumed all three calls had started before one failed. It now waits for that. It passed 25 times in a row.
+
+**24 December 2026: a cafe or bar now uses its website if it lists at least twice as many dishes as its photos.** The owner chose to use the website when it lists far more. "Twice" was picked while building it.
+
+- Group Therapy went from 9 dishes back to a full menu of 125, read by Sonnet. No other place changed. It took 2 AI calls.
+- Hawker stalls keep the old rule: their website is used only if photos give no menu.
+- Cafes' and bars' websites are now opened on every `make menus`, even when photos already give a menu.
+- Group Therapy's website menu was last changed in August 2025. Its prices match on all 8 dishes also read from an August 2026 photo.

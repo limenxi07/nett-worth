@@ -183,13 +183,31 @@ def test_a_place_with_no_menu_photo_uses_its_website(
     assert "1 of 2 places have a readable menu (0 from photos, 1 from websites)" in printed
 
 
-def test_a_cafe_prefers_its_menu_photo_and_the_website_is_not_opened(tmp_path: Path) -> None:
-    raw_ai = FakeAI({"menu": MENU})
+def board(dishes: int) -> dict[str, Any]:
+    """A menu photo with the first few dishes of MENU_OF_10."""
+    return {**NOTHING, "items": MENU_OF_10["items"][:dishes]}
 
-    def fail(url: str) -> Fetched | None:
-        raise AssertionError("opened")
 
-    saved = run(tmp_path, raw_ai, "menu", web=fail).menu("cafe")
+MENU_OF_10 = {**NOTHING, "items": [item(f"{letter * 4} rice", 10) for letter in "abcdefghij"]}
+
+
+@pytest.mark.parametrize("its_type", [PlaceType.CAFE, PlaceType.BAR])
+@pytest.mark.parametrize(("on_photo", "expected"), [(5, SITE), (6, None)])
+def test_a_cafe_or_bar_uses_a_website_with_twice_the_dishes_of_its_photos(
+    tmp_path: Path, its_type: PlaceType, on_photo: int, expected: str | None
+) -> None:
+    ai = FakeAI({"menu": board(on_photo), "%PDF menu": MENU_OF_10})
+    saved = run(tmp_path, ai, "menu", web=website(), its_type=its_type).menu("cafe")
+    assert saved and saved.menu and saved.menu.website == expected
+    assert len(saved.menu.dishes) == (10 if expected else on_photo)
+
+
+def test_a_hawker_stall_with_a_menu_photo_never_opens_its_website(tmp_path: Path) -> None:
+    def fetch(url: str) -> Fetched | None:
+        raise AssertionError(f"{url} should not have been opened")
+
+    ai = FakeAI({"menu": board(5)})
+    saved = run(tmp_path, ai, "menu", web=fetch, its_type=PlaceType.HAWKER).menu("cafe")
     assert saved and saved.menu and saved.menu.website is None
 
 
