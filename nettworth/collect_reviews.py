@@ -1,18 +1,16 @@
 """`make reviews`: collect the newest reviews and photos of the 20 trial places."""
 
-import json
 import os
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict
 from pathlib import Path
 from typing import Protocol
 
 import yaml
 
 from nettworth.apify import ESTIMATED_USD_PER_REVIEW, Apify, ApifyError, connect, download_photo
-from nettworth.raw import RAW
+from nettworth.raw import RAW, save_reviews
 from nettworth.reviews import Fetched, Photo, Review, ReviewStore
 
 ROOT = Path(__file__).parent.parent
@@ -70,7 +68,7 @@ def collect_reviews(
             by_place[review.place_id].append(review)
     for place_id, reviews in by_place.items():  # before photos, so a crash loses nothing paid for
         if reviews:
-            _save_raw(reviews, raw / "reviews" / f"{place_id}.jsonl")
+            save_reviews(reviews, raw, place_id)
             store.save_reviews(reviews)
 
     print()
@@ -107,12 +105,6 @@ def _check_budget(reviews: int, spent: float, limit: float) -> float:
     if spent + estimate > limit:
         raise OverBudget("That is over the monthly limit in limits.yaml, so nothing was fetched.")
     return limit - spent
-
-
-def _save_raw(reviews: list[Review], path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    lines = [json.dumps(asdict(review), ensure_ascii=False) + "\n" for review in reviews]
-    path.write_text("".join(lines), encoding="utf-8")
 
 
 def _save_photos(

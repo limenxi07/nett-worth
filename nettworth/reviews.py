@@ -8,6 +8,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
+from nettworth.reviews_plus import Label, LabelledReview
+
 
 @dataclass(frozen=True)
 class Photo:
@@ -26,6 +28,10 @@ class Review:
     translation: str  # into English. Empty if the review was already in English.
     language: str | None
     photos: tuple[Photo, ...]
+
+    @property
+    def english(self) -> str:
+        return self.translation or self.text
 
 
 @dataclass(frozen=True)
@@ -47,6 +53,10 @@ class ReviewStore:
             "CREATE TABLE IF NOT EXISTS photos (photo_id TEXT PRIMARY KEY, "
             "place_id TEXT NOT NULL, date TEXT)"
         )
+        self._db.execute(
+            "CREATE TABLE IF NOT EXISTS labels (review_id TEXT PRIMARY KEY, "
+            "label TEXT NOT NULL, made_from TEXT NOT NULL)"
+        )
 
     def save_reviews(self, reviews: Iterable[Review]) -> None:
         """Add new reviews, and update ones seen before in case the reviewer edited them."""
@@ -63,6 +73,24 @@ class ReviewStore:
                 "INSERT INTO photos VALUES (?, ?, ?) ON CONFLICT (photo_id) DO NOTHING",
                 [(photo.photo_id, place_id, photo.date) for photo in photos],
             )
+
+    def save_labels(self, labels: Iterable[tuple[str, Label, str]]) -> None:
+        """Save (review ID, label, made from). The last is a hash of what the label was based on."""
+        with self._db:
+            self._db.executemany("INSERT OR REPLACE INTO labels VALUES (?, ?, ?)", labels)
+
+    def labels_made_from(self) -> dict[str, str]:
+        """For each labelled review, the hash of what its label was based on."""
+        return dict(self._db.execute("SELECT review_id, made_from FROM labels"))
+
+    def labelled(self, place_id: str) -> list[LabelledReview]:
+        """The place's labelled reviews, newest first."""
+        rows = self._db.execute(
+            "SELECT date, stars, label FROM reviews JOIN labels USING (review_id) "
+            "WHERE place_id = ? ORDER BY date DESC, review_id",
+            (place_id,),
+        )
+        return [LabelledReview(date, stars, Label(label)) for date, stars, label in rows]
 
     def reviews(self, place_id: str) -> list[tuple[str, str, int, bool]]:
         """(ID, date, stars, has text) for each review, newest first."""

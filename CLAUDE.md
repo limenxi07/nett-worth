@@ -11,6 +11,7 @@
 - Collect listings and pick the trial places: `make listings` (needs Docker running; scrapes Google Maps)
 - Pick places again from stored listings, without scraping: `make trial`
 - Collect the trial places' newest reviews and photos: `make reviews` (needs `APIFY_TOKEN` in `.env`; spends Apify credit, limited by `limits.yaml`)
+- Label the reviews with AI and print Reviews+ for the trial places: `make ratings` (needs Claude Code signed in to the Pro plan; model set in `ai.yaml`)
 - Delete raw reviews and photos: `make clean-raw` (asks first)
 
 ## Constraints

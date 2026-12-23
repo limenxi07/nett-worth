@@ -1,4 +1,4 @@
-.PHONY: install test typecheck listings trial reviews clean-raw
+.PHONY: install test typecheck listings trial reviews ratings clean-raw
 
 install:
 	uv sync
@@ -20,6 +20,10 @@ trial:
 # Collect the newest reviews and photos of the trial places (needs APIFY_TOKEN in .env).
 reviews:
 	uv run --env-file .env python -m nettworth.collect_reviews
+
+# Label the reviews with AI (Claude Code on the Pro plan), then print Reviews+ for each place.
+ratings:
+	uv run python -m nettworth.rate
 
 # Delete raw reviews and photos, after asking. Records in SQLite are kept.
 clean-raw:
