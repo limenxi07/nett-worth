@@ -24,6 +24,11 @@ class DishStore:
             "CREATE TABLE IF NOT EXISTS dishes_made_from "
             "(place_id TEXT PRIMARY KEY, made_from TEXT NOT NULL)"
         )
+        # Every review read, including those that mention no dish and so have no opinions.
+        self._db.execute(
+            "CREATE TABLE IF NOT EXISTS dishes_read "
+            "(review_id TEXT PRIMARY KEY, place_id TEXT NOT NULL)"
+        )
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS dish_names "
             "(place_id TEXT PRIMARY KEY, made_from TEXT NOT NULL, names TEXT NOT NULL)"
@@ -45,6 +50,11 @@ class DishStore:
                     for review_id, opinions in reviews.items()
                     for dish, opinion in opinions.items()
                 ],
+            )
+            self._db.execute("DELETE FROM dishes_read WHERE place_id = ?", (place_id,))
+            self._db.executemany(
+                "INSERT INTO dishes_read VALUES (?, ?)",
+                [(review_id, place_id) for review_id in reviews],
             )
             self._db.execute(
                 "INSERT OR REPLACE INTO dishes_made_from VALUES (?, ?)", (place_id, made_from)
@@ -68,6 +78,11 @@ class DishStore:
         for review_id, dish, opinion in rows:
             reviews.setdefault(review_id, {})[dish] = Opinion(opinion)
         return reviews
+
+    def read(self, place_id: str) -> set[str]:
+        """The IDs of the place's reviews that were read, whether or not they mention a dish."""
+        rows = self._db.execute("SELECT review_id FROM dishes_read WHERE place_id = ?", (place_id,))
+        return {review_id for (review_id,) in rows}
 
     def save_names(self, place_id: str, made_from: str, names: Mapping[str, str]) -> None:
         """Save each repeated dish name with the name to use instead. The opinions keep the names

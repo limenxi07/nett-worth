@@ -14,7 +14,7 @@ from nettworth.dish_names import INSTRUCTIONS as NAME_INSTRUCTIONS
 from nettworth.dish_names import find_repeats
 from nettworth.dish_reading import INSTRUCTIONS, read_dishes
 from nettworth.dish_store import DishStore
-from nettworth.dishes import Opinion, choose_dishes, count_mentions, rename
+from nettworth.dishes import DishLists, Opinion, choose_dishes, count_mentions, rename
 from nettworth.raw import RAW, load_reviews
 from nettworth.reviews import ReviewStore
 
@@ -62,13 +62,11 @@ def find_dishes(
     print()
     found = 0
     for place_id, name in places.items():
-        counted = review_store.counted(place_id)
-        opinions = counted_opinions(place_id, review_store, dish_store).values()
-        lists = choose_dishes(rename(opinions, dish_store.names(place_id)))
-        found += bool(lists.order or lists.skip)
+        lists = place_dishes(place_id, review_store, dish_store)
+        found += bool(lists and (lists.order or lists.skip))
         if review_store.reviews(place_id) and not review_store.labelled(place_id):
             result = "Unknown: run `make ratings` first"
-        elif counted and dish_store.made_from(place_id) is None:
+        elif lists is None:
             result = "Unknown: its review text is deleted"
         else:
             named = [("Order this", lists.order), ("Maybe skip", lists.skip)]
@@ -85,6 +83,20 @@ def find_dishes(
     ]
     if not_again:
         print(f"Not read again, because some review text is deleted: {', '.join(not_again)}")
+
+
+def place_dishes(
+    place_id: str, review_store: ReviewStore, dish_store: DishStore
+) -> DishLists | None:
+    """The place's dishes to order and to skip, or None if that is Unknown.
+
+    Finding no dish means "Not enough dish mentions" only if every review that counts was read.
+    """
+    opinions = counted_opinions(place_id, review_store, dish_store)
+    lists = choose_dishes(rename(opinions.values(), dish_store.names(place_id)))
+    if not lists.order and not lists.skip and not opinions.keys() <= dish_store.read(place_id):
+        return None
+    return lists
 
 
 def _join_repeats(

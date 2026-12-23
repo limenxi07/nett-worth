@@ -47,7 +47,7 @@ class Data:
         LabelStore(self.database).save_topics([(review.review_id, "id-1", topics, "")])
 
     def reviews(self, *labels: Label, stars: int = 5, collected: str = "2026-12-23") -> None:
-        """Replace the place's reviews with one a day, the first on 1 December 2026."""
+        """Store one review a day, the first on 1 December 2026."""
         reviews = ReviewStore(self.database)
         for number, label in enumerate(labels):
             day = date.fromordinal(date(2026, 12, 1).toordinal() + number).isoformat()
@@ -198,9 +198,30 @@ def test_dishes_are_unknown_if_counted_reviews_were_never_read_for_them(
     assert (found["order_this"], found["maybe_skip"]) == (None, None)
     assert "Dishes unknown: 1" in capsys.readouterr().out
 
-    data.dishes()  # read, and nothing found
+    data.dishes({})  # read, and nothing found
     found = data.publish()[0]["reviews_plus"]
     assert (found["order_this"], found["maybe_skip"]) == ([], [])
+
+
+def test_not_enough_dish_mentions_needs_every_counted_review_to_be_read(data: Data) -> None:
+    data.listings(row())
+    data.reviews(Label.COUNTED)
+    data.dishes({})  # the first review names no dish
+    assert data.publish()[0]["reviews_plus"]["order_this"] == []
+
+    data.reviews(*[Label.COUNTED] * 4)  # three new ones, which nobody has read for dishes
+    assert data.publish()[0]["reviews_plus"]["order_this"] is None
+
+
+def test_says_how_many_reviews_have_no_label(
+    data: Data, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data.listings(row())
+    data.reviews(Label.COUNTED)
+    new = Review("new", "id-1", "2026-12-22", 1, "TEXT", "", "en", ())
+    ReviewStore(data.database).save_reviews([new])
+    data.publish()
+    assert "Reviews with no label: 1" in capsys.readouterr().out
 
 
 def test_new_cuisines_are_listed_for_checking(

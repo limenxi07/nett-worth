@@ -23,3 +23,7 @@ Build one shared filtering, sorting and travel-time module and its interface. Th
 - [ ] The map and list always match, except while a group pin is tapped, when the list shows only that group (ticket 13)
 - [ ] The module has no browser dependencies, so the connector can use it
 - [ ] Aircon, CDC and date-night filters are not shown yet
+
+## Comments
+
+**24 December 2026: notes from ticket 11.** The rating is `reviews_plus.rating` and its count is `reviews_plus.counted`. The rating is null for "Not enough data", and `reviews_plus` itself is null for "Unknown". Dish names to search are in `order_this` and `maybe_skip`.

@@ -14,8 +14,7 @@ import yaml
 from nettworth.categories import find_categories
 from nettworth.cuisines import CuisineRules, find_cuisines, load_cuisine_rules
 from nettworth.dish_store import DishStore
-from nettworth.dishes import choose_dishes, rename
-from nettworth.find_dishes import counted_opinions
+from nettworth.find_dishes import place_dishes
 from nettworth.hours import opening_hours
 from nettworth.label_store import LabelStore
 from nettworth.listings import Listing
@@ -106,9 +105,15 @@ def publish(
     print(f"{len(rows)} places written to {output}")
     print(f"Cuisine unknown: {sum(row['cuisines'] is None for row in rows)}")
     print(f"Hours unknown: {sum(row['hours'] is None for row in rows)}")
-    rated = [row["reviews_plus"] for row in rows if row["reviews_plus"]]
-    print(f"Reviews+ unknown: {len(rows) - len(rated)}")
-    print(f"Dishes unknown: {sum(one['order_this'] is None for one in rated)}")
+    known = [row["reviews_plus"] for row in rows if row["reviews_plus"]]
+    print(f"Reviews+ unknown: {len(rows) - len(known)}")
+    print(f"Dishes unknown: {sum(one['order_this'] is None for one in known)}")
+    # If either is not 0, some results are older than the date shown with them.
+    ids = [row["id"] for row in rows]
+    no_label = sum(len(reviews.reviews(one)) - len(reviews.labelled(one)) for one in ids)
+    print(f"Reviews with no label: {no_label}. `make ratings` labels them.")
+    unread = sum(len(set(reviews.counted(one)) - dishes.read(one)) for one in ids)
+    print(f"Counted reviews not read for dishes: {unread}. `make dishes` reads them.")
     if new_cuisines:
         print("New cuisine labels to check and add to cuisines.yaml:", *new_cuisines, sep="\n  ")
 
@@ -124,18 +129,16 @@ def _reviews_plus(
     if not collected or not labelled:
         return None
     result = calculate(labelled, today)
-    opinions = counted_opinions(place_id, reviews, dishes).values()
-    lists = choose_dishes(rename(opinions, dishes.names(place_id)))
-    # Two empty lists mean "Not enough dish mentions". None means nobody has looked.
-    read = not result.counted or dishes.made_from(place_id) is not None
+    lists = place_dishes(place_id, reviews, dishes)
     return {
         "rating": result.rating,  # None means "Not enough data"
         "counted": result.counted,
         "oldest": result.oldest,
         "newest": result.newest,
         "freebies_for_reviews": result.freebies_for_reviews,
-        "order_this": lists.order if read else None,
-        "maybe_skip": lists.skip if read else None,
+        # None means "Unknown". If both are empty, there are "Not enough dish mentions".
+        "order_this": lists.order if lists else None,
+        "maybe_skip": lists.skip if lists else None,
         "updated": collected,
     }
 

@@ -39,3 +39,8 @@ Add nett prices and typical spend to each place.
 
 - Add fields in `publish` in `nettworth/publish.py`, using the names listed in `nettworth/public_fields.py`, and to `Place` in `app/src/places.ts`. The build fails for any name not on that list.
 - Remove these words from the browser test "details from later slices are left out" as they start to appear.
+
+**24 December 2026: notes from ticket 11.**
+
+- `Ratings.tsx` shows how to add a section to the place page. `LONG_DATE` and `SHORT_DATE` for dates are in `app/src/dates.ts`.
+- Limit CSS for plain tags such as `summary` to `article`. The map's own controls use them too.

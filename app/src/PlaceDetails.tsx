@@ -31,7 +31,7 @@ export function PlaceDetails({ place, now }: { place: Place; now: Date }) {
           </a>
         </dd>
       </dl>
-      <Ratings reviews={place.reviews_plus} />
+      <Ratings reviewsPlus={place.reviews_plus} />
       <h2>
         Opening hours {place.hours ? <OpenStatus hours={place.hours} now={now} /> : null}
       </h2>

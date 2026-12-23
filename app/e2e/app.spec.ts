@@ -73,9 +73,9 @@ const TILE = Buffer.from(
   "base64",
 );
 
-async function openApp(page: Page, path = "/"): Promise<void> {
+async function openApp(page: Page, path = "/", places = PLACES): Promise<void> {
   await page.clock.install({ time: NOW }); // it keeps running, as the map needs
-  await page.route("**/data/places.json", (route) => route.fulfill({ json: { places: PLACES } }));
+  await page.route("**/data/places.json", (route) => route.fulfill({ json: { places } }));
   await page.route("https://www.onemap.gov.sg/**", (route) =>
     route.fulfill({ body: TILE, contentType: "image/png", headers: { "access-control-allow-origin": "*" } }),
   );
@@ -242,6 +242,22 @@ test("too few reviews say Not enough data, with no number", async ({ page }) => 
   await expect(reviews).not.toContainText("Maybe skip");
 });
 
+test("an empty dish list is left out if the other has a dish", async ({ page }) => {
+  const oneList = { ...LATE_BAR, reviews_plus: reviewsPlus({ maybe_skip: [] }) };
+  await openApp(page, "/#/places/late", [oneList]);
+  await expect(page.getByRole("list", { name: "Order this" })).toBeVisible();
+  await expect(page.getByRole("article")).not.toContainText(/Maybe skip|Not enough dish mentions/);
+});
+
+test("dishes nobody has looked for are Unknown", async ({ page }) => {
+  const unread = { ...LATE_BAR, reviews_plus: reviewsPlus({ order_this: null, maybe_skip: null }) };
+  await openApp(page, "/#/places/late", [unread]);
+  const reviews = page.getByRole("region", { name: "Reviews+" });
+  await expect(reviews).toContainText("4.0 out of 5");
+  await expect(reviews).toContainText("Dishes to order or skip: Unknown");
+  await expect(reviews).not.toContainText("Not enough dish mentions");
+});
+
 test("a place whose reviews were never read says Unknown", async ({ page }) => {
   await openApp(page, "/#/places/nohours");
   const reviews = page.getByRole("region", { name: "Reviews+" });
@@ -255,7 +271,7 @@ test("How Reviews+ works explains what is left out", async ({ page }) => {
   await expect(reviews.getByText("at least 3 reviewers")).toBeHidden();
   await reviews.getByText("How Reviews+ works").tap();
   await expect(reviews.getByText("at least 3 reviewers")).toBeVisible();
-  for (const kind of ["Stars with no text", "too short", "in exchange for a review"]) {
+  for (const kind of ["Stars with no text", "under 5 words", "in exchange for a review"]) {
     await expect(reviews.getByText(kind).first()).toBeVisible();
   }
   await expectNoSidewaysScrolling(page);

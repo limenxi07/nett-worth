@@ -110,3 +110,10 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - `UNIT` in `nettworth/areas.py` is unchanged, because it decides which places are picked.
 - Two quick taps on a group pin count as the map's own double-tap zoom, so only the first one filters.
 - **Not checked:** the live groups of stalls at one spot, because no trial place shares one. Look at Amoy Street and Maxwell once all 200 places are published.
+
+**24 December 2026: notes from ticket 11.**
+
+- `collect_reviews` now stores the date each place's reviews were collected, which the app shows as when the ratings and dishes were last updated. A place without that date, or with no labelled reviews, shows "Unknown", and `make places` prints how many there are.
+- **Never publish between steps.** After `make reviews`, the date is new but the results are old until `make ratings` and `make dishes` finish. `make places` prints how many reviews have no label or were not read for dishes, but does not stop. `make refresh` should.
+- `DishStore.save` replaces a place's record of which reviews were read (`dishes_read`) along with its opinions. Reading only new reviews must add to both instead.
+- `Freebies for reviews` depends on the day `make places` runs, because it covers the last 12 months.

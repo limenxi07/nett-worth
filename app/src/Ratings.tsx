@@ -2,30 +2,31 @@ import { LONG_DATE, SHORT_DATE } from "./dates";
 import type { ReviewsPlus } from "./places";
 
 /** Reviews+ and the dish lists of one place. */
-export function Ratings({ reviews }: { reviews: ReviewsPlus | null }) {
+export function Ratings({ reviewsPlus }: { reviewsPlus: ReviewsPlus | null }) {
   return (
     <section aria-labelledby="reviews-plus">
       <h2 id="reviews-plus">Reviews+</h2>
-      {reviews ? (
+      {reviewsPlus ? (
         <>
-          <Rating reviews={reviews} />
-          {reviews.freebies_for_reviews ? <p className="freebies">Freebies for reviews</p> : null}
-          <Dishes order={reviews.order_this} skip={reviews.maybe_skip} />
+          <Rating reviewsPlus={reviewsPlus} />
+          {reviewsPlus.freebies_for_reviews ? <p className="freebies">Freebies for reviews</p> : null}
+          <Dishes order={reviewsPlus.order_this} skip={reviewsPlus.maybe_skip} />
         </>
       ) : (
         <p>Unknown</p>
       )}
       <HowItWorks />
-      {reviews ? (
+      {reviewsPlus ? (
         <p className="updated">
-          Ratings and dishes last updated {LONG_DATE.format(new Date(reviews.updated))}
+          Ratings and dishes last updated {LONG_DATE.format(new Date(reviewsPlus.updated))}
         </p>
       ) : null}
     </section>
   );
 }
 
-function Rating({ reviews: { rating, counted, oldest, newest } }: { reviews: ReviewsPlus }) {
+function Rating({ reviewsPlus }: { reviewsPlus: ReviewsPlus }) {
+  const { rating, counted, oldest, newest } = reviewsPlus;
   if (rating === null || !oldest || !newest) return <p>Not enough data</p>;
   const [from, to] = [oldest, newest].map((date) => SHORT_DATE.format(new Date(date)));
   return (
@@ -69,12 +70,12 @@ function HowItWorks() {
     <details>
       <summary>How Reviews+ works</summary>
       <p>
-        Reviews+ is the average of a place’s newest 50 reviews that count. It needs at least 20. These
-        are left out, however many stars they give:
+        Reviews+ is the average star rating of up to 50 of a place’s newest reviews that count. It
+        needs at least 20. These are left out, however many stars they give:
       </p>
       <ul>
         <li>Stars with no text</li>
-        <li>Reviews too short to say anything specific, such as “Nice!”</li>
+        <li>Reviews under 5 words with no specific detail, such as “Nice!”</li>
         <li>Reviews that mention something given or offered in exchange for a review</li>
       </ul>
       <p>
