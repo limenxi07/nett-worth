@@ -83,6 +83,6 @@ Label everything else that comes from reviews and photos in one pass, then apply
 - **One review or photo gives an answer.** Conflicting evidence is still Unknown, unless the newest 3 pieces agree.
 - **How reliable one piece is:** 10 places whose answer is known have exactly one, and it is right for 9. The wrong one is a photo of an Amoy Street stall read as Partial.
 - **Defaults:** stalls start from No and places in malls from Yes. This replaces the fixed value for centres, so photos and reviews are now checked against it. Because 1 in 10 single pieces was wrong, contradicting a default takes 2. One mention of outdoor seats still makes a mall place Partial.
-- **Malls now include ground floors and Marina One's upper floors,** which covers 12 of the 200 picked places instead of 5. A place there with outdoor tables that nobody has mentioned or photographed will wrongly show Yes instead of Partial.
+- **Malls now include ground floors and Marina One's upper floors,** which covers 11 of the 200 picked places instead of 5. A place there with outdoor tables that nobody has mentioned or photographed will wrongly show Yes instead of Partial.
 - **Trial places: 17 of 20 have an answer.** nesuto is new, from one photo.
 - **Evaluation: passes, 12 of 13 answers right (92.3%), 7 Unknown.** The keyword baseline had 1 right of 2. The rule changed after the first score was seen, and the report says so. Defaults are not used in the evaluation.
