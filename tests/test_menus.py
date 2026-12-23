@@ -6,6 +6,7 @@ import pytest
 
 from nettworth.menus import (
     Charges, DishType, Menu, PhotoReading, PricedItem, Rates, Stated, build_menu,
+    build_online_menu,
 )  # fmt: skip
 from nettworth.place_type import PlaceType
 
@@ -122,3 +123,17 @@ def test_charges_can_be_stated_on_another_page_and_the_newest_statement_wins() -
         ("2026-11-10", photo(stated=Stated.ADDED)),
     )
     assert built.charges is Charges.NETT
+
+
+def test_a_website_menu_combines_its_pages_and_keeps_the_link() -> None:
+    drinks = photo(("Kopi", "2.00"), stated=Stated.ADDED)
+    built = build_online_menu(
+        [photo(*THREE), drinks], "https://cafe.example", PlaceType.CAFE, RATES
+    )
+    assert built and built.website == "https://cafe.example" and built.photo_posted is None
+    assert len(built.dishes) == 4 and built.charges is Charges.ADDED
+
+
+def test_a_website_with_too_few_prices_has_no_menu() -> None:
+    few = photo(("Kopi", "2.00"))
+    assert build_online_menu([few], "https://cafe.example", PlaceType.CAFE, RATES) is None

@@ -5,7 +5,7 @@ Everything else is decided here, by rules that can be explained.
 """
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
@@ -89,6 +89,7 @@ class Menu:
     dishes: tuple[Dish, ...]
     charges: Charges
     photo_posted: str | None  # date of the main photo. None means "Photo date unknown"
+    website: str | None  # set if the menu came from the place's own website, not from photos
 
 
 def build_menu(
@@ -96,9 +97,25 @@ def build_menu(
 ) -> Menu | None:
     """Combine a place's photos, given as (date posted, reading). None means "No menu found"."""
     posted, readings = _choose_photos(list(photos))
-    if not readings:
-        return None
+    return _combine(readings, posted, None, place_type, rates) if readings else None
 
+
+def build_online_menu(
+    pages: Sequence[PhotoReading], website: str, place_type: PlaceType, rates: Rates
+) -> Menu | None:
+    """Combine the pages of a place's website. Used only if its photos give no menu."""
+    if all(len(page.items) < FEWEST_ITEMS for page in pages):
+        return None
+    return _combine(pages, None, website, place_type, rates)
+
+
+def _combine(
+    readings: Sequence[PhotoReading],
+    posted: str | None,
+    website: str | None,
+    place_type: PlaceType,
+    rates: Rates,
+) -> Menu:
     newest: dict[tuple[str, ...], PricedItem] = {}
     for reading in readings:  # newest first, so the first price seen for a dish is kept
         for item in reading.items:
@@ -119,6 +136,7 @@ def build_menu(
         ),
         charges=charges,
         photo_posted=posted,
+        website=website,
     )
 
 

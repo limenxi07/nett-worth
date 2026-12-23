@@ -25,7 +25,7 @@ reviews:
 ratings:
 	uv run python -m nettworth.rate
 
-# Read menu photos with AI, then print nett menus and typical spend for each place.
+# Read menus with AI from photos, or from websites if there is no photo, then print nett menus and typical spend for each place.
 menus:
 	uv run python -m nettworth.read_menus
 

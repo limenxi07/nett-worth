@@ -19,12 +19,13 @@ Choose the best menu photos, read dishes and prices, apply the charge rules and 
 - [x] Every row of the charges table in section 6.5 is unit tested; a $10.00 "++" dish gives $11.99
 - [x] Each dish has one nett price. The printed price is stored as internal
 - [x] A place that is not Hawker, with nothing readable about charges, stores both × 1.00 and × 1.199, and uses × 1.199 marked "est.": a $10.00 dish gives "$11.99 est.". A Hawker place with no charges mentioned is "Assumed nett"
-- [x] Typical spend is the median main plus the median drink, from nett prices, and needs at least 3 priced mains
-- [x] The fallbacks in section 6.6 apply in order: median of at least 3 food items plus median drink; two median drinks (at least 3 drinks, no food prices); food alone, labelled "From menu, no drink prices"; the middle of Google's range, labelled "From Google, charges unknown"; otherwise Unknown. Each is unit tested
+- [x] Typical spend is the average main plus the average drink for a Restaurant, and the average main alone elsewhere, from nett prices, and needs at least 3 priced mains (changed by the owner on 24 December)
+- [x] The fallbacks in section 6.6 apply in order: average of at least 3 food items; two average drinks (at least 3 drinks, no food prices); food alone, labelled "From menu, no drink prices"; the middle of Google's range, labelled "From Google, charges unknown"; otherwise Unknown. Each is unit tested
 - [x] The result is one $10 band, from "Under $10" to "$100+", and the exact figure is stored as internal. A boundary goes in the higher band, so $20.00 is "$20–30". Unit tested at the boundaries
 - [x] The band is marked "est." if any price used is an estimate
 - [x] "Prices may have changed" is set when the menu figure before charges is more than $5 outside Google's range, where a Google range is available
 - [x] Prints menus for the trial places and how many of the 20 are readable
+- [x] A place with no readable menu photo uses the menu on its own website, if it has one (added by the owner on 24 December)
 
 ## Comments
 
@@ -65,3 +66,13 @@ Decisions the spec left open:
 Not seen for real: the Google price fallback and "Prices may have changed", because no trial place has a price range. Both are unit tested.
 
 `ask_all` in `nettworth/ai.py` now runs many calls at once for both `make ratings` and `make menus`. After any failure it cancels waiting calls and saves answers already on their way. Tested with simulated failures only.
+
+**24 December 2026: website menus and a new spend rule, both asked for by the owner.** 16 of 20 places now have a readable menu: 11 from photos and 5 from their own websites, including 4 of the 5 restaurants. This replaces the "restaurants are the gap" finding above.
+
+- **From websites:** Fortuna, Bar-Roque Grill, Shukuu, Cenzo and Group Therapy. It took 14 AI calls. A run with nothing new to read takes a few seconds.
+- **Still without a menu:** Unatoto's is only pictures inside its web page, which are not read. ICE&TIME's site gave a "not found" error. nesuto's site sells whole cakes and has no cafe menu page. Ri Ri Cha has no website on Google.
+- **Website links:** Google lists them and gosom returns them, but `make listings` used to drop them. It now keeps them. For the trial they were looked up by name and written straight into the local database, so another copy of the database has none until `make listings` runs.
+- **New spend rule:** restaurants use average main + average drink, everywhere else average main alone. "Average" was taken as the mean. The first run gave Fortuna and Cenzo "$100+" and The Wired Monkey "$30–40", because bottles counted as single drinks (up to $598 before charges). Drinks printed at $40 or more are now left out. Bands: Fortuna and Cenzo $60–70, Bar-Roque $40–50 est., Shukuu $30–40, Group Therapy $20–30.
+- **Drinks only:** a bar or coffee stand with no food prices still uses two average drinks, because the new rule has no main to average.
+- **Sizes:** every size of a dish still counts separately, so Ah Zhong stays at "$10–20".
+- **Checked:** the "Nett on menu" label for Group Therapy and the missing charges note for Bar-Roque match their PDFs. In 3 PDFs (222 items), a rough text search found the AI's price near the dish name for 204. Of the 18 others, 10 were checked by eye and all were right; the PDF just stores names and prices apart. The search can miss errors, so this is not an accuracy score. Ticket 06 covers photos only.

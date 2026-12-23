@@ -27,3 +27,4 @@ Add nett prices and typical spend to each place.
 
 - `MenuStore.menu` in `nettworth/menu_store.py` gives each place's dishes, charges, photo date and spend. `printed`, `nett_without_charges` and `spend.exact` are internal.
 - Menus can be long: James’ Quesadillas has 85 lines and Uncle Louis 61, mostly sizes of the same dish. Consider grouping sizes.
+- A menu from a website has `website` set and no photo date. Show "From the place's website" with the link instead.

@@ -39,6 +39,7 @@ Bring the trial results into one report so the owner can decide whether to start
 
 **24 December 2026: notes from ticket 05.**
 
-- **Readable menus: 11 of 20, a pass by one place.** All 8 stalls have one, but only 3 of the 12 others and none of the 5 restaurants. The 200 places are mostly not stalls, so expect fewer than half to have a menu.
+- **Update: 16 of 20 with website menus added, including 4 of 5 restaurants.** The next two points describe photos alone.
+- **Readable menus from photos: 11 of 20, a pass by one place.** All 8 stalls have one, but only 3 of the 12 others and none of the 5 restaurants. The 200 places are mostly not stalls, so expect fewer than half to have a menu.
 - The spec's fallback, Google's price range, is empty for all 20 places. Decide how restaurants get prices before slice 1. Options: a paid Apify price range, more photos per place, or the restaurant's own online menu.
 - AI use: one call per photo, so 200 places need about 3,000 calls. The share of the Pro plan this uses was not measured.

@@ -7,7 +7,7 @@ from time import sleep
 
 import pytest
 
-from nettworth.ai import CALLS_AT_ONCE, AIError, ask_all, connect, connect_to_photos
+from nettworth.ai import CALLS_AT_ONCE, AIError, ask_all, connect, connect_to_files
 
 SCHEMA = {"type": "object"}
 
@@ -97,7 +97,7 @@ def test_sends_a_photo_and_returns_the_structured_answer(
     fake_claude(tmp_path, monkeypatch, "\n".join(json.dumps(line) for line in lines) + "\n")
     photo = tmp_path / "photo.jpg"
     photo.write_bytes(b"JPEG BYTES")
-    assert connect_to_photos("small-model")("INSTRUCTIONS", photo, SCHEMA) == {"ok": True}
+    assert connect_to_files("small-model")("INSTRUCTIONS", photo, SCHEMA) == {"ok": True}
 
     (image,) = json.loads((tmp_path / "input").read_text())["message"]["content"]
     assert b64decode(image["source"]["data"]) == b"JPEG BYTES"
@@ -105,12 +105,27 @@ def test_sends_a_photo_and_returns_the_structured_answer(
     assert arguments[arguments.index("--tools") + 1] == ""
 
 
+@pytest.mark.parametrize(
+    ("name", "expected"), [("menu.pdf", "document"), ("menu.txt", "text"), ("menu.jpg", "image")]
+)
+def test_sends_each_kind_of_file_in_its_own_form(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str, expected: str
+) -> None:
+    fake_claude(tmp_path, monkeypatch, json.dumps({"structured_output": {}}))
+    (tmp_path / name).write_text("Laksa 10.00")
+    connect_to_files("small-model")("INSTRUCTIONS", tmp_path / name, SCHEMA)
+    (content,) = json.loads((tmp_path / "input").read_text())["message"]["content"]
+    assert content["type"] == expected
+    if expected == "text":
+        assert content["text"] == "Laksa 10.00"
+
+
 def test_photos_also_refuse_to_run_when_an_api_key_would_be_billed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
     with pytest.raises(AIError, match="ANTHROPIC_API_KEY"):
-        connect_to_photos("small-model")
+        connect_to_files("small-model")
 
 
 @pytest.mark.parametrize("error", [AIError("limit"), KeyError("items"), OSError("bad photo")])

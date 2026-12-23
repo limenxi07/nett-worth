@@ -69,6 +69,7 @@ def _parse(row: dict[str, Any]) -> Listing:
         price_level=row["price_range"],
         maps_link=row["link"],
         menu_link=row["menu"]["link"],
+        website=row["web_site"] or "",
         photo_links=tuple(photo for photo in photos if photo),
         hours=row["open_hours"] or {},
         popular_times=row["popular_times"] or {},

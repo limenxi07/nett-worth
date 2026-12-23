@@ -12,7 +12,7 @@
 - Pick places again from stored listings, without scraping: `make trial`
 - Collect the trial places' newest reviews and photos: `make reviews` (needs `APIFY_TOKEN` in `.env`; spends Apify credit, limited by `limits.yaml`)
 - Label the reviews with AI and print Reviews+ for the trial places: `make ratings` (needs Claude Code signed in to the Pro plan; model set in `ai.yaml`)
-- Read the trial places' menu photos with AI and print nett menus and typical spend: `make menus` (about 300 AI calls on the Pro plan the first time; charge rates set in `charges.yaml`)
+- Read the trial places' menu photos, or their websites if no photo shows a menu, with AI and print nett menus and typical spend: `make menus` (about 300 AI calls on the Pro plan the first time; charge rates set in `charges.yaml`)
 - Test the AI on known answers and write `eval/report.md`: `make eval` (15 AI calls on the Pro plan)
 - The same while improving a prompt: `make eval-tuning` (leaves out the examples kept aside; never improve a prompt to suit those)
 - Delete raw reviews and photos: `make clean-raw` (asks first)

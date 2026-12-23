@@ -13,6 +13,7 @@ import pytest
 from nettworth.ai import AIError
 from nettworth.menu_store import MenuStore
 from nettworth.menus import Kind, Rates
+from nettworth.online_menu import Fetched
 from nettworth.place_type import PlaceType
 from nettworth.raw import save_reviews
 from nettworth.read_menus import TrialPlace, read_menus
@@ -49,10 +50,34 @@ class FakeAI:
                 raise AIError("You've hit your session limit · resets 3pm")
             self.calls_left -= 1
             self.read.append(photo.stem)
+        if photo.suffix == ".pdf":  # website files are named by a hash, so look at the content
+            return self.answers.get(photo.read_bytes().decode(), NOTHING)
         return self.answers.get(photo.stem, NOTHING)
 
 
-def run(folder: Path, ai: FakeAI, *photo_ids: str, model: str = "small") -> MenuStore:
+def no_web(url: str) -> Fetched | None:
+    raise AssertionError(f"{url} should not have been opened")
+
+
+SITE = "https://cafe.example"
+
+
+def website(menu: bytes = b"%PDF menu", refuses: bool = False) -> Any:
+    """A web with one website, whose home page links to a PDF menu."""
+
+    def fetch(url: str) -> Fetched | None:
+        if refuses:
+            return None
+        if url.endswith(".pdf"):
+            return Fetched(url, "application/pdf", menu)
+        return Fetched(url, "text/html", b'<a href="/menu.pdf">Menu</a>')
+
+    return fetch
+
+
+def run(
+    folder: Path, ai: FakeAI, *photo_ids: str, model: str = "small", web: Any = None
+) -> MenuStore:
     """Read the photos of one cafe, plus a hawker place that has none."""
     raw = folder / "raw"
     (raw / "photos").mkdir(parents=True, exist_ok=True)
@@ -62,10 +87,10 @@ def run(folder: Path, ai: FakeAI, *photo_ids: str, model: str = "small") -> Menu
     save_reviews([Review("r", "cafe", "2026-12-01", 4, "", "", None, photos)], raw, "cafe")
     store = MenuStore(folder / "test.sqlite")
     places = [
-        TrialPlace("cafe", "Test Cafe", PlaceType.CAFE, ""),
-        TrialPlace("stall", "Test Stall", PlaceType.HAWKER, ""),
+        TrialPlace("cafe", "Test Cafe", PlaceType.CAFE, "", SITE if web else ""),
+        TrialPlace("stall", "Test Stall", PlaceType.HAWKER, "", ""),
     ]
-    read_menus(places, ai, model, RATES, store, raw, date(2026, 12, 23))
+    read_menus(places, ai, web or no_web, model, RATES, store, raw, date(2026, 12, 23))
     return store
 
 
@@ -76,7 +101,7 @@ def test_prints_each_menu_and_how_many_are_readable(
     printed = capsys.readouterr().out
     assert "2 AI calls" in printed
     assert "$11.99 est." in printed and "Laksa" in printed
-    assert "$10–20 est." in printed and "From menu" in printed  # 8.50 + 5.00, with charges
+    assert "Under $10 est." in printed and "From menu" in printed  # 8.17 with charges
     assert "Test Stall" in printed and "No menu found" in printed
     assert "1 of 2 places have a readable menu" in printed
 
@@ -90,7 +115,7 @@ def test_stores_every_dish_and_the_spend(tmp_path: Path) -> None:
     )  # fmt: skip
     assert matcha.kinds == (Kind.MATCHA,)
     assert chendol.kinds == (Kind.DESSERT,)  # every dessert is marked, even if the AI does not
-    assert (saved.spend.exact, saved.spend.band) == (Decimal("16.19"), "$10–20")
+    assert (saved.spend.exact, saved.spend.band) == (Decimal("9.79"), "Under $10")
     assert (saved.place_type, saved.updated) == (PlaceType.CAFE, "2026-12-23")
 
 
@@ -124,8 +149,8 @@ def test_menus_survive_after_the_photos_are_deleted(tmp_path: Path) -> None:
     (tmp_path / "raw" / "reviews" / "cafe.jsonl").unlink()
     ai = FakeAI({})
     store = MenuStore(tmp_path / "test.sqlite")
-    cafe = TrialPlace("cafe", "Test Cafe", PlaceType.CAFE, "")
-    read_menus([cafe], ai, "small", RATES, store, tmp_path / "raw", date(2027, 1, 5))
+    cafe = TrialPlace("cafe", "Test Cafe", PlaceType.CAFE, "", "")
+    read_menus([cafe], ai, no_web, "small", RATES, store, tmp_path / "raw", date(2027, 1, 5))
     saved = store.menu("cafe")
     assert ai.read == [] and saved and saved.menu and len(saved.menu.dishes) == 5
 
@@ -136,3 +161,40 @@ def test_an_item_without_a_real_price_is_left_out(tmp_path: Path, price: float) 
     saved = run(tmp_path, FakeAI({"menu": answer}), "menu").menu("cafe")
     assert saved and saved.menu
     assert "Free Water" not in json.dumps([dish.name for dish in saved.menu.dishes])
+
+
+def test_a_place_with_no_menu_photo_uses_its_website(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    saved = run(tmp_path, FakeAI({"%PDF menu": MENU}), "cake", web=website()).menu("cafe")
+    assert saved and saved.menu and saved.menu.website == SITE
+    assert len(saved.menu.dishes) == 5
+    printed = capsys.readouterr().out
+    assert f"From {SITE}" in printed
+    assert "1 of 2 places have a readable menu (0 from photos, 1 from websites)" in printed
+
+
+def test_a_menu_photo_is_preferred_and_the_website_is_not_opened(tmp_path: Path) -> None:
+    raw_ai = FakeAI({"menu": MENU})
+
+    def fail(url: str) -> Fetched | None:
+        raise AssertionError("opened")
+
+    saved = run(tmp_path, raw_ai, "menu", web=fail).menu("cafe")
+    assert saved and saved.menu and saved.menu.website is None
+
+
+def test_an_unchanged_website_is_not_read_again_and_a_changed_one_is(tmp_path: Path) -> None:
+    run(tmp_path, FakeAI({"%PDF menu": MENU}), web=website())
+    second = FakeAI({})
+    run(tmp_path, second, web=website())
+    assert second.read == []
+    new = {**MENU, "items": MENU["items"][:3]}
+    saved = run(tmp_path, FakeAI({"%PDF new": new}), web=website(b"%PDF new")).menu("cafe")
+    assert saved and saved.menu and len(saved.menu.dishes) == 3
+
+
+def test_a_website_that_stops_answering_keeps_its_last_menu(tmp_path: Path) -> None:
+    run(tmp_path, FakeAI({"%PDF menu": MENU}), web=website())
+    saved = run(tmp_path, FakeAI({}), web=website(refuses=True)).menu("cafe")
+    assert saved and saved.menu and len(saved.menu.dishes) == 5

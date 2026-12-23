@@ -1,7 +1,11 @@
-"""`make menus`: read the trial places' menu photos, then print nett menus and typical spend."""
+"""`make menus`: read the trial places' menus, then print nett prices and typical spend.
+
+Menus come from customers' photos. A place whose photos show no menu uses its own website.
+"""
 
 import sys
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -10,10 +14,11 @@ from pathlib import Path
 
 import yaml
 
-from nettworth.ai import AIError, AskAboutPhoto, ask_all, connect_to_photos
-from nettworth.menu_reading import INSTRUCTIONS, SCHEMA, read_photo
+from nettworth.ai import AIError, AskAboutFile, ask_all, connect_to_files
+from nettworth.menu_reading import PAGE_INSTRUCTIONS, PHOTO_INSTRUCTIONS, SCHEMA, read_file
 from nettworth.menu_store import MenuStore, PlaceMenu
-from nettworth.menus import Charges, Menu, PhotoReading, Rates, build_menu
+from nettworth.menus import Charges, Menu, PhotoReading, Rates, build_menu, build_online_menu
+from nettworth.online_menu import Fetch, MenuPage, fetch_page, find_menu_pages
 from nettworth.place_type import PlaceType, place_type
 from nettworth.raw import RAW, load_reviews
 from nettworth.reviews import Photo
@@ -21,6 +26,7 @@ from nettworth.spend import Spend, typical_spend
 from nettworth.store import ListingStore
 
 ROOT = Path(__file__).parent.parent
+WEBSITES_AT_ONCE = 8
 
 
 @dataclass(frozen=True)
@@ -29,6 +35,16 @@ class TrialPlace:
     name: str
     type: PlaceType
     google_range: str  # such as "$10–20", or empty if Google gave none
+    website: str  # empty if Google lists none
+
+
+@dataclass(frozen=True)
+class _FoundPage:
+    place_id: str
+    page: MenuPage
+    position: int
+    file: Path
+    made_from: str
 
 
 def main() -> None:
@@ -42,7 +58,8 @@ def main() -> None:
     try:
         read_menus(
             _trial_places(database),
-            connect_to_photos(model),
+            connect_to_files(model),
+            fetch_page,
             model,
             rates,
             MenuStore(database),
@@ -59,37 +76,52 @@ def _trial_places(database: Path) -> list[TrialPlace]:
     for trial in yaml.safe_load((ROOT / "trial_places.yaml").read_text()):
         listing = listings[trial["place_id"]]
         its_type = place_type(listing, trial["hawker_centre"])
-        places.append(TrialPlace(listing.place_id, trial["name"], its_type, listing.price_level))
+        places.append(
+            TrialPlace(
+                listing.place_id, trial["name"], its_type, listing.price_level, listing.website
+            )
+        )
     return places
 
 
 def read_menus(
     places: Sequence[TrialPlace],
-    ask: AskAboutPhoto,
+    ask: AskAboutFile,
+    fetch: Fetch,
     model: str,
     rates: Rates,
     store: MenuStore,
     raw: Path,
     today: date,
 ) -> None:
-    """Read any photos not read before, then work out, save and print each place's menu."""
+    """Read anything not read before, then work out, save and print each place's menu."""
     _read_photos(places, ask, model, store, raw)
+    menus = {p.place_id: build_menu(store.readings(p.place_id), p.type, rates) for p in places}
+    from_photos = sum(menu is not None for menu in menus.values())
 
-    readable = 0
+    without = [place for place in places if not menus[place.place_id]]
+    _read_websites(without, ask, fetch, model, store, raw)
+    for place in without:
+        pages = store.page_readings(place.place_id)
+        menus[place.place_id] = build_online_menu(pages, place.website, place.type, rates)
+
     for place in places:
-        menu = build_menu(store.readings(place.place_id), place.type, rates)
-        spend = typical_spend(menu, place.google_range)
+        menu = menus[place.place_id]
+        spend = typical_spend(menu, place.google_range, place.type)
         store.save_menu(place.place_id, PlaceMenu(place.type, menu, spend, today.isoformat()))
-        readable += menu is not None
         print("\n" + _describe(place, menu, spend))
-    print(f"\n{readable} of {len(places)} places have a readable menu")
+    readable = sum(menu is not None for menu in menus.values())
+    print(
+        f"\n{readable} of {len(places)} places have a readable menu "
+        f"({from_photos} from photos, {readable - from_photos} from websites)"
+    )
 
 
 def _read_photos(
-    places: Sequence[TrialPlace], ask: AskAboutPhoto, model: str, store: MenuStore, raw: Path
+    places: Sequence[TrialPlace], ask: AskAboutFile, model: str, store: MenuStore, raw: Path
 ) -> None:
     # Changes with the instructions, schema or model, so any change means reading photos again.
-    made_from = sha256(f"{model}\n{INSTRUCTIONS}\n{SCHEMA}".encode()).hexdigest()
+    made_from = _hash(model, PHOTO_INSTRUCTIONS)
     done = store.already_read(made_from)
     photos = {
         photo.photo_id: (place.place_id, photo)
@@ -109,7 +141,47 @@ def _read_photos(
         place_id, photo = found
         store.save_reading(photo.photo_id, place_id, photo.date, made_from, reading)
 
-    ask_all(todo, lambda found: read_photo(_file(raw, found[1]), ask), save)
+    ask_all(todo, lambda found: read_file(_file(raw, found[1]), PHOTO_INSTRUCTIONS, ask), save)
+
+
+def _read_websites(
+    places: Sequence[TrialPlace],
+    ask: AskAboutFile,
+    fetch: Fetch,
+    model: str,
+    store: MenuStore,
+    raw: Path,
+) -> None:
+    """Find the menu pages on these places' websites, and read any that are new or changed."""
+    with ThreadPoolExecutor(max_workers=WEBSITES_AT_ONCE) as pool:
+        found = list(pool.map(lambda place: find_menu_pages(place.website, fetch), places))
+
+    folder = raw / "pages"
+    folder.mkdir(parents=True, exist_ok=True)
+    todo: list[_FoundPage] = []
+    for place, pages in zip(places, found, strict=True):
+        done = store.pages_read(place.place_id)
+        if pages:  # none may mean the website is down, so keep what was read last time
+            store.forget_pages(place.place_id, done.keys() - {page.url for page in pages})
+        for position, page in enumerate(pages):
+            made_from = _hash(model, PAGE_INSTRUCTIONS, sha256(page.content).hexdigest())
+            if done.get(page.url) != made_from:
+                file = folder / f"{sha256(page.content).hexdigest()}.{page.kind}"
+                file.write_bytes(page.content)
+                todo.append(_FoundPage(place.place_id, page, position, file, made_from))
+    print(f"{len(todo)} AI calls to read {len(todo)} website pages.", flush=True)
+
+    def save(found: _FoundPage, reading: PhotoReading) -> None:
+        store.save_page(
+            found.place_id, found.page.url, found.position, found.made_from, reading
+        )
+
+    ask_all(todo, lambda found: read_file(found.file, PAGE_INSTRUCTIONS, ask), save)
+
+
+def _hash(model: str, instructions: str, content: str = "") -> str:
+    """Changes with anything a reading depends on, so that any change means reading again."""
+    return sha256(f"{model}\n{instructions}\n{SCHEMA}{content}".encode()).hexdigest()
 
 
 def _file(raw: Path, photo: Photo) -> Path:
@@ -126,7 +198,10 @@ def _describe(place: TrialPlace, menu: Menu | None, spend: Spend | None) -> str:
         lines.append("  Typical spend: Unknown")
     if not menu:
         return "\n".join([*lines, "  No menu found"])
-    lines.append(f"  {menu.charges}. Photo posted: {menu.photo_posted or 'date unknown'}")
+    source = f"Photo posted: {menu.photo_posted or 'date unknown'}"
+    if menu.website:
+        source = f"From {menu.website}"
+    lines.append(f"  {menu.charges}. {source}")
     for dish in menu.dishes:
         price = f"${dish.nett}{_est(menu.charges is Charges.ESTIMATED)}"
         kinds = f" [{', '.join(dish.kinds)}]" if dish.kinds else ""

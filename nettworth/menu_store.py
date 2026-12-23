@@ -1,11 +1,11 @@
-"""Keeps in SQLite what was read in each photo, and the menu and spend worked out from it.
+"""Keeps in SQLite what was read in each photo and website page, and the menu worked out from it.
 
 The readings outlast the photos, so menus can be worked out again after photos are deleted.
 """
 
 import json
 import sqlite3
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass
 from decimal import Decimal
 from pathlib import Path
@@ -31,6 +31,11 @@ class MenuStore:
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS menu_photos (photo_id TEXT PRIMARY KEY, "
             "place_id TEXT NOT NULL, date TEXT, made_from TEXT NOT NULL, reading TEXT NOT NULL)"
+        )
+        self._db.execute(
+            "CREATE TABLE IF NOT EXISTS menu_pages (place_id TEXT NOT NULL, url TEXT NOT NULL, "
+            "position INTEGER NOT NULL, made_from TEXT NOT NULL, reading TEXT NOT NULL, "
+            "PRIMARY KEY (place_id, url))"
         )
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS menus (place_id TEXT PRIMARY KEY, data TEXT NOT NULL)"
@@ -60,6 +65,38 @@ class MenuStore:
             (place_id,),
         )
         return [(date, _reading(json.loads(reading))) for date, reading in rows]
+
+    def save_page(
+        self, place_id: str, url: str, position: int, made_from: str, reading: PhotoReading
+    ) -> None:
+        """Like `save_reading`. `made_from` also covers the page's content, which can change."""
+        with self._db:
+            self._db.execute(
+                "INSERT OR REPLACE INTO menu_pages VALUES (?, ?, ?, ?, ?)",
+                (place_id, url, position, made_from, _to_json(asdict(reading))),
+            )
+
+    def pages_read(self, place_id: str) -> dict[str, str]:
+        """For each website page read for this place, the hash of what its reading came from."""
+        rows = self._db.execute(
+            "SELECT url, made_from FROM menu_pages WHERE place_id = ?", (place_id,)
+        )
+        return dict(rows)
+
+    def forget_pages(self, place_id: str, urls: Iterable[str]) -> None:
+        """Drop pages that are no longer on the website, such as last month's menu."""
+        with self._db:
+            self._db.executemany(
+                "DELETE FROM menu_pages WHERE place_id = ? AND url = ?",
+                [(place_id, url) for url in urls],
+            )
+
+    def page_readings(self, place_id: str) -> list[PhotoReading]:
+        """The place's website pages, in the order the website links them."""
+        rows = self._db.execute(
+            "SELECT reading FROM menu_pages WHERE place_id = ? ORDER BY position", (place_id,)
+        )
+        return [_reading(json.loads(reading)) for (reading,) in rows]
 
     def save_menu(self, place_id: str, saved: PlaceMenu) -> None:
         with self._db:
@@ -115,6 +152,7 @@ def _menu(data: Mapping[str, Any]) -> Menu:
         ),
         charges=Charges(data["charges"]),
         photo_posted=data["photo_posted"],
+        website=data["website"],
     )
 
 

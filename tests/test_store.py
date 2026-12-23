@@ -25,6 +25,7 @@ def row(**changes: Any) -> dict[str, Any]:
         "price_range": "$1–10",
         "status": "",
         "link": "https://www.google.com/maps/place/Test+Noodles",
+        "web_site": "https://example.com",
         "menu": {"link": "https://example.com/menu", "source": "example.com"},
         "thumbnail": "https://example.com/thumb.jpg",
         "images": [{"title": "Menu", "image": "https://example.com/menu.jpg"}],
@@ -61,6 +62,7 @@ def test_stores_every_field_the_app_needs(store: ListingStore, tmp_path: Path) -
     assert (saved.lat, saved.lon, saved.postal_code) == (1.2793, 103.8467, "069111")
     assert (saved.review_count, saved.rating, saved.price_level) == (212, 3.8, "$1–10")
     assert saved.address == "7 Test Rd, #01-01, Singapore 069111"
+    assert saved.website == "https://example.com"
     assert saved.menu_link == "https://example.com/menu"
     assert saved.photo_links == ("https://example.com/thumb.jpg", "https://example.com/menu.jpg")
     assert saved.hours == {"Monday": ["9 am–2:30 pm"]}

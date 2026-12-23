@@ -17,8 +17,8 @@ CALLS_AT_ONCE = 8
 
 # Takes instructions, the text to read and a JSON schema. Returns an answer in that schema.
 Ask = Callable[[str, str, Mapping[str, Any]], Any]
-# The same, but reads one JPEG photo instead of text.
-AskAboutPhoto = Callable[[str, Path, Mapping[str, Any]], Any]
+# The same, but reads one file instead: a .jpg photo, a .pdf or a .txt.
+AskAboutFile = Callable[[str, Path, Mapping[str, Any]], Any]
 
 
 class AIError(Exception):
@@ -35,20 +35,28 @@ def connect(model: str) -> Ask:
     return ask
 
 
-def connect_to_photos(model: str) -> AskAboutPhoto:
-    """The real AI, for photos. Refuses if an API key is set, as `connect` does."""
+def connect_to_files(model: str) -> AskAboutFile:
+    """The real AI, for photos and other files. Refuses if an API key is set, as `connect` does."""
     _refuse_api_key()
 
-    def ask(instructions: str, photo: Path, schema: Mapping[str, Any]) -> Any:
-        data = b64encode(photo.read_bytes()).decode()
-        source = {"type": "base64", "media_type": "image/jpeg", "data": data}
-        content = [{"type": "image", "source": source}]
-        message = {"type": "user", "message": {"role": "user", "content": content}}
-        # Photos can only be sent as a stream of messages, and the answer then comes as one too.
+    def ask(instructions: str, file: Path, schema: Mapping[str, Any]) -> Any:
+        message = {"type": "user", "message": {"role": "user", "content": [_content(file)]}}
+        # Files can only be sent as a stream of messages, and the answer then comes as one too.
         stream = ["--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]
         return _run([*_command(model, instructions, schema), *stream], json.dumps(message) + "\n")
 
     return ask
+
+
+def _content(file: Path) -> dict[str, Any]:
+    if file.suffix == ".txt":
+        return {"type": "text", "text": file.read_text(encoding="utf-8")}
+    kind, media_type = {
+        ".jpg": ("image", "image/jpeg"),
+        ".pdf": ("document", "application/pdf"),
+    }[file.suffix]
+    data = b64encode(file.read_bytes()).decode()
+    return {"type": kind, "source": {"type": "base64", "media_type": media_type, "data": data}}
 
 
 def ask_all[Job, Answer](

@@ -69,10 +69,11 @@ Data is collected automatically. Anything the system cannot establish is shown a
 - Shows a warning if the photo is more than 12 months old.
 - Applies charges by the rules in section 6.5 and shows which rule was used.
 - If charges are unclear, shows only the higher price with "est.", e.g. "$11.99 est.". Both prices are stored.
-- If no readable menu exists, says "No menu found" and links to Google Maps.
+- If the menu came from the place's website, shows "From the place's website" with a link and the date it was read, instead of a photo date.
+- If neither photos nor the website give a readable menu, says "No menu found" and links to Google Maps.
 
 ### 5. See typical spend
-- Shows one nett price band of $10, e.g. "$10–20", for a typical meal with a drink, calculated as in section 6.6.
+- Shows one nett price band of $10, e.g. "$10–20", for a typical meal, calculated as in section 6.6. Restaurants include a drink; other place types do not.
 - Labels the source: "From menu", "From menu, no drink prices" or "From Google, charges unknown".
 - If the menu figure before charges is more than $5 outside Google's range, and that range is already available, shows "Prices may have changed".
 - If neither exists, shows "Unknown".
@@ -201,6 +202,7 @@ Areas are defined in `areas.yaml`, so adding one needs configuration, not new co
 |---|---|
 | Listings, hours, listing photos, menu links, popular times, price level | gosom/google-maps-scraper (open source, run in Docker, or by its Mac instructions if Docker fails) |
 | Newest reviews and their photos | An Apify Google Maps reviews scraper on the free plan, sorted newest first |
+| Menus, where no photo shows one | The place's own website, from the link on its Google listing |
 | Google price range, e.g. "$10–20" | Apify, only where the menu gives no range |
 | CDC voucher merchants | CDC Vouchers GoWhere public list |
 | Addresses, walking and feeder-bus routes, ride times between neighbouring stations | OneMap API |
@@ -253,12 +255,15 @@ Reason for showing the higher price when unclear: one number is easier to read, 
 
 Menu selection: use the newest photo with at least 3 priced items, and add items from other photos posted within 90 days of it. If a dish appears twice, use the newest price. Undated photos are used only when no dated photo qualifies.
 
+**Website fallback:** if no photo gives a menu, use the place's own website. Follow links that look like the usual menu, up to 12 pages, and read web pages and PDFs. The charges table applies as usual. Skip festive, catering and event menus, and social media pages. Obey robots.txt, and leave a site alone if it refuses. Reason: diners photograph food at restaurants, not menus.
+
 ### 6.6 Typical spend
 - Uses the nett prices shown in the app, so estimates are included. If any price used is an estimate, the band is marked "est.".
-- Typical spend = median main + median drink. Needs at least 3 mains with prices.
-- With fewer than 3 mains, use the median of all food items (at least 3) + median drink. This covers cafes and dessert shops.
-- With no food prices but at least 3 drinks, use two median drinks. This covers bars.
-- With food but no drink prices, use the food figure alone and label it "From menu, no drink prices".
+- **Restaurant:** average main + average drink. **Any other place type:** average main alone. "Average" is the mean. Needs at least 3 mains with prices.
+- A drink printed at $40 or more is left out, because it is a bottle or for sharing. Portions for two or more people are not mains.
+- With fewer than 3 mains, use the average of all food items (at least 3) in place of the average main. This covers cafes and dessert shops.
+- With no food prices but at least 3 drinks, use two average drinks. This covers bars and coffee stands.
+- At a restaurant with food but no drink prices, use the food figure alone and label it "From menu, no drink prices".
 - If none of these apply, use the middle of Google's price range, labelled "From Google, charges unknown".
 - Bands: Under $10, $10–20, $20–30, and so on up to $90–100, then $100+. A figure exactly on a boundary goes in the higher band, so $20.00 is "$20–30".
 - The exact figure is stored internally.
@@ -366,6 +371,7 @@ The 60-stall limit in section 4 still counts only stalls in the three named hawk
 | Menu | Printed price, and nett price without charges | Dollars | Internal |
 | Menu | Charges | Nett on menu, Charges added, Assumed nett, Charges estimated | Shown |
 | Menu | Photo posted | Month and year, or Photo date unknown | Shown |
+| Menu | Website | Link, if the menu came from the place's website | Shown |
 | Spend | Typical spend | A $10 band, or Unknown | Shown |
 | Spend | Exact figure | Dollars | Internal |
 | Spend | Source | From menu; From menu, no drink prices; From Google, charges unknown | Shown |
