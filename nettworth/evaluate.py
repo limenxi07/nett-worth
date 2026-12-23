@@ -17,6 +17,8 @@ from pathlib import Path
 import yaml
 
 from nettworth.ai import AI, AIError, connect, connect_to_files
+from nettworth.eval_aircon import AirconSection
+from nettworth.eval_aircon import load_places as load_aircon_places
 from nettworth.eval_menus import GeneratedMenuSection
 from nettworth.eval_menus import load as load_menus
 from nettworth.eval_real_menus import PAGE_NOTES, PHOTO_NOTES, RealMenuSection, load_real
@@ -59,8 +61,15 @@ def main() -> None:
                 models=two_models,
             ),
             ReviewSection(load(examples / "tuning.yaml"), load(examples / "kept_aside.yaml")),
+            AirconSection(
+                load_aircon_places(ROOT / "eval" / "aircon" / "places.yaml"),
+                RAW / "aircon_test",
+                ROOT / "eval" / "aircon" / "readings.json",
+                reviewer,
+                AI(ai.ask, connect_to_files(reviewer)),
+            ),
         ]
-        described = f"{reviewer} for reviews, {reader} for menus"
+        described = f"{reviewer} for reviews and aircon, {reader} for menus"
         evaluate(sections, ai, described, report, date.today(), final)
     except AIError as error:
         sys.exit(f"{error}\nThe last report was not changed.")

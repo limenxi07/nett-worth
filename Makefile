@@ -1,4 +1,4 @@
-.PHONY: install test typecheck listings trial reviews ratings menus eval eval-tuning menu-images clean-raw
+.PHONY: install test typecheck listings trial reviews ratings labels aircon-test-places menus eval eval-tuning menu-images clean-raw
 
 install:
 	uv sync
@@ -24,6 +24,14 @@ reviews:
 # Label the reviews with AI (Claude Code on the Pro plan), then print Reviews+ for each place.
 ratings:
 	uv run python -m nettworth.rate
+
+# Label what reviews and photos say about aircon, CDC vouchers, queues, cuisines and categories, with AI, then decide aircon.
+labels:
+	uv run python -m nettworth.label_places
+
+# Collect the 20 aircon test places' reviews and photos (needs APIFY_TOKEN in .env).
+aircon-test-places:
+	uv run --env-file .env python -m nettworth.collect_aircon_test
 
 # Read menus with AI from photos, or from websites if there is no photo, then print nett menus and typical spend for each place.
 menus:

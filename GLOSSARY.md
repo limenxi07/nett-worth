@@ -17,6 +17,8 @@ The words this project uses, in code, tests and the app. Rules are in `.scratch/
 - **Website menu**: a menu read from the place's own website. A Restaurant uses it before photos. A Cafe or Bar uses it when it lists at least twice as many dishes as its photos. Any place uses it when its photos give no menu.
 - **Promotion**: a dish from an offer or special menu, on the website or in a recent photo, that a website menu does not list. Shown apart from the menu, and not counted in typical spend.
 - **Typical spend**: the nett cost of a typical meal for one person, shown as one $10 band, e.g. "$10–20". For a Restaurant it is the average (mean) main plus the average drink. For any other place type it is the average main alone. Alcohol counts only at a Bar.
+- **Aircon evidence**: one review or photo that says or shows whether a place has aircon. At least 2 are needed for an answer.
+- **Partial**: the aircon answer for a place with both an air-conditioned room and other seating, such as tables outdoors.
 - **Starting point**: where the user is travelling from. The default is Raffles Place MRT.
 - **Tuning examples**: the 80% of an evaluation's test set that may be looked at while improving a prompt.
 - **Kept aside**: the other 20%, used only for the final score. Nobody improves a prompt to suit them.
