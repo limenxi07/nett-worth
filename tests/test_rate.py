@@ -5,12 +5,12 @@ from collections.abc import Mapping
 from dataclasses import replace
 from datetime import date
 from pathlib import Path
-from threading import Lock
+from threading import Barrier, Lock
 from typing import Any
 
 import pytest
 
-from nettworth.ai import AIError
+from nettworth.ai import AIError, Ask
 from nettworth.rate import rate
 from nettworth.raw import save_reviews
 from nettworth.reviews import Review, ReviewStore
@@ -53,7 +53,7 @@ class FakeAI:
         }
 
 
-def run(folder: Path, ai: FakeAI, *reviews: Review, model: str = "small") -> ReviewStore:
+def run(folder: Path, ai: Ask, *reviews: Review, model: str = "small") -> ReviewStore:
     """Store these reviews as `make reviews` would, then rate every place."""
     store = ReviewStore(folder / "test.sqlite")
     if reviews:
@@ -121,8 +121,14 @@ def test_stopping_at_the_limit_keeps_labels_and_does_not_repeat_them(tmp_path: P
 
 def test_one_failed_call_keeps_the_answers_of_calls_made_at_the_same_time(tmp_path: Path) -> None:
     reviews = [review(f"r{n:02}") for n in range(42)]  # calls of 20, 20 and 2 reviews
+    ai, all_started = FakeAI(skips=20), Barrier(3, timeout=5)
+
+    def ask(instructions: str, text: str, schema: Mapping[str, Any]) -> Any:
+        all_started.wait()  # a call that has not started when another fails is cancelled
+        return ai(instructions, text, schema)
+
     with pytest.raises(AIError, match="every review"):
-        run(tmp_path, FakeAI(skips=20), *reviews)
+        run(tmp_path, ask, *reviews)
     assert len(ReviewStore(tmp_path / "test.sqlite").labelled("place-1")) == 2
 
 

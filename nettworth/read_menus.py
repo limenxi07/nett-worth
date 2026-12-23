@@ -57,7 +57,7 @@ class _FoundPage:
 
 
 def main() -> None:
-    model = yaml.safe_load((ROOT / "ai.yaml").read_text())["model"]
+    model = yaml.safe_load((ROOT / "ai.yaml").read_text())["menu_model"]
     charges = yaml.safe_load((ROOT / "charges.yaml").read_text())
     rates = Rates(
         service_charge=Decimal(charges["service_charge_percent"]) / 100,

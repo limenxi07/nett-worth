@@ -103,3 +103,16 @@ Add the two menu sections to the evaluation: generated menus with known answers,
 - **91.4% was worked out afterwards and is an explanation, not a pass.**
 - **Nothing in the app was changed.** `model` in `ai.yaml` reads both reviews and menus. Reviews pass with Haiku, so switching only menus needs a separate setting, then about 340 Sonnet calls to read everything again.
 - Opus's readings are saved in `eval/menus/real_photo_readings.json`. `eval/report.md` still compares Haiku and Sonnet, the models in `ai.yaml`.
+
+**24 December 2026: menus are now read with Sonnet 5.6, agreed by the owner.** Reviews stay on Haiku 5.5. `ai.yaml` has a setting for each. All 295 photos and 41 website pages were read again (336 calls).
+
+- **17 of 20 places still have a menu.** Hawker stalls gained the most: Ah Zhong 47 to 93 prices, James' Quesadillas 89 to 215, Rojak 25 to 42.
+- **Changed prices, checked against the photos by eye** (by Claude Opus 5.6, not a person):
+  - Sonnet fixed five at Uncle Louis, where Haiku had shifted prices by one row, two tarts at Petite Krumbs, one beer at Upward Taproom and one dessert at Gong He Guan.
+  - For six rice bowl prices at James' Quesadillas, four Sonnet readings of different photos agree. Those photos were not checked by eye.
+  - Sonnet got two wrong that Haiku had right, both on tiny signs: Canele at Petite Krumbs ($3.90, really $3.80) and Almond Soya Beancurd at Lao Ban ($2.60, really $2.50).
+  - Only prices of dishes both models read were compared. Dishes only Sonnet read were not checked here.
+- **Group Therapy got worse: 118 dishes to 9.** Nothing failed. For places that are not restaurants, the website is used only if photos give no menu. Haiku found none in the photos. Sonnet found 9 dishes, so the full website menu is no longer used. Its 118 dishes are still stored. Not changed, because it is a rule for the owner to decide.
+- **Typical spend moves with what the AI calls a main.** Shukuu went from $28.46 to $22.85, same band, mostly because Sonnet calls fewer dishes mains. Fortuna went from $49.88 to $50.20, which crosses into the next band.
+- **`eval/report.md` is out of date.** It tests Haiku as the menu reader. `make eval` has not been run with Sonnet, and website prices read by Sonnet have not been checked against the sites.
+- **The flaky test is fixed.** `test_one_failed_call_keeps_the_answers_of_calls_made_at_the_same_time` assumed all three calls had started before one failed. It now waits for that. It passed 25 times in a row.

@@ -20,7 +20,7 @@ ROOT = Path(__file__).parent.parent
 
 def main() -> None:
     trial = yaml.safe_load((ROOT / "trial_places.yaml").read_text())
-    model = yaml.safe_load((ROOT / "ai.yaml").read_text())["model"]
+    model = yaml.safe_load((ROOT / "ai.yaml").read_text())["review_model"]
     try:
         rate(
             {place["place_id"]: place["name"] for place in trial},

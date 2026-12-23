@@ -30,13 +30,14 @@ ROOT = Path(__file__).parent.parent
 
 def main() -> None:
     models = yaml.safe_load((ROOT / "ai.yaml").read_text())
-    model, second = models["model"], models["second_model"]
+    reviewer, reader = models["review_model"], models["menu_model"]
+    second = models["second_menu_model"]
     examples, menus = ROOT / "eval" / "reviews", ROOT / "eval" / "menus"
     final = "--tuning" not in sys.argv
     report = ROOT / "eval" / ("report.md" if final else "tuning.md")
     try:
-        ai = AI(connect(model), connect_to_files(model))
-        two_models = {model: ai.ask_about_file, second: connect_to_files(second)}
+        ai = AI(connect(reviewer), connect_to_files(reader))
+        two_models = {reader: ai.ask_about_file, second: connect_to_files(second)}
         sections: list[Section] = [
             GeneratedMenuSection(load_menus(menus / "generated")),
             RealMenuSection(
@@ -59,7 +60,8 @@ def main() -> None:
             ),
             ReviewSection(load(examples / "tuning.yaml"), load(examples / "kept_aside.yaml")),
         ]
-        evaluate(sections, ai, model, report, date.today(), final)
+        described = f"{reviewer} for reviews, {reader} for menus"
+        evaluate(sections, ai, described, report, date.today(), final)
     except AIError as error:
         sys.exit(f"{error}\nThe last report was not changed.")
 

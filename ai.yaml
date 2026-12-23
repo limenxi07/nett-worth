@@ -1,4 +1,7 @@
-# The Claude model that reads reviews and photos, through Claude Code on the owner's Pro plan.
-model: claude-haiku-5-5
-# Used only by `make eval`, to check how often two models read the same prices in real photos.
-second_model: claude-sonnet-5-6
+# The Claude models the app uses, through Claude Code on the owner's Pro plan.
+# Reads reviews. It passes that check, and uses the least of the plan.
+review_model: claude-haiku-5-5
+# Reads menu photos and websites. Haiku left out many dishes: see ticket 06.
+menu_model: claude-sonnet-5-6
+# Used only by `make eval`, to check how often two models read the same prices in real menus.
+second_menu_model: claude-opus-5-6
