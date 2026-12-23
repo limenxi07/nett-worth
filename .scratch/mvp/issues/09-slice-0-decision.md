@@ -66,4 +66,4 @@ Bring the trial results into one report so the owner can decide whether to start
 
 - Done: `make eval` was run again with Sonnet. Generated menus and reviews pass. Real photos and websites both fail, each with 84.7% agreement against 90%. With wording ignored they score 91.4% and 99.1%, worked out afterwards.
 - Done: a cafe's or bar's website is now used when it lists at least twice as many dishes as its photos. Group Therapy is back to a full menu.
-- Decide whether the agreement check should ignore wording.
+- Done: the owner chose to ignore wording in the agreement check, after seeing the scores. Real photos now pass with 91.3% and websites with 99.1%. By name only, both scored 84.7% and failed. Say this openly in the decision.

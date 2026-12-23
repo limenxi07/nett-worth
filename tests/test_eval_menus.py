@@ -148,7 +148,25 @@ def test_a_dish_only_one_model_read_is_a_disagreement(tmp_path: Path) -> None:
     report = run(tmp_path, first, real(tmp_path, first, second, {"p1": "Stall"}))
     assert "| 50% agreement on 2 prices in 1 file |" in report
     assert "| Stall | p1.jpg | Satay $0.80 | not read |" in report
-    assert "Of the dishes both models read, 100% have the same price." in report
+    assert "Of the dishes both models named alike, 100% have the same price." in report
+
+
+def test_two_models_wording_one_dish_differently_still_agree(tmp_path: Path) -> None:
+    first = FakeReader({"p1": {"Classic Tarte": "20", "Snails": "24", "Laksa": "6", "Tea": "1"}})
+    second = FakeReader({"p1": {"Alsatian Special": "20", "Escargot": "24", "Laksa": "7"}})
+    report = run(tmp_path, first, real(tmp_path, first, second, {"p1": "Stall"}))
+    assert "| 50% agreement on 4 prices in 1 file |" in report
+    assert "| Stall | p1.jpg | Laksa $6.00 | Laksa $7.00 |" in report
+    assert "| Stall | p1.jpg | Tea $1.00 | not read |" in report
+    assert "Tarte" not in report
+    assert "This rule was changed on 24 December 2026, after the scores had been seen" in report
+
+
+def test_each_price_is_paired_only_once(tmp_path: Path) -> None:
+    first = FakeReader({"p1": {"Mocha": "5", "Latte": "5"}})
+    second = FakeReader({"p1": {"Iced Tea": "5"}})
+    report = run(tmp_path, first, real(tmp_path, first, second, {"p1": "Stall"}))
+    assert "| 50% agreement on 2 prices in 1 file |" in report
 
 
 def test_two_models_agreeing_is_never_called_accuracy(tmp_path: Path) -> None:

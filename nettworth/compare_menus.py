@@ -41,6 +41,24 @@ def pair_dishes(first: Sequence[Priced], second: Sequence[Priced]) -> list[Pair]
     return pairs + [(None, dish) for j, dish in enumerate(second) if j not in match.values()]
 
 
+def ignore_wording(pairs: Sequence[Pair]) -> list[Pair]:
+    """Also pair dishes that have no match by name but the same price, whatever they are called.
+
+    Only for comparing two AIs, which often word one dish differently. Never use it to mark an AI
+    against a known menu. A dish already matched by name keeps its match, even if prices differ.
+    """
+    only_second = [second for first, second in pairs if first is None and second]
+    found: list[Pair] = []
+    for first, second in pairs:
+        if first and second is None:
+            second = next((dish for dish in only_second if dish[1] == first[1]), None)
+            if second:
+                only_second.remove(second)
+        if first:
+            found.append((first, second))
+    return found + [(None, dish) for dish in only_second]
+
+
 def same_price(pair: Pair) -> bool:
     first, second = pair
     return first is not None and second is not None and first[1] == second[1]
