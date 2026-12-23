@@ -1,0 +1,73 @@
+"""`make eval`: test the AI against known answers and write `eval/report.md`.
+
+Each AI task has its own section, in its own file. To add one, write a class with the parts
+listed in `eval_section.py` and add it to the list in `main`. No other section needs to change.
+
+There are two kinds of run. `make eval` uses only the tuning examples, so it can be repeated
+while a prompt is being improved. `make eval-final` also uses the examples kept aside. Those
+give an honest score only if nobody improves the prompt to suit them.
+"""
+
+import sys
+from collections.abc import Sequence
+from datetime import date
+from pathlib import Path
+
+import yaml
+
+from nettworth.ai import AIError, Ask, connect
+from nettworth.eval_reviews import ReviewSection, load
+from nettworth.eval_section import Section
+
+ROOT = Path(__file__).parent.parent
+
+
+def main() -> None:
+    model = yaml.safe_load((ROOT / "ai.yaml").read_text())["model"]
+    examples = ROOT / "eval" / "reviews"
+    sections: list[Section] = [
+        ReviewSection(load(examples / "tuning.yaml"), load(examples / "final.yaml")),
+    ]
+    report = ROOT / "eval" / "report.md"
+    try:
+        evaluate(sections, connect(model), model, report, date.today(), "--final" in sys.argv)
+    except AIError as error:
+        sys.exit(f"{error}\nThe last report was not changed.")
+
+
+def evaluate(
+    sections: Sequence[Section], ask: Ask, model: str, report: Path, today: date, final: bool
+) -> None:
+    """Run every section, then write the report. If one fails, the old report is kept."""
+    calls = sum(section.calls(final) for section in sections)
+    print(f"{calls} AI calls. No charge: they use the Pro plan's allowance.", flush=True)
+
+    results = [(section.title, section.run(ask, final)) for section in sections]
+    summary = [
+        f"| {title} | {result.score} | {result.pass_mark} | {'Pass' if result.passed else 'Fail'} |"
+        for title, result in results
+    ]
+    kind = (
+        "This is a final run: scores come from examples kept aside while prompts were improved."
+        if final
+        else "This is a tuning run, so it is not the final score. `make eval-final` gives that, "
+        "using examples kept aside."
+    )
+    lines = [
+        "# AI evaluation",
+        "",
+        f"Model: {model}. Run on {today}. {kind}",
+        "",
+        "| AI task | Score | Pass mark | Result |",
+        "|---|---|---|---|",
+        *summary,
+    ]
+    for title, result in results:
+        lines += ["", f"## {title}", "", result.details]
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text("\n".join(lines) + "\n")
+    print("\n".join([*summary, f"Written to {report}"]))
+
+
+if __name__ == "__main__":
+    main()
