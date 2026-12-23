@@ -38,6 +38,9 @@ The AI is not told a place's name or address, but a review or photo may give awa
 the app, stalls use the value set for their whole centre, so this test is harder than real use for \
 them. It has no places with both kinds of seating, which are the hardest to judge.
 
+**A high score here is weak evidence.** Most places are Unknown, because customers mostly \
+photograph food, so the score rests on a few answers and one mistake would move it a lot.
+
 The baseline uses no AI: it looks for "aircon" and similar words in reviews, and for "no" or \
 "without" just before them. It goes through the same rules, and cannot see photos."""
 

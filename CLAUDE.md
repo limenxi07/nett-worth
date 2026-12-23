@@ -15,7 +15,7 @@
 - Label what the trial places' reviews and photos say about aircon, CDC vouchers, queues, cuisines and categories, and decide aircon: `make labels` (about 340 AI calls on the Pro plan the first time, then only what changed)
 - Collect the 20 aircon test places' reviews and photos: `make aircon-test-places` (spends Apify credit; ask the owner first. Never improve a prompt to suit these places)
 - Read the trial places' menus with AI, from restaurants' websites and other places' photos (or a cafe's or bar's website if it lists far more), and print nett menus and typical spend: `make menus` (about 340 AI calls on the Pro plan the first time; charge rates set in `charges.yaml`)
-- Test the AI and write `eval/report.md`: `make eval` (115 AI calls on the Pro plan, plus up to 142 if the menu prompt, a model or a restaurant's website pages changed)
+- Test the AI and write `eval/report.md`: `make eval` (115 AI calls on the Pro plan, plus up to 142 if the menu prompt, a model or a restaurant's website pages changed, and about 360 if the aircon prompts or the review model changed)
 - The same while improving a prompt: `make eval-tuning` (leaves out the examples kept aside; never improve a prompt to suit those)
 - Draw the 100 test menus: `make menu-images` (already done and committed; needs a Mac. Never redraw them to get a better score)
 - Delete raw reviews and photos: `make clean-raw` (asks first)

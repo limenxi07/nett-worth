@@ -23,3 +23,9 @@ Build the first public version from the trial data: a map, a list and basic deta
 - [ ] One list in the code marks every field in section 6.14 as Shown or Internal. The build fails if public files contain an Internal field or a field not on the list. Tested
 - [ ] Fields from later slices are left out, not shown as "Unknown"
 - [ ] Live on Cloudflare Pages
+
+## Comments
+
+**24 December 2026: notes from ticket 08.**
+
+- Reviews' cuisines and categories are in `Topics` in `nettworth/review_topics.py`, for every written review. Keep only counted reviews, as section 6.12 asks. Spellings are not merged yet.

@@ -39,3 +39,7 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 **24 December 2026: notes from ticket 06.**
 
 - Restaurants use their website first, so check websites before reading restaurant photos: only promotions are needed from those. `make menus` still reads every photo, which wastes AI calls at 200 places.
+
+**24 December 2026: notes from ticket 08.**
+
+- `label_places` in `nettworth/label_places.py` labels aircon, CDC vouchers, queues, cuisines and categories, and reads only what is new. It needs dates from `ReviewStore`, because the newest evidence counts most.

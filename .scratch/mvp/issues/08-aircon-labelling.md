@@ -1,6 +1,6 @@
 # 08. Label aircon, CDC, queues and categories, and evaluate aircon
 
-Status: ready-for-agent
+Status: done
 Blocked by: 02, 04
 Slice: 0
 Spec: `.scratch/mvp/spec.md`, stories 6, 7 and 8, 6.4, 6.7, 6.12, 8.1
@@ -18,9 +18,9 @@ Label everything else that comes from reviews and photos in one pass, then apply
 - [x] Reviews and photos that disagree give Unknown
 - [x] Stalls in a hawker centre use the centre's value from `areas.yaml`
 - [x] The evidence count is stored, e.g. 3 reviews and 2 photos
-- [ ] The 20 test places are fixed before any prompt tuning and are not trial places. Prompts are tuned on the trial places, and the test places are used only for the final score
-- [ ] The evaluation uses 10 open-air hawker stalls and 10 restaurants in air-conditioned malls, without telling the AI where they are or using the centre-wide value
-- [ ] The report scores answers other than Unknown against 85% correct, and also shows how many were Unknown
+- [x] The 20 test places are fixed before any prompt tuning and are not trial places. Prompts are tuned on the trial places, and the test places are used only for the final score
+- [x] The evaluation uses 10 open-air hawker stalls and 10 restaurants in air-conditioned malls, without telling the AI where they are or using the centre-wide value
+- [x] The report scores answers other than Unknown against 85% correct, and also shows how many were Unknown
 
 ## Comments
 
@@ -56,3 +56,14 @@ Label everything else that comes from reviews and photos in one pass, then apply
 - **Other labels:** 1 review mentions CDC vouchers. Queues are mentioned mostly without a time, so tickets 20 and 21 should expect little from reviews.
 - **Centre values:** Maxwell and Amoy Street are No. Lau Pa Sat is Unknown, because sources online disagree about whether part of it has aircon.
 - **Test places:** the 20 are fixed in `eval/aircon/places.yaml`, with how they were chosen, before any of their data was collected. `make aircon-test-places` collects them, for about US$0.12 at most.
+
+**24 December 2026: rules changed by the owner, evaluation run. Ticket done.**
+
+- **Two rules changed, before any test data was collected.** If the newest 3 pieces agree, older ones cannot overrule them, so newly installed aircon shows up. Yes and Partial no longer conflict. Both are in section 6.7 of the spec.
+- **How the two rules combine:** if the newest 3 say Yes, older "No" is dropped but older "Partial" still counts, because a new photo of the room cannot show the tables outside.
+- **Trial places: 16 of 20 have an answer,** up from 9: 8 stalls from their centre and 8 of the 12 others. Izakaya Unatoto is now Yes, but photos cannot prove that its aircon was repaired.
+- **Evaluation: passes, with 6 of 6 answers right and 14 Unknown.** This is weak evidence, because so few places got an answer. The keyword baseline answered for 1 place, correctly.
+- **Restaurants in malls: only 4 of 10 have an answer.** With stalls using their centre's value, the 60% target in section 10 is at risk. See ticket 09.
+- **Not tested:** Partial answers, because no test place has both kinds of seating.
+- **Cost:** 1,200 reviews and 296 photos. Apify's monthly total rose by about US$0.006 just after the run, and may settle higher.
+- The sentence in the report about weak evidence was added to the code and to `eval/report.md` by hand after the run, to avoid 100 more AI calls. No score was changed.

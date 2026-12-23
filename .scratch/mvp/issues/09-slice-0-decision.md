@@ -67,3 +67,12 @@ Bring the trial results into one report so the owner can decide whether to start
 - Run `make eval` again. `eval/report.md` still describes Haiku as the menu reader.
 - Done: a cafe's or bar's website is now used when it lists at least twice as many dishes as its photos. Group Therapy is back to a full menu.
 - Decide whether the agreement check should ignore wording.
+
+**24 December 2026: notes from ticket 08.**
+
+- **Aircon check: passes,** with 6 of 6 answers right. 14 of the 20 test places were Unknown, so this is weak evidence.
+- **The 60% aircon target may be missed.** 16 of 20 trial places have an answer, but only 4 of 10 mall restaurants in the test. Options: more photos per place, or a value set once per mall, as for hawker centres.
+- **`make eval` was run again with Sonnet 5.6 as the menu reader.** Real menu photos 84.7% agreement and websites 86%: both still fail the 90% mark. Generated menus and freebie reviews pass.
+- Labels for aircon, CDC vouchers, queues, cuisines and categories are stored for all 20 trial places.
+- AI use: 48 calls for reviews and 295 for photos, so 200 places need about 3,500 calls. The share of the plan this uses was not measured.
+- `make clean-raw` also deletes the aircon test places' reviews and photos. The report can still be written afterwards from `eval/aircon/readings.json`.
