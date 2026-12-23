@@ -22,6 +22,8 @@ from nettworth.eval_dish_agreement import AgreementSection
 from nettworth.eval_dishes import dimabsa_section, semeval_section
 from nettworth.eval_aircon import AirconSection
 from nettworth.eval_aircon import load_places as load_aircon_places
+from nettworth.eval_date_night import DateNightSection
+from nettworth.eval_date_night import load_places as load_date_night_places
 from nettworth.eval_menus import GeneratedMenuSection
 from nettworth.eval_menus import load as load_menus
 from nettworth.eval_real_menus import PAGE_NOTES, PHOTO_NOTES, RealMenuSection, load_real
@@ -86,8 +88,15 @@ def main() -> None:
                 reviewer,
                 AI(ai.ask, connect_to_files(reviewer)),
             ),
+            DateNightSection(
+                load_date_night_places(ROOT / "eval" / "date_night" / "places.yaml"),
+                RAW / "date_night_test",
+                ROOT / "eval" / "date_night" / "readings.json",
+                reviewer,
+                connect_to_files(reviewer),
+            ),
         ]
-        described = f"{reviewer} for reviews and aircon, {reader} for menus"
+        described = f"{reviewer} for reviews, aircon and date night, {reader} for menus"
         evaluate(sections, ai, described, report, date.today(), final)
     except AIError as error:
         sys.exit(f"{error}\nThe last report was not changed.")

@@ -15,16 +15,16 @@ lists:
   Chope: https://www.chope.co/singapore-restaurants/pages/romanticrestaurantguide # 8 December 2026
   SilverKris: https://silverkris.singaporeair.com/experience/restaurants/best-romantic-restaurants-in-singapore-for-date-night/ # 6 February 2023
 romantic:
-  - {place_id: ChIJnwEqK_ob2jERigIup3c7c5I, name: Arbora, on: [Eatbook, Chope]}
-  - {place_id: ChIJNVinX68Z2jERWFXDwnDd9ZA, name: SKAI, on: [Eatbook, Honeycombers]}
-  - {place_id: ChIJ-7osLNMV2jERw6EQa8xZlkM, name: The Summerhouse, on: [Eatbook, Honeycombers]}
-  - {place_id: ChIJ8Ts47w4Z2jER3wgHYemC4hw, name: Altro Zafferano, on: [Eatbook, Honeycombers]}
-  - {place_id: ChIJ6yJYmdsZ2jERLf_UuxsretQ, name: Mott 32, on: [Chope, Honeycombers]}
-  - {place_id: ChIJm22rVrAZ2jERHmyYckj-VuQ, name: Firangi Superstar, on: [Tatler, SilverKris]}
-  - {place_id: ChIJ5SCE0q4e2jERLiATjgKeV90, name: The Cliff, on: [Chope, Honeycombers]}
-  - {place_id: ChIJbe5apjwZ2jERwRjQ1ewP0S0, name: SUSHISAMBA, on: [Chope, Tatler]}
-  - {place_id: ChIJ-zvlIDQZ2jERQmjhYTdSKMg, name: Claudine, on: [Chope, Honeycombers, Tatler]}
-  - {place_id: ChIJZ9ocfqYZ2jERwF5WxOIqsLw, name: JAAN by Kirk Westaway, on: [Honeycombers, Tatler]}
+  - {place_id: ChIJnwEqK_ob2jERigIup3c7c5I, name: Arbora, listed_in: [Eatbook, Chope]}
+  - {place_id: ChIJNVinX68Z2jERWFXDwnDd9ZA, name: SKAI, listed_in: [Eatbook, Honeycombers]}
+  - {place_id: ChIJ-7osLNMV2jERw6EQa8xZlkM, name: The Summerhouse, listed_in: [Eatbook, Honeycombers]}
+  - {place_id: ChIJ8Ts47w4Z2jER3wgHYemC4hw, name: Altro Zafferano, listed_in: [Eatbook, Honeycombers]}
+  - {place_id: ChIJ6yJYmdsZ2jERLf_UuxsretQ, name: Mott 32, listed_in: [Chope, Honeycombers]}
+  - {place_id: ChIJm22rVrAZ2jERHmyYckj-VuQ, name: Firangi Superstar, listed_in: [Tatler, SilverKris]}
+  - {place_id: ChIJ5SCE0q4e2jERLiATjgKeV90, name: The Cliff, listed_in: [Chope, Honeycombers]}
+  - {place_id: ChIJbe5apjwZ2jERwRjQ1ewP0S0, name: SUSHISAMBA, listed_in: [Chope, Tatler]}
+  - {place_id: ChIJ-zvlIDQZ2jERQmjhYTdSKMg, name: Claudine, listed_in: [Chope, Honeycombers, Tatler]}
+  - {place_id: ChIJZ9ocfqYZ2jERwF5WxOIqsLw, name: JAAN by Kirk Westaway, listed_in: [Honeycombers, Tatler]}
 ordinary:
   - {place_id: ChIJuQ0wDQMZ2jERWb6Fcfn6-Aw, name: "McDonald's, Gardens by the Bay", kind: Fast food}
   - {place_id: ChIJPTzjTbsZ2jERXLiF_PA2Z5I, name: "Jollibee, Suntec City", kind: Fast food}

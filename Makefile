@@ -1,4 +1,4 @@
-.PHONY: install test typecheck listings trial reviews ratings dishes labels aircon-test-places menus eval eval-tuning menu-images clean-raw
+.PHONY: install test typecheck listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus eval eval-tuning menu-images clean-raw
 
 install:
 	uv sync
@@ -35,7 +35,15 @@ labels:
 
 # Collect the 20 aircon test places' reviews and photos (needs APIFY_TOKEN in .env).
 aircon-test-places:
-	uv run --env-file .env python -m nettworth.collect_aircon_test
+	uv run --env-file .env python -m nettworth.collect_test_places aircon
+
+# Score photos of the trial places' rooms with AI, then decide which suit a date night.
+date-night:
+	uv run python -m nettworth.score_date_night
+
+# Collect the 20 date night test places' reviews and photos (needs APIFY_TOKEN in .env).
+date-night-test-places:
+	uv run --env-file .env python -m nettworth.collect_test_places date-night
 
 # Read menus with AI from photos, or from websites if there is no photo, then print nett menus and typical spend for each place.
 menus:
