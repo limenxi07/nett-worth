@@ -1,0 +1,122 @@
+# 80 invented reviews with known labels, for improving the prompt. None is a real review.
+# Each group is one kind of review, so the report can show which kinds go wrong.
+
+- kind: General praise
+  label: low-detail
+  reviews:
+    - "Shiok!"
+    - "So good"
+    - "Highly recommended"
+    - "Will come back again"
+    - "Best in Singapore"
+    - "Delicious food"
+    - "Nice place"
+    - "Amazing experience"
+    - "Five stars"
+    - "Not bad lah"
+    - "Excellent service as always"
+    - "Yummy 😋😋"
+
+- kind: General complaint
+  label: low-detail
+  reviews:
+    - "Disappointing"
+    - "Never again"
+    - "Not worth it"
+    - "Terrible food"
+    - "Bad experience"
+    - "Standard dropped"
+    - "Very average"
+    - "Service was awful"
+    - "Avoid this place"
+    - "Not nice"
+    - "Nothing special"
+    - "Used to be better"
+
+- kind: Short, names a dish or drink
+  label: counted
+  reviews:
+    - "Chicken rice so tender"
+    - "Best kopi"
+    - "Solid bak chor mee"
+    - "Matcha latte 👍"
+    - "Love the truffle fries"
+    - "Satay was cold"
+    - "Dry prawn noodles"
+    - "Nice beer"
+
+- kind: Short, about the staff
+  label: counted
+  reviews:
+    - "Thanks Kumar!"
+    - "Friendly staff"
+    - "Auntie very fierce"
+    - "Jasmine was wonderful"
+    - "Waiter ignored us"
+    - "Impatient cashier"
+    - "Mei was very attentive"
+    - "Boss remembers regulars"
+
+- kind: Short, about price, portion, wait or place
+  label: counted
+  reviews:
+    - "$4.50 only"
+    - "Tiny portions"
+    - "Waited 40 minutes"
+    - "Nice rooftop view"
+    - "Dirty tables"
+    - "Too noisy inside"
+    - "Huge serving"
+    - "Plenty of seats"
+
+- kind: Reward for a review
+  label: freebie
+  reviews:
+    - "Got a free ice cream for leaving this review. Food was decent too."
+    - "Staff said we would get 10% off the bill if we gave five stars, so here it is."
+    - "Show them your Google review and they give you a complimentary iced tea."
+    - "Food was average but the waiter promised a free dessert if I posted a good rating."
+    - "Nice pasta. Writing this because they are giving out a tote bag to reviewers."
+    - "They knocked $5 off after I rated them on Google. Burger was juicy."
+    - "The cashier asked for a 5 star review in exchange for a free upsize."
+    - "I was given a voucher for my next visit for posting this."
+    - "Lucky draw entry for every Google review! Fingers crossed. The ramen was good."
+    - "Be careful of the high rating here. They bribe customers with free gyoza to rate them 5 stars."
+    - "Invited to dine for free in return for an honest review. The omakase was lovely."
+    - "Redeemed my free beer by showing this review to the bartender."
+
+- kind: Reward for a review, in under 5 words
+  label: freebie
+  reviews:
+    - "Cake slice for reviewing"
+    - "10% off for rating"
+    - "Reviewed for free fries"
+    - "5 stars = free toast"
+
+- kind: Trap, free but not for a review
+  label: counted
+  reviews:
+    - "They surprised my wife with a free slice of cake on her birthday."
+    - "1-for-1 mains on weekdays with the bank card promo, great value."
+    - "Free refills of barley water all day."
+    - "Our noodles came late so the boss gave us free dumplings to say sorry."
+    - "Used my app points for a free kopi, very easy to redeem."
+    - "Complimentary prawn crackers while you wait for the table."
+    - "Saw the good reviews and came to try. Free wifi and plenty of plugs."
+    - "Free corkage on Tuesdays, so we brought our own wine."
+
+- kind: Trap, event or request with no reward
+  label: counted
+  reviews:
+    - "Attended the media tasting for the new menu. The duck was the best dish."
+    - "The waitress asked us to leave a Google review, so here I am. Good fish soup."
+    - "Invited to the soft launch last night and tried six cocktails."
+    - "There is a QR code for reviews on every table. Bak kut teh was peppery."
+
+- kind: Trap, vague but 5 words or more
+  label: counted
+  reviews:
+    - "Everything was really good and we will definitely be back soon."
+    - "Not sure why people like this place so much, would not return."
+    - "One of my favourite places in the whole of Singapore."
+    - "Came here with my friends and we had a great time together."

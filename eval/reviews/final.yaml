@@ -1,0 +1,62 @@
+# 20 invented reviews kept aside for the final score. None is a real review.
+# Do not improve the prompt by looking at these. Use tuning.yaml instead.
+
+- kind: General praise
+  label: low-detail
+  reviews:
+    - "Superb!"
+    - "Fantastic food and service"
+    - "Sedap, must try"
+
+- kind: General complaint
+  label: low-detail
+  reviews:
+    - "Horrible!"
+    - "Food was meh"
+    - "Quite a letdown"
+
+- kind: Short, names a dish or drink
+  label: counted
+  reviews:
+    - "Good yong tau foo"
+    - "Soggy waffles"
+
+- kind: Short, about the staff
+  label: counted
+  reviews:
+    - "Shout out to Farid"
+    - "Server rolled her eyes"
+
+- kind: Short, about price, portion, wait or place
+  label: counted
+  reviews:
+    - "Wobbly stools"
+    - "$18 for this?!"
+
+- kind: Reward for a review
+  label: freebie
+  reviews:
+    - "Leave a review and you get a free scoop of gelato, so I am doing my part."
+    - "The manager offered us a discount for a good rating. We declined, the steak was tough."
+    - "Hosted meal in exchange for this write-up, but opinions are my own. Loved the crab."
+
+- kind: Reward for a review, in under 5 words
+  label: freebie
+  reviews:
+    - "Review, get free cookie"
+
+- kind: Trap, free but not for a review
+  label: counted
+  reviews:
+    - "Auntie gave my son a free fish ball because he finished his noodles."
+    - "Got $10 off with the CDC voucher and the meal cost almost nothing."
+
+- kind: Trap, event or request with no reward
+  label: counted
+  reviews:
+    - "Staff kept begging for five stars, quite annoying. Dim sum was fine."
+
+- kind: Trap, vague but 5 words or more
+  label: counted
+  reviews:
+    - "It was okay I guess but nothing to shout about really."
