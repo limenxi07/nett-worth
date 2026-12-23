@@ -289,7 +289,7 @@ A review is excluded, whatever its star rating, if it is:
 
 - **Blank:** stars with no text.
 - **Low-detail:** under 5 words and mentions no specific food, price, service or place detail. "Nice!" is excluded; "Laksa too salty" counts. Reviews in other languages are translated to English before counting words.
-- **Freebie:** says the reviewer was given or offered something in exchange for reviewing. A free birthday dessert or a 1-for-1 deal unrelated to reviewing does not count as a freebie.
+- **Freebie:** says the reviewer or any other customer was given or offered something in exchange for reviewing. A free birthday dessert or a 1-for-1 deal unrelated to reviewing does not count as a freebie.
 
 Reason for the same rule at every star level: removing only 5-star reviews would push every score down artificially.
 

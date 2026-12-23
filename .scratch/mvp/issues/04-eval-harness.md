@@ -38,4 +38,4 @@ Create the evaluation command and its first section: 100 test reviews written to
 - **Limits:** the reviews are invented and tidier than real ones, and some short tuning reviews are close to the prompt's examples. The report says so.
 - **Two commands:** `make eval` gives the final scores. `make eval-tuning` leaves out the reviews kept aside.
 - **Cost:** every call uses the Pro plan, so it prints that there is no charge. A paid model would need an estimate added.
-- **Open question for the owner:** does a review saying that *other* customers were bribed count as a freebie? Section 6.10 says "the reviewer was given or offered something", but the prompt and one tuning review say yes. The check passes either way.
+- **Decided by the owner:** a review saying that *other* customers were rewarded for reviewing is a freebie too. The prompt already worked this way, and section 6.10 now says so.
