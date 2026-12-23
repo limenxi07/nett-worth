@@ -1,6 +1,6 @@
 # AI evaluation
 
-Model: claude-haiku-5-5 for reviews and aircon, claude-sonnet-5-6 for menus. Run on 2026-12-24. This is a final run: where answers are known, scores come from examples kept aside while prompts were improved.
+Model: claude-haiku-5-5 for reviews, aircon and date night, claude-sonnet-5-6 for menus. Run on 2026-12-24. This is a final run: where answers are known, scores come from examples kept aside while prompts were improved.
 
 | AI task | Score | Pass mark | Result |
 |---|---|---|---|
@@ -8,10 +8,11 @@ Model: claude-haiku-5-5 for reviews and aircon, claude-sonnet-5-6 for menus. Run
 | Reading real menu photos | 91.3% agreement on 757 prices in 30 files | 90% agreement | Pass |
 | Reading restaurants' websites | 99.1% agreement on 860 prices in 41 files | 90% agreement | Pass |
 | Freebie and low-detail reviews | 100% on 20 reviews kept aside | 90% accuracy | Pass |
-| Dish opinions, SemEval-2014 | 94.3% on 265 dishes found, kept aside | 80% accuracy, and 10 points above the baseline | Pass |
-| Dish opinions, DimABSA | 93.2% on 439 dishes found, kept aside | 80% accuracy, and 10 points above the baseline | Pass |
+| Dish opinions, SemEval-2014 | 93.7% on 269 dishes found, kept aside | 80% accuracy, and 10 points above the baseline | Pass |
+| Dish opinions, DimABSA | 93.2% on 440 dishes found, kept aside | 80% accuracy, and 10 points above the baseline | Pass |
 | Dish opinions, trial places | 77.3% agreement on 1346 dish mentions | None | No pass mark |
 | Aircon | 92.3%: 12 of 13 answers right, 7 Unknown | 85% of answers other than Unknown | Pass |
+| Date night | 80%: 4 of 5 assessed places right, 15 not assessed | 80% of assessed places | Pass |
 
 ## Reading generated menus
 
@@ -138,7 +139,7 @@ These reviews are invented, and were written with help from an AI made by the sa
 
 | Reviews | How many | AI, average | AI, lowest to highest run | Baseline |
 |---|---|---|---|---|
-| Tuning | 80 | 98.8% | 98.8% to 98.8% | 83.8% |
+| Tuning | 80 | 98.3% | 97.5% to 98.8% | 83.8% |
 | Kept aside | 20 | 100% | 100% to 100% | 70% |
 
 ### By kind of tuning review
@@ -150,7 +151,7 @@ These reviews are invented, and were written with help from an AI made by the sa
 | Short, names a dish or drink | counted | 8 | 100% | 50% |
 | Short, about the staff | counted | 8 | 87.5% | 62.5% |
 | Short, about price, portion, wait or place | counted | 8 | 100% | 87.5% |
-| Reward for a review | freebie | 12 | 100% | 75% |
+| Reward for a review | freebie | 12 | 97.2% | 75% |
 | Reward for a review, in under 5 words | freebie | 4 | 100% | 75% |
 | Trap, free but not for a review | counted | 8 | 100% | 87.5% |
 | Trap, event or request with no reward | counted | 4 | 100% | 100% |
@@ -158,11 +159,12 @@ These reviews are invented, and were written with help from an AI made by the sa
 
 ### Tuning reviews the AI got wrong
 
-1 of 80 went wrong at least once. This lists up to 15, worst first.
+2 of 80 went wrong at least once. This lists up to 15, worst first.
 
 | Review | Right label | AI said | Wrong in |
 |---|---|---|---|
 | Friendly staff | counted | low-detail | 3 of 3 |
+| Be careful of the high rating here. They bribe customers with free gyoza to rate them 5 stars. | freebie | counted | 1 of 3 |
 
 ## Dish opinions, SemEval-2014
 
@@ -180,38 +182,38 @@ The dataset's licence allows academic, non-commercial use and forbids sharing it
 
 | Sentences | How many | Dishes | Found by the AI | AI | Baseline | Always positive | AI, if missed is wrong | Names the AI gave that were not scored |
 |---|---|---|---|---|---|---|---|---|
-| Tuning | 400 | 696 | 69.3% | 93.6% | 59.8% | 73.4% | 64.8% | 32 |
-| Kept aside | 192 | 346 | 76.6% | 94.3% | 64.5% | 73.2% | 72.3% | 20 |
+| Tuning | 400 | 696 | 69.3% | 92.9% | 59.1% | 73.9% | 64.4% | 35 |
+| Kept aside | 192 | 346 | 77.7% | 93.7% | 65.4% | 74.3% | 72.8% | 28 |
 
 ### By right answer, tuning dishes
 
 | Right answer | How many | Found by the AI | AI | Baseline |
 |---|---|---|---|---|
-| positive | 467 | 75.8% | 96.6% | 61.6% |
-| neutral | 104 | 54.8% | 75.4% | 82.5% |
-| negative | 125 | 56.8% | 93% | 32.4% |
+| positive | 467 | 76.2% | 96.1% | 61.2% |
+| neutral | 104 | 52.9% | 76.4% | 78.2% |
+| negative | 125 | 56.8% | 90.1% | 33.8% |
 
 ### Tuning dishes the AI got wrong or missed
 
-245 of 696. This lists up to 15.
+248 of 696. This lists up to 15.
 
 | Sentence number | Right answer | AI said |
 |---|---|---|
 | 1514 | neutral | not found |
 | 1344 | positive | not found |
+| 1139 | positive | neutral |
+| 1119 | neutral | not found |
+| 1119 | neutral | not found |
 | 3003 | positive | not found |
 | 3003 | positive | not found |
 | 3003 | positive | not found |
 | 3003 | positive | not found |
+| 911 | negative | neutral |
 | 911 | negative | not found |
 | 3004 | neutral | not found |
 | 3693 | positive | not found |
 | 3693 | positive | not found |
 | 3095 | neutral | negative |
-| 447 | negative | not found |
-| 3698 | positive | neutral |
-| 448 | negative | not found |
-| 448 | negative | not found |
 
 ## Dish opinions, DimABSA
 
@@ -227,38 +229,38 @@ The dataset marks which words are about food or drink, so no rule is needed to c
 
 | Sentences | How many | Dishes | Found by the AI | AI | Baseline | Always positive | AI, if missed is wrong | Names the AI gave that were not scored |
 |---|---|---|---|---|---|---|---|---|
-| Tuning | 83 | 121 | 81.8% | 96% | 85.9% | 85.9% | 78.5% | 9 |
-| Kept aside | 385 | 564 | 77.8% | 93.2% | 76.8% | 79.7% | 72.5% | 60 |
+| Tuning | 83 | 121 | 83.5% | 93.1% | 85.1% | 86.1% | 77.7% | 18 |
+| Kept aside | 385 | 564 | 78% | 93.2% | 76.4% | 79.3% | 72.7% | 53 |
 
 ### By right answer, tuning dishes
 
 | Right answer | How many | Found by the AI | AI | Baseline |
 |---|---|---|---|---|
-| positive | 102 | 83.3% | 96.5% | 91.8% |
-| neutral | 9 | 66.7% | 83.3% | 50% |
+| positive | 102 | 85.3% | 95.4% | 92% |
+| neutral | 9 | 66.7% | 50% | 33.3% |
 | negative | 10 | 80% | 100% | 50% |
 
 ### Tuning dishes the AI got wrong or missed
 
-26 of 121. This lists up to 15.
+27 of 121. This lists up to 15.
 
 | Sentence number | Right answer | AI said |
 |---|---|---|
 | rest26_asqp_dev_3 | positive | not found |
 | rest26_asqp_dev_3 | positive | not found |
 | rest26_asqp_dev_13 | positive | not found |
+| rest26_asqp_dev_13 | positive | not found |
 | rest26_asqp_dev_19 | positive | not found |
 | rest26_asqp_dev_19 | positive | not found |
 | rest26_asqp_dev_19 | positive | not found |
-| rest26_asqp_dev_45 | positive | neutral |
+| rest26_asqp_dev_24 | neutral | not found |
+| rest26_asqp_dev_35 | positive | not found |
 | rest26_asqp_dev_45 | positive | not found |
 | rest26_asqp_dev_58 | positive | not found |
 | rest26_asqp_dev_67 | positive | not found |
 | rest26_asqp_dev_67 | positive | not found |
 | rest26_asqp_dev_68 | positive | not found |
-| rest26_asqp_dev_68 | positive | not found |
-| rest26_asqp_dev_77 | positive | not found |
-| rest26_asqp_dev_77 | positive | not found |
+| rest26_asqp_dev_89 | neutral | negative |
 
 ## Dish opinions, trial places
 
@@ -327,3 +329,45 @@ The baseline gave 2 answers other than Unknown, and 1 were right.
 | Chuan Noooodle | Marina One basement | Yes | Unknown | 0 reviews, 0 photos |
 | Janet's Pinsa & Tiramisu | Marina One basement | Yes | Unknown | 0 reviews, 0 photos |
 | Delibowl Express | Marina One basement | Yes | Unknown | 0 reviews, 0 photos |
+
+## Date night
+
+**Date night is a matter of taste, and this test compares clear extremes.** Half the places are restaurants that at least two published lists call romantic, and half are fast-food outlets and food courts. A good score shows that the AI can tell these apart. It does not show that it is right about the many ordinary restaurants in between, or that you would agree with it.
+
+The lists, and how the places were picked from them, are in `eval/date_night/places.yaml`. They were chosen before their reviews and photos were collected, and the instructions were written using only the trial places. One restaurant on two lists, NOX, was left out because guests eat in the dark. Nobody visited any of them. The AI is not told a place's name, but a logo or a famous view in a photo may give it away.
+
+A place needs 3 photos that show the place itself. Those with fewer are "not assessed" and left out of the score. In the app, food courts are never assessed. Here they are, to test the photos alone. **Look at how many were assessed before trusting the score:** with only a few, one mistake moves it a lot, and it says little about the rest. Fast food is also easier to get right, because a place without a tag is the usual answer.
+
+The baseline uses no AI and no photos. It gives a place the tag if any of its newest reviews has "romantic", "date night", "anniversary" or "candlelit", even in "not romantic".
+
+| Places | How many | AI | Baseline |
+|---|---|---|---|
+| Assessed places | 5 | 80% | 100% |
+| Romantic, assessed | 2 | 50% | 100% |
+| Ordinary, assessed | 3 | 100% | 100% |
+| All places | 20 | - | 95% |
+
+Wrong: SUSHISAMBA.
+
+| Place | Kind | Right answer | AI and rules | Photos used | Baseline |
+|---|---|---|---|---|---|
+| Arbora | Romantic: Eatbook, Chope | Date night | Not assessed | 2 of 15 | Date night |
+| SKAI | Romantic: Eatbook, Honeycombers | Date night | Not assessed | 1 of 15 | Date night |
+| The Summerhouse | Romantic: Eatbook, Honeycombers | Date night | Not assessed | 1 of 15 | Date night |
+| Altro Zafferano | Romantic: Eatbook, Honeycombers | Date night | Not assessed | 2 of 15 | Date night |
+| Mott 32 | Romantic: Chope, Honeycombers | Date night | Not assessed | 2 of 15 | Date night |
+| Firangi Superstar | Romantic: Tatler, SilverKris | Date night | Not assessed | 1 of 15 | Date night |
+| The Cliff | Romantic: Chope, Honeycombers | Date night | Not assessed | 0 of 15 | Date night |
+| SUSHISAMBA | Romantic: Chope, Tatler | Date night | No tag | 3 of 15 | Date night |
+| Claudine | Romantic: Chope, Honeycombers, Tatler | Date night | Not assessed | 1 of 15 | Date night |
+| JAAN by Kirk Westaway | Romantic: Honeycombers, Tatler | Date night | Date night | 6 of 15 | Date night |
+| McDonald's, Gardens by the Bay | Fast food | No tag | Not assessed | 2 of 15 | No tag |
+| Jollibee, Suntec City | Fast food | No tag | Not assessed | 0 of 15 | No tag |
+| Chick-fil-A, Bugis+ | Fast food | No tag | Not assessed | 0 of 15 | Date night |
+| KFC, Tiong Bahru Plaza | Fast food | No tag | Not assessed | 1 of 6 | No tag |
+| GOPIZZA, Suntec City | Fast food | No tag | No tag | 4 of 15 | No tag |
+| Food Republic, Suntec City | Food court | No tag | Not assessed | 0 of 15 | No tag |
+| The Food Place, Raffles City | Food court | No tag | Not assessed | 2 of 15 | No tag |
+| Jurassic Nest, Gardens by the Bay | Food court | No tag | No tag | 8 of 15 | No tag |
+| Essen, The Pinnacle | Food court | No tag | Not assessed | 1 of 15 | No tag |
+| Koufu, SMU | Food court | No tag | No tag | 4 of 11 | No tag |

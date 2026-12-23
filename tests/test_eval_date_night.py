@@ -89,6 +89,22 @@ def test_compares_with_a_baseline_that_reads_reviews(tmp_path: Path) -> None:
     assert "| Assessed places | 2 | 50% | 100% |" in result.details
 
 
+def test_reports_each_kind_of_place_apart_and_names_the_mistakes(tmp_path: Path) -> None:
+    collect(tmp_path, BISTRO, "333")
+    collect(tmp_path, BURGERS, "222")
+    ai = FakeAI()
+    details = run(section(tmp_path, ai, BISTRO, BURGERS), ai).details
+    assert "| Romantic, assessed | 1 | 0% | 0% |" in details
+    assert "| Ordinary, assessed | 1 | 100% | 100% |" in details
+    assert "Wrong: Candle Bistro." in details
+
+
+def test_the_committed_report_leaves_out_scores_which_are_internal(tmp_path: Path) -> None:
+    collect(tmp_path, BISTRO, "554")  # averages 4.67
+    ai = FakeAI()
+    assert "4.67" not in run(section(tmp_path, ai, BISTRO), ai).details
+
+
 def test_the_ai_sees_photos_only_and_not_which_place_it_is(tmp_path: Path) -> None:
     collect(tmp_path, BISTRO, "444")
     ai = FakeAI()

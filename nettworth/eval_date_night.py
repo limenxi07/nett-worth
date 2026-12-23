@@ -11,8 +11,9 @@ How it works, in four steps:
 4. The score is the share of assessed places that got the right answer. Places that could not be
    assessed are counted separately, because "we do not know" is neither right nor wrong.
 
-The reviews and photos are never committed. The scores of each photo are, in
-`eval/date_night/readings.json`, so the report can be written again after they are deleted.
+Reviews, photos and scores are never committed: scores are internal (spec 6.14). They are kept in
+`data/date_night_test_readings.json`, so this computer can write the report again after the photos
+are deleted.
 """
 
 import json
@@ -40,16 +41,19 @@ food courts. A good score shows that the AI can tell these apart. It does not sh
 right about the many ordinary restaurants in between, or that you would agree with it.
 
 The lists, and how the places were picked from them, are in `eval/date_night/places.yaml`. They \
-were chosen before their reviews and photos were collected, and the instructions were improved \
-only on the trial places. Nobody visited them. The AI is not told a place's name, but a logo or a \
+were chosen before their reviews and photos were collected, and the instructions were written \
+using only the trial places. One restaurant on two lists, NOX, was left out because guests eat in \
+the dark. Nobody visited any of them. The AI is not told a place's name, but a logo or a \
 famous view in a photo may give it away.
 
 A place needs 3 photos that show the place itself. Those with fewer are "not assessed" and left \
 out of the score. In the app, food courts are never assessed. Here they are, to test the photos \
-alone. There are only 20 places, so one mistake moves the score a lot.
+alone. **Look at how many were assessed before trusting the score:** with only a few, one mistake \
+moves it a lot, and it says little about the rest. Fast food is also easier to get right, because \
+a place without a tag is the usual answer.
 
 The baseline uses no AI and no photos. It gives a place the tag if any of its newest reviews has \
-"romantic", "date night", "anniversary" or "candlelit"."""
+"romantic", "date night", "anniversary" or "candlelit", even in "not romantic"."""
 
 # The baseline's words. Chosen before any results were seen, and not adjusted since.
 ROMANTIC_WORDS = ("romantic", "date night", "anniversary", "candlelit")
@@ -136,7 +140,8 @@ class DateNightSection:
             for place in self.places
             if found[place.place_id].answer is not DateNight.NOT_ASSESSED
         ]
-        right = sum(self._is_right(place, found) for place in assessed)
+        wrong = [place.name for place in assessed if not self._is_right(place, found)]
+        right = len(assessed) - len(wrong)
         share = right / len(assessed) if assessed else 0.0
         left_out = len(self.places) - len(assessed)
         return Result(
@@ -154,7 +159,10 @@ class DateNightSection:
                     "|---|---|---|---|",
                     f"| Assessed places | {len(assessed)} | {percent(share)} | "
                     f"{_baseline(assessed, stored)} |",
+                    *self._by_kind(assessed, found, stored),
                     f"| All places | {len(self.places)} | - | {_baseline(self.places, stored)} |",
+                    "",
+                    f"Wrong: {', '.join(wrong) or 'none'}.",
                     "",
                     *_table(self.places, found, stored),
                 ]
@@ -164,6 +172,21 @@ class DateNightSection:
     @staticmethod
     def _is_right(place: KnownPlace, found: dict[str, DateNightAnswer]) -> bool:
         return (found[place.place_id].answer is DateNight.YES) is place.date_night
+
+    def _by_kind(
+        self,
+        assessed: Sequence[KnownPlace],
+        found: dict[str, DateNightAnswer],
+        stored: dict[str, Reading],
+    ) -> list[str]:
+        lines = []
+        for name, date_night in (("Romantic", True), ("Ordinary", False)):
+            places = [place for place in assessed if place.date_night is date_night]
+            right = sum(self._is_right(place, found) for place in places)
+            share = percent(right / len(places)) if places else "-"
+            baseline = _baseline(places, stored)
+            lines.append(f"| {name}, assessed | {len(places)} | {share} | {baseline} |")
+        return lines
 
     def _to_read(self, stored: dict[str, Reading]) -> list[KnownPlace]:
         """Places not read with these instructions, unless their reviews are deleted."""
@@ -225,16 +248,15 @@ def _table(
     stored: dict[str, Reading],
 ) -> list[str]:
     lines = [
-        "| Place | Kind | Right answer | AI and rules | Score | Photos used | Baseline |",
-        "|---|---|---|---|---|---|---|",
+        "| Place | Kind | Right answer | AI and rules | Photos used | Baseline |",
+        "|---|---|---|---|---|---|",
     ]
     for place in places:
         answer, reading = found[place.place_id], stored[place.place_id]
         right = DateNight.YES if place.date_night else DateNight.NO
         baseline = DateNight.YES if reading.baseline else DateNight.NO
-        points = "-" if answer.score is None else f"{answer.score:.2f}"
         lines.append(
-            f"| {place.name} | {place.kind} | {right} | {answer.answer} | {points} | "
+            f"| {place.name} | {place.kind} | {right} | {answer.answer} | "
             f"{answer.photos} of {len(reading.photos)} | {baseline} |"
         )
     return lines

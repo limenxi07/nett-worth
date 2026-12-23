@@ -5,6 +5,7 @@ outlast the photos.
 """
 
 import sqlite3
+from dataclasses import astuple
 from pathlib import Path
 
 from nettworth.date_night import DateNight, DateNightAnswer, PhotoScore
@@ -28,11 +29,7 @@ class DateNightStore:
     def save_photo(
         self, photo_id: str, place_id: str, score: PhotoScore | None, made_from: str
     ) -> None:
-        points = (
-            (score.lighting, score.decor, score.comfort, score.tidiness)
-            if score
-            else (None, None, None, None)
-        )
+        points = astuple(score) if score else (None, None, None, None)
         with self._db:
             self._db.execute(
                 "INSERT OR REPLACE INTO photo_date_night VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -46,12 +43,16 @@ class DateNightStore:
         )
         return {photo_id for (photo_id,) in rows}
 
-    def photo_scores(self, place_id: str) -> dict[str, PhotoScore | None]:
-        """Each of the place's photos by ID. None means it does not show the place itself."""
+    def photo_scores(self, place_id: str, made_from: str) -> dict[str, PhotoScore | None]:
+        """The place's photos scored with these instructions and this model, by ID.
+
+        None means a photo does not show the place itself. Scores from other instructions or
+        models are left out, because an average that mixed them would mean nothing.
+        """
         rows = self._db.execute(
             "SELECT photo_id, lighting, decor, comfort, tidiness FROM photo_date_night "
-            "WHERE place_id = ? ORDER BY photo_id",
-            (place_id,),
+            "WHERE place_id = ? AND made_from = ? ORDER BY photo_id",
+            (place_id, made_from),
         )
         return {
             photo_id: None if points[0] is None else PhotoScore(*points)

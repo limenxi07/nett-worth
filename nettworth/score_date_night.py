@@ -76,7 +76,7 @@ def score_places(
     for place in places:
         found = DateNightAnswer(DateNight.NOT_ASSESSED, None, 0)  # what a Hawker place gets
         if place in assessed:
-            scores = store.photo_scores(place.place_id).values()
+            scores = store.photo_scores(place.place_id, made_from).values()
             found = decide_date_night([score for score in scores if score])
         store.save_answer(place.place_id, found, today.isoformat())
         points = "   -" if found.score is None else f"{found.score:.2f}"

@@ -91,7 +91,7 @@ def main() -> None:
             DateNightSection(
                 load_date_night_places(ROOT / "eval" / "date_night" / "places.yaml"),
                 RAW / "date_night_test",
-                ROOT / "eval" / "date_night" / "readings.json",
+                data / "date_night_test_readings.json",
                 reviewer,
                 connect_to_files(reviewer),
             ),
