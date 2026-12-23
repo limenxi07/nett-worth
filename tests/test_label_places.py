@@ -15,7 +15,7 @@ from nettworth.label_places import LabelledPlace, label_places
 from nettworth.label_store import LabelStore
 from nettworth.raw import save_reviews
 from nettworth.review_topics import Category, Queue, Topics, Vouchers
-from nettworth.reviews import Photo, Review
+from nettworth.reviews import Photo, Review, ReviewStore
 
 SAYS_NOTHING = {
     "aircon": "Unknown", "vouchers": "Unknown", "queues": [], "cuisines": [], "categories": [],
@@ -72,10 +72,13 @@ def run(
     (folder / "raw" / "photos").mkdir(exist_ok=True)
     for photo in photos:
         (folder / "raw" / "photos" / f"{photo}.jpg").write_bytes(b"photo")
+    records = ReviewStore(folder / "test.sqlite")
+    records.save_reviews(reviews)
+    records.save_photos("place-1", reviews[0].photos)
     store = LabelStore(folder / "test.sqlite")
     place = LabelledPlace("place-1", "Test Noodles", centre)
     connected = AI(ai.ask, ai.ask_about_file)
-    label_places([place], connected, model, store, folder / "raw", date(2026, 12, 24))
+    label_places([place], connected, model, records, store, folder / "raw", date(2026, 12, 24))
     return store
 
 

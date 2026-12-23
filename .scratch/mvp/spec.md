@@ -2,7 +2,7 @@
 
 *See what a meal in the CBD really costs.*
 
-Status: approved, 22 December 2026. Revised 23 December 2026: place details, date night, single nett price, spend bands (section 6.14 lists every field).
+Status: approved, 22 December 2026. Revised 23 December 2026: place details, date night, single nett price, spend bands (section 6.14 lists every field). Revised 24 December 2026: aircon rules (section 6.7).
 
 ## 1. Problem, and who has it
 
@@ -281,6 +281,8 @@ Menu selection: use the newest photo with at least 3 priced items, and add items
 ### 6.7 Aircon rules
 - Each review that mentions it, and each photo that shows it, counts as one piece of evidence: aircon, no aircon, or both types of seating.
 - At least 2 pieces of evidence are needed, and at least 80% must agree. The result is Yes, No or Partial accordingly.
+- **Newest first:** if the newest 3 pieces all agree, older evidence cannot overrule them, so aircon installed recently shows up. Older mentions of outdoor seating still count beside a newer Yes.
+- **Yes and Partial do not conflict,** because a photo of an air-conditioned room cannot show the tables outside. If together they reach 80%, the answer is Partial.
 - Otherwise the answer is Unknown, including when photos and reviews disagree.
 - Stalls in a hawker centre use one value set for the whole centre in `areas.yaml`.
 

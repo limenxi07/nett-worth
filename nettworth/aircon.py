@@ -7,6 +7,7 @@ from enum import StrEnum
 
 FEWEST_PIECES = 2
 AGREEMENT_PERCENT = 80
+NEWEST = 3  # if this many of the newest pieces agree, older ones cannot overrule them
 
 
 class Aircon(StrEnum):
@@ -17,6 +18,14 @@ class Aircon(StrEnum):
 
 
 @dataclass(frozen=True)
+class Evidence:
+    """What one review or photo says. Unknown means it says nothing, so it is not counted."""
+
+    date: str | None  # such as "2026-12-24", or None for a photo with no date
+    aircon: Aircon
+
+
+@dataclass(frozen=True)
 class AirconAnswer:
     answer: Aircon
     reviews: int  # how many reviews and photos were evidence
@@ -24,28 +33,59 @@ class AirconAnswer:
 
 
 def decide_aircon(
-    reviews: Sequence[Aircon], photos: Sequence[Aircon], centre: Aircon | None = None
+    reviews: Sequence[Evidence], photos: Sequence[Evidence], centre: Aircon | None = None
 ) -> AirconAnswer:
-    """Each review or photo gives one piece of evidence; Unknown ones are not evidence.
+    """`centre` is the value for the whole hawker centre a stall is in. It always wins."""
+    reviews = [piece for piece in reviews if piece.aircon is not Aircon.UNKNOWN]
+    photos = [piece for piece in photos if piece.aircon is not Aircon.UNKNOWN]
+    answer = centre if centre is not None else _decide(reviews, photos)
+    return AirconAnswer(answer, len(reviews), len(photos))
 
-    `centre` is the value for the whole hawker centre a stall is in. It always wins.
+
+def _decide(reviews: Sequence[Evidence], photos: Sequence[Evidence]) -> Aircon:
+    if len(reviews) + len(photos) < FEWEST_PIECES:
+        return Aircon.UNKNOWN
+    from_reviews = Counter(piece.aircon for piece in reviews)
+    from_photos = Counter(piece.aircon for piece in photos)
+
+    newest = _newest_agree([*reviews, *photos])
+    if newest in (Aircon.NO, Aircon.PARTIAL):
+        return newest
+    if newest is Aircon.YES:
+        # Aircon may have been installed since, so older No evidence no longer counts. Older
+        # Partial evidence does: a new photo of the room cannot show the tables outside.
+        del from_reviews[Aircon.NO], from_photos[Aircon.NO]
+
+    for answer in (Aircon.YES, Aircon.NO, Aircon.PARTIAL):
+        if _agree(from_reviews, from_photos, {answer}):
+            return answer
+    # Yes and Partial do not contradict each other: both mean there is an air-conditioned room.
+    if _agree(from_reviews, from_photos, {Aircon.YES, Aircon.PARTIAL}):
+        return Aircon.PARTIAL
+    return Aircon.UNKNOWN
+
+
+def _newest_agree(pieces: Sequence[Evidence]) -> Aircon | None:
+    """What the newest pieces say if they all agree. Undated pieces cannot be the newest."""
+    dated = sorted((p.date for p in pieces if p.date), reverse=True)
+    if len(dated) < NEWEST:
+        return None
+    # Pieces from the same day as the last one are included, as none of them is newer.
+    said = {p.aircon for p in pieces if p.date and p.date >= dated[NEWEST - 1]}
+    return said.pop() if len(said) == 1 else None
+
+
+def _agree(
+    from_reviews: Counter[Aircon], from_photos: Counter[Aircon], answers: set[Aircon]
+) -> bool:
+    """Whether 80% of all the evidence, and at least half of each source's, is in `answers`.
+
+    The second part stops many reviews drowning out a few photos that say otherwise, or the
+    reverse.
     """
-    from_reviews: Counter[Aircon] = Counter(value for value in reviews if value != Aircon.UNKNOWN)
-    from_photos: Counter[Aircon] = Counter(value for value in photos if value != Aircon.UNKNOWN)
-    answer = centre if centre is not None else _agreed(from_reviews, from_photos)
-    return AirconAnswer(answer, from_reviews.total(), from_photos.total())
-
-
-def _agreed(from_reviews: Counter[Aircon], from_photos: Counter[Aircon]) -> Aircon:
-    everything = from_reviews + from_photos
-    if everything.total() < FEWEST_PIECES:
-        return Aircon.UNKNOWN
-    answer, count = everything.most_common(1)[0]
-    if count * 100 < AGREEMENT_PERCENT * everything.total():
-        return Aircon.UNKNOWN
-    # Many reviews must not drown out a few photos that say otherwise, or the reverse. So each
-    # source that has evidence must have this as its most common answer too.
-    for source in (from_reviews, from_photos):
-        if source and source[answer] < max(source.values()):
-            return Aircon.UNKNOWN
-    return answer
+    sources = [source for source in (from_reviews, from_photos) if source.total()]
+    matching = [sum(source[answer] for answer in answers) for source in sources]
+    total = sum(source.total() for source in sources)
+    return sum(matching) * 100 >= AGREEMENT_PERCENT * total and all(
+        count * 2 >= source.total() for count, source in zip(matching, sources, strict=True)
+    )

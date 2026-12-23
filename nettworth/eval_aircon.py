@@ -20,10 +20,11 @@ import yaml
 
 from nettworth import aircon_photos, review_topics
 from nettworth.ai import AI, ask_all
-from nettworth.aircon import Aircon, AirconAnswer, decide_aircon
+from nettworth.aircon import Aircon, AirconAnswer, Evidence, decide_aircon
 from nettworth.eval_section import Result, percent
 from nettworth.raw import load_reviews
 from nettworth.review_topics import REVIEWS_PER_CALL, read_topics
+from nettworth.reviews import Photo, Review
 
 PASS_MARK = 0.85
 
@@ -56,8 +57,8 @@ class KnownPlace:
 @dataclass(frozen=True)
 class Reading:
     made_from: str  # a hash of the model, instructions, reviews and photos
-    reviews: tuple[Aircon, ...]
-    photos: tuple[Aircon, ...]
+    reviews: tuple[Evidence, ...]
+    photos: tuple[Evidence, ...]
     baseline: Aircon
 
 
@@ -81,7 +82,7 @@ class AirconSection:
             return 0
         stored = _load(self.readings)
         return sum(
-            -(-len(self._texts(place)) // REVIEWS_PER_CALL) + len(self._photos(place))
+            -(-len(self._reviews(place)) // REVIEWS_PER_CALL) + len(self._photos(place))
             for place in self._to_read(stored)
         )
 
@@ -138,42 +139,42 @@ class AirconSection:
         ]
 
     def _read(self, place: KnownPlace) -> Reading:
-        texts = self._texts(place)
-        reviews: dict[int, list[Aircon]] = {}
-        photos: dict[Path, Aircon] = {}
+        reviews, photos = self._reviews(place), self._photos(place)
+        said: dict[str, Aircon] = {}  # by review ID
+        shown: dict[str, Aircon] = {}  # by photo ID
         ask_all(
-            list(enumerate(batched(texts, REVIEWS_PER_CALL))),
-            lambda job: [topics.aircon for topics in read_topics(job[1], self.ai.ask)],
-            lambda job, found: reviews.update({job[0]: found}),
+            list(batched(reviews, REVIEWS_PER_CALL)),
+            lambda batch: read_topics([review.english for review in batch], self.ai.ask),
+            lambda batch, found: said.update(
+                {r.review_id: topics.aircon for r, topics in zip(batch, found, strict=True)}
+            ),
         )
         ask_all(
-            self._photos(place),
-            lambda photo: aircon_photos.read_aircon(photo, self.ai.ask_about_file),
-            lambda photo, found: photos.update({photo: found}),
+            photos,
+            lambda photo: aircon_photos.read_aircon(self._file(photo), self.ai.ask_about_file),
+            lambda photo, aircon: shown.update({photo.photo_id: aircon}),
         )
         return Reading(
             self._made_from(place),
-            tuple(value for batch in sorted(reviews) for value in reviews[batch]),
-            tuple(photos[photo] for photo in self._photos(place)),
-            decide_aircon([baseline(text) for text in texts], []).answer,
+            tuple(Evidence(r.date, said[r.review_id]) for r in reviews),
+            tuple(Evidence(p.date, shown[p.photo_id]) for p in photos),
+            decide_aircon([Evidence(r.date, baseline(r.english)) for r in reviews], []).answer,
         )
 
-    def _texts(self, place: KnownPlace) -> list[str]:
-        found = [review.english for review in load_reviews(self.raw, place.place_id)]
-        return [text for text in found if text.strip()]
+    def _reviews(self, place: KnownPlace) -> list[Review]:
+        return [r for r in load_reviews(self.raw, place.place_id) if r.english.strip()]
 
-    def _photos(self, place: KnownPlace) -> list[Path]:
-        files = [
-            self.raw / "photos" / f"{photo.photo_id}.jpg"
-            for review in load_reviews(self.raw, place.place_id)
-            for photo in review.photos
-        ]
-        return [file for file in files if file.exists()]
+    def _photos(self, place: KnownPlace) -> list[Photo]:
+        found = [p for r in load_reviews(self.raw, place.place_id) for p in r.photos]
+        return [photo for photo in found if self._file(photo).exists()]
+
+    def _file(self, photo: Photo) -> Path:
+        return self.raw / "photos" / f"{photo.photo_id}.jpg"
 
     def _made_from(self, place: KnownPlace) -> str:
-        parts = [review_topics.made_from(text, self.model) for text in self._texts(place)]
+        parts = [review_topics.made_from(r.english, self.model) for r in self._reviews(place)]
         parts += [aircon_photos.made_from(self.model)]
-        parts += [photo.stem for photo in self._photos(place)]
+        parts += [photo.photo_id for photo in self._photos(place)]
         return sha256("\n".join(parts).encode()).hexdigest()
 
     def _baseline(self, stored: dict[str, Reading]) -> list[str]:
@@ -211,8 +212,8 @@ def _load(path: Path) -> dict[str, Reading]:
     return {
         place_id: Reading(
             row["made_from"],
-            tuple(Aircon(value) for value in row["reviews"]),
-            tuple(Aircon(value) for value in row["photos"]),
+            tuple(Evidence(date, Aircon(value)) for date, value in row["reviews"]),
+            tuple(Evidence(date, Aircon(value)) for date, value in row["photos"]),
             Aircon(row["baseline"]),
         )
         for place_id, row in json.loads(path.read_text(encoding="utf-8")).items()
@@ -220,5 +221,13 @@ def _load(path: Path) -> dict[str, Reading]:
 
 
 def _save(stored: dict[str, Reading], path: Path) -> None:
-    data: dict[str, Any] = {place_id: vars(reading) for place_id, reading in stored.items()}
-    path.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    data: dict[str, Any] = {
+        place_id: {
+            "made_from": reading.made_from,
+            "reviews": [(piece.date, piece.aircon) for piece in reading.reviews],
+            "photos": [(piece.date, piece.aircon) for piece in reading.photos],
+            "baseline": reading.baseline,
+        }
+        for place_id, reading in stored.items()
+    }
+    path.write_text(json.dumps(data, sort_keys=True) + "\n", encoding="utf-8")

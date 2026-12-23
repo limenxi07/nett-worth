@@ -12,12 +12,12 @@ import yaml
 
 from nettworth import aircon_photos, review_topics
 from nettworth.ai import AI, AIError, ask_all, connect, connect_to_files
-from nettworth.aircon import Aircon, AirconAnswer, decide_aircon
+from nettworth.aircon import Aircon, AirconAnswer, Evidence, decide_aircon
 from nettworth.areas import load_areas
 from nettworth.label_store import LabelStore
 from nettworth.raw import RAW, load_reviews
 from nettworth.review_topics import REVIEWS_PER_CALL, Queue, Topics, Vouchers, read_topics
-from nettworth.reviews import Review
+from nettworth.reviews import Review, ReviewStore
 
 ROOT = Path(__file__).parent.parent
 
@@ -45,6 +45,7 @@ def main() -> None:
             places,
             AI(connect(model), connect_to_files(model)),
             model,
+            ReviewStore(ROOT / "data" / "nettworth.sqlite"),
             LabelStore(ROOT / "data" / "nettworth.sqlite"),
             RAW,
             date.today(),
@@ -57,6 +58,7 @@ def label_places(
     places: Sequence[LabelledPlace],
     ai: AI,
     model: str,
+    review_store: ReviewStore,
     store: LabelStore,
     raw: Path,
     today: date,
@@ -70,11 +72,15 @@ def label_places(
     answers = []
     topics: list[Topics] = []
     for place in places:
-        said = store.topics(place.place_id).values()
-        topics += said
+        said = store.topics(place.place_id)
+        topics += said.values()
+        shown = store.photo_aircon(place.place_id)
+        # Dates come from the records, because labels outlast the raw files.
+        review_dates = {row[0]: row[1] for row in review_store.reviews(place.place_id)}
+        photo_dates = dict(review_store.photos(place.place_id))
         found = decide_aircon(
-            [topic.aircon for topic in said],
-            list(store.photo_aircon(place.place_id).values()),
+            [Evidence(review_dates[id_], topic.aircon) for id_, topic in said.items()],
+            [Evidence(photo_dates[id_], aircon) for id_, aircon in shown.items()],
             place.centre_aircon,
         )
         store.save_answer(place.place_id, found, today.isoformat())
