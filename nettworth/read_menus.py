@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 
-from nettworth.ai import AIError, AskAboutFile, ask_all, connect_to_files
+from nettworth.ai import AIError, AskAboutFile, ask_all, connect_to_files, latest_version
 from nettworth.menu_reading import PAGE_INSTRUCTIONS, PHOTO_INSTRUCTIONS, made_from_hash, read_file
 from nettworth.menu_store import MenuStore, PlaceMenu
 from nettworth.menus import (
@@ -59,7 +59,7 @@ class _FoundPage:
 
 
 def main() -> None:
-    model = yaml.safe_load((ROOT / "ai.yaml").read_text())["menu_model"]
+    name = yaml.safe_load((ROOT / "ai.yaml").read_text())["menu_model"]
     charges = yaml.safe_load((ROOT / "charges.yaml").read_text())
     rates = Rates(
         service_charge=Decimal(charges["service_charge_percent"]) / 100,
@@ -67,6 +67,7 @@ def main() -> None:
     )
     database = ROOT / "data" / "nettworth.sqlite"
     try:
+        model = latest_version(name)
         read_menus(
             _trial_places(database),
             connect_to_files(model),

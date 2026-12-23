@@ -64,6 +64,7 @@ class KnownPlace:
 @dataclass(frozen=True)
 class Reading:
     made_from: str  # a hash of the model, instructions, reviews and photos
+    model: str  # the version that read them
     reviews: tuple[Evidence, ...]
     photos: tuple[Evidence, ...]
     baseline: tuple[Evidence, ...]  # what keywords alone find in each review
@@ -126,11 +127,22 @@ class AirconSection:
         right = sum(found.answer is place.aircon for place, found in known)
         share = right / len(known) if known else 0.0
         unknown = len(given) - len(known)
+        models = sorted({stored[place.place_id].model for place in self.places})
         return Result(
             score=f"{percent(share)}: {right} of {len(known)} answers right, {unknown} Unknown",
             pass_mark=pass_mark,
             passed=bool(known) and share >= PASS_MARK,
-            details="\n".join([NOTES, "", *self._baseline(stored), "", *_table(given)]),
+            details="\n".join(
+                [
+                    NOTES,
+                    "",
+                    f"Reviews and photos were read by {', '.join(models)}.",
+                    "",
+                    *self._baseline(stored),
+                    "",
+                    *_table(given),
+                ]
+            ),
         )
 
     def _to_read(self, stored: dict[str, Reading]) -> list[KnownPlace]:
@@ -163,6 +175,7 @@ class AirconSection:
         )
         return Reading(
             self._made_from(place),
+            self.model,
             tuple(Evidence(r.date, said[r.review_id]) for r in reviews),
             tuple(Evidence(p.date, shown[p.photo_id]) for p in photos),
             tuple(Evidence(r.date, baseline(r.english)) for r in reviews),
@@ -222,6 +235,7 @@ def _load(path: Path) -> dict[str, Reading]:
     return {
         place_id: Reading(
             row["made_from"],
+            row["model"],
             *(
                 tuple(Evidence(date, Aircon(value)) for date, value in row[part])
                 for part in ("reviews", "photos", "baseline")
@@ -235,6 +249,7 @@ def _save(stored: dict[str, Reading], path: Path) -> None:
     data: dict[str, Any] = {
         place_id: {
             "made_from": reading.made_from,
+            "model": reading.model,
             "reviews": [(piece.date, piece.aircon) for piece in reading.reviews],
             "photos": [(piece.date, piece.aircon) for piece in reading.photos],
             "baseline": [(piece.date, piece.aircon) for piece in reading.baseline],

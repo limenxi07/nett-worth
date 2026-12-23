@@ -53,3 +53,19 @@ Score photos of each place, apply the date night rules and evaluate them. This i
 - **Cost:** US$0.027 for 1,200 reviews, and 180 + 286 AI calls on the Pro plan.
 - **The whole evaluation was run again.** Every section still passes. SemEval-2014 moved from 94.3% to 93.7%, because answers vary between runs. The date night section was then written again from its saved answers, to leave out scores and add the breakdown by kind of place. No result changed.
 - **Not tested:** ordinary restaurants between the two extremes, and whether the same photo gets the same score twice.
+
+**24 December 2026: reviews can now give the tag too, decided by the owner.** The acceptance criteria above describe the first rule.
+
+- **The rule:** photos that average 4.0, or 2 of the newest 60 reviews saying "romantic", "date night", "anniversary" or "candlelit". "Not romantic" and "unromantic" do not count. The owner chose not to read more photos.
+- **Why 2 reviews:** on the trial places, Shukuu has two real mentions of a date night, and Bar-Roque Grill has one anniversary, with two children. One review had also wrongly tagged Chick-fil-A in the first evaluation.
+- **Evaluation: passes, with 12 of 13 assessed places right (92.3%), 7 not assessed.** The tag went to 9 of 10 romantic places and 0 of 10 ordinary ones. SUSHISAMBA is still missed, with one review and photos just short. **This is no longer an independent test:** the words were already known to do well on these places.
+- **Photos added nothing here.** Every place with the tag has it from reviews, including JAAN, the only one whose photos also pass. The same is true of the trial places. See ticket 09.
+- **Trial places:** Shukuu now has the tag. No other does.
+- No photo was scored again. The report's aircon and date night sections were written from saved answers.
+- **If a newer model comes out after photos are deleted,** their old scores are kept and used with new ones, as for the other labels. Otherwise a new version would take tags away. This replaces the note above about ignoring older scores.
+
+**24 December 2026: models are no longer fixed versions, asked for by the owner.**
+
+- `ai.yaml` now says `haiku`, `sonnet` and `opus`. Claude Code takes these to mean the latest version of each. Today they are the same versions as before (Haiku 5.5, Sonnet 5.6, Opus 5.6), and no saved answer had to be read again.
+- Each command first makes one tiny AI call per model to find the exact version, and saves that with its answers. So a new version is noticed, and answers are never credited to the wrong one. The report names the versions tested.
+- **The catch:** a new version can change scores without any change to the code, and is used before anyone has tested it unless `make eval` is run first.

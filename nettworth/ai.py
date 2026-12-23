@@ -57,6 +57,22 @@ def connect_to_files(model: str) -> AskAboutFile:
     return ask
 
 
+def latest_version(name: str) -> str:
+    """The exact model that a name such as "haiku" means today, found by asking it something small.
+
+    `ai.yaml` uses names, so the project moves to new versions by itself. Commands use the exact
+    version, so that saved answers record who gave them, and a new version is asked again.
+    """
+    _refuse_api_key()
+    schema = {"type": "object", "properties": {"ready": {"type": "boolean"}}}
+    command = _command(name, "Answer that you are ready.", schema)
+    used = _call([*command, "--output-format", "json"], "Ready?").get("modelUsage", {})
+    versions: list[str] = [version for version in used if name in version]
+    if len(versions) != 1:
+        raise AIError(f"Claude Code did not say which version of {name} it used.")
+    return versions[0]
+
+
 def _content(file: Path) -> dict[str, Any]:
     if file.suffix == ".txt":
         return {"type": "text", "text": file.read_text(encoding="utf-8")}
@@ -117,10 +133,19 @@ def _command(model: str, instructions: str, schema: Mapping[str, Any]) -> list[s
 
 
 def _run(command: list[str], sent: str) -> Any:
+    answer = _call(command, sent)
+    if "structured_output" not in answer:
+        raise AIError("Claude Code did not answer in the format asked for.")
+    return answer["structured_output"]
+
+
+def _call(command: list[str], sent: str) -> dict[str, Any]:
+    """Run Claude Code and return everything it reports."""
     try:
         # What the AI reads goes in through stdin, because other programs can see arguments.
         done = subprocess.run(command, input=sent, capture_output=True, text=True, timeout=300)
-        answer = json.loads(done.stdout.strip().rpartition("\n")[2])  # the last line has the result
+        last_line = done.stdout.strip().rpartition("\n")[2]  # it has the result
+        answer: dict[str, Any] = json.loads(last_line)
     except FileNotFoundError as error:
         raise AIError("Could not find the claude command. Install Claude Code.") from error
     except subprocess.TimeoutExpired as error:
@@ -129,6 +154,4 @@ def _run(command: list[str], sent: str) -> Any:
         raise AIError(f"Claude Code failed: {done.stderr.strip()[:500]}") from error
     if answer.get("is_error"):  # includes reaching the plan's limit, and says when it resets
         raise AIError(f"Claude Code stopped: {answer.get('result') or answer.get('subtype')}")
-    if "structured_output" not in answer:
-        raise AIError("Claude Code did not answer in the format asked for.")
-    return answer["structured_output"]
+    return answer

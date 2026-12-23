@@ -91,3 +91,9 @@ Bring the trial results into one report so the owner can decide whether to start
 - AI use: one call for each photo of a place that is not Hawker, so about 2,100 for 140 places at 15 photos each. The share of the plan this uses was not measured.
 - Date night scores are stored for all 20 trial places. Decide about reading more photos before raw data is deleted, because the links to them are in the raw reviews.
 - `make clean-raw` also deletes the date night test places' reviews and photos. The report can still be written afterwards on this computer.
+
+**24 December 2026: date night changed after the notes above (ticket 25).**
+
+- **Date night check: passes,** with 12 of 13 assessed places right and 7 not assessed. The owner let reviews give the tag after the first score (4 of 5, with 15 not assessed), so say openly that it is no longer an independent test.
+- **Decide whether to keep scoring photos.** For 200 places it needs about 2,100 AI calls, and so far it has not given any place a tag that its reviews did not. Without it, the tag would need no AI.
+- **Models:** `ai.yaml` now uses the latest version of each model. If a new one comes out before the decision, run `make eval` again.

@@ -27,3 +27,8 @@ If the evaluation in ticket 25 has not passed, finish this ticket with the tag h
 - The evaluation passed at exactly its pass mark, with only 5 of 20 places assessed. **Ask the owner whether that is enough to show the tag** before building it.
 - Few places will have the tag: none of the 20 trial places does. A filter that finds almost nothing may not be worth showing.
 - `DateNightStore.answer` gives a place's answer. Show the tag only for `DateNight.YES`, and never the score or "Not assessed".
+
+**24 December 2026: the rule changed (ticket 25).**
+
+- Reviews can now give the tag, so the note is "Judged from reviews, and by AI from photos of the place". This replaces the wording in the first acceptance criterion.
+- The evaluation passes, at 12 of 13. One of the 20 trial places has the tag: Shukuu.

@@ -4,10 +4,12 @@ import json
 from base64 import b64decode
 from pathlib import Path
 from time import sleep
+from typing import Any
 
 import pytest
+import yaml
 
-from nettworth.ai import CALLS_AT_ONCE, AIError, ask_all, connect, connect_to_files
+from nettworth.ai import CALLS_AT_ONCE, AIError, ask_all, connect, connect_to_files, latest_version
 
 SCHEMA = {"type": "object"}
 
@@ -43,6 +45,29 @@ def test_gives_the_ai_no_tools_and_keeps_review_text_out_of_the_command(
     assert arguments[arguments.index("--model") + 1] == "small-model"
     assert "--strict-mcp-config" in arguments
     assert "REVIEW" not in arguments
+
+
+def test_finds_which_version_a_model_name_means_today(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    used: dict[str, Any] = {"claude-small-9-1": {}, "claude-other-2-0": {}}  # Claude Code may use a second model
+    fake_claude(tmp_path, monkeypatch, json.dumps({"is_error": False, "modelUsage": used}))
+    assert latest_version("small") == "claude-small-9-1"
+    arguments = (tmp_path / "arguments").read_text().split("\n")
+    assert arguments[arguments.index("--model") + 1] == "small"
+
+
+def test_stops_if_the_version_cannot_be_told(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_claude(tmp_path, monkeypatch, json.dumps({"is_error": False, "modelUsage": {}}))
+    with pytest.raises(AIError, match="which version"):
+        latest_version("small")
+
+
+def test_the_settings_name_no_fixed_version() -> None:
+    models = yaml.safe_load((Path(__file__).parent.parent / "ai.yaml").read_text())
+    assert set(models.values()) <= {"haiku", "sonnet", "opus"}
 
 
 def test_refuses_to_run_when_an_api_key_would_be_billed(

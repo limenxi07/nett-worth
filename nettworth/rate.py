@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-from nettworth.ai import AIError, Ask, ask_all, connect
+from nettworth.ai import AIError, Ask, ask_all, connect, latest_version
 from nettworth.labelling import INSTRUCTIONS, REVIEWS_PER_CALL, label_batch
 from nettworth.raw import RAW, load_reviews
 from nettworth.reviews import Review, ReviewStore
@@ -20,8 +20,9 @@ ROOT = Path(__file__).parent.parent
 
 def main() -> None:
     trial = yaml.safe_load((ROOT / "trial_places.yaml").read_text())
-    model = yaml.safe_load((ROOT / "ai.yaml").read_text())["review_model"]
+    name = yaml.safe_load((ROOT / "ai.yaml").read_text())["review_model"]
     try:
+        model = latest_version(name)
         rate(
             {place["place_id"]: place["name"] for place in trial},
             connect(model),

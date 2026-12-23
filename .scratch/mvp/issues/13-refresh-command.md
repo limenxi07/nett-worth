@@ -55,3 +55,7 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 **24 December 2026: notes from ticket 25.**
 
 - `score_places` in `nettworth/score_date_night.py` scores new photos and stores each place's date night answer. It needs each place's type, and makes no AI calls for Hawker places.
+
+**24 December 2026: models are always the latest version (ticket 25).**
+
+- Commands find the exact version with `latest_version` in `nettworth/ai.py`. If a version changes between refreshes, everything whose raw data is still there is read again, so estimate the AI calls before a run. Decide whether a refresh should stop when the version is not the one named in `eval/report.md`.

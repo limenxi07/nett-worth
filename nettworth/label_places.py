@@ -11,7 +11,7 @@ from pathlib import Path
 import yaml
 
 from nettworth import aircon_photos, review_topics
-from nettworth.ai import AI, AIError, ask_all, connect, connect_to_files
+from nettworth.ai import AI, AIError, ask_all, connect, connect_to_files, latest_version
 from nettworth.aircon import Aircon, AirconAnswer, Evidence, decide_aircon
 from nettworth.areas import load_areas, mall_of
 from nettworth.label_store import LabelStore
@@ -32,7 +32,7 @@ class LabelledPlace:
 
 
 def main() -> None:
-    model = yaml.safe_load((ROOT / "ai.yaml").read_text())["review_model"]
+    name = yaml.safe_load((ROOT / "ai.yaml").read_text())["review_model"]
     areas = load_areas(ROOT / "areas.yaml")
     centres = {centre.name: centre.aircon for centre in areas.hawker_centres}
     database = ROOT / "data" / "nettworth.sqlite"
@@ -46,6 +46,7 @@ def main() -> None:
             default = Aircon.YES if building else None
         places.append(LabelledPlace(listing.place_id, trial["name"], building, default))
     try:
+        model = latest_version(name)
         label_places(
             places,
             AI(connect(model), connect_to_files(model)),

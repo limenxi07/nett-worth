@@ -1,9 +1,11 @@
-# The Claude models the app uses, through Claude Code on the owner's Pro plan.
+# The Claude models the app uses, through Claude Code on the owner's Pro plan. Each name means the
+# latest version of that model. When a new version comes out, the next run of each command reads
+# everything still stored again with it. Run `make eval` first, to check that it still passes.
 # Reads reviews, and judges aircon and date night in photos. It passes the review check, and uses the least of the plan.
-review_model: claude-haiku-5-5
+review_model: haiku
 # Decides which dish names mean the same dish. It sees names only, so it uses little of the plan.
-dish_name_model: claude-sonnet-5-6
-# Reads menu photos and websites. Haiku left out many dishes: see ticket 06.
-menu_model: claude-sonnet-5-6
+dish_name_model: sonnet
+# Reads menu photos and websites. Haiku 5.5 left out many dishes: see ticket 06.
+menu_model: sonnet
 # Used only by `make eval`, to check how often two models read the same prices in real menus.
-second_menu_model: claude-opus-5-6
+second_menu_model: opus

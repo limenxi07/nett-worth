@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 
-from nettworth.ai import AI, AIError, connect, connect_to_files
+from nettworth.ai import AI, AIError, connect, connect_to_files, latest_version
 from nettworth.dish_store import DishStore
 from nettworth.eval_dish_agreement import AgreementSection
 from nettworth.eval_dishes import dimabsa_section, semeval_section
@@ -39,14 +39,15 @@ VERDICTS = {True: "Pass", False: "Fail", None: "No pass mark"}
 
 def main() -> None:
     models = yaml.safe_load((ROOT / "ai.yaml").read_text())
-    reviewer, reader = models["review_model"], models["menu_model"]
-    second = models["second_menu_model"]
     examples, menus = ROOT / "eval" / "reviews", ROOT / "eval" / "menus"
     data = ROOT / "data"
     trial = yaml.safe_load((ROOT / "trial_places.yaml").read_text())
     final = "--tuning" not in sys.argv
     report = ROOT / "eval" / ("report.md" if final else "tuning.md")
     try:
+        reviewer = latest_version(models["review_model"])
+        reader = latest_version(models["menu_model"])
+        second = latest_version(models["second_menu_model"])
         ai = AI(connect(reviewer), connect_to_files(reader))
         two_models = {reader: ai.ask_about_file, second: connect_to_files(second)}
         sections: list[Section] = [

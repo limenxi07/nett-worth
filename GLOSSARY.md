@@ -21,8 +21,8 @@ The words this project uses, in code, tests and the app. Rules are in `.scratch/
 - **Aircon evidence**: one review or photo that says or shows whether a place has aircon. One is enough for an answer, but not to contradict what is usual for its hawker centre or mall.
 - **Partial**: the aircon answer for a place with both an air-conditioned room and other seating, such as tables outdoors.
 - **Usable photo**: for date night, a photo that shows the place itself, where people sit, and not a close-up of food or a menu.
-- **Date night score**: the average, over a place's usable photos, of the AI's scores from 1 to 5 for lighting, decor, comfort and tidiness. 4.0 or more gets the tag. Internal.
-- **Not assessed**: a place with fewer than 3 usable photos, or any Hawker place. It has no tag, and the app does not say why.
+- **Date night score**: the average, over a place's usable photos, of the AI's scores from 1 to 5 for lighting, decor, comfort and tidiness. 4.0 or more gets the tag, and so do 2 reviews that suggest a date night. Internal.
+- **Not assessed**: a place with fewer than 3 usable photos and fewer than 2 reviews that suggest a date night, or any Hawker place. It has no tag, and the app does not say why.
 - **Starting point**: where the user is travelling from. The default is Raffles Place MRT.
 - **Tuning examples**: the 80% of an evaluation's test set that may be looked at while improving a prompt.
 - **Kept aside**: the other 20%, used only for the final score. Nobody improves a prompt to suit them. For dish opinions, each dataset's official test sentences are kept aside. Tuning examples are 400 of SemEval-2014's training sentences, and DimABSA's practice sentences.

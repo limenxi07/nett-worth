@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-from nettworth.ai import AIError, Ask, ask_all, connect
+from nettworth.ai import AIError, Ask, ask_all, connect, latest_version
 from nettworth.dish_names import INSTRUCTIONS as NAME_INSTRUCTIONS
 from nettworth.dish_names import find_repeats
 from nettworth.dish_reading import INSTRUCTIONS, read_dishes
@@ -24,9 +24,10 @@ ROOT = Path(__file__).parent.parent
 def main() -> None:
     trial = yaml.safe_load((ROOT / "trial_places.yaml").read_text())
     models = yaml.safe_load((ROOT / "ai.yaml").read_text())
-    reader, merger = models["review_model"], models["dish_name_model"]
     database = ROOT / "data" / "nettworth.sqlite"
     try:
+        reader = latest_version(models["review_model"])
+        merger = latest_version(models["dish_name_model"])
         find_dishes(
             {place["place_id"]: place["name"] for place in trial},
             connect(reader),

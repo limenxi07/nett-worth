@@ -34,11 +34,15 @@ class FakeAI:
         return {"shows_place": score > 0, **dict.fromkeys(qualities, score or 1)}
 
 
-def collect(folder: Path, place: KnownPlace, scores: str, text: str = "Nice") -> None:
-    """Give the place one review, with one photo for each digit in `scores`."""
+def collect(folder: Path, place: KnownPlace, scores: str, *texts: str) -> None:
+    """Give the place these reviews. The first has one photo for each digit in `scores`."""
     photos = tuple(Photo(f"{place.place_id}{n}-{s}", None, "") for n, s in enumerate(scores))
-    review = Review(place.place_id, place.place_id, "2026-12-01", 4, text, "", None, photos)
-    save_reviews([review], folder / "raw", place.place_id)
+    reviews = [
+        Review(f"{place.place_id}{n}", place.place_id, "2026-12-01", 4, text, "", None,
+               photos if n == 0 else ())
+        for n, text in enumerate(texts or ("Nice",))
+    ]  # fmt: skip
+    save_reviews(reviews, folder / "raw", place.place_id)
     (folder / "raw" / "photos").mkdir(exist_ok=True)
     for photo in photos:
         (folder / "raw" / "photos" / f"{photo.photo_id}.jpg").write_bytes(b"photo")
@@ -81,12 +85,12 @@ def test_none_assessed_is_not_a_pass(tmp_path: Path) -> None:
 
 
 def test_compares_with_a_baseline_that_reads_reviews(tmp_path: Path) -> None:
-    collect(tmp_path, BISTRO, "444", text="Perfect for our anniversary")
-    collect(tmp_path, BURGERS, "555", text="Cheap")
+    collect(tmp_path, BISTRO, "444", "Perfect for our anniversary")
+    collect(tmp_path, BURGERS, "555", "Cheap")
     ai = FakeAI()
     result = run(section(tmp_path, ai, BISTRO, BURGERS), ai)
     assert result.score.startswith("50%")
-    assert "| Assessed places | 2 | 50% | 100% |" in result.details
+    assert "| Baseline, words in reviews | 100%: 2 of 2 right, 0 not assessed |" in result.details
 
 
 def test_reports_each_kind_of_place_apart_and_names_the_mistakes(tmp_path: Path) -> None:
@@ -94,9 +98,29 @@ def test_reports_each_kind_of_place_apart_and_names_the_mistakes(tmp_path: Path)
     collect(tmp_path, BURGERS, "222")
     ai = FakeAI()
     details = run(section(tmp_path, ai, BISTRO, BURGERS), ai).details
-    assert "| Romantic, assessed | 1 | 0% | 0% |" in details
-    assert "| Ordinary, assessed | 1 | 100% | 100% |" in details
+    assert "The tag went to 0 of 1 romantic places and 0 of 1 ordinary ones." in details
     assert "Wrong: Candle Bistro." in details
+
+
+def test_two_reviews_give_the_tag_and_photos_alone_are_reported_too(tmp_path: Path) -> None:
+    collect(tmp_path, BISTRO, "0", "So romantic", "Lovely date night")
+    ai = FakeAI()
+    result = run(section(tmp_path, ai, BISTRO), ai)
+    assert result.score == "100%: 1 of 1 assessed places right, 0 not assessed"
+    assert "| Photos alone | none assessed |" in result.details
+
+
+def test_says_which_model_read_the_photos_even_after_a_newer_one_comes_out(
+    tmp_path: Path,
+) -> None:
+    collect(tmp_path, BISTRO, "444")
+    ai = FakeAI()
+    run(section(tmp_path, ai, BISTRO), ai)
+    delete_after_asking(tmp_path / "raw", lambda question: "yes")
+    newer = DateNightSection(
+        [BISTRO], tmp_path / "raw", tmp_path / "readings.json", "newer", ai.ask_about_file
+    )
+    assert "Photos were read by small." in run(newer, ai).details
 
 
 def test_the_committed_report_leaves_out_scores_which_are_internal(tmp_path: Path) -> None:
@@ -127,7 +151,7 @@ def test_says_so_if_the_test_places_were_never_collected(tmp_path: Path) -> None
 
 
 def test_works_after_raw_files_are_deleted_and_stores_no_text(tmp_path: Path) -> None:
-    collect(tmp_path, BISTRO, "444", text="Romantic SECRETTEXT")
+    collect(tmp_path, BISTRO, "444", "Romantic SECRETTEXT")
     ai = FakeAI()
     tested = section(tmp_path, ai, BISTRO)
     assert tested.calls(True) == 3

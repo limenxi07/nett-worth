@@ -12,7 +12,7 @@ Model: claude-haiku-5-5 for reviews, aircon and date night, claude-sonnet-5-6 fo
 | Dish opinions, DimABSA | 93.2% on 440 dishes found, kept aside | 80% accuracy, and 10 points above the baseline | Pass |
 | Dish opinions, trial places | 77.3% agreement on 1346 dish mentions | None | No pass mark |
 | Aircon | 92.3%: 12 of 13 answers right, 7 Unknown | 85% of answers other than Unknown | Pass |
-| Date night | 80%: 4 of 5 assessed places right, 15 not assessed | 80% of assessed places | Pass |
+| Date night | 92.3%: 12 of 13 assessed places right, 7 not assessed | 80% of assessed places | Pass |
 
 ## Reading generated menus
 
@@ -305,6 +305,8 @@ The AI is not told a place's name or address, but a review or photo may give awa
 
 The baseline uses no AI: it looks for "aircon" and similar words in reviews, and for "no" or "without" just before them. It goes through the same rules, and cannot see photos.
 
+Reviews and photos were read by claude-haiku-5-5.
+
 The baseline gave 2 answers other than Unknown, and 1 were right.
 
 | Place | Where | Right answer | AI and rules | Evidence |
@@ -336,38 +338,43 @@ The baseline gave 2 answers other than Unknown, and 1 were right.
 
 The lists, and how the places were picked from them, are in `eval/date_night/places.yaml`. They were chosen before their reviews and photos were collected, and the instructions were written using only the trial places. One restaurant on two lists, NOX, was left out because guests eat in the dark. Nobody visited any of them. The AI is not told a place's name, but a logo or a famous view in a photo may give it away.
 
-A place needs 3 photos that show the place itself. Those with fewer are "not assessed" and left out of the score. In the app, food courts are never assessed. Here they are, to test the photos alone. **Look at how many were assessed before trusting the score:** with only a few, one mistake moves it a lot, and it says little about the rest. Fast food is also easier to get right, because a place without a tag is the usual answer.
+**The rule changed after a score was seen.** At first only photos counted. That scored 80%, with 4 of 5 assessed places right and 15 not assessed, and the word search used as a baseline did better. So the owner chose to let reviews give the tag too. The words are the baseline's own, already known to do well on these 20 places, so this is no longer an independent test. The trial places' reviews showed that 2 reviews should be needed and that "not romantic" should not count, but it was also known by then that one review had wrongly tagged a fast-food outlet here.
 
-The baseline uses no AI and no photos. It gives a place the tag if any of its newest reviews has "romantic", "date night", "anniversary" or "candlelit", even in "not romantic".
+A place gets the tag if its photos pass or 2 reviews suggest a date night. Without either, it needs 3 photos that show the place itself, or it is "not assessed" and left out of the score. In the app, food courts are never assessed. Here they are, to test the rule itself. **Look at how many were assessed before trusting the score:** with only a few, one mistake moves it a lot, and it says little about the rest. Fast food is also easier to get right, because a place without a tag is the usual answer.
 
-| Places | How many | AI | Baseline |
-|---|---|---|---|
-| Assessed places | 5 | 80% | 100% |
-| Romantic, assessed | 2 | 50% | 100% |
-| Ordinary, assessed | 3 | 100% | 100% |
-| All places | 20 | - | 95% |
+The baseline uses no AI and no photos. It gives a place the tag if even one of its reviews has "romantic", "date night", "anniversary" or "candlelit", even in "not romantic".
+
+Photos were read by claude-haiku-5-5.
+
+The tag went to 9 of 10 romantic places and 0 of 10 ordinary ones.
+
+| Method | Score |
+|---|---|
+| Photos and reviews, as in the app | 92.3%: 12 of 13 right, 7 not assessed |
+| Photos alone | 80%: 4 of 5 right, 15 not assessed |
+| Baseline, words in reviews | 95%: 19 of 20 right, 0 not assessed |
 
 Wrong: SUSHISAMBA.
 
-| Place | Kind | Right answer | AI and rules | Photos used | Baseline |
-|---|---|---|---|---|---|
-| Arbora | Romantic: Eatbook, Chope | Date night | Not assessed | 2 of 15 | Date night |
-| SKAI | Romantic: Eatbook, Honeycombers | Date night | Not assessed | 1 of 15 | Date night |
-| The Summerhouse | Romantic: Eatbook, Honeycombers | Date night | Not assessed | 1 of 15 | Date night |
-| Altro Zafferano | Romantic: Eatbook, Honeycombers | Date night | Not assessed | 2 of 15 | Date night |
-| Mott 32 | Romantic: Chope, Honeycombers | Date night | Not assessed | 2 of 15 | Date night |
-| Firangi Superstar | Romantic: Tatler, SilverKris | Date night | Not assessed | 1 of 15 | Date night |
-| The Cliff | Romantic: Chope, Honeycombers | Date night | Not assessed | 0 of 15 | Date night |
-| SUSHISAMBA | Romantic: Chope, Tatler | Date night | No tag | 3 of 15 | Date night |
-| Claudine | Romantic: Chope, Honeycombers, Tatler | Date night | Not assessed | 1 of 15 | Date night |
-| JAAN by Kirk Westaway | Romantic: Honeycombers, Tatler | Date night | Date night | 6 of 15 | Date night |
-| McDonald's, Gardens by the Bay | Fast food | No tag | Not assessed | 2 of 15 | No tag |
-| Jollibee, Suntec City | Fast food | No tag | Not assessed | 0 of 15 | No tag |
-| Chick-fil-A, Bugis+ | Fast food | No tag | Not assessed | 0 of 15 | Date night |
-| KFC, Tiong Bahru Plaza | Fast food | No tag | Not assessed | 1 of 6 | No tag |
-| GOPIZZA, Suntec City | Fast food | No tag | No tag | 4 of 15 | No tag |
-| Food Republic, Suntec City | Food court | No tag | Not assessed | 0 of 15 | No tag |
-| The Food Place, Raffles City | Food court | No tag | Not assessed | 2 of 15 | No tag |
-| Jurassic Nest, Gardens by the Bay | Food court | No tag | No tag | 8 of 15 | No tag |
-| Essen, The Pinnacle | Food court | No tag | Not assessed | 1 of 15 | No tag |
-| Koufu, SMU | Food court | No tag | No tag | 4 of 11 | No tag |
+| Place | Kind | Right answer | Photos and reviews | Photos alone | Baseline | Photos used | Reviews that suggest it |
+|---|---|---|---|---|---|---|---|
+| Arbora | Romantic: Eatbook, Chope | Date night | Date night | Not assessed | Date night | 2 of 15 | 4 |
+| SKAI | Romantic: Eatbook, Honeycombers | Date night | Date night | Not assessed | Date night | 1 of 15 | 3 |
+| The Summerhouse | Romantic: Eatbook, Honeycombers | Date night | Date night | Not assessed | Date night | 1 of 15 | 3 |
+| Altro Zafferano | Romantic: Eatbook, Honeycombers | Date night | Date night | Not assessed | Date night | 2 of 15 | 2 |
+| Mott 32 | Romantic: Chope, Honeycombers | Date night | Date night | Not assessed | Date night | 2 of 15 | 2 |
+| Firangi Superstar | Romantic: Tatler, SilverKris | Date night | Date night | Not assessed | Date night | 1 of 15 | 3 |
+| The Cliff | Romantic: Chope, Honeycombers | Date night | Date night | Not assessed | Date night | 0 of 15 | 3 |
+| SUSHISAMBA | Romantic: Chope, Tatler | Date night | No tag | No tag | Date night | 3 of 15 | 1 |
+| Claudine | Romantic: Chope, Honeycombers, Tatler | Date night | Date night | Not assessed | Date night | 1 of 15 | 5 |
+| JAAN by Kirk Westaway | Romantic: Honeycombers, Tatler | Date night | Date night | Date night | Date night | 6 of 15 | 4 |
+| McDonald's, Gardens by the Bay | Fast food | No tag | Not assessed | Not assessed | No tag | 2 of 15 | 0 |
+| Jollibee, Suntec City | Fast food | No tag | Not assessed | Not assessed | No tag | 0 of 15 | 0 |
+| Chick-fil-A, Bugis+ | Fast food | No tag | Not assessed | Not assessed | Date night | 0 of 15 | 1 |
+| KFC, Tiong Bahru Plaza | Fast food | No tag | Not assessed | Not assessed | No tag | 1 of 6 | 0 |
+| GOPIZZA, Suntec City | Fast food | No tag | No tag | No tag | No tag | 4 of 15 | 0 |
+| Food Republic, Suntec City | Food court | No tag | Not assessed | Not assessed | No tag | 0 of 15 | 0 |
+| The Food Place, Raffles City | Food court | No tag | Not assessed | Not assessed | No tag | 2 of 15 | 0 |
+| Jurassic Nest, Gardens by the Bay | Food court | No tag | No tag | No tag | No tag | 8 of 15 | 0 |
+| Essen, The Pinnacle | Food court | No tag | Not assessed | Not assessed | No tag | 1 of 15 | 0 |
+| Koufu, SMU | Food court | No tag | No tag | No tag | No tag | 4 of 11 | 0 |

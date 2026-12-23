@@ -1,4 +1,4 @@
-"""Evaluation section: can the photo scores tell romantic restaurants from fast food?
+"""Evaluation section: can the date night rule tell romantic restaurants from fast food?
 
 How it works, in four steps:
 
@@ -6,8 +6,9 @@ How it works, in four steps:
    lists call romantic (right answer: tag), and 10 fast-food or food-court outlets (no tag).
 2. The AI scores each place's photos with the same instructions as the app's places. It is not
    told which place a photo is from.
-3. The same rule as in the app turns those scores into a tag, no tag or "not assessed". Only the
-   Hawker rule is skipped, or every food court would be "right" without looking at a photo.
+3. The same rule as in the app turns those scores, and the words in reviews, into a tag, no tag or
+   "not assessed". Only the Hawker rule is skipped, or every food court would be "right" without
+   looking at anything.
 4. The score is the share of assessed places that got the right answer. Places that could not be
    assessed are counted separately, because "we do not know" is neither right nor wrong.
 
@@ -18,7 +19,7 @@ are deleted.
 
 import json
 from collections.abc import Sequence
-from dataclasses import astuple, dataclass
+from dataclasses import astuple, dataclass, replace
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
@@ -27,7 +28,14 @@ import yaml
 
 from nettworth import date_night_photos
 from nettworth.ai import AI, AskAboutFile, ask_all
-from nettworth.date_night import DateNight, DateNightAnswer, PhotoScore, decide_date_night
+from nettworth.date_night import (
+    NEWEST_REVIEWS,
+    DateNight,
+    DateNightAnswer,
+    PhotoScore,
+    decide_date_night,
+    suggests_date_night,
+)
 from nettworth.eval_section import Result, percent
 from nettworth.raw import load_reviews
 from nettworth.reviews import Photo
@@ -46,13 +54,20 @@ using only the trial places. One restaurant on two lists, NOX, was left out beca
 the dark. Nobody visited any of them. The AI is not told a place's name, but a logo or a \
 famous view in a photo may give it away.
 
-A place needs 3 photos that show the place itself. Those with fewer are "not assessed" and left \
-out of the score. In the app, food courts are never assessed. Here they are, to test the photos \
-alone. **Look at how many were assessed before trusting the score:** with only a few, one mistake \
+**The rule changed after a score was seen.** At first only photos counted. That scored 80%, with \
+4 of 5 assessed places right and 15 not assessed, and the word search used as a baseline did \
+better. So the owner chose to let reviews give the tag too. The words are the baseline's own, \
+already known to do well on these 20 places, so this is no longer an independent test. The trial \
+places' reviews showed that 2 reviews should be needed and that "not romantic" should not count, \
+but it was also known by then that one review had wrongly tagged a fast-food outlet here.
+
+A place gets the tag if its photos pass or 2 reviews suggest a date night. Without either, it needs \
+3 photos that show the place itself, or it is "not assessed" and left out of the score. In the \
+app, food courts are never assessed. Here they are, to test the rule itself. **Look at how many were assessed before trusting the score:** with only a few, one mistake \
 moves it a lot, and it says little about the rest. Fast food is also easier to get right, because \
 a place without a tag is the usual answer.
 
-The baseline uses no AI and no photos. It gives a place the tag if any of its newest reviews has \
+The baseline uses no AI and no photos. It gives a place the tag if even one of its reviews has \
 "romantic", "date night", "anniversary" or "candlelit", even in "not romantic"."""
 
 # The baseline's words. Chosen before any results were seen, and not adjusted since.
@@ -70,7 +85,9 @@ class KnownPlace:
 @dataclass(frozen=True)
 class Reading:
     made_from: str  # a hash of the model, instructions, photos and reviews
+    model: str  # the version that scored the photos
     photos: tuple[PhotoScore | None, ...]  # None is a photo that does not show the place
+    reviews: int  # how many suggest a date night, by the app's rule
     baseline: bool  # whether words alone would give it the tag
 
 
@@ -121,6 +138,11 @@ class DateNightSection:
         for place in self._to_read(stored):
             stored[place.place_id] = self._read(place)
             _save(stored, self.readings)
+        for place in self.places:  # words cost nothing to look for again, if the rule changed
+            if place.place_id in stored and self._texts(place):
+                found_words = self._words(place)
+                stored[place.place_id] = replace(stored[place.place_id], **found_words)
+        _save(stored, self.readings)
         missing = [place.name for place in self.places if place.place_id not in stored]
         if missing:
             return Result(
@@ -131,62 +153,53 @@ class DateNightSection:
                 "Run `make date-night-test-places` first.",
             )
 
-        found = {
-            place.place_id: decide_date_night([p for p in stored[place.place_id].photos if p])
+        answers = {
+            place.place_id: _decide(stored[place.place_id], reviews=stored[place.place_id].reviews)
             for place in self.places
         }
-        assessed = [
-            place
+        photos_alone = {
+            place.place_id: _decide(stored[place.place_id], reviews=0).answer
             for place in self.places
-            if found[place.place_id].answer is not DateNight.NOT_ASSESSED
-        ]
-        wrong = [place.name for place in assessed if not self._is_right(place, found)]
-        right = len(assessed) - len(wrong)
-        share = right / len(assessed) if assessed else 0.0
-        left_out = len(self.places) - len(assessed)
+        }
+        baseline = {
+            place.place_id: DateNight.YES if stored[place.place_id].baseline else DateNight.NO
+            for place in self.places
+        }
+        score = _score(self.places, {id_: found.answer for id_, found in answers.items()})
+        tagged = [p for p in self.places if answers[p.place_id].answer is DateNight.YES]
+        romantic = [place for place in self.places if place.date_night]
+        tagged_romantic = sum(place.date_night for place in tagged)
+        ordinary = len(self.places) - len(romantic)
+        models = sorted({stored[place.place_id].model for place in self.places})
         return Result(
             score=(
-                f"{percent(share)}: {right} of {len(assessed)} assessed places right, "
-                f"{left_out} not assessed"
+                f"{percent(score.share)}: {score.right} of {score.assessed} assessed places right, "
+                f"{score.left_out} not assessed"
             ),
             pass_mark=pass_mark,
-            passed=bool(assessed) and share >= PASS_MARK,
+            passed=score.assessed > 0 and score.share >= PASS_MARK,
             details="\n".join(
                 [
                     NOTES,
                     "",
-                    "| Places | How many | AI | Baseline |",
-                    "|---|---|---|---|",
-                    f"| Assessed places | {len(assessed)} | {percent(share)} | "
-                    f"{_baseline(assessed, stored)} |",
-                    *self._by_kind(assessed, found, stored),
-                    f"| All places | {len(self.places)} | - | {_baseline(self.places, stored)} |",
+                    f"Photos were read by {', '.join(models)}.",
                     "",
-                    f"Wrong: {', '.join(wrong) or 'none'}.",
+                    f"The tag went to {tagged_romantic} of {len(romantic)} romantic places and "
+                    f"{len(tagged) - tagged_romantic} of {ordinary} ordinary ones.",
                     "",
-                    *_table(self.places, found, stored),
+                    "| Method | Score |",
+                    "|---|---|",
+                    f"| Photos and reviews, as in the app | {_describe(score)} |",
+                    f"| Photos alone | {_describe(_score(self.places, photos_alone))} |",
+                    "| Baseline, words in reviews | "
+                    f"{_describe(_score(self.places, baseline))} |",
+                    "",
+                    f"Wrong: {', '.join(score.wrong) or 'none'}.",
+                    "",
+                    *_table(self.places, answers, photos_alone, baseline, stored),
                 ]
             ),
         )
-
-    @staticmethod
-    def _is_right(place: KnownPlace, found: dict[str, DateNightAnswer]) -> bool:
-        return (found[place.place_id].answer is DateNight.YES) is place.date_night
-
-    def _by_kind(
-        self,
-        assessed: Sequence[KnownPlace],
-        found: dict[str, DateNightAnswer],
-        stored: dict[str, Reading],
-    ) -> list[str]:
-        lines = []
-        for name, date_night in (("Romantic", True), ("Ordinary", False)):
-            places = [place for place in assessed if place.date_night is date_night]
-            right = sum(self._is_right(place, found) for place in places)
-            share = percent(right / len(places)) if places else "-"
-            baseline = _baseline(places, stored)
-            lines.append(f"| {name}, assessed | {len(places)} | {share} | {baseline} |")
-        return lines
 
     def _to_read(self, stored: dict[str, Reading]) -> list[KnownPlace]:
         """Places not read with these instructions, unless their reviews are deleted."""
@@ -210,9 +223,17 @@ class DateNightSection:
         )
         return Reading(
             self._made_from(place),
+            self.model,
             tuple(scores[photo.photo_id] for photo in photos),
-            any(says_romantic(text) for text in self._texts(place)),
+            **self._words(place),
         )
+
+    def _words(self, place: KnownPlace) -> dict[str, Any]:
+        texts = self._texts(place)  # newest first
+        return {
+            "reviews": sum(suggests_date_night(text) for text in texts[:NEWEST_REVIEWS]),
+            "baseline": any(says_romantic(text) for text in texts),
+        }
 
     def _texts(self, place: KnownPlace) -> list[str]:
         return [review.english for review in load_reviews(self.raw, place.place_id)]
@@ -235,29 +256,57 @@ def says_romantic(text: str) -> bool:
     return any(word in text.lower() for word in ROMANTIC_WORDS)
 
 
-def _baseline(places: Sequence[KnownPlace], stored: dict[str, Reading]) -> str:
-    if not places:
-        return "-"
-    right = sum(stored[place.place_id].baseline is place.date_night for place in places)
-    return percent(right / len(places))
+@dataclass(frozen=True)
+class Score:
+    right: int
+    wrong: tuple[str, ...]  # names of places
+    left_out: int
+
+    @property
+    def assessed(self) -> int:
+        return self.right + len(self.wrong)
+
+    @property
+    def share(self) -> float:
+        return self.right / self.assessed if self.assessed else 0.0
+
+
+def _decide(reading: Reading, reviews: int) -> DateNightAnswer:
+    return decide_date_night([photo for photo in reading.photos if photo], reviews)
+
+
+def _score(places: Sequence[KnownPlace], answers: dict[str, DateNight]) -> Score:
+    assessed = [p for p in places if answers[p.place_id] is not DateNight.NOT_ASSESSED]
+    wrong = [p.name for p in assessed if (answers[p.place_id] is DateNight.YES) != p.date_night]
+    return Score(len(assessed) - len(wrong), tuple(wrong), len(places) - len(assessed))
+
+
+def _describe(score: Score) -> str:
+    if not score.assessed:
+        return "none assessed"
+    counts = f"{score.right} of {score.assessed} right, {score.left_out} not assessed"
+    return f"{percent(score.share)}: {counts}"
 
 
 def _table(
     places: Sequence[KnownPlace],
-    found: dict[str, DateNightAnswer],
+    answers: dict[str, DateNightAnswer],
+    photos_alone: dict[str, DateNight],
+    baseline: dict[str, DateNight],
     stored: dict[str, Reading],
 ) -> list[str]:
     lines = [
-        "| Place | Kind | Right answer | AI and rules | Photos used | Baseline |",
-        "|---|---|---|---|---|---|",
+        "| Place | Kind | Right answer | Photos and reviews | Photos alone | Baseline "
+        "| Photos used | Reviews that suggest it |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for place in places:
-        answer, reading = found[place.place_id], stored[place.place_id]
+        found = answers[place.place_id]
         right = DateNight.YES if place.date_night else DateNight.NO
-        baseline = DateNight.YES if reading.baseline else DateNight.NO
         lines.append(
-            f"| {place.name} | {place.kind} | {right} | {answer.answer} | "
-            f"{answer.photos} of {len(reading.photos)} | {baseline} |"
+            f"| {place.name} | {place.kind} | {right} | {found.answer} "
+            f"| {photos_alone[place.place_id]} | {baseline[place.place_id]} "
+            f"| {found.photos} of {len(stored[place.place_id].photos)} | {found.reviews} |"
         )
     return lines
 
@@ -268,7 +317,9 @@ def _load(path: Path) -> dict[str, Reading]:
     return {
         place_id: Reading(
             row["made_from"],
+            row["model"],
             tuple(PhotoScore(*points) if points else None for points in row["photos"]),
+            row["reviews"],
             row["baseline"],
         )
         for place_id, row in json.loads(path.read_text(encoding="utf-8")).items()
@@ -279,7 +330,9 @@ def _save(stored: dict[str, Reading], path: Path) -> None:
     data: dict[str, Any] = {
         place_id: {
             "made_from": reading.made_from,
+            "model": reading.model,
             "photos": [astuple(score) if score else None for score in reading.photos],
+            "reviews": reading.reviews,
             "baseline": reading.baseline,
         }
         for place_id, reading in stored.items()
