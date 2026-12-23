@@ -1,0 +1,25 @@
+# 13. Refresh all 200 places with one command
+
+Status: ready-for-agent
+Blocked by: 09
+Slice: 1
+Spec: `.scratch/mvp/spec.md`, story 13, 6.2, 6.4, 8.2
+Needs from owner: Agree the estimated cost before the first full run
+
+## What to build
+
+Join the trial steps into `make refresh` and run it for up to 200 places.
+
+## Acceptance criteria
+
+- [ ] Collects, analyses, validates and builds, then prints places added, changed, closed and failed, plus exclusion tallies
+- [ ] Prints estimated scraper and AI cost first, and stops if either is over its limit
+- [ ] An interrupted run resumes without paying again for finished work. Tested
+- [ ] A failed run or failed validation leaves the published data unchanged. Tested
+- [ ] Stops if the number of places drops by more than 20%. Tested
+- [ ] Later refreshes fetch only newer reviews; leftover credit tops up places with fewer than 50 counted reviews
+- [ ] The build fails if public files or the repository contain a review-text, reviewer-name or photo field
+- [ ] Places more than 150 m from their postal code's location, or with a malformed Google Maps link, are hidden
+- [ ] Raw data is deleted after a successful run
+- [ ] The pipeline test runs on invented data without internet access
+- [ ] The live site shows the full set of places

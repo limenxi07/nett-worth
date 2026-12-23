@@ -1,0 +1,39 @@
+# nett-worth
+
+**What it is:** A phone-first web app that shows what a meal in the Singapore CBD really costs, with nett menus, stricter ratings (Reviews+), aircon, CDC voucher and peak-time info, and MRT travel time. Full spec: `.scratch/mvp/spec.md`.
+**Stack:** Python and SQLite for data collection and analysis; React, TypeScript and Vite for the app; MapLibre with OneMap tiles; Cloudflare Pages with small server functions for OneMap and the MCP connector; Claude API for reading reviews and menus.
+
+## Commands
+
+- Install: `make install` (needs uv)
+- Test: `make test`
+- Type-check: `make typecheck`
+- Collect listings and pick the trial places: `make listings` (needs Docker running; scrapes Google Maps)
+- Pick places again from stored listings, without scraping: `make trial`
+
+## Constraints
+
+- Portfolio project for an undergraduate CS student, and for the owner's own use. No deadline set.
+- Monthly limits: US$5 Apify (free credit) and US$10 AI. Free hosting only.
+- Build in slices, in order. Slice 0 (the 20-place trial) must pass before any interface work.
+- Never commit raw review text, reviewer names, scraped photos, SQLite files or secrets. Derived data is committed.
+- Never scrape while signed in to a Google account, and never try to evade a block.
+- Show "Unknown" rather than guess.
+- First version is the CBD only, up to 200 places. Do not build for island-wide coverage.
+- The owner must be able to explain the rating rules, MRT router and evaluation, so keep that code clear and explain it as it is written.
+
+## Agent skills
+
+### Issue tracker
+
+Local markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default labels. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
+
+Keep the sections above current as decisions are made.

@@ -1,0 +1,21 @@
+# 20. Show and filter by CDC vouchers
+
+Status: ready-for-agent
+Blocked by: 13, 18
+Slice: 3
+Spec: `.scratch/mvp/spec.md`, stories 8 and 10, 6.8
+Needs from owner: None
+
+## What to build
+
+Match places to the official CDC voucher list and use recent reviews as a second source.
+
+## Acceptance criteria
+
+- [ ] The GoWhere terms are checked and recorded first; if reuse is not allowed, stop and ask the owner
+- [ ] Matches need the same postal code and at least 85% name similarity, and the same unit number where both have one. Unit tested
+- [ ] Shows "On official list" with the date checked, then "Reviews say yes" or "Reviews say no" with count and latest date, then "Not found on official list"
+- [ ] Only reviews from the last 12 months count, and disagreement gives "Not found on official list"
+- [ ] Never says "Not accepted" because of a missing match
+- [ ] The filter includes "On official list" and "Reviews say yes", each keeping its label
+- [ ] The list is updated by `make refresh`
