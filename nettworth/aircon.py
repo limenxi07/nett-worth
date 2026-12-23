@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
-FEWEST_PIECES = 2
+FEWEST_TO_OVERRULE = 2  # one misread photo must not contradict what is usual for the building
 AGREEMENT_PERCENT = 80
 NEWEST = 3  # if this many of the newest pieces agree, older ones cannot overrule them
 
@@ -33,26 +33,31 @@ class AirconAnswer:
 
 
 def decide_aircon(
-    reviews: Sequence[Evidence],
-    photos: Sequence[Evidence],
-    centre: Aircon | None = None,
-    in_mall: bool = False,
+    reviews: Sequence[Evidence], photos: Sequence[Evidence], default: Aircon | None = None
 ) -> AirconAnswer:
-    """`centre` is the value for the whole hawker centre a stall is in. It always wins.
+    """`default` is what is usual for the building: No in a hawker centre, Yes in a mall.
 
-    `in_mall` means it is on an air-conditioned floor of a mall. That gives Yes, but only if the
-    place's own reviews and photos give no answer, because they may know of seats outside.
+    It is None for a place in neither.
     """
     reviews = [piece for piece in reviews if piece.aircon is not Aircon.UNKNOWN]
     photos = [piece for piece in photos if piece.aircon is not Aircon.UNKNOWN]
-    answer = centre if centre is not None else _decide(reviews, photos)
-    if answer is Aircon.UNKNOWN and centre is None and in_mall:
-        answer = Aircon.YES
+    answer = _decide(reviews, photos)
+    if default is not None and not _overrules(answer, default, len(reviews) + len(photos)):
+        answer = default
     return AirconAnswer(answer, len(reviews), len(photos))
 
 
+def _overrules(answer: Aircon, default: Aircon, pieces: int) -> bool:
+    """Whether a place's own evidence is enough to replace the default."""
+    if answer is Aircon.UNKNOWN:
+        return False
+    if (default, answer) == (Aircon.YES, Aircon.PARTIAL):
+        return True  # not a contradiction: it adds that there are also seats outside
+    return pieces >= FEWEST_TO_OVERRULE
+
+
 def _decide(reviews: Sequence[Evidence], photos: Sequence[Evidence]) -> Aircon:
-    if len(reviews) + len(photos) < FEWEST_PIECES:
+    if not reviews and not photos:
         return Aircon.UNKNOWN
     from_reviews = Counter(piece.aircon for piece in reviews)
     from_photos = Counter(piece.aircon for piece in photos)

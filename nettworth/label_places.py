@@ -27,8 +27,8 @@ ROOT = Path(__file__).parent.parent
 class LabelledPlace:
     place_id: str
     name: str
-    centre_aircon: Aircon | None  # the value for its hawker centre, or None if not in one
-    mall: str | None  # if it is on an air-conditioned floor of one
+    building: str | None  # the listed hawker centre or mall it is in, if any
+    default: Aircon | None  # what is usual there
 
 
 def main() -> None:
@@ -37,19 +37,14 @@ def main() -> None:
     centres = {centre.name: centre.aircon for centre in areas.hawker_centres}
     database = ROOT / "data" / "nettworth.sqlite"
     listings = {listing.place_id: listing for listing in ListingStore(database).all()}
-    places = [
-        LabelledPlace(
-            trial["place_id"],
-            trial["name"],
-            centres[trial["hawker_centre"]] if trial["hawker_centre"] else None,
-            mall_of(
-                listings[trial["place_id"]].address,
-                listings[trial["place_id"]].postal_code,
-                areas.malls,
-            ),
-        )
-        for trial in yaml.safe_load((ROOT / "trial_places.yaml").read_text())
-    ]
+    places = []
+    for trial in yaml.safe_load((ROOT / "trial_places.yaml").read_text()):
+        listing = listings[trial["place_id"]]
+        building, default = trial["hawker_centre"], centres.get(trial["hawker_centre"])
+        if not building:
+            building = mall_of(listing.address, listing.postal_code, areas.malls)
+            default = Aircon.YES if building else None
+        places.append(LabelledPlace(listing.place_id, trial["name"], building, default))
     try:
         label_places(
             places,
@@ -91,8 +86,7 @@ def label_places(
         found = decide_aircon(
             [Evidence(review_dates[id_], topic.aircon) for id_, topic in said.items()],
             [Evidence(photo_dates[id_], aircon) for id_, aircon in shown.items()],
-            place.centre_aircon,
-            in_mall=place.mall is not None,
+            place.default,
         )
         store.save_answer(place.place_id, found, today.isoformat())
         answers.append(found)
@@ -148,9 +142,7 @@ def _file(raw: Path, photo_id: str) -> Path:
 
 
 def _describe(place: LabelledPlace, found: AirconAnswer) -> str:
-    source = f" | in {place.mall}" if place.mall else ""
-    if place.centre_aircon is not None:
-        source = " | from its hawker centre"
+    source = f" | in {place.building}" if place.building else ""
     evidence = f"{found.reviews} reviews, {found.photos} photos"
     return f"{found.answer:<7} | {evidence}{source} | {place.name}"
 
