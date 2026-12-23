@@ -209,7 +209,7 @@ Areas are defined in `areas.yaml`, so adding one needs configuration, not new co
 | CDC voucher merchants | CDC Vouchers GoWhere public list |
 | Addresses, walking and feeder-bus routes, ride times between neighbouring stations | OneMap API |
 | Station locations | LTA DataMall |
-| Reading reviews and photos | **Trial:** Claude Code (`claude -p`) on the owner's Pro plan, using a small model with image support, set in configuration by name, so it is always the latest version. **After the trial:** not decided; ask the owner |
+| Reading reviews and photos | **Trial:** Claude Code (`claude -p`) on the owner's Pro plan, using a small model with image support, set in configuration by name, so it is always the latest version. **After the trial:** the same, for all 200 places. The owner chose this on 24 December 2026. A small model first picks the photos that show a price, and only those are read for menus |
 
 - First load: newest 60 reviews and up to 15 photos per place, newest first.
 - Later refreshes: reviews newer than the last run. Any leftover Apify credit is used to fetch the newest 100 reviews for places with fewer than 50 counted reviews.
@@ -234,7 +234,7 @@ Reason: this follows the owner's idea of storing station-to-station times, so 20
 - The app and public data contain **derived results only**. They never contain review text, reviewer names, profile links or photos.
 - "Shown" fields go in the app and public data. "Internal" fields stay in SQLite (section 6.14).
 - Because raw data is deleted, every label from reviews and photos (menus, dishes, aircon, queues, CDC, date night) is made in the same collection run. Slices decide only when a field is shown.
-- **Slice 0:** the trial places' raw review text and photos are kept until slice 0 ends, so every ticket works on the same reviews. They are deleted once the owner confirms.
+- **Slice 0:** the trial places' raw review text and photos are kept until slice 0 ends, so every ticket works on the same reviews. They are deleted once the owner confirms. On 24 December 2026 the owner chose to keep them until the photo check in ticket 13 is tested.
 - **From slice 1:** raw review text and photos are deleted when a run completes successfully, and after 7 days at most if it does not.
 - To keep the rolling 50-review rating working, SQLite keeps one record per review: hashed review ID, date, stars, whether it had text, and labels for exclusion reason, freebies, dishes, aircon, CDC vouchers and queues.
 - **In the repository:** all "Shown" derived data, so anyone can clone the project and run it with real results straight away.

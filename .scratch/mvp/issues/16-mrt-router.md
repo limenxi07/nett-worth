@@ -19,3 +19,7 @@ Write the station graph and Dijkstra search, and produce the station-to-station 
 - [ ] Hand-made networks with known shortest routes pass, including interchanges and unreachable stations
 - [ ] The table holds whole minutes, builds in under 5 seconds excluding OneMap requests, and is under 100 KB when downloaded
 - [ ] On 100 random pairs, at least 90% are within 5 minutes of OneMap's rail-only time for a weekday 12:00 departure
+
+## Comments
+
+**24 December 2026: note from ticket 09.** Whether OneMap returns usable ride times for neighbouring stations is still unverified. Check it before building the rest.

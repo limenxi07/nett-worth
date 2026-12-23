@@ -29,3 +29,5 @@ Build the first public version from the trial data: a map, a list and basic deta
 **24 December 2026: notes from ticket 08.**
 
 - Reviews' cuisines and categories are in `Topics` in `nettworth/review_topics.py`, for every written review. Keep only counted reviews, as section 6.12 asks. Spellings are not merged yet.
+
+**24 December 2026: slice 0 passed (ticket 09), so this ticket can start.** Ticket 09 stays open only for deleting raw data, which does not block this.

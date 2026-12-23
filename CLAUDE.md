@@ -1,7 +1,7 @@
 # nett-worth
 
 **What it is:** A phone-first web app that shows what a meal in the Singapore CBD really costs, with nett menus, stricter ratings (Reviews+), aircon, CDC voucher and peak-time info, and MRT travel time. Full spec: `.scratch/mvp/spec.md`.
-**Stack:** Python and SQLite for data collection and analysis; React, TypeScript and Vite for the app; MapLibre with OneMap tiles; Cloudflare Pages with small server functions for OneMap and the MCP connector; Claude for reading reviews and menus (in the trial, through Claude Code on the owner's Pro plan).
+**Stack:** Python and SQLite for data collection and analysis; React, TypeScript and Vite for the app; MapLibre with OneMap tiles; Cloudflare Pages with small server functions for OneMap and the MCP connector; Claude for reading reviews and menus, through Claude Code on the owner's Pro plan.
 
 ## Commands
 
@@ -27,13 +27,13 @@
 
 - Portfolio project for an undergraduate CS student, and for the owner's own use. No deadline set.
 - Monthly limits: US$5 Apify (free credit) and US$10 AI. Free hosting only.
-- AI for the 20-place trial runs through `claude -p` on the owner's Pro plan, with no API key. Ask the owner before using AI for anything else: another provider or model company, a paid key, or more than the trial places.
+- AI runs through `claude -p` on the owner's Pro plan, with no API key, for up to 200 places. Paid prices would go over the US$10 limit (`eval/slice-0.md`). Agree the estimate with the owner before the first full run. Ask before using another provider or model company, or a paid key.
 - Name models in `ai.yaml` as `haiku`, `sonnet` or `opus`, never by version, so the latest is always used. When a new version comes out, tell the owner, and run `make eval` before any other command: each then reads everything still stored again. That is about 770 AI calls for the trial places, and up to 700 for `make eval`.
-- Never set `ANTHROPIC_API_KEY` in `.env` during the trial: Claude Code would bill it instead of the plan.
-- Build in slices, in order. Slice 0 (the 20-place trial) must pass before any interface work.
+- Never set `ANTHROPIC_API_KEY` in `.env`: Claude Code would bill it instead of the plan.
+- Build in slices, in order. Slice 0 (the 20-place trial) passed on 24 December 2026.
 - Never commit or quote the SemEval-2014 or DimABSA datasets. SemEval-2014's licence forbids sharing it and allows only academic, non-commercial use. DimABSA forbids commercial use and has no licence for sharing.
 - Never commit raw review text, reviewer names, scraped photos, SQLite files or secrets. Derived data is committed.
-- Keep the trial places' raw reviews and photos until slice 0 ends (ticket 09). Then ask the owner to confirm before deleting them.
+- Keep everything in `data/raw` until the photo check in ticket 13 is built and tested. Then ask the owner to confirm before deleting it, and close ticket 09.
 - Never scrape while signed in to a Google account, and never try to evade a block.
 - Show "Unknown" rather than guess. The one exception is a nett price where the menu does not mention charges: show the higher price, marked "est.".
 - First version is the CBD only, up to 200 places. Do not build for island-wide coverage.

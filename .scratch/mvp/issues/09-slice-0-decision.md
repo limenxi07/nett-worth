@@ -1,6 +1,6 @@
 # 09. Slice 0 report and go/no-go decision
 
-Status: ready-for-agent
+Status: ready-for-human
 Blocked by: 03, 04, 05, 06, 07, 08, 25
 Slice: 0
 Spec: `.scratch/mvp/spec.md`, section 4 (slice 0), 6.2, 9
@@ -12,16 +12,16 @@ Bring the trial results into one report so the owner can decide whether to start
 
 ## Acceptance criteria
 
-- [ ] Shows every check in the slice 0 table with its real result and pass or fail
-- [ ] Shows the date-night evaluation as its own check. If it fails, slice 1 can still start and the tag is held back until it passes
-- [ ] Projects Apify cost for 200 places from actual trial costs, and AI use both as a share of the Pro plan's limits and at paid API prices
-- [ ] Asks the owner which AI to use after the trial
-- [ ] Records how many of the 20 places have popular times
-- [ ] Marks each "Unverified" item in section 9 as confirmed, false or still open
-- [ ] For any failed check, applies or proposes the fallback in the table
-- [ ] Every label in section 6.4 is stored for the trial places before raw data is deleted
+- [x] Shows every check in the slice 0 table with its real result and pass or fail
+- [x] Shows the date-night evaluation as its own check. If it fails, slice 1 can still start and the tag is held back until it passes
+- [x] Projects Apify cost for 200 places from actual trial costs, and AI use both as a share of the Pro plan's limits and at paid API prices
+- [x] Asks the owner which AI to use after the trial
+- [x] Records how many of the 20 places have popular times
+- [x] Marks each "Unverified" item in section 9 as confirmed, false or still open
+- [x] For any failed check, applies or proposes the fallback in the table
+- [x] Every label in section 6.4 is stored for the trial places before raw data is deleted
 - [ ] Once the trial is complete, the owner is asked to confirm, and only then are raw trial text and photos deleted with `make clean-raw`
-- [ ] The owner's decision is written under `## Comments`
+- [x] The owner's decision is written under `## Comments`
 
 ## Comments
 
@@ -102,3 +102,13 @@ Bring the trial results into one report so the owner can decide whether to start
 
 - **Date night check: passes, 19 of 20 (95%), from reviews and without AI.** The rule was chosen after scores were seen, so say openly that it is not an independent test.
 - It adds no AI calls to the projection for 200 places. There is no decision left to make about photos.
+
+**24 December 2026: the owner's decision is go. Slice 1 can start with ticket 10.** The full results are in `eval/slice-0.md`.
+
+- **Go:** the review, AI evaluation, menu, date night and Apify cost checks pass. Five AI tests pass under rules that changed after scores were seen. The owner was told this before deciding.
+- **AI after the trial:** the owner's Pro plan, for all 200 places, with no charge. The AI cost check passes only because of this: at paid prices the first load costs US$25 to US$57, against a limit of US$10 a month.
+- **Haiku check:** Haiku will first pick the photos that show a price, so Sonnet reads only those. Tried once on the trial's photos: it kept all 54 that show a price and sent on 21 of 90 others. It is not built yet; that is in ticket 13.
+- **Raw data: the owner was asked and chose to keep it for now.** So this ticket stays open on that one point, which does not block slice 1. Ask again once the Haiku check is built and tested in ticket 13. `data/raw` has 984 files, about 366 MB.
+- **Surprise:** reading menus is about 90% of the paid cost, and most of that is spent on photos with no menu.
+- **Mistake:** a script fault ran most of the cost sample twice, so measuring took 117 calls instead of about 60, plus 144 for the Haiku check. All were on trial data and the Pro plan, with no charge.
+- **Still unverified:** the exact share of the Pro plan that 200 places use, and how many website pages they have. The GoWhere list (ticket 20) and OneMap ride times (ticket 16) are open.
