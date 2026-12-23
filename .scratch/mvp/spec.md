@@ -340,7 +340,7 @@ The 60-stall limit in section 4 still counts only stalls in the three named hawk
 
 **Cuisine:** 1 to 3 labels, or Unknown.
 - Any national, regional or cultural cuisine is allowed, e.g. Swiss, Peranakan, Teochew. There is no fixed list.
-- Taken from Google's categories, the menu and counted reviews.
+- Taken from Google's categories, then the menu, then counted reviews if at least 3 reviewers name it. For the menu, an AI is given the dish names as text and answers with none if they do not show a cuisine (ticket 13).
 - A regional label also gets its parent, e.g. Teochew and Chinese, so both filters find it.
 - `cuisines.yaml` holds spellings to merge (e.g. "Switzerland" to "Swiss") and parent labels. A new label not in the file is accepted and listed in the refresh summary for checking.
 

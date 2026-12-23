@@ -50,10 +50,10 @@ Decisions the spec left open, for the owner to confirm:
 
 Not done as the spec says:
 
-- **The menu is not used for cuisine.** Section 6.12 lists it as a source, but menu readings store no cuisine. Adding it means changing the menu prompt and reading every menu again, about 340 AI calls.
+- **The menu is not used for cuisine.** Section 6.12 lists it as a source, but menu readings store no cuisine. The owner chose to add it in ticket 13, from the stored dish names, which takes one short AI call a place.
 
 Problem with the stored data:
 
-- **Many opening hours are for Christmas week.** Listings were collected on 23 December, and Google shows the coming days, holidays included. Collect them again in an ordinary week. Details are in ticket 13.
+- **Many opening hours are for Christmas week.** Listings were collected on 23 December, and Google shows the coming days, holidays included. Collect them again from 4 January 2027, for which a reminder is set. Details are in ticket 13.
 
 Review: two reviews found gaps in the public file check (file types it skipped, and nested lists), new cuisine labels split by capital letters or never listed, and lost unit numbers. All fixed, with tests. Places at exactly the same spot cannot be tapped apart; no trial place is affected, and it is noted in ticket 13.

@@ -26,6 +26,9 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - [ ] Places more than 150 m from their postal code's location, or with a malformed Google Maps link, are hidden
 - [ ] Raw data is deleted after a successful run, and after 7 days at most if a run fails. Tested
 - [ ] The pipeline test runs on invented data without internet access
+- [ ] Cuisine is also worked out from each place's stored menu, by Sonnet from the text of its dish names (see the comment of 24 December 2026 below)
+- [ ] Tapping a group pin whose places share one spot lists them, each with its stall number where known. Browser tested
+- [ ] A hawker stall with no stall number in its address gets one from its photos if a sign shows it. Otherwise the number is left out
 - [ ] The live site shows the full set of places
 
 ## Comments
@@ -77,3 +80,15 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - **Places at exactly the same spot cannot be tapped apart on the map.** Google gives many stalls the same coordinates: 15 listings at one point in Maxwell and 19 at one point in Amoy Street. No trial places share one, so this is not handled. Of the 200 picked places, 16 do, in 5 groups. Before 200 places go live, tapping such a group needs to list its places.
 - **Hours may be holiday hours.** Google shows each day of the coming week, and the trial places were collected on 23 December, two days before Christmas. Of 662 listings, 43 have Friday (Christmas Day) as their only weekday off, against 4 each for Wednesday and Thursday. Petite Krumbs shows "Closed" from Thursday to Monday, and The Wired Monkey on Friday. Collect listings in a week with no public holiday.
 - `Listing.collected` now stores the date a listing was read, which the app shows as when the hours were last updated.
+
+**24 December 2026: cuisine from menus, and stall numbers. Asked for by the owner after ticket 10.**
+
+- **Cuisine from the menu.** 9 of the 20 trial places have no cuisine. Google gives them only categories such as "Hawker Stall", "Bar" or "Ice cream shop", and too few reviewers name one. Proposal:
+  - Give Sonnet the dish names already stored for the place, as text. Ask for 0 to 2 cuisines and no guess if the dishes do not show one, as with a coffee or beer list.
+  - This does not read menus again. It is one short text call for each place with a menu: 17 for the trial places, and up to 200 later. Store the answer with a hash of the dish names, so only changed menus are asked about again. Ticket 10 said about 340 calls; that was wrong.
+  - Use Google's categories first, then the menu, then reviews if at least 3 reviewers agree. `find_cuisines` in `nettworth/cuisines.py` already merges spellings, adds parents and keeps at most 3.
+  - Check it against places where Google already names a cuisine, without telling the AI, and report how often they agree.
+  - Expected for the 9: Ah Zhong, Rojak, Lin Da Ma, Lao Ban and perhaps Petite Krumbs should get one. Upward Taproom (beer) and The Wired Monkey (coffee) should stay Unknown. nesuto and Ri Ri Cha have no menu, so stay Unknown too. Not tried yet.
+- **Stall numbers.** Of the 16 picked places that share a spot, 14 are stalls and all 14 already have a number in their address, such as "#01-80" or "Stall 5 & 6". So the map can list them by number without reading photos.
+  - Of all 60 picked stalls, only 3 have no number at all: Heng Heng Hainanese Chicken Rice, Marina South Delicious Food and Lao Fu Zi Fried Kway Teow. Look for a sign in their photos once those are collected.
+  - `UNIT` in `nettworth/areas.py` does not match "Stall 25" or "#01 26", so read those too.
