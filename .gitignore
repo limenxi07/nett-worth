@@ -19,5 +19,6 @@ eval/tuning.md
 *.db
 test-results/
 playwright-report/
+.wrangler/
 .mypy_cache/
 .pytest_cache/
