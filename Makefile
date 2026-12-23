@@ -1,4 +1,4 @@
-.PHONY: install test typecheck listings trial reviews ratings eval eval-tuning clean-raw
+.PHONY: install test typecheck listings trial reviews ratings menus eval eval-tuning clean-raw
 
 install:
 	uv sync
@@ -24,6 +24,10 @@ reviews:
 # Label the reviews with AI (Claude Code on the Pro plan), then print Reviews+ for each place.
 ratings:
 	uv run python -m nettworth.rate
+
+# Read menu photos with AI, then print nett menus and typical spend for each place.
+menus:
+	uv run python -m nettworth.read_menus
 
 # Test the AI on examples with known answers and write eval/report.md, with the final scores.
 eval:

@@ -1,11 +1,12 @@
 """Seam 9: the AI module, with the `claude` program replaced by a small script."""
 
 import json
+from base64 import b64decode
 from pathlib import Path
 
 import pytest
 
-from nettworth.ai import AIError, connect
+from nettworth.ai import AIError, connect, connect_to_photos
 
 SCHEMA = {"type": "object"}
 
@@ -86,3 +87,26 @@ def test_says_so_when_claude_code_is_not_installed(
     monkeypatch.setenv("PATH", str(tmp_path))
     with pytest.raises(AIError, match="claude"):
         connect("small-model")("INSTRUCTIONS", "REVIEW", SCHEMA)
+
+
+def test_sends_a_photo_and_returns_the_structured_answer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lines = [{"type": "system"}, {"type": "result", "structured_output": {"ok": True}}]
+    fake_claude(tmp_path, monkeypatch, "\n".join(json.dumps(line) for line in lines) + "\n")
+    photo = tmp_path / "photo.jpg"
+    photo.write_bytes(b"JPEG BYTES")
+    assert connect_to_photos("small-model")("INSTRUCTIONS", photo, SCHEMA) == {"ok": True}
+
+    (image,) = json.loads((tmp_path / "input").read_text())["message"]["content"]
+    assert b64decode(image["source"]["data"]) == b"JPEG BYTES"
+    arguments = (tmp_path / "arguments").read_text().split("\n")
+    assert arguments[arguments.index("--tools") + 1] == ""
+
+
+def test_photos_also_refuse_to_run_when_an_api_key_would_be_billed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    with pytest.raises(AIError, match="ANTHROPIC_API_KEY"):
+        connect_to_photos("small-model")

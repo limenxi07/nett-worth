@@ -1,0 +1,124 @@
+"""Seam 13: the menu rules: which photos are used, and what each dish costs nett (spec 6.5)."""
+
+from decimal import Decimal
+
+import pytest
+
+from nettworth.menus import (
+    Charges, DishType, Menu, PhotoReading, PricedItem, Rates, Stated, build_menu,
+)  # fmt: skip
+from nettworth.place_type import PlaceType
+
+RATES = Rates(service_charge=Decimal("0.10"), gst=Decimal("0.09"))
+
+
+def photo(
+    *items: tuple[str, str], stated: Stated = Stated.NOTHING, service: str | None = None
+) -> PhotoReading:
+    return PhotoReading(
+        tuple(PricedItem(name, DishType.MAIN, (), Decimal(price)) for name, price in items),
+        stated,
+        Decimal(service) if service else None,
+    )
+
+
+THREE = (("Laksa", "10.00"), ("Satay", "8.00"), ("Mee Siam", "6.00"))
+
+
+def menu(*photos: tuple[str | None, PhotoReading], kind: PlaceType = PlaceType.RESTAURANT) -> Menu:
+    built = build_menu(photos, kind, RATES)
+    assert built
+    return built
+
+
+def printed(built: Menu) -> dict[str, str]:
+    return {dish.name: str(dish.printed) for dish in built.dishes}
+
+
+@pytest.mark.parametrize(
+    ("stated", "service", "kind", "nett", "charges"),
+    [
+        (Stated.NETT, None, PlaceType.RESTAURANT, "10.00", Charges.NETT),
+        (Stated.ADDED, None, PlaceType.RESTAURANT, "11.99", Charges.ADDED),  # "++"
+        (Stated.ADDED, "10", PlaceType.RESTAURANT, "11.99", Charges.ADDED),
+        (Stated.ADDED, "5", PlaceType.RESTAURANT, "11.45", Charges.ADDED),  # 11.445 rounds up
+        (Stated.NOTHING, None, PlaceType.HAWKER, "10.00", Charges.ASSUMED_NETT),
+        (Stated.NOTHING, None, PlaceType.RESTAURANT, "11.99", Charges.ESTIMATED),
+        (Stated.NOTHING, None, PlaceType.BAR, "11.99", Charges.ESTIMATED),
+        (Stated.NOTHING, None, PlaceType.CAFE, "11.99", Charges.ESTIMATED),
+        (Stated.ADDED, None, PlaceType.HAWKER, "11.99", Charges.ADDED),
+    ],
+)
+def test_every_row_of_the_charges_table_for_a_ten_dollar_dish(
+    stated: Stated, service: str | None, kind: PlaceType, nett: str, charges: Charges
+) -> None:
+    built = menu(("2026-12-01", photo(*THREE, stated=stated, service=service)), kind=kind)
+    assert (str(built.dishes[0].nett), built.charges) == (nett, charges)
+    assert str(built.dishes[0].printed) == "10.00"
+
+
+def test_only_an_estimate_also_keeps_the_price_without_charges() -> None:
+    unclear = menu(("2026-12-01", photo(*THREE)))
+    clear = menu(("2026-12-01", photo(*THREE, stated=Stated.ADDED)))
+    assert str(unclear.dishes[0].nett_without_charges) == "10.00"
+    assert clear.dishes[0].nett_without_charges is None
+
+
+def test_uses_the_newest_photo_with_three_prices_and_others_within_90_days_of_it() -> None:
+    built = menu(
+        ("2026-12-20", photo(("Special", "9.00"))),  # too few to be the main photo, but close
+        ("2026-12-01", photo(*THREE)),
+        ("2026-09-02", photo(("Rojak", "5.00"))),  # 90 days before
+        ("2026-09-01", photo(("Too Old", "5.00"))),  # 91 days before
+    )
+    assert set(printed(built)) == {"Special", "Laksa", "Satay", "Mee Siam", "Rojak"}
+    assert built.photo_posted == "2026-12-01"
+
+
+def test_a_dish_seen_twice_takes_the_newest_price() -> None:
+    built = menu(
+        ("2026-11-01", photo(("LAKSA ", "9.00"), ("Rojak", "5.00"), ("Satay", "7.00"))),
+        ("2026-12-01", photo(*THREE)),
+    )
+    assert printed(built) == {
+        "Laksa": "10.00", "Satay": "8.00", "Mee Siam": "6.00", "Rojak": "5.00",
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize("again", ["Pork (1kg) Roasted", "1kg roasted pork", "ROASTED  PORK, 1KG"])
+def test_the_same_words_in_another_order_are_the_same_dish(again: str) -> None:
+    built = menu(
+        ("2026-12-01", photo(("Roasted Pork (1kg)", "48.00"), *THREE)),
+        ("2026-11-01", photo((again, "44.00"), ("Roasted Pork (2kg)", "90.00"))),
+    )
+    assert len(built.dishes) == 5
+    assert printed(built)["Roasted Pork (1kg)"] == "48.00"
+
+
+def test_names_in_other_scripts_are_told_apart() -> None:
+    built = menu(("2026-12-01", photo(("鸡饭", "5.00"), ("鸭饭", "6.00"), ("面", "4.00"))))
+    assert len(built.dishes) == 3
+
+
+def test_undated_photos_are_used_only_when_no_dated_one_has_three_prices() -> None:
+    undated = photo(("Old A", "1.00"), ("Old B", "2.00"), ("Old C", "3.00"))
+    dated = menu((None, undated), ("2026-12-01", photo(*THREE)))
+    assert "Old A" not in printed(dated)
+
+    fallback = menu((None, undated), ("2026-12-01", photo(("Special", "9.00"))))
+    assert set(printed(fallback)) == {"Old A", "Old B", "Old C"}
+    assert fallback.photo_posted is None
+
+
+def test_no_photo_with_three_prices_means_no_menu() -> None:
+    two = photo(("Laksa", "10.00"), ("Satay", "8.00"))
+    assert build_menu([("2026-12-01", two), (None, two)], PlaceType.CAFE, RATES) is None
+
+
+def test_charges_can_be_stated_on_another_page_and_the_newest_statement_wins() -> None:
+    built = menu(
+        ("2026-12-01", photo(*THREE)),
+        ("2026-11-20", photo(stated=Stated.NETT)),
+        ("2026-11-10", photo(stated=Stated.ADDED)),
+    )
+    assert built.charges is Charges.NETT

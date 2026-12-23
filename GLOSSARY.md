@@ -12,6 +12,8 @@ The words this project uses, in code, tests and the app. Rules are in `.scratch/
 - **Counted review**: a review that Reviews+ uses. Blank, low-detail and freebie reviews are not counted, whatever their star rating.
 - **Reviews+**: the app's stricter rating. It is the mean star rating of a place's newest 50 counted reviews.
 - **Nett**: the price actually paid, with any service charge and GST included.
+- **Reading**: what the AI copied from one photo: dishes, printed prices and any note about charges. Rules turn a place's readings into its menu.
+- **Main menu photo**: the newest photo with at least 3 priced items. Its date is the one shown with the menu.
 - **Typical spend**: the nett cost of a typical meal with a drink, shown as one $10 band, e.g. "$10–20". It is normally the median main plus the median drink.
 - **Starting point**: where the user is travelling from. The default is Raffles Place MRT.
 - **Tuning examples**: the 80% of an evaluation's test set that may be looked at while improving a prompt.

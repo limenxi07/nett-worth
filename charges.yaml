@@ -1,0 +1,3 @@
+# What restaurants add to printed prices, in percent. GST is charged on top of service charge.
+service_charge_percent: 10
+gst_percent: 9

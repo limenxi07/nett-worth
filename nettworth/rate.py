@@ -2,7 +2,6 @@
 
 import sys
 from collections.abc import Mapping
-from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from hashlib import sha256
 from itertools import batched
@@ -10,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-from nettworth.ai import CALLS_AT_ONCE, AIError, Ask, connect
+from nettworth.ai import AIError, Ask, ask_all, connect
 from nettworth.labelling import INSTRUCTIONS, REVIEWS_PER_CALL, label_batch
 from nettworth.raw import RAW, load_reviews
 from nettworth.reviews import Review, ReviewStore
@@ -70,25 +69,12 @@ def _label(reviews: list[Review], ask: Ask, model: str, store: ReviewStore) -> N
         f"{len(reviews) - len(todo)} were already labelled and {len(blank)} are blank.",
         flush=True,
     )
-    finished = 0
-    with ThreadPoolExecutor(max_workers=CALLS_AT_ONCE) as pool:
-        for group in batched(batches, CALLS_AT_ONCE):
-            calls = [pool.submit(label_batch, [r.english for r in batch], ask) for batch in group]
-            failure: AIError | None = None
-            for batch, call in zip(group, calls, strict=True):
-                try:
-                    labels = call.result()
-                except AIError as error:
-                    failure = failure or error  # raised below, once other answers are saved
-                    continue
-                store.save_labels(
-                    (r.review_id, label, _made_from(r, model))
-                    for r, label in zip(batch, labels, strict=True)
-                )
-                finished += 1
-            print(f"{finished} of {len(batches)} calls done", flush=True)
-            if failure:
-                raise failure
+
+    def save(batch: tuple[Review, ...], labels: list[Label]) -> None:
+        made = zip(batch, labels, strict=True)
+        store.save_labels((r.review_id, label, _made_from(r, model)) for r, label in made)
+
+    ask_all(batches, lambda batch: label_batch([r.english for r in batch], ask), save)
 
 
 def _made_from(review: Review, model: str) -> str:
