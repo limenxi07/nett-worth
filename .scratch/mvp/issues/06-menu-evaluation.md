@@ -123,3 +123,17 @@ Add the two menu sections to the evaluation: generated menus with known answers,
 - Hawker stalls keep the old rule: their website is used only if photos give no menu.
 - Cafes' and bars' websites are now opened on every `make menus`, even when photos already give a menu.
 - Group Therapy's website menu was last changed in August 2025. Its prices match on all 8 dishes also read from an August 2026 photo.
+
+**24 December 2026: `make eval` run again, with Sonnet 5.6 reading menus.** 156 AI calls, 41 of them to Opus 5.6. `eval/report.md` now describes the models the app uses.
+
+| AI task | Before, with Haiku reading menus | Now, with Sonnet | Pass mark | Result |
+|---|---|---|---|---|
+| Generated menus, clean and distorted | 100% and 100% | 100% and 100% | 95% and 85% | Pass |
+| Real menu photos | 47.5% agreement | 84.7% agreement | 90% | **Fail** |
+| Restaurants' websites | 79.6% agreement | 84.7% agreement | 90% | **Fail** |
+| Freebie and low-detail reviews (Haiku both times) | 96.7% | 100% | 90% | Pass |
+
+- **The agreement scores before and now compare different pairs:** Haiku and Sonnet, then Sonnet and Opus. Both real menu scores being 84.7% is a coincidence.
+- **On websites, the models differ almost only in wording.** Where both read a dish, 100% of prices are the same. Comparing only the prices on each page, 852 of 860 (99.1%) match. For example, one wrote "Classic Tarte Flambée" and the other "Alsatian Tarte Flambée (Classic)". This figure was worked out afterwards, so it is an explanation and not a pass.
+- **Reviews did not really improve.** It is the same model and instructions, and only 20 reviews are kept aside, so one answer moves the score by 5 points.
+- **Not checked:** Sonnet's website prices against the websites themselves. The earlier check of 851 prices was of Haiku's readings.
