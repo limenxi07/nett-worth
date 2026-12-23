@@ -35,3 +35,5 @@ Label everything else that comes from reviews and photos in one pass, then apply
 - **Adding a section:** write a class with the parts listed in `nettworth/eval_section.py` and add it to the list in `main` in `nettworth/evaluate.py`. `nettworth/eval_reviews.py` is an example.
 - `make eval` gives the final scores. Use `make eval-tuning` while improving a prompt, because it leaves out the examples kept aside.
 - All 20 aircon test places are for the final score only, so this section makes no calls in a tuning run and needs to say so in its result.
+
+**24 December 2026: note from ticket 06.** `Section.run` now receives `AI`, which has `ask` for text and `ask_about_file` for photos.
