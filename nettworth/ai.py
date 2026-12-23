@@ -18,7 +18,7 @@ CALLS_AT_ONCE = 8
 
 # Takes instructions, the text to read and a JSON schema. Returns an answer in that schema.
 Ask = Callable[[str, str, Mapping[str, Any]], Any]
-# The same, but reads one file instead: a .jpg photo, a .pdf or a .txt.
+# The same, but reads one file instead: a .jpg or .png picture, a .pdf or a .txt.
 AskAboutFile = Callable[[str, Path, Mapping[str, Any]], Any]
 
 
@@ -62,6 +62,7 @@ def _content(file: Path) -> dict[str, Any]:
         return {"type": "text", "text": file.read_text(encoding="utf-8")}
     kind, media_type = {
         ".jpg": ("image", "image/jpeg"),
+        ".png": ("image", "image/png"),
         ".pdf": ("document", "application/pdf"),
     }[file.suffix]
     data = b64encode(file.read_bytes()).decode()

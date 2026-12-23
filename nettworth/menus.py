@@ -6,14 +6,16 @@ Everything else is decided here, by rules that can be explained.
 
 import re
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
+from difflib import SequenceMatcher
 from enum import StrEnum
 
 from nettworth.place_type import PlaceType
 
 FEWEST_ITEMS = 3  # a photo needs this many priced items to be the main menu photo
+ALIKE = 0.8  # how similar two names must be, from 0 to 1, to be one name spelled differently
 DAYS_APART = 90  # other photos are used if posted within this many days of the main one
 
 
@@ -72,6 +74,7 @@ class PhotoReading:
     items: tuple[PricedItem, ...]
     stated: Stated
     service_percent: Decimal | None  # only if the photo gives a figure
+    promotion: bool = False  # it shows a promotion or special, not the usual menu
 
 
 @dataclass(frozen=True)
@@ -90,6 +93,7 @@ class Menu:
     charges: Charges
     photo_posted: str | None  # date of the main photo. None means "Photo date unknown"
     website: str | None  # set if the menu came from the place's own website, not from photos
+    promotions: tuple[Dish, ...] = ()  # from recent photos. Only used beside a website menu
 
 
 def build_menu(
@@ -103,10 +107,45 @@ def build_menu(
 def build_online_menu(
     pages: Sequence[PhotoReading], website: str, place_type: PlaceType, rates: Rates
 ) -> Menu | None:
-    """Combine the pages of a place's website. Used only if its photos give no menu."""
+    """Combine the pages of a place's website."""
     if all(len(page.items) < FEWEST_ITEMS for page in pages):
         return None
     return _combine(pages, None, website, place_type, rates)
+
+
+def add_promotions(
+    menu: Menu,
+    pages: Sequence[PhotoReading],
+    photos: Iterable[tuple[str | None, PhotoReading]],
+    place_type: PlaceType,
+    rates: Rates,
+    today: date,
+) -> Menu:
+    """Add dishes that recent photos show on a promotion and the website menu does not have.
+
+    Photos of the usual menu are ignored, because the website is newer and easier to read. A
+    promotion's own note about charges is used if it has one, and the menu's if not.
+    """
+    recent = [
+        (posted, reading)
+        for posted, reading in photos
+        if reading.promotion and posted and _days_between(posted, today.isoformat()) <= DAYS_APART
+    ]
+
+    def on_menu(item: PricedItem) -> bool:
+        return any(
+            same_dish(dish.name) == same_dish(item.name)
+            or (dish.printed == item.price and alike(dish.name, item.name) >= ALIKE)
+            for dish in menu.dishes
+        )
+
+    promotions: dict[tuple[str, ...], Dish] = {}
+    for _, reading in sorted(recent, key=lambda photo: photo[0], reverse=True):
+        multiplier, charges = _charges([reading, *pages], place_type, rates)
+        for item in reading.items:
+            if not on_menu(item):
+                promotions.setdefault(same_dish(item.name), _dish(item, multiplier, charges))
+    return replace(menu, promotions=tuple(promotions.values()))
 
 
 def _combine(
@@ -123,20 +162,21 @@ def _combine(
 
     multiplier, charges = _charges(readings, place_type, rates)
     return Menu(
-        dishes=tuple(
-            Dish(
-                name=item.name,
-                type=item.type,
-                kinds=item.kinds,
-                printed=item.price,
-                nett=to_cent(item.price * multiplier),
-                nett_without_charges=item.price if charges is Charges.ESTIMATED else None,
-            )
-            for item in newest.values()
-        ),
+        dishes=tuple(_dish(item, multiplier, charges) for item in newest.values()),
         charges=charges,
         photo_posted=posted,
         website=website,
+    )
+
+
+def _dish(item: PricedItem, multiplier: Decimal, charges: Charges) -> Dish:
+    return Dish(
+        name=item.name,
+        type=item.type,
+        kinds=item.kinds,
+        printed=item.price,
+        nett=to_cent(item.price * multiplier),
+        nett_without_charges=item.price if charges is Charges.ESTIMATED else None,
     )
 
 
@@ -196,6 +236,13 @@ def same_dish(name: str) -> tuple[str, ...]:
     One photo of a menu may give "1kg Roasted Pork" and another "Roasted Pork (1kg)".
     """
     return tuple(sorted(re.findall(r"\w+", name.casefold())))
+
+
+def alike(one: str, other: str) -> float:
+    """How similar two names are, from 0 to 1. Spaces are ignored, because "Soya Beancurd" is also
+    written "Soyabean Curd"."""
+    one, other = one.casefold().replace(" ", ""), other.casefold().replace(" ", "")
+    return SequenceMatcher(None, one, other, autojunk=False).ratio()
 
 
 def _days_between(first: str, second: str) -> int:

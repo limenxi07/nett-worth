@@ -1,6 +1,7 @@
 """`make menus`: read the trial places' menus, then print nett prices and typical spend.
 
-Menus come from customers' photos. A place whose photos show no menu uses its own website.
+A restaurant's menu comes from its own website, and photos only add promotions. Every other
+place's menu comes from customers' photos. If one source gives no menu, the other is used.
 """
 
 import sys
@@ -17,7 +18,15 @@ import yaml
 from nettworth.ai import AIError, AskAboutFile, ask_all, connect_to_files
 from nettworth.menu_reading import PAGE_INSTRUCTIONS, PHOTO_INSTRUCTIONS, made_from_hash, read_file
 from nettworth.menu_store import MenuStore, PlaceMenu
-from nettworth.menus import Charges, Menu, PhotoReading, Rates, build_menu, build_online_menu
+from nettworth.menus import (
+    Dish,
+    Menu,
+    PhotoReading,
+    Rates,
+    add_promotions,
+    build_menu,
+    build_online_menu,
+)
 from nettworth.online_menu import Fetch, MenuPage, fetch_page, find_menu_pages
 from nettworth.place_type import PlaceType, place_type
 from nettworth.raw import RAW, load_reviews
@@ -96,24 +105,30 @@ def read_menus(
 ) -> None:
     """Read anything not read before, then work out, save and print each place's menu."""
     _read_photos(places, ask, model, store, raw)
-    menus = {p.place_id: build_menu(store.readings(p.place_id), p.type, rates) for p in places}
-    from_photos = sum(menu is not None for menu in menus.values())
+    photos = {place.place_id: store.readings(place.place_id) for place in places}
+    menus = {p.place_id: build_menu(photos[p.place_id], p.type, rates) for p in places}
 
-    without = [place for place in places if not menus[place.place_id]]
-    _read_websites(without, ask, fetch, model, store, raw)
-    for place in without:
+    # Other places' websites often list only part of the menu, such as what they deliver.
+    online = [p for p in places if p.type is PlaceType.RESTAURANT or not menus[p.place_id]]
+    _read_websites(online, ask, fetch, model, store, raw)
+    for place in online:
         pages = store.page_readings(place.place_id)
-        menus[place.place_id] = build_online_menu(pages, place.website, place.type, rates)
+        menu = build_online_menu(pages, place.website, place.type, rates)
+        if menu:
+            menus[place.place_id] = add_promotions(
+                menu, pages, photos[place.place_id], place.type, rates, today
+            )
 
     for place in places:
         menu = menus[place.place_id]
         spend = typical_spend(menu, place.google_range, place.type)
         store.save_menu(place.place_id, PlaceMenu(place.type, menu, spend, today.isoformat()))
         print("\n" + _describe(place, menu, spend))
-    readable = sum(menu is not None for menu in menus.values())
+    readable = [menu for menu in menus.values() if menu]
+    from_websites = sum(menu.website is not None for menu in readable)
     print(
-        f"\n{readable} of {len(places)} places have a readable menu "
-        f"({from_photos} from photos, {readable - from_photos} from websites)"
+        f"\n{len(readable)} of {len(places)} places have a readable menu "
+        f"({len(readable) - from_websites} from photos, {from_websites} from websites)"
     )
 
 
@@ -197,11 +212,17 @@ def _describe(place: TrialPlace, menu: Menu | None, spend: Spend | None) -> str:
     if menu.website:
         source = f"From {menu.website}"
     lines.append(f"  {menu.charges}. {source}")
-    for dish in menu.dishes:
-        price = f"${dish.nett}{_est(menu.charges is Charges.ESTIMATED)}"
-        kinds = f" [{', '.join(dish.kinds)}]" if dish.kinds else ""
-        lines.append(f"  {price:>12}  {dish.type:<7}  {dish.name}{kinds}")
+    lines += [_describe_dish(dish) for dish in menu.dishes]
+    if menu.promotions:
+        lines.append("  Promotions, from photos:")
+        lines += [_describe_dish(dish) for dish in menu.promotions]
     return "\n".join(lines)
+
+
+def _describe_dish(dish: Dish) -> str:
+    price = f"${dish.nett}{_est(dish.nett_without_charges is not None)}"
+    kinds = f" [{', '.join(dish.kinds)}]" if dish.kinds else ""
+    return f"  {price:>12}  {dish.type:<7}  {dish.name}{kinds}"
 
 
 def _est(estimated: bool) -> str:

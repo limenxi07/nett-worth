@@ -379,7 +379,9 @@ def prices_at_line_ends(lines: list[str]) -> list[list[str]]:
     price = r"\$?\d+(?:\.\d\d?)?"
     found = []
     for line in lines:
-        match = re.fullmatch(rf"(?:\d+\. ?)?(.*[^\W\d].*?)[\s.·…]+({price}(?:[ /]+{price})*)", line)
+        match = re.fullmatch(
+            rf"(?:\d+\. ?)?(.*[^\W\d].*?)[\s.·…]+({price}(?:[ /]+{price})*)", line
+        )
         if match:
             prices = re.findall(r"\d+(?:\.\d+)?", match[2])
             for i, number in enumerate(prices, 1):

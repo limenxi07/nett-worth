@@ -10,12 +10,16 @@ SITE = "https://cafe.example"
 class FakeWeb:
     """Serves set pages. Anything else is missing. Keeps a list of what was opened."""
 
-    def __init__(self, pages: Mapping[str, str | bytes]) -> None:
-        self.pages = pages
+    def __init__(
+        self, pages: Mapping[str, str | bytes], images: Mapping[str, bytes] | None = None
+    ) -> None:
+        self.pages, self.images = pages, images or {}
         self.opened: list[str] = []
 
     def __call__(self, url: str) -> Fetched | None:
         self.opened.append(url)
+        if image := self.images.get(url.removeprefix(SITE)):
+            return Fetched(url, "image/png" if url.endswith("png") else "image/jpeg", image)
         page = self.pages.get(url.removeprefix(SITE))
         if page is None:
             return None
@@ -75,11 +79,45 @@ def test_leaves_out_menus_that_are_not_the_usual_one() -> None:
     assert found(FakeWeb({"/": home, "/christmas-menu": PRICES, "/menu2": PRICES})) == []
 
 
-def test_never_leaves_the_website() -> None:
-    home = link("https://blog.example/menu", "Menu") + link("//www.cafe.example/menu", "Menu")
-    web = FakeWeb({"/": home})
-    found(web)
-    assert web.opened == [SITE + "/", "https://www.cafe.example/menu"]
+def test_opens_a_menu_linked_on_another_site_but_goes_no_further() -> None:
+    web = FakeWeb(
+        {
+            "/": link("https://files.example/x", "Our menu") + link("//www.cafe.example/m", "Food")
+            + link("https://news.example/food-review", "Read"),
+            "https://files.example/x": PRICES + link("https://files.example/menu", "Menu"),
+        }
+    )  # fmt: skip
+    assert found(web) == ["https://files.example/x"]
+    assert not {"https://news.example/food-review", "https://files.example/menu"} & set(web.opened)
+
+
+def test_reads_pictures_on_a_menu_page_that_has_no_prices_in_its_words() -> None:
+    menu = '<p>Call 6015 0591</p><img src="/a.jpg"><img src="/icon.jpg"><img src="/b.png">'
+    big = b"x" * 200_000
+    web = FakeWeb(
+        {"/": link("/menu", "Menu") + '<img src="/front.jpg">', "/menu": menu},
+        images={"/a.jpg": big, "/icon.jpg": b"small", "/b.png": big, "/front.jpg": big},
+    )
+    pages = find_menu_pages(SITE + "/", web)
+    kinds = {page.url.removeprefix(SITE): page.kind for page in pages}
+    assert kinds == {"/a.jpg": "jpg", "/b.png": "png"}
+    assert SITE + "/front.jpg" not in web.opened
+
+
+def test_pictures_are_ignored_if_the_words_already_have_prices() -> None:
+    page = PRICES + "<p>$3</p><p>$4</p><p>$5</p><img src='/a.jpg'>"
+    web = FakeWeb({"/": link("/menu", "Menu"), "/menu": page}, images={"/a.jpg": b"x" * 200_000})
+    assert found(web) == ["/menu"]
+
+
+def test_asks_wix_for_the_full_size_picture_instead_of_the_small_one() -> None:
+    small = "https://static.wixstatic.com/media/m~mv2.jpg/v1/fit/w_480,h_680/m~mv2.jpg"
+    full = "https://static.wixstatic.com/media/m~mv2.jpg"
+    web = FakeWeb(
+        {"/": link("/menu", "Menu"), "/menu": f'<img src="{small}">'},
+        images={full: b"x" * 200_000},
+    )
+    assert found(web) == [full]
 
 
 def test_opens_each_page_once_and_only_a_few_in_all() -> None:

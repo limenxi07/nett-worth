@@ -20,7 +20,9 @@ from nettworth.read_menus import TrialPlace, read_menus
 from nettworth.reviews import Photo, Review
 
 RATES = Rates(Decimal("0.10"), Decimal("0.09"))
-NOTHING: dict[str, Any] = {"items": [], "charges": "nothing", "service_charge_percent": None}
+NOTHING: dict[str, Any] = {
+    "items": [], "charges": "nothing", "service_charge_percent": None, "promotion": False,
+}  # fmt: skip
 
 
 def item(name: str, price: float, kind: str = "Main", kinds: tuple[str, ...] = ()) -> Any:
@@ -76,18 +78,24 @@ def website(menu: bytes = b"%PDF menu", refuses: bool = False) -> Any:
 
 
 def run(
-    folder: Path, ai: FakeAI, *photo_ids: str, model: str = "small", web: Any = None
+    folder: Path,
+    ai: FakeAI,
+    *photo_ids: str,
+    model: str = "small",
+    web: Any = None,
+    its_type: PlaceType = PlaceType.CAFE,
+    posted: str = "2026-12-01",
 ) -> MenuStore:
-    """Read the photos of one cafe, plus a hawker place that has none."""
+    """Read the photos of one place, a cafe unless given, plus a hawker place that has none."""
     raw = folder / "raw"
     (raw / "photos").mkdir(parents=True, exist_ok=True)
-    photos = tuple(Photo(photo_id, "2026-12-01", "link") for photo_id in photo_ids)
+    photos = tuple(Photo(photo_id, posted, "link") for photo_id in photo_ids)
     for photo_id in photo_ids:
         (raw / "photos" / f"{photo_id}.jpg").write_bytes(b"jpeg")
     save_reviews([Review("r", "cafe", "2026-12-01", 4, "", "", None, photos)], raw, "cafe")
     store = MenuStore(folder / "test.sqlite")
     places = [
-        TrialPlace("cafe", "Test Cafe", PlaceType.CAFE, "", SITE if web else ""),
+        TrialPlace("cafe", "Test Cafe", its_type, "", SITE if web else ""),
         TrialPlace("stall", "Test Stall", PlaceType.HAWKER, "", ""),
     ]
     read_menus(places, ai, web or no_web, model, RATES, store, raw, date(2026, 12, 23))
@@ -174,7 +182,7 @@ def test_a_place_with_no_menu_photo_uses_its_website(
     assert "1 of 2 places have a readable menu (0 from photos, 1 from websites)" in printed
 
 
-def test_a_menu_photo_is_preferred_and_the_website_is_not_opened(tmp_path: Path) -> None:
+def test_a_cafe_prefers_its_menu_photo_and_the_website_is_not_opened(tmp_path: Path) -> None:
     raw_ai = FakeAI({"menu": MENU})
 
     def fail(url: str) -> Fetched | None:
@@ -198,3 +206,52 @@ def test_a_website_that_stops_answering_keeps_its_last_menu(tmp_path: Path) -> N
     run(tmp_path, FakeAI({"%PDF menu": MENU}), web=website())
     saved = run(tmp_path, FakeAI({}), web=website(refuses=True)).menu("cafe")
     assert saved and saved.menu and len(saved.menu.dishes) == 5
+
+
+PHOTO = {**NOTHING, "items": [item("Laksa", 99), item("Old Dish", 7), item("Pie", 8)]}
+PROMOTION = {**NOTHING, "items": [item("Truffle Set", 38), item("Laksa", 1)], "promotion": True}
+
+
+def restaurant(folder: Path, answers: Mapping[str, Any], *photos: str, **more: Any) -> MenuStore:
+    more = {"web": website(), **more}
+    return run(folder, FakeAI(answers), *photos, its_type=PlaceType.RESTAURANT, **more)
+
+
+def test_a_restaurant_uses_its_website_and_not_photos_of_the_same_menu(tmp_path: Path) -> None:
+    saved = restaurant(tmp_path, {"menu": PHOTO, "%PDF menu": MENU}, "menu").menu("cafe")
+    assert saved and saved.menu and saved.menu.website == SITE
+    assert {dish.name for dish in saved.menu.dishes}.isdisjoint({"Old Dish", "Pie"})
+    assert saved.menu.dishes[0].printed == Decimal(10)
+    assert saved.menu.promotions == ()
+
+
+def test_a_restaurant_adds_promotions_from_photos_but_not_to_typical_spend(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    without = restaurant(tmp_path / "a", {"%PDF menu": MENU}).menu("cafe")
+    saved = restaurant(tmp_path / "b", {"p": PROMOTION, "%PDF menu": MENU}, "p").menu("cafe")
+    assert without and saved and saved.menu
+    (truffle,) = saved.menu.promotions  # Laksa is on the main menu, so its price stays
+    assert (truffle.name, truffle.nett) == ("Truffle Set", Decimal("45.56"))
+    assert saved.spend == without.spend
+    assert "Promotions" in capsys.readouterr().out
+
+
+def test_an_old_promotion_is_left_out(tmp_path: Path) -> None:
+    answers = {"p": PROMOTION, "%PDF menu": MENU}
+    saved = restaurant(tmp_path, answers, "p", posted="2026-09-01").menu("cafe")
+    assert saved and saved.menu and saved.menu.promotions == ()
+
+
+def test_a_restaurant_whose_website_has_no_menu_uses_its_photos(tmp_path: Path) -> None:
+    saved = restaurant(tmp_path, {"menu": MENU}, "menu", web=website(refuses=True)).menu("cafe")
+    assert saved and saved.menu and saved.menu.website is None
+    assert len(saved.menu.dishes) == 5
+
+
+def test_a_dish_spelled_differently_at_the_same_price_is_not_a_promotion(tmp_path: Path) -> None:
+    items = [item("Laska", 10), item("Laksa Set", 15)]
+    answers = {"p": {**PROMOTION, "items": items}, "%PDF menu": MENU}
+    saved = restaurant(tmp_path, answers, "p").menu("cafe")
+    assert saved and saved.menu
+    assert [dish.name for dish in saved.menu.promotions] == ["Laksa Set"]

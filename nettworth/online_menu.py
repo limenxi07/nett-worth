@@ -1,13 +1,14 @@
-"""Finds the menu on a place's own website, for places with no readable menu photo.
+"""Finds the menu on a place's own website.
 
 It starts at the website Google lists, and follows links that look like the usual menu. It stays
-on that website, opens a few pages at most, and obeys robots.txt. If a site refuses, it is left
-alone: nothing here tries to get around a block.
+on that website, except to open a page or file on another site that a link calls a menu. If a menu
+page has no prices in its words, its pictures are used. It opens a few pages at most, and obeys
+robots.txt. If a site refuses, it is left alone: nothing here tries to get around a block.
 """
 
 import re
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from http.client import HTTPException
@@ -16,6 +17,8 @@ from urllib.parse import urldefrag, urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 
 MOST_PAGES = 12  # opened on one website
+MOST_PICTURES = 30  # opened on one website
+SMALLEST_PICTURE = 100_000  # bytes. Logos and icons are smaller than a picture of a menu
 MOST_BYTES = 20_000_000
 MOST_CHARACTERS = 60_000
 SECONDS = 20
@@ -26,8 +29,10 @@ UNUSUAL = re.compile(  # menus that are not what a customer normally orders from
     r"christmas|xmas|festive|new.?year|valentine|cater|event|private|party|gift|blog|/post", re.I
 )
 LANDING = re.compile(r"/home/?$", re.I)  # some sites open on a page that only says "Enter"
+PICTURES = {"image/jpeg": "jpg", "image/png": "png"}
 SOCIAL = ("facebook.com", "instagram.com", "tiktok.com", "linktr.ee")  # these need an account
 FEWEST_NUMBERS = 3  # a page with fewer cannot hold a menu with 3 prices
+PRICE = re.compile(r"\$\s?\d|\b\d+\.\d{1,2}\b")
 
 
 @dataclass(frozen=True)
@@ -40,7 +45,7 @@ class Fetched:
 @dataclass(frozen=True)
 class MenuPage:
     url: str
-    kind: str  # "pdf" or "txt"
+    kind: str  # "pdf", "txt", "jpg" or "png"
     content: bytes
 
 
@@ -49,18 +54,19 @@ Fetch = Callable[[str], Fetched | None]
 
 
 def find_menu_pages(website: str, fetch: Fetch) -> list[MenuPage]:
-    """The menu pages and PDFs on this website, in the order they are linked."""
+    """The menu pages, PDFs and pictures on this website, in the order they are linked."""
     if not website.startswith("http") or _host(website).endswith(SOCIAL):
         return []
     pages: list[MenuPage] = []
     waiting = [(website, False)]  # (address, whether its link looked like a menu)
     seen = {_same_page(website)}
     opened = 0
+    pictures_left = MOST_PICTURES
     while waiting and opened < MOST_PAGES:
         url, is_menu = waiting.pop(0)
         opened += 1
         fetched = fetch(url)
-        if not fetched or _host(fetched.url) != _host(website):
+        if not fetched or _host(fetched.url) != _host(url):
             continue
         if "pdf" in fetched.content_type:
             pages.append(MenuPage(fetched.url, "pdf", fetched.body))
@@ -72,17 +78,41 @@ def find_menu_pages(website: str, fetch: Fetch) -> list[MenuPage]:
         text = "\n".join(reader.text)[:MOST_CHARACTERS]
         if is_menu and len(re.findall(r"\d+", text)) >= FEWEST_NUMBERS:
             pages.append(MenuPage(fetched.url, "txt", text.encode()))
+        if is_menu and len(PRICE.findall(text)) < FEWEST_NUMBERS:
+            pictures = dict.fromkeys(_full_size(urljoin(fetched.url, p)) for p in reader.pictures)
+            chosen = list(pictures)[:pictures_left]
+            pictures_left -= len(chosen)
+            pages += _open_pictures(chosen, fetch)
+        if _host(url) != _host(website):
+            continue  # a menu on another site: go no further there
         for target, words in reader.links:
             link = urldefrag(urljoin(fetched.url, target)).url
             looks_like_menu = _looks_like_menu(link, words)
+            on_this_site = _host(link) == _host(website)
             if (
                 (looks_like_menu or LANDING.search(link))
-                and _host(link) == _host(website)
+                and (on_this_site or _menu_elsewhere(link, words))
                 and _same_page(link) not in seen
             ):
                 seen.add(_same_page(link))
                 waiting.append((link, looks_like_menu))
     return pages
+
+
+def _open_pictures(addresses: Iterable[str], fetch: Fetch) -> list[MenuPage]:
+    """The pictures big enough to be a menu. Some will be food: the AI finds no prices in those."""
+    found = []
+    for address in addresses:
+        fetched = fetch(address)
+        kind = PICTURES.get(fetched.content_type.partition(";")[0]) if fetched else None
+        if fetched and kind and len(fetched.body) >= SMALLEST_PICTURE:
+            found.append(MenuPage(fetched.url, kind, fetched.body))
+    return found
+
+
+def _full_size(picture: str) -> str:
+    """Wix, which many restaurants use, puts the original's address before "/v1/"."""
+    return picture.split("/v1/")[0] if _host(picture) == "static.wixstatic.com" else picture
 
 
 def fetch_page(url: str) -> Fetched | None:
@@ -118,6 +148,16 @@ def _looks_like_menu(link: str, words: str) -> bool:
     return bool(MENU_WORDS.search(described)) and not UNUSUAL.search(described)
 
 
+def _menu_elsewhere(link: str, words: str) -> bool:
+    """Whether a link to another site calls itself a menu. Its address alone is not enough:
+    "/food-review" is usually an article."""
+    return (
+        link.startswith("http")
+        and "menu" in words.lower()
+        and not _host(link).endswith(SOCIAL)
+    )
+
+
 def _host(url: str) -> str:
     return urlparse(url).netloc.lower().removeprefix("www.")
 
@@ -128,7 +168,7 @@ def _same_page(url: str) -> tuple[str, str, str]:
 
 
 class _PageReader(HTMLParser):
-    """Collects the words on a page, and each link with the words inside it."""
+    """Collects the words and pictures on a page, and each link with the words inside it."""
 
     HIDDEN = {"script", "style", "noscript", "svg"}
 
@@ -136,6 +176,7 @@ class _PageReader(HTMLParser):
         super().__init__()
         self.text: list[str] = []
         self.links: list[tuple[str, str]] = []
+        self.pictures: list[str] = []
         self._hidden = 0
         self._in_link = False
 
@@ -145,6 +186,8 @@ class _PageReader(HTMLParser):
         elif tag == "a" and (target := dict(attrs).get("href")):
             self.links.append((target, ""))
             self._in_link = True
+        elif tag == "img" and (source := dict(attrs).get("src")):
+            self.pictures.append(source)
 
     def handle_endtag(self, tag: str) -> None:
         if tag in self.HIDDEN:

@@ -1,63 +1,63 @@
 # The 30 real menu photos that two AI models read. Only IDs are kept here, never the photos.
 # Chosen before either model was compared: of the trial photos in which `make menus` had found a
 # price, the newest from each place, then the second newest from each place, and so on up to 30.
-- photo_id: 39c77c3460b73a340623015eb665c43732ed14adb5ee53962fdf1823a69e9c05
+- file: 39c77c3460b73a340623015eb665c43732ed14adb5ee53962fdf1823a69e9c05.jpg
   place: Tian Tian Hainanese Chicken Rice
-- photo_id: 2bf9e801effa81c4b940c67f240ff6bc04f80409e22b0cbdf9d9d549b57bbc54
+- file: 2bf9e801effa81c4b940c67f240ff6bc04f80409e22b0cbdf9d9d549b57bbc54.jpg
   place: Lao Ban Soya Beancurd
-- photo_id: 63d58503e8ebcbb2dbecae13cb30dba0e12721f0770b523e9a3ab0ecdf5f9a7f
+- file: 63d58503e8ebcbb2dbecae13cb30dba0e12721f0770b523e9a3ab0ecdf5f9a7f.jpg
   place: Uncle Louis Famous Chicken Rice Maxwell Food Centre
-- photo_id: 9b396b8724b15c3f1451de84b626d98debf70878c8f33cb5aac1147ab5b6695d
+- file: 9b396b8724b15c3f1451de84b626d98debf70878c8f33cb5aac1147ab5b6695d.jpg
   place: Rojak · Popiah & Cockle (#01-56)
-- photo_id: f742c64a7fdfaf3a1b8dec03fc0eb8fd83ce6148a93ef7cdfa67f92cc51277da
+- file: f742c64a7fdfaf3a1b8dec03fc0eb8fd83ce6148a93ef7cdfa67f92cc51277da.jpg
   place: Ah Zhong Roasted Delights
-- photo_id: b71dac821e1e0c86881a2f09b1770316c623ee015e2fcdcecc0196cbb2a6fc40
+- file: b71dac821e1e0c86881a2f09b1770316c623ee015e2fcdcecc0196cbb2a6fc40.jpg
   place: Petite Krumbs
-- photo_id: 7f56af1690c0310bf6ffa2fced885ba59f8c8ceecb3f4748d714b06322c147d7
+- file: 7f56af1690c0310bf6ffa2fced885ba59f8c8ceecb3f4748d714b06322c147d7.jpg
   place: Lin Da Ma @ Amoy Street Food Centre
-- photo_id: 56c60ffbf321d8b93e42fe5d043541dc2332226597725c908ddee55353283d7f
+- file: 56c60ffbf321d8b93e42fe5d043541dc2332226597725c908ddee55353283d7f.jpg
   place: James’ Quesadillas & Brunch
-- photo_id: 12cb67e9dedf5a9b1ed220080d212f1b613c45c6ad8b12a830ddac8c3ae49ad1
+- file: 12cb67e9dedf5a9b1ed220080d212f1b613c45c6ad8b12a830ddac8c3ae49ad1.jpg
   place: Izakaya Unatoto Guoco Tower
-- photo_id: 6196ff93d833380c7d025670bf42f4f51cc2a8e3209b3a8482e1374f3bf030c4
+- file: 6196ff93d833380c7d025670bf42f4f51cc2a8e3209b3a8482e1374f3bf030c4.jpg
   place: 'Cenzo: Australian Italian Restaurant & Bar (Club st)'
-- photo_id: f08ba0b6c3784c208a004584cfd816d2b19f88f4843486e1fd9818d5879ab9a7
+- file: f08ba0b6c3784c208a004584cfd816d2b19f88f4843486e1fd9818d5879ab9a7.jpg
   place: Upward Taproom Craft Beer Bar, Club Street (Telok Ayer, Chinatown)
-- photo_id: 0ec1a06ca6febf9bc12198192f7b8442987bf15b04e93b9f3f006ad00d5a66d4
+- file: 0ec1a06ca6febf9bc12198192f7b8442987bf15b04e93b9f3f006ad00d5a66d4.jpg
   place: The Wired Monkey SG (The Hole)
-- photo_id: 4546f974a0308b650c15d54fdc0fec021be45c747ec516205f0d8e756b00ad14
+- file: 4546f974a0308b650c15d54fdc0fec021be45c747ec516205f0d8e756b00ad14.jpg
   place: Gong He Guan
-- photo_id: dac22a7aedccf4fa3decf70a5518c3017ff2cc18ef9e8421cdcdacd50bc94154
+- file: dac22a7aedccf4fa3decf70a5518c3017ff2cc18ef9e8421cdcdacd50bc94154.jpg
   place: Tian Tian Hainanese Chicken Rice
-- photo_id: 59f6a916166db710bec163a480510c9f0b477583f757421771f9d98db355c01d
+- file: 59f6a916166db710bec163a480510c9f0b477583f757421771f9d98db355c01d.jpg
   place: Lao Ban Soya Beancurd
-- photo_id: 20c97e8589c0db37d6ab2b11241804c5139a06d645410a5bdd34ced44529f8e4
+- file: 20c97e8589c0db37d6ab2b11241804c5139a06d645410a5bdd34ced44529f8e4.jpg
   place: Uncle Louis Famous Chicken Rice Maxwell Food Centre
-- photo_id: 141c2991768beb3d931f1daffe3a8e22ad6cee3643c2aaaa677d1a14691d7d1b
+- file: 141c2991768beb3d931f1daffe3a8e22ad6cee3643c2aaaa677d1a14691d7d1b.jpg
   place: Rojak · Popiah & Cockle (#01-56)
-- photo_id: 3e8f01b3579438ed03ec28f5a658155b053a14e055cb7d45b3fa529e20b16fa2
+- file: 3e8f01b3579438ed03ec28f5a658155b053a14e055cb7d45b3fa529e20b16fa2.jpg
   place: Ah Zhong Roasted Delights
-- photo_id: 48308b861d29c329cc8b21ea4ff6e33da1640559bce4a96dfb53fe0466517c1e
+- file: 48308b861d29c329cc8b21ea4ff6e33da1640559bce4a96dfb53fe0466517c1e.jpg
   place: Petite Krumbs
-- photo_id: 4d64c0f36d595b95dbd727a4daf3dabfd072c7af5536bbf7c2b43997a4787c3f
+- file: 4d64c0f36d595b95dbd727a4daf3dabfd072c7af5536bbf7c2b43997a4787c3f.jpg
   place: James’ Quesadillas & Brunch
-- photo_id: eb2a41e351e59e86f6e351efeb794ba7941f663d45a04b47893172360adc8d66
+- file: eb2a41e351e59e86f6e351efeb794ba7941f663d45a04b47893172360adc8d66.jpg
   place: Izakaya Unatoto Guoco Tower
-- photo_id: 5a7c3e601884526edc231abf3d694119d2c3437f39136c37db7c7e91dee60530
+- file: 5a7c3e601884526edc231abf3d694119d2c3437f39136c37db7c7e91dee60530.jpg
   place: The Wired Monkey SG (The Hole)
-- photo_id: 46f77f93546de8db59f6ac6f8f965dd2bd3e7c3c37d6d7aa5f1a3f3fd0dde980
+- file: 46f77f93546de8db59f6ac6f8f965dd2bd3e7c3c37d6d7aa5f1a3f3fd0dde980.jpg
   place: Gong He Guan
-- photo_id: 667af4b89a8c9f2b296674981a28a5972a5565cde302bdcb8ef4f74864011f68
+- file: 667af4b89a8c9f2b296674981a28a5972a5565cde302bdcb8ef4f74864011f68.jpg
   place: Uncle Louis Famous Chicken Rice Maxwell Food Centre
-- photo_id: 6a031a0b6a716b4df88d7cdf94384eb5e21f90121e4f8010716c79857bed9495
+- file: 6a031a0b6a716b4df88d7cdf94384eb5e21f90121e4f8010716c79857bed9495.jpg
   place: Rojak · Popiah & Cockle (#01-56)
-- photo_id: 5807fbf9557f439e3870bd0354755fd3de56919156625c24fba7e74a37776f4e
+- file: 5807fbf9557f439e3870bd0354755fd3de56919156625c24fba7e74a37776f4e.jpg
   place: Ah Zhong Roasted Delights
-- photo_id: 818f0a1e813b9b1054bde2148cba0daa8f37b7637b89542cae8c709c9af396ee
+- file: 818f0a1e813b9b1054bde2148cba0daa8f37b7637b89542cae8c709c9af396ee.jpg
   place: Petite Krumbs
-- photo_id: d4f929d93ed689e59922221fe3ce8275abc8fa6d0c4cb592c693c1ebd7531c47
+- file: d4f929d93ed689e59922221fe3ce8275abc8fa6d0c4cb592c693c1ebd7531c47.jpg
   place: Izakaya Unatoto Guoco Tower
-- photo_id: ada5b584ba272a05168e9aee17db609cdc7be09e87d177ff10db4ba5248f581e
+- file: ada5b584ba272a05168e9aee17db609cdc7be09e87d177ff10db4ba5248f581e.jpg
   place: The Wired Monkey SG (The Hole)
-- photo_id: cc596fcbc864a88c637957b6ca16339aff23a2e604df0e74cb917af4462b9e08
+- file: cc596fcbc864a88c637957b6ca16339aff23a2e604df0e74cb917af4462b9e08.jpg
   place: Gong He Guan

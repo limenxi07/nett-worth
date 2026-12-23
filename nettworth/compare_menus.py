@@ -6,11 +6,8 @@ Used to mark the AI against a known menu, and to compare two AIs that read the s
 import re
 from collections.abc import Sequence
 from decimal import Decimal
-from difflib import SequenceMatcher
 
-from nettworth.menus import same_dish
-
-ALIKE = 0.8  # how similar two names must be, from 0 to 1, to be one name spelled differently
+from nettworth.menus import ALIKE, alike, same_dish
 
 Priced = tuple[str, Decimal]  # a dish's name and printed price
 # The same dish in both lists. None means the other list does not have it.
@@ -71,7 +68,8 @@ def _by_name(dishes: Sequence[Priced]) -> dict[str, Versions]:
     for i, (full_name, _) in enumerate(dishes):
         found = re.fullmatch(r"(.+?)\s*\(([^()]*)\)\s*", full_name)
         name, version = found.groups() if found else (full_name, "")
-        groups.setdefault(" ".join(re.findall(r"\w+", name.casefold())), []).append((i, version.casefold().strip()))
+        plain = " ".join(re.findall(r"\w+", name.casefold()))
+        groups.setdefault(plain, []).append((i, version.casefold().strip()))
     return groups
 
 
@@ -79,14 +77,17 @@ def _same_names(
     first: dict[str, Versions], second: dict[str, Versions]
 ) -> list[tuple[Versions, Versions]]:
     """The dishes in both lists, most alike first, using each dish at most once."""
-    likeness = sorted(
-        ((_likeness(a, b) if same_dish(a) != same_dish(b) else 2, a, b) for a in first for b in second), key=lambda x: x[0], reverse=True
-    )
+    likeness = [
+        (2 if same_dish(a) == same_dish(b) else alike(a, b), a, b)
+        for a in first
+        for b in second
+    ]
+    likeness.sort(key=lambda found: found[0], reverse=True)
     used_first: set[str] = set()
     used_second: set[str] = set()
     found = []
-    for alike, a, b in likeness:
-        if alike >= ALIKE and a not in used_first and b not in used_second:
+    for score, a, b in likeness:
+        if score >= ALIKE and a not in used_first and b not in used_second:
             used_first.add(a)
             used_second.add(b)
             found.append((first[a], second[b]))
@@ -102,9 +103,4 @@ def _same_version(one: str, place: int, other: str, other_place: int) -> bool:
     if (numbers := re.findall(r"\d+", one)) or re.search(r"\d", other):
         return numbers == re.findall(r"\d+", other)  # "6 pcs" is "6 pieces", but not "12 pcs"
     # "S" is short for "Small".
-    return one.startswith(other) or other.startswith(one) or _likeness(one, other) >= ALIKE
-
-
-def _likeness(one: str, other: str) -> float:
-    """From 0 to 1. Spaces are ignored, because "Soya Beancurd" is also written "Soyabean Curd"."""
-    return SequenceMatcher(None, one.replace(" ", ""), other.replace(" ", ""), False).ratio()
+    return one.startswith(other) or other.startswith(one) or alike(one, other) >= ALIKE

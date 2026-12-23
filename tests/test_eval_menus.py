@@ -9,7 +9,7 @@ from typing import Any
 
 from nettworth.ai import AI
 from nettworth.eval_menus import GeneratedMenuSection, KnownMenu, load
-from nettworth.eval_real_menus import RealMenuSection, RealPhoto, load_photos
+from nettworth.eval_real_menus import RealMenu, RealMenuSection, load_real
 from nettworth.eval_section import Section
 from nettworth.evaluate import ROOT, evaluate
 from nettworth.menus import Stated
@@ -31,7 +31,8 @@ class FakeReader:
             {"name": name, "type": "Main", "kinds": [], "price": float(price)}
             for name, price in self.seen[file.stem].items()
         ]
-        return {"items": items, "charges": self.charges, "service_charge_percent": None}
+        answer = {"items": items, "charges": self.charges}
+        return {**answer, "service_charge_percent": None, "promotion": False}
 
 
 def no_text(instructions: str, text: str, schema: Mapping[str, Any]) -> Any:
@@ -125,31 +126,31 @@ def real(
     raw.mkdir(exist_ok=True)
     for photo in first.seen:
         (raw / f"{photo}.jpg").write_bytes(b"JPEG")
-    chosen = [RealPhoto(photo, place) for photo, place in photos.items()]
+    chosen = [RealMenu(f"{photo}.jpg", place) for photo, place in photos.items()]
     models = {"small": first, "other": second}
-    return RealMenuSection(chosen, raw, folder / "readings.json", models)
+    return RealMenuSection("Real", "", "PROMPT", chosen, raw, folder / "readings.json", models)
 
 
 def test_real_photos_score_how_often_two_models_agree(tmp_path: Path) -> None:
     first = FakeReader({"p1": LAKSA, "p2": {"Beer": "16", "Wine": "12"}})
     second = FakeReader({"p1": LAKSA, "p2": {"Beer": "18", "Wine": "12"}})
     report = run(tmp_path, first, real(tmp_path, first, second, {"p1": "Stall", "p2": "Bar"}))
-    assert "| 75% agreement on 4 prices in 2 photos | 90% agreement | Fail |" in report
-    assert "| Bar | p2 | Beer $16.00 | Beer $18.00 |" in report
+    assert "| 75% agreement on 4 prices in 2 files | 90% agreement | Fail |" in report
+    assert "| Bar | p2.jpg | Beer $16.00 | Beer $18.00 |" in report
 
 
 def test_a_dish_only_one_model_read_is_a_disagreement(tmp_path: Path) -> None:
     first, second = FakeReader({"p1": LAKSA}), FakeReader({"p1": {"Laksa": "6"}})
     report = run(tmp_path, first, real(tmp_path, first, second, {"p1": "Stall"}))
-    assert "| 50% agreement on 2 prices in 1 photo |" in report
-    assert "| Stall | p1 | Satay $0.80 | not read |" in report
+    assert "| 50% agreement on 2 prices in 1 file |" in report
+    assert "| Stall | p1.jpg | Satay $0.80 | not read |" in report
     assert "Of the dishes both models read, 100% have the same price." in report
 
 
 def test_two_models_agreeing_is_never_called_accuracy(tmp_path: Path) -> None:
     first, second = FakeReader({"p1": LAKSA}), FakeReader({"p1": LAKSA})
     report = run(tmp_path, first, real(tmp_path, first, second, {"p1": "Stall"}))
-    assert "| 100% agreement on 2 prices in 1 photo | 90% agreement | Pass |" in report
+    assert "| 100% agreement on 2 prices in 1 file | 90% agreement | Pass |" in report
     assert "accura" not in report.lower()
     assert "both can be wrong in the same way" in report
 
@@ -189,7 +190,14 @@ def test_the_committed_set_is_100_menus_with_20_kept_aside() -> None:
 
 
 def test_30_real_photos_are_chosen_and_none_is_committed() -> None:
-    chosen = load_photos(ROOT / "eval" / "menus" / "real_photos.yaml")
-    assert len({photo.photo_id for photo in chosen}) == 30
+    chosen = load_real(ROOT / "eval" / "menus" / "real_photos.yaml")
+    assert len({menu.file for menu in chosen}) == 30
     committed = {path.stem for path in (ROOT / "eval").rglob("*.jpg")}
     assert committed == {f"{number:03}" for number in range(1, 101)}
+
+
+def test_agreement_is_also_shown_for_each_place(tmp_path: Path) -> None:
+    first = FakeReader({"p1": LAKSA, "p2": {"Beer": "16"}})
+    second = FakeReader({"p1": LAKSA, "p2": {"Beer": "18"}})
+    report = run(tmp_path, first, real(tmp_path, first, second, {"p1": "Stall", "p2": "Bar"}))
+    assert "| Stall | 2 | 100% |" in report and "| Bar | 1 | 0% |" in report

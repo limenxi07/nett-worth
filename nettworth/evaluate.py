@@ -4,8 +4,8 @@ Each AI task has its own section, in its own file. To add one, write a class wit
 listed in `eval_section.py` and add it to the list in `main`. No other section needs to change.
 
 There are two kinds of run. `make eval` is the final one: where answers are known, its scores come
-from the examples kept aside, which are honest only if nobody improves a prompt to suit them. `make eval-tuning` leaves
-those out, so use it while improving a prompt. It writes `eval/tuning.md`, which is not committed.
+from the examples kept aside, which are honest only if nobody improves a prompt to suit them.
+`make eval-tuning` leaves those out, so use it while improving a prompt. It writes `eval/tuning.md`, which is not committed.
 """
 
 import sys
@@ -18,9 +18,10 @@ import yaml
 from nettworth.ai import AI, AIError, connect, connect_to_files
 from nettworth.eval_menus import GeneratedMenuSection
 from nettworth.eval_menus import load as load_menus
-from nettworth.eval_real_menus import RealMenuSection, load_photos
+from nettworth.eval_real_menus import PAGE_NOTES, PHOTO_NOTES, RealMenuSection, load_real
 from nettworth.eval_reviews import ReviewSection, load
 from nettworth.eval_section import Section
+from nettworth.menu_reading import PAGE_INSTRUCTIONS, PHOTO_INSTRUCTIONS
 from nettworth.raw import RAW
 
 ROOT = Path(__file__).parent.parent
@@ -38,9 +39,21 @@ def main() -> None:
         sections: list[Section] = [
             GeneratedMenuSection(load_menus(menus / "generated")),
             RealMenuSection(
-                load_photos(menus / "real_photos.yaml"),
+                "Reading real menu photos",
+                PHOTO_NOTES,
+                PHOTO_INSTRUCTIONS,
+                load_real(menus / "real_photos.yaml"),
                 RAW / "photos",
-                menus / "real_readings.json",
+                menus / "real_photo_readings.json",
+                two_models,
+            ),
+            RealMenuSection(
+                "Reading restaurants' websites",
+                PAGE_NOTES,
+                PAGE_INSTRUCTIONS,
+                load_real(menus / "real_pages.yaml"),
+                RAW / "pages",
+                menus / "real_page_readings.json",
                 two_models,
             ),
             ReviewSection(load(examples / "tuning.yaml"), load(examples / "kept_aside.yaml")),

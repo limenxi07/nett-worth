@@ -132,27 +132,29 @@ def _reading(data: Mapping[str, Any]) -> PhotoReading:
         ),
         stated=Stated(data["stated"]),
         service_percent=None if percent is None else Decimal(percent),
+        promotion=data.get("promotion", False),  # older readings do not have it
     )
 
 
 def _menu(data: Mapping[str, Any]) -> Menu:
     return Menu(
-        dishes=tuple(
-            Dish(
-                name=dish["name"],
-                type=DishType(dish["type"]),
-                kinds=_kinds(dish),
-                printed=Decimal(dish["printed"]),
-                nett=Decimal(dish["nett"]),
-                nett_without_charges=Decimal(without)
-                if (without := dish["nett_without_charges"])
-                else None,
-            )
-            for dish in data["dishes"]
-        ),
+        dishes=tuple(_dish(dish) for dish in data["dishes"]),
         charges=Charges(data["charges"]),
         photo_posted=data["photo_posted"],
         website=data["website"],
+        promotions=tuple(_dish(dish) for dish in data.get("promotions", [])),
+    )
+
+
+def _dish(data: Mapping[str, Any]) -> Dish:
+    without = data["nett_without_charges"]
+    return Dish(
+        name=data["name"],
+        type=DishType(data["type"]),
+        kinds=_kinds(data),
+        printed=Decimal(data["printed"]),
+        nett=Decimal(data["nett"]),
+        nett_without_charges=Decimal(without) if without else None,
     )
 
 
