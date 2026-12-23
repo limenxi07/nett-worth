@@ -2,7 +2,8 @@
 
 The test places are stalls in open-air hawker centres (No) and restaurants inside malls (Yes).
 Their reviews and photos go through the same prompts and rules as the app's places, except that
-the hawker centre's or mall's value is not used. The AI is not told which place it is reading about.
+the default for the hawker centre or mall is not used. The AI is not told which place it is
+reading about.
 
 The reviews and photos are never committed. What the AI said about each one is, in
 `eval/aircon/readings.json`, so the report can be written again after they are deleted.
@@ -35,11 +36,14 @@ them. They were chosen before their reviews and photos were collected, and the i
 improved only on the trial places.
 
 The AI is not told a place's name or address, but a review or photo may give away where it is. In \
-the app, stalls use their hawker centre's value, and places inside malls use the mall's if they \
-have no answer of their own, so this test is harder than real use. It has no places with both kinds of seating, which are the hardest to judge.
+the app, stalls start from No and places in malls from Yes, and need two pieces of evidence to \
+contradict that, so this test is harder than real use. It has no places with both kinds of \
+seating, which are the hardest to judge.
 
-**A high score here is weak evidence.** Most places are Unknown, because customers mostly \
-photograph food, so the score rests on a few answers and one mistake would move it a lot.
+**The rule changed after a score was seen.** At first an answer needed two pieces of evidence, and \
+6 of 6 answers were right with 14 Unknown. The owner then chose to accept one, to have fewer \
+Unknowns. That was decided after the first score was seen, though not to raise it, so this is no \
+longer a fully independent test. The answers are also few, so one mistake moves the score a lot.
 
 The baseline uses no AI: it looks for "aircon" and similar words in reviews, and for "no" or \
 "without" just before them. It goes through the same rules, and cannot see photos."""
@@ -62,7 +66,7 @@ class Reading:
     made_from: str  # a hash of the model, instructions, reviews and photos
     reviews: tuple[Evidence, ...]
     photos: tuple[Evidence, ...]
-    baseline: Aircon
+    baseline: tuple[Evidence, ...]  # what keywords alone find in each review
 
 
 def load_places(path: Path) -> list[KnownPlace]:
@@ -161,7 +165,7 @@ class AirconSection:
             self._made_from(place),
             tuple(Evidence(r.date, said[r.review_id]) for r in reviews),
             tuple(Evidence(p.date, shown[p.photo_id]) for p in photos),
-            decide_aircon([Evidence(r.date, baseline(r.english)) for r in reviews], []).answer,
+            tuple(Evidence(r.date, baseline(r.english)) for r in reviews),
         )
 
     def _reviews(self, place: KnownPlace) -> list[Review]:
@@ -181,7 +185,10 @@ class AirconSection:
         return sha256("\n".join(parts).encode()).hexdigest()
 
     def _baseline(self, stored: dict[str, Reading]) -> list[str]:
-        answers = [(place, stored[place.place_id].baseline) for place in self.places]
+        answers = [
+            (place, decide_aircon(stored[place.place_id].baseline, []).answer)
+            for place in self.places
+        ]
         known = [(place, answer) for place, answer in answers if answer is not Aircon.UNKNOWN]
         right = sum(answer is place.aircon for place, answer in known)
         return [
@@ -215,9 +222,10 @@ def _load(path: Path) -> dict[str, Reading]:
     return {
         place_id: Reading(
             row["made_from"],
-            tuple(Evidence(date, Aircon(value)) for date, value in row["reviews"]),
-            tuple(Evidence(date, Aircon(value)) for date, value in row["photos"]),
-            Aircon(row["baseline"]),
+            *(
+                tuple(Evidence(date, Aircon(value)) for date, value in row[part])
+                for part in ("reviews", "photos", "baseline")
+            ),
         )
         for place_id, row in json.loads(path.read_text(encoding="utf-8")).items()
     }
@@ -229,7 +237,7 @@ def _save(stored: dict[str, Reading], path: Path) -> None:
             "made_from": reading.made_from,
             "reviews": [(piece.date, piece.aircon) for piece in reading.reviews],
             "photos": [(piece.date, piece.aircon) for piece in reading.photos],
-            "baseline": reading.baseline,
+            "baseline": [(piece.date, piece.aircon) for piece in reading.baseline],
         }
         for place_id, reading in stored.items()
     }

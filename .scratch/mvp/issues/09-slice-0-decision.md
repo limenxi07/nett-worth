@@ -70,8 +70,8 @@ Bring the trial results into one report so the owner can decide whether to start
 
 **24 December 2026: notes from ticket 08.**
 
-- **Aircon check: passes,** with 6 of 6 answers right. 14 of the 20 test places were Unknown, so this is weak evidence.
-- **The 60% aircon target looks reachable.** All 60 picked stalls get their centre's value, so 60 of the 140 other places are needed (43%). In the trial, 8 of the 12 others have an answer (67%), and they were picked evenly from those 140. It is a small sample, and mall restaurants in the test did worse, at 4 of 10. Mall values now cover 5 more places at most.
+- **Aircon check: passes,** with 12 of 13 answers right and 7 Unknown. The owner changed the rule to accept one piece of evidence after the first score (6 of 6, with 14 Unknown). Say this openly in the decision.
+- **The 60% aircon target looks reachable.** All 60 picked stalls get their centre's value, so 60 of the 140 other places are needed (43%). In the trial, 9 of the 12 others have an answer (75%), and they were picked evenly from those 140. It is a small sample.
 - Labels for aircon, CDC vouchers, queues, cuisines and categories are stored for all 20 trial places.
 - AI use: 48 calls for reviews and 295 for photos, so 200 places need about 3,500 calls. The share of the plan this uses was not measured.
 - `make clean-raw` also deletes the aircon test places' reviews and photos. The report can still be written afterwards from `eval/aircon/readings.json`.

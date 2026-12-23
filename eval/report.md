@@ -11,7 +11,7 @@ Model: claude-haiku-5-5 for reviews and aircon, claude-sonnet-5-6 for menus. Run
 | Dish opinions, SemEval-2014 | 94.3% on 265 dishes found, kept aside | 80% accuracy, and 10 points above the baseline | Pass |
 | Dish opinions, DimABSA | 93.2% on 439 dishes found, kept aside | 80% accuracy, and 10 points above the baseline | Pass |
 | Dish opinions, trial places | 77.3% agreement on 1346 dish mentions | None | No pass mark |
-| Aircon | 100%: 6 of 6 answers right, 14 Unknown | 85% of answers other than Unknown | Pass |
+| Aircon | 92.3%: 12 of 13 answers right, 7 Unknown | 85% of answers other than Unknown | Pass |
 
 ## Reading generated menus
 
@@ -297,32 +297,32 @@ The models gave the same opinion for 94.9% of the 1096 mentions both models foun
 
 Half the places are stalls in two open-air hawker centres, and half are restaurants in basements or on upper floors of malls. The right answers come from the kind of building. Nobody visited them. They were chosen before their reviews and photos were collected, and the instructions were improved only on the trial places.
 
-The AI is not told a place's name or address, but a review or photo may give away where it is. In the app, stalls use their hawker centre's value, and places inside malls use the mall's if they have no answer of their own, so this test is harder than real use. It has no places with both kinds of seating, which are the hardest to judge.
+The AI is not told a place's name or address, but a review or photo may give away where it is. In the app, stalls start from No and places in malls from Yes, and need two pieces of evidence to contradict that, so this test is harder than real use. It has no places with both kinds of seating, which are the hardest to judge.
 
-**A high score here is weak evidence.** Most places are Unknown, because customers mostly photograph food, so the score rests on a few answers and one mistake would move it a lot.
+**The rule changed after a score was seen.** At first an answer needed two pieces of evidence, and 6 of 6 answers were right with 14 Unknown. The owner then chose to accept one, to have fewer Unknowns. That was decided after the first score was seen, though not to raise it, so this is no longer a fully independent test. The answers are also few, so one mistake moves the score a lot.
 
 The baseline uses no AI: it looks for "aircon" and similar words in reviews, and for "no" or "without" just before them. It goes through the same rules, and cannot see photos.
 
-The baseline gave 1 answers other than Unknown, and 1 were right.
+The baseline gave 2 answers other than Unknown, and 1 were right.
 
 | Place | Where | Right answer | AI and rules | Evidence |
 |---|---|---|---|---|
 | Old Nyonya | Maxwell Food Centre | No | Unknown | 0 reviews, 0 photos |
 | Ah Tai Hainanese Chicken Rice | Maxwell Food Centre | No | No | 1 reviews, 2 photos |
-| Zhen Zhen Porridge | Maxwell Food Centre | No | Unknown | 0 reviews, 1 photos |
-| Dan Lao Scrambled Egg Rice | Maxwell Food Centre | No | Unknown | 0 reviews, 1 photos |
+| Zhen Zhen Porridge | Maxwell Food Centre | No | No | 0 reviews, 1 photos |
+| Dan Lao Scrambled Egg Rice | Maxwell Food Centre | No | No | 0 reviews, 1 photos |
 | Maxwell Fuzhou Oyster Cake | Maxwell Food Centre | No | No | 0 reviews, 3 photos |
-| Han Kee Fish Soup | Amoy Street Food Centre | No | Unknown | 0 reviews, 1 photos |
+| Han Kee Fish Soup | Amoy Street Food Centre | No | No | 0 reviews, 1 photos |
 | Coffee Break | Amoy Street Food Centre | No | Unknown | 0 reviews, 0 photos |
-| Spicy Wife Nasi Lemak | Amoy Street Food Centre | No | Unknown | 0 reviews, 1 photos |
+| Spicy Wife Nasi Lemak | Amoy Street Food Centre | No | Partial | 0 reviews, 1 photos |
 | Piao Ji Fish Porridge | Amoy Street Food Centre | No | Unknown | 0 reviews, 0 photos |
 | J2 Famous Crispy Curry Puff | Amoy Street Food Centre | No | Unknown | 0 reviews, 0 photos |
-| ALC Rice Bowls | Guoco Tower basement | Yes | Unknown | 0 reviews, 1 photos |
-| Spicy Chef | 100AM level 2 | Yes | Unknown | 0 reviews, 1 photos |
+| ALC Rice Bowls | Guoco Tower basement | Yes | Yes | 0 reviews, 1 photos |
+| Spicy Chef | 100AM level 2 | Yes | Yes | 0 reviews, 1 photos |
 | Aburi-EN | Guoco Tower basement | Yes | Yes | 2 reviews, 1 photos |
 | Daily Dim Sum | Guoco Tower basement | Yes | Yes | 0 reviews, 3 photos |
 | Maguro Brothers | 100AM level 3 | Yes | Yes | 0 reviews, 2 photos |
-| Gyushi | Downtown Gallery level 2 | Yes | Unknown | 0 reviews, 1 photos |
+| Gyushi | Downtown Gallery level 2 | Yes | Yes | 0 reviews, 1 photos |
 | OGOG | Marina One basement | Yes | Yes | 0 reviews, 4 photos |
 | Chuan Noooodle | Marina One basement | Yes | Unknown | 0 reviews, 0 photos |
 | Janet's Pinsa & Tiramisu | Marina One basement | Yes | Unknown | 0 reviews, 0 photos |

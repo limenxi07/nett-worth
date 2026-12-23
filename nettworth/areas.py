@@ -27,7 +27,7 @@ class Circle:
 @dataclass(frozen=True)
 class HawkerCentre(Circle):
     postal_code: str
-    aircon: Aircon  # for every stall in it. Unknown if it could not be confirmed
+    aircon: Aircon  # what is usual for its stalls
     aliases: tuple[str, ...] = ()
 
 
@@ -35,7 +35,7 @@ class HawkerCentre(Circle):
 class Mall:
     name: str
     postal_codes: tuple[str, ...]
-    floors: tuple[str, ...]  # the air-conditioned ones, such as "B1" and "2"
+    floors: tuple[str, ...]  # the mall's own, not offices above it, such as "B1" and "2"
 
 
 @dataclass(frozen=True)
@@ -69,7 +69,7 @@ def load_areas(path: Path) -> Areas:
 
 
 def mall_of(address: str, postal_code: str, malls: tuple[Mall, ...]) -> str | None:
-    """Name the mall this address is in, if the unit is on one of its air-conditioned floors."""
+    """Name the mall this address is in, if the unit is on one of the mall's floors."""
     unit = UNIT.search(address)
     floor = "".join(unit.groups()) if unit else None
     for mall in malls:

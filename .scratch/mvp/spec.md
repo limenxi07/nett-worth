@@ -281,12 +281,11 @@ Menu selection: use the newest photo with at least 3 priced items, and add items
 
 ### 6.7 Aircon rules
 - Each review that mentions it, and each photo that shows it, counts as one piece of evidence: aircon, no aircon, or both types of seating.
-- At least 2 pieces of evidence are needed, and at least 80% must agree. The result is Yes, No or Partial accordingly.
+- One piece of evidence is enough. If there are more, at least 80% must agree. The result is Yes, No or Partial accordingly.
 - **Newest first:** if the newest 3 pieces all agree, older evidence cannot overrule them, so aircon installed recently shows up. Older mentions of outdoor seating still count beside a newer Yes.
 - **Yes and Partial do not conflict,** because a photo of an air-conditioned room cannot show the tables outside. If together they reach 80%, the answer is Partial.
 - Otherwise the answer is Unknown, including when photos and reviews disagree.
-- Stalls in a hawker centre use one value set for the whole centre in `areas.yaml`.
-- A place on an air-conditioned floor of a mall listed in `areas.yaml` is Yes if its own reviews and photos give no answer. Ground floors are left out, because some units have tables outdoors.
+- **Default:** a stall in a hawker centre starts from the centre's value in `areas.yaml` (No for all three), and a place in a mall listed there starts from Yes. The default is used if there is no evidence or it conflicts. Contradicting it takes at least 2 pieces of evidence, except that one mention of outdoor seats makes a mall place Partial.
 
 ### 6.8 CDC matching
 Match on the same postal code and a similar name (at least 85% similarity after removing words such as "Pte Ltd"). Where the unit number exists in both sources, it must also match.

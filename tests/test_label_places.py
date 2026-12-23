@@ -57,8 +57,7 @@ def run(
     ai: FakeAI,
     *texts: str,
     photos: tuple[str, ...] = (),
-    centre: Aircon | None = None,
-    mall: str | None = None,
+    default: Aircon | None = None,
     model: str = "small",
 ) -> LabelStore:
     """Label one place with these reviews, the first of which has the photos."""
@@ -77,7 +76,7 @@ def run(
     records.save_reviews(reviews)
     records.save_photos("place-1", reviews[0].photos)
     store = LabelStore(folder / "test.sqlite")
-    place = LabelledPlace("place-1", "Test Noodles", centre, mall)
+    place = LabelledPlace("place-1", "Test Noodles", "Building" if default else None, default)
     connected = AI(ai.ask, ai.ask_about_file)
     label_places([place], connected, model, records, store, folder / "raw", date(2026, 12, 24))
     return store
@@ -108,15 +107,9 @@ def test_decides_aircon_from_reviews_and_photos_and_stores_the_evidence_count(
     assert "1 of 1 places have an aircon answer" in capsys.readouterr().out
 
 
-def test_a_hawker_stall_uses_its_centres_value(tmp_path: Path) -> None:
-    ai = FakeAI(cold={"aircon": "Yes"}, room="Yes")
-    store = run(tmp_path, ai, "cold", photos=("room",), centre=Aircon.NO)
-    assert store.answer("place-1") == AirconAnswer(Aircon.NO, reviews=1, photos=1)
-
-
-def test_a_place_in_a_mall_with_no_evidence_has_aircon(tmp_path: Path) -> None:
-    store = run(tmp_path, FakeAI(), "Nice", mall="Big Mall")
-    assert store.answer("place-1") == AirconAnswer(Aircon.YES, reviews=0, photos=0)
+def test_a_place_without_evidence_uses_the_default_for_its_building(tmp_path: Path) -> None:
+    store = run(tmp_path, FakeAI(), "Nice", default=Aircon.NO)
+    assert store.answer("place-1") == AirconAnswer(Aircon.NO, reviews=0, photos=0)
 
 
 def test_blank_reviews_are_labelled_without_the_ai(tmp_path: Path) -> None:

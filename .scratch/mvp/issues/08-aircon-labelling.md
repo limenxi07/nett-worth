@@ -14,9 +14,9 @@ Label everything else that comes from reviews and photos in one pass, then apply
 
 - [x] Each review record stores labels for aircon, CDC vouchers accepted or not, queues with their mealtime (the five in section 6.9), and mentions of cuisines, coffee, matcha, desserts and alcoholic drinks
 - [x] Each photo record stores its aircon label
-- [x] Aircon needs at least 2 pieces of evidence with at least 80% agreement, giving Yes, No or Partial; otherwise Unknown. Unit tested
+- [x] Aircon needs at least 1 piece of evidence (changed from 2 by the owner, see the last comment) with at least 80% agreement, giving Yes, No or Partial; otherwise Unknown. Unit tested
 - [x] Reviews and photos that disagree give Unknown
-- [x] Stalls in a hawker centre use the centre's value from `areas.yaml`
+- [x] Stalls in a hawker centre start from the centre's value from `areas.yaml`
 - [x] The evidence count is stored, e.g. 3 reviews and 2 photos
 - [x] The 20 test places are fixed before any prompt tuning and are not trial places. Prompts are tuned on the trial places, and the test places are used only for the final score
 - [x] The evaluation uses 10 open-air hawker stalls and 10 restaurants in air-conditioned malls, without telling the AI where they are or using the centre-wide value
@@ -77,3 +77,12 @@ Label everything else that comes from reviews and photos in one pass, then apply
 - **Sources:** Guoco Tower's aircon was confirmed online. None was found for 100AM, Downtown Gallery, One Raffles Place or Marina One, which are assumed to have it as enclosed malls.
 - **Small effect:** 5 of the 200 picked places are on these floors, and no trial answer changed. All 10 mall test places would now be Yes in the app. The evaluation does not use mall values, or it would be marking its own answers.
 - The report's wording was updated by hand to match the code. No score was changed.
+
+**24 December 2026: one piece of evidence is now enough, and buildings give a default. Decided by the owner.**
+
+- **One review or photo gives an answer.** Conflicting evidence is still Unknown, unless the newest 3 pieces agree.
+- **How reliable one piece is:** 10 places whose answer is known have exactly one, and it is right for 9. The wrong one is a photo of an Amoy Street stall read as Partial.
+- **Defaults:** stalls start from No and places in malls from Yes. This replaces the fixed value for centres, so photos and reviews are now checked against it. Because 1 in 10 single pieces was wrong, contradicting a default takes 2. One mention of outdoor seats still makes a mall place Partial.
+- **Malls now include ground floors and Marina One's upper floors,** which covers 11 of the 200 picked places instead of 5. A place there with outdoor tables that nobody has mentioned or photographed will wrongly show Yes instead of Partial.
+- **Trial places: 17 of 20 have an answer.** nesuto is new, from one photo.
+- **Evaluation: passes, 12 of 13 answers right (92.3%), 7 Unknown.** The keyword baseline had 1 right of 2. The rule changed after the first score was seen, and the report says so. Defaults are not used in the evaluation.

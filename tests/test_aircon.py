@@ -20,19 +20,22 @@ def answer(reviews: list[Evidence], photos: list[Evidence]) -> Aircon:
 
 
 @pytest.mark.parametrize("value", [YES, NO, PARTIAL])
-def test_two_agreeing_pieces_give_an_answer(value: Aircon) -> None:
-    found = decide_aircon(undated(value), undated(value))
-    assert found == AirconAnswer(value, reviews=1, photos=1)
+def test_one_piece_of_evidence_is_enough(value: Aircon) -> None:
+    assert decide_aircon(undated(value), []) == AirconAnswer(value, reviews=1, photos=0)
+    assert decide_aircon([], undated(value)) == AirconAnswer(value, reviews=0, photos=1)
 
 
-def test_no_evidence_or_one_piece_is_unknown() -> None:
+def test_no_evidence_is_unknown() -> None:
     assert answer([], []) == UNKNOWN
-    assert answer(undated(YES), []) == UNKNOWN
+
+
+def test_two_pieces_that_conflict_are_unknown() -> None:
+    assert answer(undated(YES), undated(NO)) == UNKNOWN
 
 
 def test_reviews_and_photos_that_say_nothing_are_not_evidence() -> None:
     found = decide_aircon(undated(YES, UNKNOWN), undated(UNKNOWN))
-    assert found == AirconAnswer(UNKNOWN, reviews=1, photos=0)
+    assert found == AirconAnswer(YES, reviews=1, photos=0)
 
 
 def test_exactly_80_percent_agreement_is_enough() -> None:
@@ -89,16 +92,21 @@ def test_undated_photos_are_never_the_newest() -> None:
     assert answer(by_date(NO, NO), undated(YES, YES, YES)) == UNKNOWN
 
 
-def test_a_hawker_centres_value_wins_and_evidence_is_still_counted() -> None:
-    found = decide_aircon(undated(YES, YES, YES), undated(YES, YES), centre=NO)
-    assert found == AirconAnswer(NO, reviews=3, photos=2)
+@pytest.mark.parametrize("default", [YES, NO])
+def test_the_default_for_the_building_is_used_without_evidence_or_when_it_conflicts(
+    default: Aircon,
+) -> None:
+    assert decide_aircon([], [], default) == AirconAnswer(default, reviews=0, photos=0)
+    assert decide_aircon(undated(YES), undated(NO), default).answer == default
 
 
-def test_a_mall_gives_yes_only_when_the_places_own_evidence_gives_no_answer() -> None:
-    assert decide_aircon([], [], in_mall=True) == AirconAnswer(YES, reviews=0, photos=0)
-    assert decide_aircon(undated(YES, PARTIAL), [], in_mall=True).answer == PARTIAL
-    assert decide_aircon(undated(NO, NO), [], in_mall=True).answer == NO
+@pytest.mark.parametrize(("default", "other"), [(YES, NO), (NO, YES), (NO, PARTIAL)])
+def test_one_piece_cannot_contradict_the_default_but_two_can(
+    default: Aircon, other: Aircon
+) -> None:
+    assert decide_aircon([], undated(other), default).answer == default
+    assert decide_aircon(undated(other), undated(other), default).answer == other
 
 
-def test_a_hawker_centres_unknown_is_not_replaced_by_a_mall() -> None:
-    assert decide_aircon([], [], centre=UNKNOWN, in_mall=True).answer == UNKNOWN
+def test_one_mention_of_outdoor_seats_makes_a_mall_place_partial() -> None:
+    assert decide_aircon(undated(PARTIAL), [], default=YES).answer == PARTIAL
