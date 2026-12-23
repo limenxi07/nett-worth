@@ -1,6 +1,8 @@
 # The Claude models the app uses, through Claude Code on the owner's Pro plan.
 # Reads reviews, and judges aircon in photos. It passes the review check, and uses the least of the plan.
 review_model: claude-haiku-5-5
+# Decides which dish names mean the same dish. It sees names only, so it uses little of the plan.
+dish_name_model: claude-sonnet-5-6
 # Reads menu photos and websites. Haiku left out many dishes: see ticket 06.
 menu_model: claude-sonnet-5-6
 # Used only by `make eval`, to check how often two models read the same prices in real menus.

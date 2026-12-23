@@ -53,12 +53,25 @@ class FakeAI:
         }
 
 
+class FakeMerger:
+    """Finds these repeats, whatever names it is given."""
+
+    def __init__(self, *groups: tuple[str, list[str]]) -> None:
+        self.groups = groups
+        self.read: list[list[str]] = []
+
+    def __call__(self, instructions: str, text: str, schema: Mapping[str, Any]) -> Any:
+        self.read.append(json.loads(text))
+        return {"groups": [{"name": name, "same": same} for name, same in self.groups]}
+
+
 def run(
     folder: Path,
     ai: Ask,
     *reviews: Review,
     labels: Mapping[str, Label] | None = None,
     model: str = "small",
+    merger: Ask | None = None,
 ) -> DishStore:
     """Store and label these reviews as earlier commands would, then find every place's dishes.
 
@@ -72,7 +85,8 @@ def run(
         review_store.save_labels(
             (r.review_id, (labels or {}).get(r.review_id, Label.COUNTED), "") for r in reviews
         )
-    find_dishes(PLACES, ai, model, review_store, dish_store, folder / "raw")
+    names_ai = merger or FakeMerger()
+    find_dishes(PLACES, ai, model, names_ai, "large", review_store, dish_store, folder / "raw")
     return dish_store
 
 
@@ -208,3 +222,49 @@ def test_a_place_with_no_labels_yet_is_unknown(
     ReviewStore(tmp_path / "test.sqlite").save_reviews(LIKED)
     run(tmp_path, FakeAI())
     assert "Test Noodles | Unknown: run `make ratings` first" in capsys.readouterr().out
+
+
+MIX = [review("a", "Great laksa"), review("b", "Laksa!"), review("c", "Great satay")]
+
+
+def test_a_dish_with_two_names_is_listed_once(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    merger = FakeMerger(("Laksa", ["Laksa", "Satay"]))
+    store = run(tmp_path, FakeAI(), *MIX, merger=merger)
+    printed = capsys.readouterr().out
+    assert "Test Noodles | Order this: Laksa\n" in printed  # 2 reviewers and 1 make 3
+    assert "Test Noodles: Satay is Laksa" in printed  # so a wrong merge can be seen
+    assert merger.read == [["Laksa", "Satay"]]  # dish names only, never review text
+    assert "Satay" in store.opinions("place-1")["c"]  # the name first read is kept
+
+
+def test_names_are_checked_again_only_if_they_change(tmp_path: Path) -> None:
+    first, same, changed = FakeMerger(), FakeMerger(), FakeMerger()
+    run(tmp_path, FakeAI(), *MIX, merger=first)
+    run(tmp_path, FakeAI(), merger=same)
+    run(tmp_path, FakeAI(), *MIX[:2], review("c", "No dish"), merger=changed)
+    assert (len(first.read), len(same.read)) == (1, 0)
+    assert changed.read == []  # one name left, so nothing can repeat
+
+
+def test_a_merge_goes_once_its_names_are_gone(tmp_path: Path) -> None:
+    store = run(tmp_path, FakeAI(), *MIX, merger=FakeMerger(("Satay", ["Laksa", "Satay"])))
+    assert store.names("place-1") == {"Laksa": "Satay"}
+    store = run(tmp_path, FakeAI(), *MIX[:2], review("c", "No dish"))
+    assert store.names("place-1") == {}
+
+
+def test_names_can_still_be_merged_after_the_review_text_is_deleted(tmp_path: Path) -> None:
+    run(tmp_path, FakeAI(), *MIX)
+    delete_after_asking(tmp_path / "raw", lambda question: "yes")
+    merger = FakeMerger(("Laksa", ["Laksa", "Satay"]))
+    store = DishStore(tmp_path / "test.sqlite")
+    store.save_names("place-1", "older instructions", {})
+    assert run(tmp_path, FakeAI(), merger=merger).names("place-1") == {"Satay": "Laksa"}
+
+
+def test_a_merge_of_names_that_were_not_listed_is_ignored(tmp_path: Path) -> None:
+    merger = FakeMerger(("Curry", ["Laksa", "Curry"]), ("Soup", ["Laksa", "Satay"]))
+    # "Curry" was never listed, so that leaves one name. "Soup" is not one of the names it joins.
+    assert run(tmp_path, FakeAI(), *MIX, merger=merger).names("place-1") == {}

@@ -3,6 +3,7 @@
 Everything here is internal. Only the dish names chosen by `choose_dishes` are shown or published.
 """
 
+import json
 import sqlite3
 from collections.abc import Mapping
 from pathlib import Path
@@ -22,6 +23,10 @@ class DishStore:
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS dishes_made_from "
             "(place_id TEXT PRIMARY KEY, made_from TEXT NOT NULL)"
+        )
+        self._db.execute(
+            "CREATE TABLE IF NOT EXISTS dish_names "
+            "(place_id TEXT PRIMARY KEY, made_from TEXT NOT NULL, names TEXT NOT NULL)"
         )
 
     def save(
@@ -63,3 +68,26 @@ class DishStore:
         for review_id, dish, opinion in rows:
             reviews.setdefault(review_id, {})[dish] = Opinion(opinion)
         return reviews
+
+    def save_names(self, place_id: str, made_from: str, names: Mapping[str, str]) -> None:
+        """Save each repeated dish name with the name to use instead. The opinions keep the names
+        first read, so a wrong merge can be undone. `made_from` is a hash of what was asked."""
+        with self._db:
+            self._db.execute(
+                "INSERT OR REPLACE INTO dish_names VALUES (?, ?, ?)",
+                (place_id, made_from, json.dumps(names, ensure_ascii=False)),
+            )
+
+    def names(self, place_id: str) -> dict[str, str]:
+        """Each repeated dish name, with the name to use instead."""
+        row = self._db.execute(
+            "SELECT names FROM dish_names WHERE place_id = ?", (place_id,)
+        ).fetchone()
+        return dict(json.loads(row[0])) if row else {}
+
+    def names_made_from(self, place_id: str) -> str | None:
+        """The hash of what the place's repeated names were based on, or None if never checked."""
+        row = self._db.execute(
+            "SELECT made_from FROM dish_names WHERE place_id = ?", (place_id,)
+        ).fetchone()
+        return row[0] if row else None

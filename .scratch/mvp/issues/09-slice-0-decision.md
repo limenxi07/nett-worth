@@ -80,6 +80,6 @@ Bring the trial results into one report so the owner can decide whether to start
 
 - **Dish opinions check: passes on both datasets.** 94.3% on SemEval-2014 and 93.2% on DimABSA, each at least 16 points above the baseline. **Say openly in the decision that the pass rule changed after tuning scores were seen:** it now judges only the dishes the AI found. Under the first rule, where a missed dish is wrong, the scores are 72.3% and 72.5%, which fail.
 - 19 of 20 places have a dish to order or skip. The exception is Bar-Roque Grill.
-- **Decide whether neutral mentions count** towards the 70%. Tian Tian's chicken rice is not listed: 16 positive, 11 neutral and 8 negative mentions, so 46% are positive. Without neutral ones it would be 67%, still just under 70%.
-- AI use: one call per place, so 200 places need about 200 calls. The share of the plan this uses was not measured.
+- **Done: the owner decided that neutral mentions do not count** towards the 70% or the 50%. Tian Tian's chicken rice is still not listed, at 67% (16 of 24 clear opinions).
+- AI use: two calls per place, one to read reviews and a short one to join repeated names, so 200 places need about 400 calls. The share of the plan this uses was not measured.
 - The SemEval-2014 dataset can be used for academic, non-commercial work but not shared. It needs a free account, which the owner made.

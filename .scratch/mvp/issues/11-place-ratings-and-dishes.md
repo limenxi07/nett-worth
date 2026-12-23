@@ -27,3 +27,8 @@ Add the stricter rating and dish lists to each place.
 
 - `choose_dishes` in `nettworth/dishes.py` gives the names to show. Both lists empty means "Not enough dish mentions". Show nothing for one empty list.
 - `make dishes` also says "Unknown" for a place whose reviews were never labelled or read.
+
+**24 December 2026: neutral mentions and repeated names (ticket 07).**
+
+- Before `choose_dishes`, pass a place's opinions through `rename` with `DishStore.names`, as `find_dishes` does. Otherwise repeated dishes come back.
+- The "How Reviews+ works" note should say that a dish needs at least 3 reviewers with a clear opinion.

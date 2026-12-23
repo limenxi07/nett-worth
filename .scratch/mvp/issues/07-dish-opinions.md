@@ -62,3 +62,13 @@ Extract dish opinions from counted reviews, apply the order and skip rules, and 
 - With the new prompt 19 of 20 places have a dish. Bar-Roque Grill fell just short.
 - **The report was joined from two runs.** Ticket 08 updated it at the same time, so this ticket's three sections were added to that report as generated. No score was edited.
 - `make eval` keeps the second model's answers in `data/second_dishes.sqlite`, so they are asked for once.
+
+**24 December 2026: neutral mentions and repeated names (ticket 07).**
+
+Both were asked for by the owner after the evaluation. The acceptance criteria above describe the first rules.
+
+- **Neutral mentions are ignored.** 70% and 50% are now shares of the reviewers with a clear opinion, and at least 3 of those are needed. Without that minimum, a dish could be listed on one or two opinions. Lists changed at 7 of 20 places: Popiah, Unagi, Char Siew and Roast Duck are now recommended.
+- **Side effect:** James' Quesadillas now has "Maybe skip: Quesadilla", from 2 positive and 2 negative reviews. Small numbers can still be harsh on a small business.
+- **Repeated names are joined by Sonnet** (`nettworth/dish_names.py`, model set in `ai.yaml`). It gets a place's dish names only, one call per place, and is asked again only if the names change. 17 names were joined at 5 places, and `make dishes` prints each one. Lin Da Ma's tea rice is now listed once.
+- **Checked:** two trial runs gave the same 12 groups and differed on 2 (Jammy Egg and Lava Egg, Buta Bara and Pork Belly). All 17 joins were read and look right. There is no test set for this, so its accuracy is not measured.
+- The scores in `eval/report.md` do not depend on either change. Only the lists under "trial places" were worked out again, from saved answers.
