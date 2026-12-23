@@ -61,11 +61,12 @@ already known to do well on these 20 places, so this is no longer an independent
 places' reviews showed that 2 reviews should be needed and that "not romantic" should not count, \
 but it was also known by then that one review had wrongly tagged a fast-food outlet here.
 
-A place gets the tag if its photos pass or 2 reviews suggest a date night. Without either, it needs \
-3 photos that show the place itself, or it is "not assessed" and left out of the score. In the \
-app, food courts are never assessed. Here they are, to test the rule itself. **Look at how many were assessed before trusting the score:** with only a few, one mistake \
-moves it a lot, and it says little about the rest. Fast food is also easier to get right, because \
-a place without a tag is the usual answer.
+A place gets the tag if its photos pass or 2 reviews suggest a date night. Without either, it \
+needs 3 photos that show the place itself, or it is "not assessed" and left out of the score. In \
+the app, food courts are never assessed. Here they are, to test the rule itself. **Look at how \
+many were assessed before trusting the score:** with only a few, one mistake moves it a lot, and \
+it says little about the rest. Fast food is also easier to get right, because a place without a \
+tag is the usual answer.
 
 The baseline uses no AI and no photos. It gives a place the tag if even one of its reviews has \
 "romantic", "date night", "anniversary" or "candlelit", even in "not romantic"."""
