@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Protocol
 
-from nettworth.ai import Ask
+from nettworth.ai import AI
 
 
 @dataclass(frozen=True)
@@ -21,5 +21,9 @@ class Section(Protocol):
     def calls(self, final: bool) -> int:
         """How many AI calls `run` will make."""
 
-    def run(self, ask: Ask, final: bool) -> Result:
+    def run(self, ai: AI, final: bool) -> Result:
         """Test the AI. Use the examples kept aside only if this is the `final` run."""
+
+
+def percent(share: float) -> str:
+    return f"{share * 100:.1f}".removesuffix(".0") + "%"

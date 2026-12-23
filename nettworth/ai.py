@@ -10,6 +10,7 @@ import subprocess
 from base64 import b64encode
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,14 @@ CALLS_AT_ONCE = 8
 Ask = Callable[[str, str, Mapping[str, Any]], Any]
 # The same, but reads one file instead: a .jpg photo, a .pdf or a .txt.
 AskAboutFile = Callable[[str, Path, Mapping[str, Any]], Any]
+
+
+@dataclass(frozen=True)
+class AI:
+    """One model, asked in either way."""
+
+    ask: Ask
+    ask_about_file: AskAboutFile
 
 
 class AIError(Exception):

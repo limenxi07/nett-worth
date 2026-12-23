@@ -15,7 +15,7 @@ from pathlib import Path
 import yaml
 
 from nettworth.ai import AIError, AskAboutFile, ask_all, connect_to_files
-from nettworth.menu_reading import PAGE_INSTRUCTIONS, PHOTO_INSTRUCTIONS, SCHEMA, read_file
+from nettworth.menu_reading import PAGE_INSTRUCTIONS, PHOTO_INSTRUCTIONS, made_from_hash, read_file
 from nettworth.menu_store import MenuStore, PlaceMenu
 from nettworth.menus import Charges, Menu, PhotoReading, Rates, build_menu, build_online_menu
 from nettworth.online_menu import Fetch, MenuPage, fetch_page, find_menu_pages
@@ -121,7 +121,7 @@ def _read_photos(
     places: Sequence[TrialPlace], ask: AskAboutFile, model: str, store: MenuStore, raw: Path
 ) -> None:
     # Changes with the instructions, schema or model, so any change means reading photos again.
-    made_from = _hash(model, PHOTO_INSTRUCTIONS)
+    made_from = made_from_hash(model, PHOTO_INSTRUCTIONS)
     done = store.already_read(made_from)
     photos = {
         photo.photo_id: (place.place_id, photo)
@@ -164,7 +164,7 @@ def _read_websites(
         if pages:  # none may mean the website is down, so keep what was read last time
             store.forget_pages(place.place_id, done.keys() - {page.url for page in pages})
         for position, page in enumerate(pages):
-            made_from = _hash(model, PAGE_INSTRUCTIONS, sha256(page.content).hexdigest())
+            made_from = made_from_hash(model, PAGE_INSTRUCTIONS, sha256(page.content).hexdigest())
             if done.get(page.url) != made_from:
                 file = folder / f"{sha256(page.content).hexdigest()}.{page.kind}"
                 file.write_bytes(page.content)
@@ -177,11 +177,6 @@ def _read_websites(
         )
 
     ask_all(todo, lambda found: read_file(found.file, PAGE_INSTRUCTIONS, ask), save)
-
-
-def _hash(model: str, instructions: str, content: str = "") -> str:
-    """Changes with anything a reading depends on, so that any change means reading again."""
-    return sha256(f"{model}\n{instructions}\n{SCHEMA}{content}".encode()).hexdigest()
 
 
 def _file(raw: Path, photo: Photo) -> Path:

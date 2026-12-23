@@ -16,8 +16,8 @@ from random import Random
 
 import yaml
 
-from nettworth.ai import CALLS_AT_ONCE, Ask
-from nettworth.eval_section import Result
+from nettworth.ai import AI, CALLS_AT_ONCE, Ask
+from nettworth.eval_section import Result, percent
 from nettworth.labelling import REVIEWS_PER_CALL, label_batch
 from nettworth.reviews_plus import Label, choose_label
 
@@ -85,18 +85,18 @@ class ReviewSection:
         sets = [self.tuning, self.kept_aside] if final else [self.tuning]
         return RUNS * sum(ceil(len(reviews) / REVIEWS_PER_CALL) for reviews in sets)
 
-    def run(self, ask: Ask, final: bool) -> Result:
-        tuning = _mark(self.tuning, ask)
+    def run(self, ai: AI, final: bool) -> Result:
+        tuning = _mark(self.tuning, ai.ask)
         rows = [_row("Tuning", tuning)]
         judged, where = tuning, _count(self.tuning, "tuning review")
         if final:
-            judged = _mark(self.kept_aside, ask)
+            judged = _mark(self.kept_aside, ai.ask)
             where = f"{_count(self.kept_aside, 'review')} kept aside"
             rows.append(_row("Kept aside", judged))
         accuracy = _accuracy(judged)
         return Result(
-            score=f"{_percent(accuracy)} on {where}",
-            pass_mark=f"{_percent(PASS_MARK)} accuracy",
+            score=f"{percent(accuracy)} on {where}",
+            pass_mark=f"{percent(PASS_MARK)} accuracy",
             passed=accuracy >= PASS_MARK,
             # Failures come from the tuning reviews only. Showing the others would invite
             # someone to improve the prompt to suit them.
@@ -153,9 +153,9 @@ def _row(name: str, marked: Sequence[Marked]) -> str:
         sum(m.given[run] is m.review.label for m in marked) / len(marked) for run in range(RUNS)
     ]
     return (
-        f"| {name} | {len(marked)} | {_percent(_accuracy(marked))} "
-        f"| {_percent(min(runs))} to {_percent(max(runs))} "
-        f"| {_percent(_baseline_accuracy(marked))} |"
+        f"| {name} | {len(marked)} | {percent(_accuracy(marked))} "
+        f"| {percent(min(runs))} to {percent(max(runs))} "
+        f"| {percent(_baseline_accuracy(marked))} |"
     )
 
 
@@ -170,7 +170,7 @@ def _kinds(marked: Sequence[Marked]) -> list[str]:
         same = [m for m in marked if m.review.kind == kind]
         lines.append(
             f"| {kind} | {same[0].review.label} | {len(same)} "
-            f"| {_percent(_accuracy(same))} | {_percent(_baseline_accuracy(same))} |"
+            f"| {percent(_accuracy(same))} | {percent(_baseline_accuracy(same))} |"
         )
     return lines
 
@@ -199,7 +199,3 @@ def _wrong(marked: Sequence[Marked]) -> list[str]:
 
 def _count(reviews: Sequence[KnownReview], name: str) -> str:
     return f"{len(reviews)} {name}{'' if len(reviews) == 1 else 's'}"
-
-
-def _percent(share: float) -> str:
-    return f"{share * 100:.1f}".removesuffix(".0") + "%"

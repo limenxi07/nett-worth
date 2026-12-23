@@ -15,41 +15,56 @@ from pathlib import Path
 
 import yaml
 
-from nettworth.ai import AIError, Ask, connect
+from nettworth.ai import AI, AIError, connect, connect_to_files
+from nettworth.eval_menus import GeneratedMenuSection
+from nettworth.eval_menus import load as load_menus
+from nettworth.eval_real_menus import RealMenuSection, load_photos
 from nettworth.eval_reviews import ReviewSection, load
 from nettworth.eval_section import Section
+from nettworth.raw import RAW
 
 ROOT = Path(__file__).parent.parent
 
 
 def main() -> None:
-    model = yaml.safe_load((ROOT / "ai.yaml").read_text())["model"]
-    examples = ROOT / "eval" / "reviews"
-    sections: list[Section] = [
-        ReviewSection(load(examples / "tuning.yaml"), load(examples / "kept_aside.yaml")),
-    ]
+    models = yaml.safe_load((ROOT / "ai.yaml").read_text())
+    model, second = models["model"], models["second_model"]
+    examples, menus = ROOT / "eval" / "reviews", ROOT / "eval" / "menus"
     final = "--tuning" not in sys.argv
     report = ROOT / "eval" / ("report.md" if final else "tuning.md")
     try:
-        evaluate(sections, connect(model), model, report, date.today(), final)
+        ai = AI(connect(model), connect_to_files(model))
+        two_models = {model: ai.ask_about_file, second: connect_to_files(second)}
+        sections: list[Section] = [
+            GeneratedMenuSection(load_menus(menus / "generated")),
+            RealMenuSection(
+                load_photos(menus / "real_photos.yaml"),
+                RAW / "photos",
+                menus / "real_readings.json",
+                two_models,
+            ),
+            ReviewSection(load(examples / "tuning.yaml"), load(examples / "kept_aside.yaml")),
+        ]
+        evaluate(sections, ai, model, report, date.today(), final)
     except AIError as error:
         sys.exit(f"{error}\nThe last report was not changed.")
 
 
 def evaluate(
-    sections: Sequence[Section], ask: Ask, model: str, report: Path, today: date, final: bool
+    sections: Sequence[Section], ai: AI, model: str, report: Path, today: date, final: bool
 ) -> None:
     """Run every section, then write the report. If one fails, the old report is kept."""
     calls = sum(section.calls(final) for section in sections)
     print(f"{calls} AI calls. No charge: they use the Pro plan's allowance.", flush=True)
 
-    results = [(section.title, section.run(ask, final)) for section in sections]
+    results = [(section.title, section.run(ai, final)) for section in sections]
     summary = [
         f"| {title} | {result.score} | {result.pass_mark} | {'Pass' if result.passed else 'Fail'} |"
         for title, result in results
     ]
     kind = (
-        "This is a final run: scores come from examples kept aside while prompts were improved."
+        "This is a final run: where answers are known, scores come from "
+        "examples kept aside while prompts were improved."
         if final
         else "This is a tuning run, so it is not the final score. `make eval` gives that, "
         "using examples kept aside."

@@ -6,7 +6,12 @@ requires-python = ">=3.12"
 dependencies = ["pyyaml>=6"]
 
 [dependency-groups]
-dev = ["mypy>=1.13", "pytest>=8", "types-pyyaml>=6"]
+dev = [
+    "mypy>=1.13",
+    "pillow>=13.0.0",
+    "pytest>=8",
+    "types-pyyaml>=6",
+]
 
 [tool.mypy]
 strict = true

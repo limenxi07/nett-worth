@@ -1,6 +1,7 @@
 """Asks the AI to copy the dishes, prices and charges in one photo or website page."""
 
 from decimal import Decimal
+from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
@@ -42,8 +43,9 @@ people, such as "2 pax", a whole or half chicken, meat by the kilogram or a bott
 sweet food. alcohol: alcoholic drinks. Usually none.
 
 charges: what the photo says about service charge and GST on its prices.
-- "nett" if it says prices are nett, or already include GST or all charges.
-- "added" if it says service charge or GST will be added, or prices are followed by "++".
+- "added" if it says service charge or GST will be added, or prices are followed by "++". Also if \
+prices include one of them but not the other, as in "includes GST, subject to service charge".
+- "nett" if it says prices are nett, or already include GST or all charges, and adds nothing more.
 - "nothing" if it does not say, or you cannot read it. This is the usual answer.
 service_charge_percent: the service charge percentage, only if a number is \
 printed. Otherwise null."""
@@ -86,6 +88,11 @@ def read_file(file: Path, instructions: str, ask: AskAboutFile) -> PhotoReading:
         stated=Stated(answer["charges"]),
         service_percent=None if percent is None else Decimal(str(percent)),
     )
+
+
+def made_from_hash(model: str, instructions: str, content: str = "") -> str:
+    """Changes with anything a reading depends on, so that any change means reading again."""
+    return sha256(f"{model}\n{instructions}\n{SCHEMA}{content}".encode()).hexdigest()
 
 
 def _item(item: dict[str, Any]) -> PricedItem:

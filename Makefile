@@ -1,4 +1,4 @@
-.PHONY: install test typecheck listings trial reviews ratings menus eval eval-tuning clean-raw
+.PHONY: install test typecheck listings trial reviews ratings menus eval eval-tuning menu-images clean-raw
 
 install:
 	uv sync
@@ -36,6 +36,10 @@ eval:
 # The same without the examples kept aside. Use this while improving prompts.
 eval-tuning:
 	uv run python -m nettworth.evaluate --tuning
+
+# Draw the 100 test menus (needs a Mac). Already done: it refuses if they exist, so the test stays fixed.
+menu-images:
+	uv run python -m nettworth.draw_menus
 
 # Delete raw reviews and photos, after asking. Records in SQLite are kept.
 clean-raw:

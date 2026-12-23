@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from nettworth.ai import AIError, Ask
+from nettworth.ai import AI, AIError, Ask
 from nettworth.eval_reviews import KnownReview, ReviewSection, load
 from nettworth.eval_section import Result, Section
 from nettworth.evaluate import ROOT, evaluate
@@ -59,13 +59,17 @@ class OtherSection:
     def calls(self, final: bool) -> int:
         return 7
 
-    def run(self, ask: Ask, final: bool) -> Result:
+    def run(self, ai: AI, final: bool) -> Result:
         return Result("80% on menus", "95% exact prices", False, "Menu details")
+
+
+def no_files(instructions: str, file: Path, schema: Mapping[str, Any]) -> Any:
+    raise AssertionError("the review section only reads text")
 
 
 def run(folder: Path, ask: Ask, *sections: Section, final: bool = False) -> str:
     report = folder / "eval" / "report.md"
-    evaluate(sections, ask, "small", report, TODAY, final)
+    evaluate(sections, AI(ask, no_files), "small", report, TODAY, final)
     return report.read_text()
 
 
