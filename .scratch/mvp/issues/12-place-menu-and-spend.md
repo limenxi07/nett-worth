@@ -34,3 +34,8 @@ Add nett prices and typical spend to each place.
 - `Menu.promotions` holds promotions apart from `dishes`. Show them under their own heading. They are not in typical spend, and no end date is known, so do not imply they are still running.
 
 **24 December 2026: promotions now have dates.** `Promotion` holds `dish` and `posted`. Show the month, or "date unknown".
+
+**24 December 2026: notes from ticket 10.**
+
+- Add fields in `publish` in `nettworth/publish.py`, using the names listed in `nettworth/public_fields.py`, and to `Place` in `app/src/places.ts`. The build fails for any name not on that list.
+- Remove these words from the browser test "details from later slices are left out" as they start to appear.

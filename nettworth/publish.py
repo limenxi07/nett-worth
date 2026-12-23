@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 
 import yaml
 
+from nettworth.areas import UNIT
 from nettworth.categories import find_categories
 from nettworth.cuisines import CuisineRules, find_cuisines, load_cuisine_rules
 from nettworth.hours import opening_hours
@@ -42,8 +43,9 @@ def publish(
     Every field written here must be marked Shown in `public_fields.py`, or the app will not build.
     """
     listings = {listing.place_id: listing for listing in ListingStore(database).all()}
-    if missing := [place_id for place_id in places if place_id not in listings]:
-        sys.exit(f"No listing is stored for {', '.join(missing)}. Run `make listings` first.")
+    missing = [one for one in places if one not in listings or not listings[one].collected]
+    if missing:
+        sys.exit(f"No dated listing is stored for {', '.join(missing)}. Run `make listings` first.")
 
     reviews, labels, menus = ReviewStore(database), LabelStore(database), MenuStore(database)
     rows: list[dict[str, Any]] = []
@@ -91,6 +93,8 @@ def publish(
 def _address(listing: Listing) -> str:
     """Google puts the place's name inside its address: "7 Craig Rd, Fortuna, Singapore 089667"."""
     without_name = re.sub(rf" {re.escape(listing.name)}(?=,|$)", "", listing.address)
+    if UNIT.search(listing.address) and not UNIT.search(without_name):
+        return listing.address  # the unit number is part of the name
     return re.sub(r",\s*(?=,|$)", "", without_name)
 
 

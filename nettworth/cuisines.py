@@ -8,6 +8,7 @@ from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from string import capwords
 
 import yaml
 
@@ -29,7 +30,7 @@ class CuisineRules:
         if not key or key in self.not_cuisines:
             return None
         checked = {label.casefold(): label for label in (*self.no_parent, *self.parents)}
-        return self.same_as.get(key) or checked.get(key) or written.strip()
+        return self.same_as.get(key) or checked.get(key) or capwords(key)
 
     def is_new(self, label: str) -> bool:
         return label not in self.no_parent and label not in self.parents
@@ -41,7 +42,7 @@ class CuisineRules:
 @dataclass(frozen=True)
 class Cuisines:
     labels: tuple[str, ...]  # empty means "Unknown"
-    new: tuple[str, ...]  # those not in cuisines.yaml
+    new: tuple[str, ...]  # found but not in cuisines.yaml, even if there was no room for it
 
 
 def load_cuisine_rules(path: Path) -> CuisineRules:
@@ -58,13 +59,15 @@ def find_cuisines(
     google_categories: Sequence[str], reviews: Iterable[Iterable[str]], rules: CuisineRules
 ) -> Cuisines:
     """Google's categories first, then what reviewers say most. Each review is its cuisines."""
+    found = [*_from_google(google_categories, rules), *_from_reviews(reviews, rules)]
     chosen: list[str] = []
-    for label in [*_from_google(google_categories, rules), *_from_reviews(reviews, rules)]:
+    for label in found:
         # A regional label goes in with its parent or not at all, so both filters find the place.
         added = [name for name in rules.with_parent(label) if name not in chosen]
         if len(chosen) + len(added) <= MOST_LABELS:
             chosen += added
-    return Cuisines(tuple(chosen), tuple(label for label in chosen if rules.is_new(label)))
+    new = dict.fromkeys(label for label in found if rules.is_new(label))
+    return Cuisines(tuple(chosen), tuple(new))
 
 
 def _from_google(categories: Sequence[str], rules: CuisineRules) -> list[str]:

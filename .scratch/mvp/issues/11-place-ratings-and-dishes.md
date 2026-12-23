@@ -32,3 +32,8 @@ Add the stricter rating and dish lists to each place.
 
 - Before `choose_dishes`, pass a place's opinions through `rename` with `DishStore.names`, as `find_dishes` does. Otherwise repeated dishes come back.
 - The "How Reviews+ works" note should say that a dish needs at least 3 reviewers with a clear opinion.
+
+**24 December 2026: notes from ticket 10.**
+
+- Add fields in `publish` in `nettworth/publish.py`, using the names listed in `nettworth/public_fields.py`, and to `Place` in `app/src/places.ts`. The build fails for any name not on that list.
+- Remove these words from the browser test "details from later slices are left out" as they start to appear.

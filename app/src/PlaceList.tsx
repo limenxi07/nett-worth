@@ -12,8 +12,8 @@ export function PlaceList({ places, now }: { places: Place[]; now: Date }) {
             <a href={linkTo(place)}>
               <span className="name">{place.name}</span>
               <OpenStatus hours={place.hours} now={now} />
-              <span className="kind">{[place.place_type, ...(place.cuisines ?? [])].join(" · ")}</span>
-              <Categories of={place} />
+              <span className="kind">{[place.place_type, ...(place.cuisines ?? ["Cuisine unknown"])].join(" · ")}</span>
+              <Categories categories={place.categories} />
             </a>
           </li>
         ))}

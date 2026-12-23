@@ -80,6 +80,7 @@ test("the list shows each place with its type, cuisine, categories and status", 
   await expect(bar).toContainText("Drinks (alcohol)");
   await expect(bar).toContainText("Open now"); // since 6 pm on Monday, until 2 am
   await expect(list(page).filter({ hasText: "Test Noodles" })).toContainText("Closed");
+  await expect(list(page).filter({ hasText: "Test Noodles" })).toContainText("Cuisine unknown");
   const noHours = list(page).filter({ hasText: "日日茶" });
   await expect(noHours).toContainText("Hours unknown");
   await expect(noHours).not.toContainText("Open now");

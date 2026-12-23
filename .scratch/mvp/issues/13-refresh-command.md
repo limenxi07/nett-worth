@@ -69,3 +69,11 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - **Then ask the owner again about deleting the trial's raw data,** and close ticket 09. Until then, no refresh may delete it.
 - **Run `make listings` before the first full run.** Stored listings are from before websites were saved. Only 11 of the 200 picked places have one stored, all of them trial places, so other restaurants would get no menu.
 - `claude -p` returns `total_cost_usd` and token counts with each answer, which the code does not record.
+
+**24 December 2026: notes from ticket 10.**
+
+- `publish` in `nettworth/publish.py` (`make places`) writes the app's data file for the trial places. Give it all the picked places instead. It leaves out closed businesses and lists new cuisine labels.
+- `make build` fails if a public file has an Internal field or one not listed in `nettworth/public_fields.py`.
+- **Places at exactly the same spot cannot be tapped apart on the map.** Google gives many stalls the same coordinates: 15 listings at one point in Maxwell and 19 at one point in Amoy Street. No trial places share one, so this is not handled. Of the 200 picked places, 16 do, in 5 groups. Before 200 places go live, tapping such a group needs to list its places.
+- **Hours may be holiday hours.** Google shows each day of the coming week, and the trial places were collected on 23 December, two days before Christmas. Petite Krumbs shows "Closed" from Thursday to Monday, and The Wired Monkey on Friday. This was not confirmed. Collect listings in a week with no public holiday.
+- `Listing.collected` now stores the date a listing was read, which the app shows as when the hours were last updated.

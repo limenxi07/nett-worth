@@ -63,6 +63,19 @@ def test_an_internal_field_inside_the_apps_code_is_a_problem(tmp_path: Path) -> 
     assert "exact_spend" in problem and "app.js" in problem
 
 
+def test_an_internal_field_inside_nested_lists_is_a_problem(tmp_path: Path) -> None:
+    [problem] = problems(site(tmp_path, {**PLACE, "name": [[{"exact_spend": 1}]]}))
+    assert "exact_spend" in problem
+
+
+@pytest.mark.parametrize("name", ["reviews.csv", "photo.jpg", "places.geojson", "places.sqlite"])
+def test_a_kind_of_file_that_cannot_be_checked_is_a_problem(tmp_path: Path, name: str) -> None:
+    folder = site(tmp_path, PLACE)
+    (folder / name).write_text("anything")
+    [problem] = problems(folder)
+    assert name in problem
+
+
 def test_an_empty_folder_is_a_problem(tmp_path: Path) -> None:
     """Otherwise a wrong path would pass without checking anything."""
     assert problems(tmp_path) != []

@@ -1,7 +1,7 @@
 import type { Place } from "./places";
 
 /** Coffee, Matcha, Desserts and Drinks. Shows nothing for a place that has none. */
-export function Categories({ of: { categories } }: { of: Place }) {
+export function Categories({ categories }: Pick<Place, "categories">) {
   if (categories.length === 0) return null;
   return (
     <span className="categories">

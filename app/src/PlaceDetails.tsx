@@ -17,7 +17,7 @@ export function PlaceDetails({ place, now }: { place: Place; now: Date }) {
       <h1 ref={heading} tabIndex={-1}>
         {place.name}
       </h1>
-      <Categories of={place} />
+      <Categories categories={place.categories} />
       <dl>
         <dt>Type</dt>
         <dd>{place.place_type}</dd>

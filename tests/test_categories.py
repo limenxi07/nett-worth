@@ -25,6 +25,7 @@ FIVE = ("One", "Two", "Three", "Four", "Five")
         ("Dessert shop", [Category.DESSERTS]),
         ("Ice cream shop", [Category.DESSERTS]),
         ("Patisserie", [Category.DESSERTS]),
+        ("Japanese sweets restaurant", [Category.DESSERTS]),
         ("Cocktail bar", [Category.DRINKS]),
         ("Pub", [Category.DRINKS]),
         ("Matcha cafe", [Category.MATCHA]),

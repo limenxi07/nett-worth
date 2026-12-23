@@ -52,6 +52,18 @@ def test_a_new_label_is_accepted_and_listed_for_checking() -> None:
     assert found.new == ("Georgian", "Basque")
 
 
+def test_capital_letters_do_not_split_a_new_label() -> None:
+    found = find_cuisines([], [("Basque",), ("basque",), ("BASQUE",)], RULES)
+    assert (found.labels, found.new) == (("Basque",), ("Basque",))
+
+
+def test_a_new_label_is_listed_even_if_there_was_no_room_for_it() -> None:
+    google = ["Western restaurant", "Japanese restaurant", "Swiss restaurant", "Basque restaurant"]
+    found = find_cuisines(google, NO_REVIEWS, RULES)
+    assert found.labels == ("Western", "Japanese", "Swiss")
+    assert found.new == ("Basque",)
+
+
 def test_a_new_label_too_few_reviewers_gave_is_not_listed() -> None:
     assert find_cuisines([], [("Basque",)], RULES).new == ()
 

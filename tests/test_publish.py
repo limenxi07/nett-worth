@@ -1,6 +1,7 @@
 """Seam: a whole `make places` run, from an invented database to the file the app reads."""
 
 import json
+import sqlite3
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -144,6 +145,14 @@ def test_a_place_with_no_listing_stops_the_run_and_keeps_the_old_file(data: Data
     assert data.output.read_text() == before
 
 
+def test_a_listing_stored_before_dates_were_kept_stops_the_run(data: Data) -> None:
+    data.listings(row())
+    with sqlite3.connect(data.database) as database:
+        database.execute("UPDATE listings SET data = json_remove(data, '$.collected')")
+    with pytest.raises(SystemExit, match="id-1"):
+        data.publish()
+
+
 @pytest.mark.parametrize(
     ("name", "address", "expected"),
     [
@@ -152,6 +161,8 @@ def test_a_place_with_no_listing_stops_the_run_and_keeps_the_old_file(data: Data
         ("Tian", "1 St, Tian, Singapore 0", "1 St, Singapore 0"),
         ("Tian @ A, B", "1 St, Level 6 Tian @ A, B, Singapore 0", "1 St, Level 6, Singapore 0"),
         ("Tian", "1 Tian Road, Singapore 0", "1 Tian Road, Singapore 0"),
+        # The name holds the only unit number, so it stays.
+        ("Tian 02-83", "7 Rd, Tian 02-83, Singapore 0", "7 Rd, Tian 02-83, Singapore 0"),
         ("BLVD", "8 Rd, #1 BLVD, 018981", "8 Rd, #1, 018981"),
     ],
 )

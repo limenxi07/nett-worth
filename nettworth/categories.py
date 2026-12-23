@@ -20,7 +20,7 @@ MAIN_WORDS = {
     Category.MATCHA: {"matcha"},
     Category.DESSERTS: {
         "dessert", "patisserie", "pastry", "cake", "cupcake", "ice", "gelato", "yogurt", "donut",
-        "chocolate", "confectionery",
+        "chocolate", "confectionery", "sweets",
     },
 }  # fmt: skip
 

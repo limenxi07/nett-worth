@@ -115,13 +115,13 @@ function drawPins(map: MapLibreMap, places: Place[], open: Place | undefined): M
   });
 }
 
-function placePin(place: Place, isOpen: boolean): HTMLElement {
+function placePin(place: Place, selected: boolean): HTMLElement {
   const pin = document.createElement("a");
-  pin.className = isOpen ? "pin current" : "pin";
+  pin.className = selected ? "pin current" : "pin";
   pin.href = linkTo(place);
   pin.title = place.name;
   pin.ariaLabel = place.name;
-  if (isOpen) pin.ariaCurrent = "true";
+  if (selected) pin.ariaCurrent = "true";
   return pin;
 }
 
