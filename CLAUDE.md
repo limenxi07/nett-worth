@@ -38,7 +38,8 @@ The owner wants GitHub kept up to date after every ticket, so this needs no furt
 
 1. Start each ticket on its own branch from an up-to-date `main`, named `ticket-NN-short-name`.
 2. When the ticket is done and tests and type checks pass, log its findings under `## Comments` in its own file: results, surprises, decisions, what was tried and what is still unverified. Add anything later tickets need to know under `## Comments` in those tickets too, and commit.
-3. Fast-forward `main` to the branch, push `main`, and check that GitHub has the same commit.
+3. Push the branch and wait for its checks on GitHub to pass (`.github/workflows/checks.yml`).
+4. Fast-forward `main` to the branch, push `main`, and check that GitHub has the same commit.
 
 Never force-push. Ask before deleting a branch.
 
