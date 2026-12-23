@@ -67,3 +67,4 @@ Label everything else that comes from reviews and photos in one pass, then apply
 - **Not tested:** Partial answers, because no test place has both kinds of seating.
 - **Cost:** 1,200 reviews and 296 photos. Apify's monthly total rose by about US$0.006 just after the run, and may settle higher.
 - The sentence in the report about weak evidence was added to the code and to `eval/report.md` by hand after the run, to avoid 100 more AI calls. No score was changed.
+- **The report combines two runs from the same day.** Another session had already run and published the menu and review sections, so its results were kept, and the aircon section was written from its own stored readings. In this ticket's own run the freebie check scored 95%, also a pass.

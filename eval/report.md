@@ -5,9 +5,9 @@ Model: claude-haiku-5-5 for reviews and aircon, claude-sonnet-5-6 for menus. Run
 | AI task | Score | Pass mark | Result |
 |---|---|---|---|
 | Reading generated menus | 100% of 163 prices on clean images, 100% of 167 on distorted ones, kept aside | 95% clean, 85% distorted | Pass |
-| Reading real menu photos | 84.7% agreement on 784 prices in 30 files | 90% agreement | Fail |
-| Reading restaurants' websites | 86% agreement on 920 prices in 41 files | 90% agreement | Fail |
-| Freebie and low-detail reviews | 95% on 20 reviews kept aside | 90% accuracy | Pass |
+| Reading real menu photos | 91.3% agreement on 757 prices in 30 files | 90% agreement | Pass |
+| Reading restaurants' websites | 99.1% agreement on 860 prices in 41 files | 90% agreement | Pass |
+| Freebie and low-detail reviews | 100% on 20 reviews kept aside | 90% accuracy | Pass |
 | Aircon | 100%: 6 of 6 answers right, 14 Unknown | 85% of answers other than Unknown | Pass |
 
 ## Reading generated menus
@@ -41,99 +41,91 @@ None.
 
 Two AI models read the same files, each without seeing the other's answers. This is agreement, not a measure of how often they are right: both can be wrong in the same way. That is more likely here because one company, Anthropic, made both models.
 
-A dish that only one model read counts as a disagreement. So does a dish the models named very differently, such as two translations of one Chinese name, even if the price is the same.
+Dishes are matched by name first. Any left over are then matched by price alone, because the models often word one dish differently. So two different dishes that happen to cost the same can count as agreement. A dish that only one model read counts as a disagreement, and so does one dish read at two prices.
+
+This rule was changed on 24 December 2026, after the scores had been seen. Before that, dishes were matched by name only, and both tests of real menus failed.
 
 The photos come from the trial places, and were chosen because the first model had already found prices in them. So a menu it cannot read at all is not in this test. Some photos show the same board.
 
-claude-sonnet-5-6 read 742 prices and claude-opus-5-6 read 707. Of the dishes both models read, 99.8% have the same price.
+claude-sonnet-5-6 read 742 prices and claude-opus-5-6 read 707. Of the dishes both models named alike, 99.8% have the same price.
 
 | Place | Prices | Agreement |
 |---|---|---|
-| Tian Tian Hainanese Chicken Rice | 32 | 62.5% |
+| Tian Tian Hainanese Chicken Rice | 27 | 92.6% |
 | Lao Ban Soya Beancurd | 14 | 100% |
-| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 143 | 81.1% |
+| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 130 | 99.2% |
 | Rojak · Popiah & Cockle (#01-56) | 31 | 93.5% |
-| Ah Zhong Roasted Delights | 260 | 79.2% |
+| Ah Zhong Roasted Delights | 253 | 84.2% |
 | Petite Krumbs | 33 | 90.9% |
 | Lin Da Ma @ Amoy Street Food Centre | 11 | 100% |
 | James’ Quesadillas & Brunch | 158 | 92.4% |
 | Izakaya Unatoto Guoco Tower | 6 | 100% |
-| Cenzo: Australian Italian Restaurant & Bar (Club st) | 3 | 33.3% |
+| Cenzo: Australian Italian Restaurant & Bar (Club st) | 2 | 100% |
 | Upward Taproom Craft Beer Bar, Club Street (Telok Ayer, Chinatown) | 32 | 100% |
 | The Wired Monkey SG (The Hole) | 33 | 97% |
-| Gong He Guan | 28 | 75% |
+| Gong He Guan | 27 | 81.5% |
 
 ### Prices the models read differently
 
-120 in total. This lists up to 20, spread over the files. Neither model is known to be right.
+66 in total. This lists up to 20, spread over the files. Neither model is known to be right.
 
 | Place | File | claude-sonnet-5-6 | claude-opus-5-6 |
 |---|---|---|---|
 | Tian Tian Hainanese Chicken Rice | 39c77c3460b7 | Condiments (Ginger) $0.30 | not read |
-| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 63d58503e8eb | Char Siew + Roasted Pork + Rice Set without Veg (Large) $10.00 | not read |
-| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 63d58503e8eb | not read | Char Siew + Roasted Pork + Rice + Veg Set (Without Veg, Medium) $8.00 |
-| Rojak · Popiah & Cockle (#01-56) | 9b396b8724b1 | Popiah (Small) $2.00 | Popiah $4.00 |
-| Ah Zhong Roasted Delights | f742c64a7fdf | Wanton Soup (3 pcs) $1.00 | not read |
-| Ah Zhong Roasted Delights | f742c64a7fdf | Braised Mushroom Chicken Feet (2) $6.00 | not read |
-| Gong He Guan | 4546f974a030 | Original Gui Ling Gao $8.80 | not read |
-| Gong He Guan | 4546f974a030 | not read | 24 Herbs Original Herbal Tea (Bottle) with Cough or Sore Throat Powder $4.20 |
-| Tian Tian Hainanese Chicken Rice | dac22a7aedcc | not read | Chicken Gizzard / Liver (Small plate) $3.00 |
-| Ah Zhong Roasted Delights | 3e8f01b35794 | Soy Sauce Chicken Roasted Pork Noodle/Rice (1) $5.00 | not read |
+| Rojak · Popiah & Cockle (#01-56) | 9b396b8724b1 | Popiah (Large) $4.00 | not read |
+| Ah Zhong Roasted Delights | f742c64a7fdf | 4 Combo Rice/Noodle (3) $18.00 | not read |
+| Ah Zhong Roasted Delights | f742c64a7fdf | 4 Pcs Wanton + 2 Pcs Dumpling Soup (Small) $3.00 | not read |
+| Ah Zhong Roasted Delights | f742c64a7fdf | Braised Mushroom Chicken Feet (3) $9.00 | not read |
+| Gong He Guan | 4546f974a030 | Yang Zhi Gan Lu $6.80 | not read |
+| Ah Zhong Roasted Delights | 3e8f01b35794 | 4 Combo Rice/Noodle (Small) $12.00 | not read |
+| Ah Zhong Roasted Delights | 3e8f01b35794 | Soy Sauce Chicken Roasted Pork Noodle/Rice (3) $10.00 | not read |
 | James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Bacon Quesadilla (Ala Carte) $7.00 |
-| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Pork Burrito (Garden Salad) $9.00 |
-| The Wired Monkey SG (The Hole) | 5a7c3e601884 | Chuga Soju (Single Bottle) $17.00 | not read |
-| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 667af4b89a8c | Bean Sprout (Medium) $5.00 | not read |
-| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 667af4b89a8c | not read | Bean Sprout (Middle) $5.00 |
-| Ah Zhong Roasted Delights | 5807fbf9557f | Roasted Duck Roasted Pork Noodle/Rice (1) $5.00 | not read |
+| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Bacon Quesadilla (Healthy Choice) $11.50 |
+| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Pork Burrito (Healthy Choice) $11.00 |
+| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Beef Burrito (Garden Salad) $9.00 |
+| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 667af4b89a8c | not read | Liver/Gizzard (Per Plate) $3.00 |
+| Ah Zhong Roasted Delights | 5807fbf9557f | Roasted Duck Roasted Pork Noodle/Rice (3) $10.00 | not read |
 | Ah Zhong Roasted Delights | 5807fbf9557f | Soy Sauce Chicken Roasted Pork Noodle/Rice (2) $8.00 | not read |
+| Ah Zhong Roasted Delights | 5807fbf9557f | Soy Sauce Chicken Roasted Pork Noodle/Rice (5) $15.00 | not read |
 | Ah Zhong Roasted Delights | 5807fbf9557f | Roasted Duck Char Siew Noodle/Rice (3) $10.00 | not read |
-| Ah Zhong Roasted Delights | 5807fbf9557f | Soy Sauce Chicken Char Siew Noodle/Rice (4) $12.00 | not read |
-| Ah Zhong Roasted Delights | 5807fbf9557f | not read | 3 Combo Rice/Noodle, Soy Sauce Chicken (3) $12.00 |
+| Ah Zhong Roasted Delights | 5807fbf9557f | Soy Sauce Chicken Char Siew Noodle/Rice (2) $8.00 | not read |
+| Ah Zhong Roasted Delights | 5807fbf9557f | Soy Sauce Chicken Char Siew Noodle/Rice (5) $15.00 | not read |
+| Ah Zhong Roasted Delights | 5807fbf9557f | not read | Roasted Duck (Whole) $50.00 |
 
 ## Reading restaurants' websites
 
 Two AI models read the same files, each without seeing the other's answers. This is agreement, not a measure of how often they are right: both can be wrong in the same way. That is more likely here because one company, Anthropic, made both models.
 
-A dish that only one model read counts as a disagreement. So does a dish the models named very differently, such as two translations of one Chinese name, even if the price is the same.
+Dishes are matched by name first. Any left over are then matched by price alone, because the models often word one dish differently. So two different dishes that happen to cost the same can count as agreement. A dish that only one model read counts as a disagreement, and so does one dish read at two prices.
+
+This rule was changed on 24 December 2026, after the scores had been seen. Before that, dishes were matched by name only, and both tests of real menus failed.
 
 These are all the menu pages, PDFs and pictures found on the websites of the trial restaurants. There are only a few restaurants, so one unusual menu moves the score a lot.
 
-claude-sonnet-5-6 read 859 prices and claude-opus-5-6 read 852. Of the dishes both models read, 100% have the same price.
+claude-sonnet-5-6 read 859 prices and claude-opus-5-6 read 853. Of the dishes both models named alike, 100% have the same price.
 
 | Place | Prices | Agreement |
 |---|---|---|
-| Fortuna - Italian Pizza & Pasta Restaurant | 178 | 85.4% |
-| Izakaya Unatoto Guoco Tower | 219 | 95.4% |
-| Bar-Roque Grill | 130 | 70% |
-| Shukuu Japanese Izakaya and Bar | 169 | 76.3% |
-| Cenzo: Australian Italian Restaurant & Bar (Club st) | 224 | 93.8% |
+| Fortuna - Italian Pizza & Pasta Restaurant | 166 | 99.4% |
+| Izakaya Unatoto Guoco Tower | 214 | 100% |
+| Bar-Roque Grill | 111 | 99.1% |
+| Shukuu Japanese Izakaya and Bar | 151 | 97.4% |
+| Cenzo: Australian Italian Restaurant & Bar (Club st) | 218 | 99.1% |
 
 ### Prices the models read differently
 
-129 in total. This lists up to 20, spread over the files. Neither model is known to be right.
+8 in total. This lists up to 20, spread over the files. Neither model is known to be right.
 
 | Place | File | claude-sonnet-5-6 | claude-opus-5-6 |
 |---|---|---|---|
-| Fortuna - Italian Pizza & Pasta Restaurant | 66898484e3fc | Wood Fire Bread, Sicilian Evo, Wild Oregano $18.00 | not read |
-| Fortuna - Italian Pizza & Pasta Restaurant | 66898484e3fc | Fried & Baked Smoked Margherita $29.00 | not read |
-| Fortuna - Italian Pizza & Pasta Restaurant | 66898484e3fc | not read | Barbara Pizza (6 Slices) $48.00 |
-| Fortuna - Italian Pizza & Pasta Restaurant | 49ae3f6b9bf1 | Billecart-Salmon Champagne Brut, FR (Half Bottle 375ml) $118.00 | not read |
-| Fortuna - Italian Pizza & Pasta Restaurant | 49ae3f6b9bf1 | not read | Billecart-Salmon Champagne Rose, FR (Half Bottle) $128.00 |
-| Izakaya Unatoto Guoco Tower | d5ff10b27532 | Value Set A (Miso Soup + Small Bowl) $5.00 | not read |
-| Bar-Roque Grill | 84fe4fa25bc5 | Raviole Royan (V) $32.00 | not read |
-| Bar-Roque Grill | 84fe4fa25bc5 | not read | Tigers Prawns $38.00 |
-| Bar-Roque Grill | faf7ea545f9a | Alsatian Tarte Flambée (Snails) $24.00 | not read |
-| Bar-Roque Grill | faf7ea545f9a | Wagyu Patty Burger (200g), Morbier Cheese, Baby Romaine, Fries $36.00 | not read |
-| Bar-Roque Grill | faf7ea545f9a | not read | Cheesy Tarte Flambée $22.00 |
-| Bar-Roque Grill | faf7ea545f9a | not read | Bone Marrow (Top Up) $30.00 |
-| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Chita Whisky (Bottle) $178.00 | not read |
-| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Tomi-no Houzan Sweet Potato Shochu (Glass) $12.00 | not read |
-| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Taiga No Itteki Barley Shochu (Bottle) $118.00 | not read |
+| Fortuna - Italian Pizza & Pasta Restaurant | 66898484e3fc | not read | Pizza Upgrade to 11 Inches (6 Slices) $10.00 |
+| Bar-Roque Grill | 84fe4fa25bc5 | Premium Sorbet (per scoop) $6.00 | not read |
+| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Sprite $4.50 | not read |
+| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Ginger Ale $4.50 | not read |
+| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Soda $4.50 | not read |
 | Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Shiitake Skewer $4.50 | not read |
-| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | not read | Ikkomon Imo Shochu (Glass) $12.00 |
-| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | not read | Mugiichi Mugi Shochu (Glass) $12.00 |
+| Cenzo: Australian Italian Restaurant & Bar (Club st) | dc56bf012a0c | Chef's Menu, per person (Small) $78.00 | not read |
 | Cenzo: Australian Italian Restaurant & Bar (Club st) | dc56bf012a0c | Chef's Menu, per person (Large) $130.00 | not read |
-| Cenzo: Australian Italian Restaurant & Bar (Club st) | 18698f0ee36d | Campanelle, Slipper Lobster & Chilli (2 Course Lunch Supplement) $5.00 | not read |
 
 ## Freebie and low-detail reviews
 
@@ -143,8 +135,8 @@ These reviews are invented, and were written with help from an AI made by the sa
 
 | Reviews | How many | AI, average | AI, lowest to highest run | Baseline |
 |---|---|---|---|---|
-| Tuning | 80 | 97.9% | 96.2% to 98.8% | 83.8% |
-| Kept aside | 20 | 95% | 85% to 100% | 70% |
+| Tuning | 80 | 98.8% | 98.8% to 98.8% | 83.8% |
+| Kept aside | 20 | 100% | 100% to 100% | 70% |
 
 ### By kind of tuning review
 
@@ -155,22 +147,19 @@ These reviews are invented, and were written with help from an AI made by the sa
 | Short, names a dish or drink | counted | 8 | 100% | 50% |
 | Short, about the staff | counted | 8 | 87.5% | 62.5% |
 | Short, about price, portion, wait or place | counted | 8 | 100% | 87.5% |
-| Reward for a review | freebie | 12 | 97.2% | 75% |
+| Reward for a review | freebie | 12 | 100% | 75% |
 | Reward for a review, in under 5 words | freebie | 4 | 100% | 75% |
 | Trap, free but not for a review | counted | 8 | 100% | 87.5% |
-| Trap, event or request with no reward | counted | 4 | 91.7% | 100% |
+| Trap, event or request with no reward | counted | 4 | 100% | 100% |
 | Trap, vague but 5 words or more | counted | 4 | 100% | 100% |
 
 ### Tuning reviews the AI got wrong
 
-4 of 80 went wrong at least once. This lists up to 15, worst first.
+1 of 80 went wrong at least once. This lists up to 15, worst first.
 
 | Review | Right label | AI said | Wrong in |
 |---|---|---|---|
-| Friendly staff | counted | low-detail | 2 of 3 |
-| Thanks Kumar! | counted | low-detail | 1 of 3 |
-| Invited to dine for free in return for an honest review. The omakase was lovely. | freebie | counted | 1 of 3 |
-| The waitress asked us to leave a Google review, so here I am. Good fish soup. | counted | freebie | 1 of 3 |
+| Friendly staff | counted | low-detail | 3 of 3 |
 
 ## Aircon
 

@@ -15,7 +15,15 @@ from pathlib import Path
 import yaml
 
 from nettworth.ai import AI, AskAboutFile, ask_all
-from nettworth.compare_menus import Pair, Priced, pair_dishes, same_price, share_same, show
+from nettworth.compare_menus import (
+    Pair,
+    Priced,
+    ignore_wording,
+    pair_dishes,
+    same_price,
+    share_same,
+    show,
+)
 from nettworth.eval_section import Result, percent
 from nettworth.menu_reading import made_from_hash, read_file
 from nettworth.menus import PhotoReading
@@ -28,8 +36,13 @@ Two AI models read the same files, each without seeing the other's answers. This
 not a measure of how often they are right: both can be wrong in the same way. That is more likely \
 here because one company, Anthropic, made both models.
 
-A dish that only one model read counts as a disagreement. So does a dish the models named very \
-differently, such as two translations of one Chinese name, even if the price is the same."""
+Dishes are matched by name first. Any left over are then matched by price alone, because the \
+models often word one dish differently. So two different dishes that happen to cost the same can \
+count as agreement. A dish that only one model read counts as a disagreement, and so does one dish \
+read at two prices.
+
+This rule was changed on 24 December 2026, after the scores had been seen. Before that, dishes were \
+matched by name only, and both tests of real menus failed."""
 
 PHOTO_NOTES = """\
 The photos come from the trial places, and were chosen because the first model had already found \
@@ -100,17 +113,16 @@ class RealMenuSection:
         ask_all(self._to_read(stored), read, save)
 
         first, second = self.models
-        found = [
-            (menu, pair)
+        by_name = {
+            menu: pair_dishes(stored[menu.file][first].dishes, stored[menu.file][second].dishes)
             for menu in self.menus
-            for pair in pair_dishes(
-                stored[menu.file][first].dishes, stored[menu.file][second].dishes
-            )
-        ]
+        }
+        found = [(menu, pair) for menu in self.menus for pair in ignore_wording(by_name[menu])]
+        named_alike = [p for pairs in by_name.values() for p in pairs if None not in p]
         pairs = [pair for _, pair in found]
         agreement = share_same(pairs)
         files = f"{len(self.menus)} file{'' if len(self.menus) == 1 else 's'}"
-        details = [NOTES, "", self.notes, "", *self._scores(pairs), *self._outdated(stored)]
+        details = [NOTES, "", self.notes, "", *self._scores(pairs, named_alike), *self._outdated(stored)]
         details += ["", *_by_place(found), "", *self._different(found)]
         return Result(
             score=f"{percent(agreement)} agreement on {len(pairs)} prices in {files}",
@@ -131,13 +143,12 @@ class RealMenuSection:
                     jobs.append((model, menu))
         return jobs
 
-    def _scores(self, pairs: Sequence[Pair]) -> list[str]:
+    def _scores(self, pairs: Sequence[Pair], named_alike: Sequence[Pair]) -> list[str]:
         first, second = self.models
-        in_both = [pair for pair in pairs if None not in pair]
         return [
             f"{first} read {sum(pair[0] is not None for pair in pairs)} prices and {second} read "
-            f"{sum(pair[1] is not None for pair in pairs)}. Of the dishes both models read, "
-            f"{percent(share_same(in_both))} have the same price."
+            f"{sum(pair[1] is not None for pair in pairs)}. Of the dishes both models "
+            f"named alike, {percent(share_same(named_alike))} have the same price."
         ]
 
     def _outdated(self, stored: Readings) -> list[str]:

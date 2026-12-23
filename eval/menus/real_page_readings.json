@@ -1982,11 +1982,11 @@
      "22.00"
     ],
     [
-     "Prosecco DOC, Veneto (Glass)",
+     "Prosecco DOC Veneto (Glass)",
      "19.00"
     ],
     [
-     "Moscato, Piedmont (Glass)",
+     "Moscato Piedmont (Glass)",
      "19.00"
     ],
     [
@@ -2880,7 +2880,7 @@
      "14.90"
     ],
     [
-     "Hitsumabushi (Deluxe)",
+     "Hitsumabushi Deluxe",
      "23.50"
     ],
     [
@@ -3464,7 +3464,7 @@
   "claude-opus-5-6": {
    "dishes": [
     [
-     "Free Flow Purezza Water Per Person",
+     "Free Flow Purezza Water (Per Person)",
      "3.00"
     ],
     [
@@ -3492,11 +3492,11 @@
      "8.00"
     ],
     [
-     "Fritto Misto",
+     "Mixed Fried Seafood (Fritto Misto)",
      "20.00"
     ],
     [
-     "Polpette alla Vodka",
+     "Meatballs in Vodka Sauce (Polpette alla Vodka)",
      "26.00"
     ],
     [
@@ -3556,23 +3556,27 @@
      "38.00"
     ],
     [
-     "Pollo alla Diavola",
+     "Devil-Style Spicy Half Chicken (Pollo alla Diavola)",
      "36.00"
     ],
     [
-     "Peperone",
+     "Stuffed Red Pepper (Peperone)",
      "30.00"
     ],
     [
-     "Maiale",
+     "Pork Chop (Maiale)",
      "46.00"
     ],
     [
-     "Pesce",
+     "Fish of the Day (Pesce)",
      "39.00"
     ],
     [
-     "Pick Two Flavors (Pizza)",
+     "Pizza Upgrade to 11 Inches (6 Slices)",
+     "10.00"
+    ],
+    [
+     "Pizza Pick Two Flavors",
      "8.00"
     ],
     [
@@ -3688,11 +3692,11 @@
      "18.00"
     ],
     [
-     "Frittelle",
+     "Deep Fried Dough with Nutella & Custard (Frittelle)",
      "18.00"
     ],
     [
-     "Coppa al Pistacchio",
+     "Pistachio Cup (Coppa al Pistacchio)",
      "18.00"
     ],
     [
@@ -4175,19 +4179,19 @@
   "claude-opus-5-6": {
    "dishes": [
     [
-     "Alsatian Tarte Flambée (Classic)",
+     "Classic Tarte Flambée",
      "20.00"
     ],
     [
-     "Alsatian Tarte Flambée (Veggie)",
+     "Veggie Tarte Flambée",
      "22.00"
     ],
     [
-     "Alsatian Tarte Flambée (Cheesy)",
+     "Cheesy Tarte Flambée",
      "22.00"
     ],
     [
-     "Alsatian Tarte Flambée (Snails)",
+     "Snails Tarte Flambée",
      "24.00"
     ],
     [
@@ -4259,19 +4263,19 @@
      "58.00"
     ],
     [
-     "Ribeye Black Angus (250g)",
+     "Ribeye Black Angus 250g",
      "68.00"
     ],
     [
-     "Tenderloin Wagyu MB5 (220g)",
+     "Tenderloin Wagyu MB5 220g",
      "68.00"
     ],
     [
-     "Flank Wagyu (220g)",
+     "Flank Wagyu 220g",
      "56.00"
     ],
     [
-     "Tartare Black Angus & Fries (180g)",
+     "Tartare Black Angus 180g & Fries",
      "42.00"
     ],
     [
@@ -4307,7 +4311,7 @@
      "32.00"
     ],
     [
-     "Tigers Prawns",
+     "Tiger Prawns Linguine",
      "38.00"
     ],
     [
@@ -4379,7 +4383,7 @@
      "22.00"
     ],
     [
-     "Premium Ice Cream & Sorbet (Per Scoop)",
+     "Premium Ice Cream & Sorbet (per scoop)",
      "6.00"
     ]
    ],
@@ -4644,11 +4648,11 @@
   "claude-opus-5-6": {
    "dishes": [
     [
-     "YEBISU Beer (can 350ml)",
+     "Yebisu Beer (can 350ml)",
      "9.80"
     ],
     [
-     "High Ball (Whisky with soda)",
+     "High Ball",
      "9.80"
     ],
     [
@@ -4801,67 +4805,67 @@
   "claude-opus-5-6": {
    "dishes": [
     [
-     "Iichiko Barley Shochu (Glass)",
+     "Iichiko [Barley] (Glass)",
      "9.80"
     ],
     [
-     "Iichiko Barley Shochu (Bottle)",
+     "Iichiko [Barley] (Bottle)",
      "98.00"
     ],
     [
-     "Nakana-ka Barley Shochu (Glass)",
+     "Nakana-ka [Barley] (Glass)",
      "12.80"
     ],
     [
-     "Nakana-ka Barley Shochu (Bottle)",
+     "Nakana-ka [Barley] (Bottle)",
      "128.00"
     ],
     [
-     "Hyakunen-no-kodoku Barley Shochu (Glass)",
+     "Hyakunen-no-kodoku [Barley] (Glass)",
      "9.80"
     ],
     [
-     "Hyakunen-no-kodoku Barley Shochu (Bottle)",
+     "Hyakunen-no-kodoku [Barley] (Bottle)",
      "98.00"
     ],
     [
-     "Tomino Hozan Sweet Potato Shochu (Glass)",
+     "Tomino Hozan [Sweet Potato] (Glass)",
      "12.80"
     ],
     [
-     "Tomino Hozan Sweet Potato Shochu (Bottle)",
+     "Tomino Hozan [Sweet Potato] (Bottle)",
      "128.00"
     ],
     [
-     "Kawagoe Sweet Potato Shochu (Glass)",
+     "Kawagoe [Sweet Potato] (Glass)",
      "12.80"
     ],
     [
-     "Kawagoe Sweet Potato Shochu (Bottle)",
+     "Kawagoe [Sweet Potato] (Bottle)",
      "128.00"
     ],
     [
-     "Sato Kuro Sweet Potato Shochu (Glass)",
+     "Sato Kuro [Sweet Potato] (Glass)",
      "12.80"
     ],
     [
-     "Sato Kuro Sweet Potato Shochu (Bottle)",
+     "Sato Kuro [Sweet Potato] (Bottle)",
      "128.00"
     ],
     [
-     "Rento Brown Sugar Shochu (Glass)",
+     "Rento [Brown Sugar] (Glass)",
      "9.80"
     ],
     [
-     "Rento Brown Sugar Shochu (Bottle)",
+     "Rento [Brown Sugar] (Bottle)",
      "98.00"
     ],
     [
-     "Tantakatan Shiso Shochu (Glass)",
+     "Tantakatan [Shiso] (Glass)",
      "9.80"
     ],
     [
-     "Tantakatan Shiso Shochu (Bottle)",
+     "Tantakatan [Shiso] (Bottle)",
      "98.00"
     ],
     [
@@ -7829,7 +7833,7 @@
      "28.00"
     ],
     [
-     "Bone Marrow Frico",
+     "Bone Marrow Frico - Potato Pancake, Confit Egg & Crispy Tendon",
      "28.00"
     ],
     [
@@ -7861,11 +7865,11 @@
      "42.00"
     ],
     [
-     "Caserecce Cacio e Pepe (2-3 pax)",
+     "Caserecce Cacio e Pepe (2 - 3 pax)",
      "68.00"
     ],
     [
-     "Mafaldine Frutti di Mare, Rock Lobster, Prawn & Clams (2-3 pax)",
+     "Mafaldine Frutti di Mare, Rock Lobster, Prawn & Clams (2 - 3 pax)",
      "88.00"
     ],
     [
@@ -8206,11 +8210,11 @@
   "claude-opus-5-6": {
    "dishes": [
     [
-     "Weekend Set Lunch (per person)",
+     "Weekend Set Lunch (Per Person)",
      "68.00"
     ],
     [
-     "Free Flow Drinks (2 hours, per person)",
+     "2 Hours Free Flow Drinks (Per Person)",
      "55.00"
     ]
    ],
@@ -8883,43 +8887,43 @@
      "268.00"
     ],
     [
-     "Sake of the Week (360ml Standard)",
+     "Sake of the Week (Standard, 360ml)",
      "60.00"
     ],
     [
-     "Sake of the Week (360ml Premium)",
+     "Sake of the Week (Premium, 360ml)",
      "70.00"
     ],
     [
-     "Sake of the Week (360ml Special)",
+     "Sake of the Week (Special, 360ml)",
      "80.00"
     ],
     [
-     "Sake of the Week (180ml Standard)",
+     "Sake of the Week (Standard, 180ml)",
      "31.00"
     ],
     [
-     "Sake of the Week (180ml Premium)",
+     "Sake of the Week (Premium, 180ml)",
      "37.00"
     ],
     [
-     "Sake of the Week (180ml Special)",
+     "Sake of the Week (Special, 180ml)",
      "43.00"
     ],
     [
-     "Sake of the Week (Glass Standard)",
+     "Sake of the Week (Standard, Glass)",
      "8.00"
     ],
     [
-     "Sake of the Week (Glass Premium)",
+     "Sake of the Week (Premium, Glass)",
      "10.00"
     ],
     [
-     "Sake of the Week (Glass Special)",
+     "Sake of the Week (Special, Glass)",
      "12.00"
     ],
     [
-     "Sake Sampler",
+     "Sake Sampler (2 Sake 25ml)",
      "9.00"
     ],
     [
@@ -8987,7 +8991,7 @@
      "12.00"
     ],
     [
-     "Akebono Umeshu White Label (Bottle)",
+     "Akebono Umeshu White Label (720ml Bottle)",
      "118.00"
     ],
     [
@@ -8995,7 +8999,7 @@
      "12.00"
     ],
     [
-     "Sawanotsuru Aged Umeshu (Bottle)",
+     "Sawanotsuru Aged Umeshu (720ml Bottle)",
      "118.00"
     ],
     [
@@ -9003,31 +9007,31 @@
      "13.00"
     ],
     [
-     "Umenoyado Yuzushu (Bottle)",
+     "Umenoyado Yuzushu (720ml Bottle)",
      "128.00"
     ],
     [
-     "Chu-Hi (Lemon)",
+     "Lemon Chu-Hi",
      "12.00"
     ],
     [
-     "Chu-Hi (Ocha)",
+     "Ocha Chu-Hi",
      "12.00"
     ],
     [
-     "Chu-Hi (Apple)",
+     "Apple Chu-Hi",
      "14.00"
     ],
     [
-     "Chu-Hi (Calpis)",
+     "Calpis Chu-Hi",
      "14.00"
     ],
     [
-     "Chu-Hi (Yuzu)",
+     "Yuzu Chu-Hi",
      "16.00"
     ],
     [
-     "Chu-Hi (Grape)",
+     "Grape Chu-Hi",
      "16.00"
     ],
     [
@@ -9047,59 +9051,59 @@
      "198.00"
     ],
     [
-     "Ikkomon Imo Shochu (Glass)",
+     "Ikkomon Shochu (Small)",
      "12.00"
     ],
     [
-     "Ikkomon Imo Shochu (Bottle)",
+     "Ikkomon Shochu (Large)",
      "118.00"
     ],
     [
-     "Tomi-no Houzan Imo Shochu (Glass)",
+     "Tomi-no Houzan Shochu (Small)",
      "12.00"
     ],
     [
-     "Tomi-no Houzan Imo Shochu (Bottle)",
+     "Tomi-no Houzan Shochu (Large)",
      "118.00"
     ],
     [
-     "Akakirishima Imo Shochu (Glass)",
+     "Akakirishima Shochu (Small)",
      "13.00"
     ],
     [
-     "Akakirishima Imo Shochu (Bottle)",
+     "Akakirishima Shochu (Large)",
      "148.00"
     ],
     [
-     "Mugiichi Mugi Shochu (Glass)",
+     "Mugiichi Shochu (Small)",
      "12.00"
     ],
     [
-     "Mugiichi Mugi Shochu (Bottle)",
+     "Mugiichi Shochu (Large)",
      "118.00"
     ],
     [
-     "Taiga No Itteki Mugi Shochu (Glass)",
+     "Taiga No Itteki Shochu (Small)",
      "12.00"
     ],
     [
-     "Taiga No Itteki Mugi Shochu (Bottle)",
+     "Taiga No Itteki Shochu (Large)",
      "118.00"
     ],
     [
-     "Gentei Kawabe Kome Shochu (Glass)",
+     "Gentei Kawabe Shochu (Small)",
      "12.00"
     ],
     [
-     "Gentei Kawabe Kome Shochu (Bottle)",
+     "Gentei Kawabe Shochu (Large)",
      "118.00"
     ],
     [
-     "Torikai Kome Shochu (Glass)",
+     "Torikai Shochu (Small)",
      "14.00"
     ],
     [
-     "Torikai Kome Shochu (Bottle)",
+     "Torikai Shochu (Large)",
      "138.00"
     ],
     [
@@ -9271,7 +9275,7 @@
      "12.00"
     ],
     [
-     "Hotate Mentaiyaki",
+     "Hotate Metaiyaki",
      "21.00"
     ],
     [
@@ -10112,11 +10116,11 @@
   "claude-opus-5-6": {
    "dishes": [
     [
-     "Hot Green Tea",
+     "Hot Green Tea (Non-Refillable)",
      "2.00"
     ],
     [
-     "Iced Green Tea",
+     "Iced Green Tea (Non-Refillable)",
      "3.00"
     ],
     [
@@ -10477,23 +10481,23 @@
   "claude-opus-5-6": {
    "dishes": [
     [
-     "Classic Tarte Flambée",
+     "Alsatian Tarte Flambée (Classic)",
      "20.00"
     ],
     [
-     "Veggie Tarte Flambée",
+     "Alsatian Tarte Flambée (Veggie)",
      "22.00"
     ],
     [
-     "Cheesy Tarte Flambée",
+     "Alsatian Tarte Flambée (Cheesy)",
      "22.00"
     ],
     [
-     "Coppa Tarte Flambée",
+     "Alsatian Tarte Flambée (Coppa)",
      "24.00"
     ],
     [
-     "Snails Tarte Flambée",
+     "Alsatian Tarte Flambée (Snails)",
      "24.00"
     ],
     [
@@ -10693,7 +10697,7 @@
      "22.00"
     ],
     [
-     "Premium Ice Cream & Sorbet (per scoop)",
+     "Premium Ice Cream & Sorbet (Per Scoop)",
      "6.00"
     ]
    ],

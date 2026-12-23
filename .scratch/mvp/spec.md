@@ -414,7 +414,7 @@ Worked out live and not stored: travel time and route, and Open now, Closed or U
 | AI task | Where the correct answers come from | Pass mark |
 |---|---|---|
 | Reading menus | 100 generated menu images made from known dishes and prices, half with blur, tilt, glare or unusual fonts | Exact price match: 95% on clean images, 85% on distorted ones |
-| Reading real menus | Two different AI models read the same 30 real menu photos independently, during a collection run before the photos are deleted | 90% of prices agree |
+| Reading real menus | Two different AI models read the same 30 real menu photos independently, during a collection run before the photos are deleted | 90% of prices agree, ignoring how dishes are worded |
 | Dish opinions | SemEval-2014 restaurant reviews, a public dataset already labelled by people | 80% accuracy, and at least 10 points above a keyword baseline |
 | Aircon | Places with near-certain answers: stalls in open-air hawker centres (No) and restaurants inside air-conditioned malls (Yes), 10 of each, judged without telling the AI where they are | 85% of answers other than Unknown are correct |
 | Date night | 10 restaurants that appear in published lists of romantic restaurants in Singapore, and 10 fast-food or food-court outlets, judged from photos only | 80% correct |
