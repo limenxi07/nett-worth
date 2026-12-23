@@ -8,8 +8,8 @@ import json
 import os
 import subprocess
 from base64 import b64encode
-from collections.abc import Callable, Mapping, Sequence
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
@@ -56,26 +56,35 @@ def ask_all[Job, Answer](
 ) -> None:
     """Ask about every job, several at once, saving each answer as it arrives.
 
-    After a failure no more calls start, but answers already on their way are saved before the
-    error is raised. Running again then only needs the jobs that were not saved.
+    After any failure the calls still waiting are cancelled, and answers already on their way are
+    saved before the error is raised. Running again then only needs the jobs that were not saved.
     """
-    failure: AIError | None = None
+    failure: Exception | None = None
+    saved = 0
     with ThreadPoolExecutor(max_workers=CALLS_AT_ONCE) as pool:
         calls = {pool.submit(ask, job): job for job in jobs}
-        for finished, call in enumerate(as_completed(calls), start=1):
-            if call.cancelled():
-                continue
-            try:
-                save(calls[call], call.result())
-            except AIError as error:
-                failure = failure or error
-                for waiting in calls:
-                    waiting.cancel()  # does nothing to calls that have already started
-                continue
-            if finished % 20 == 0 or finished == len(jobs):
-                print(f"{finished} of {len(jobs)} calls done", flush=True)
+        try:
+            for call in as_completed(calls):
+                if call.cancelled():
+                    continue
+                try:
+                    save(calls[call], call.result())
+                except Exception as error:  # a bug or bad photo must not use up the other calls
+                    failure = failure or error
+                    _cancel_waiting(calls)
+                    continue
+                saved += 1
+                if saved % 20 == 0 or saved == len(jobs):
+                    print(f"{saved} of {len(jobs)} calls done", flush=True)
+        finally:
+            _cancel_waiting(calls)  # also after Ctrl-C, or leaving `with` would run them all
     if failure:
         raise failure
+
+
+def _cancel_waiting(calls: Iterable[Future[Any]]) -> None:
+    for call in calls:
+        call.cancel()  # does nothing to a call that has started
 
 
 def _refuse_api_key() -> None:

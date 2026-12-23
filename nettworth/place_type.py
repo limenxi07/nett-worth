@@ -9,7 +9,10 @@ HAWKER_CATEGORIES = {"hawker stall", "hawker center", "hawker centre", "food cou
 HAWKER_ADDRESS = re.compile(r"hawker cent(re|er)|food cent(re|er)|food court|kopitiam")
 BAR_WORDS = {"bar", "pub", "gastropub", "brewpub", "brewery", "taproom", "lounge"}
 # "Bar & grill", "Oyster bar restaurant" and "Salad bar" say "bar" but are not for drinking.
-NOT_BAR_WORDS = {"restaurant", "grill", "salad", "snack", "juice", "sushi", "dessert", "coffee"}
+NOT_BAR_WORDS = {
+    "restaurant", "grill", "salad", "snack", "juice", "sushi", "dessert", "coffee", "espresso",
+    "tea",
+}  # fmt: skip
 CAFE_WORDS = {
     "cafe", "café", "coffee", "espresso", "tea", "bakery", "patisserie", "pastry", "cake",
     "dessert", "ice", "gelato", "bagel", "donut", "chocolate",

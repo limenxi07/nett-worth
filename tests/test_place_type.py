@@ -33,6 +33,7 @@ def listing(*categories: str, address: str = "1 Club St") -> Listing:
         ("Bar & grill", PlaceType.RESTAURANT),  # these three serve meals or snacks, not drinks
         ("Oyster bar restaurant", PlaceType.RESTAURANT),
         ("Salad bar", PlaceType.RESTAURANT),
+        ("Espresso bar", PlaceType.CAFE),
     ],
 )
 def test_the_main_category_decides(category: str, expected: PlaceType) -> None:

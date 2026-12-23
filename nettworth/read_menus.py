@@ -58,8 +58,8 @@ def _trial_places(database: Path) -> list[TrialPlace]:
     places = []
     for trial in yaml.safe_load((ROOT / "trial_places.yaml").read_text()):
         listing = listings[trial["place_id"]]
-        kind = place_type(listing, trial["hawker_centre"])
-        places.append(TrialPlace(listing.place_id, trial["name"], kind, listing.price_level))
+        its_type = place_type(listing, trial["hawker_centre"])
+        places.append(TrialPlace(listing.place_id, trial["name"], its_type, listing.price_level))
     return places
 
 

@@ -3,10 +3,11 @@
 import json
 from base64 import b64decode
 from pathlib import Path
+from time import sleep
 
 import pytest
 
-from nettworth.ai import AIError, connect, connect_to_photos
+from nettworth.ai import CALLS_AT_ONCE, AIError, ask_all, connect, connect_to_photos
 
 SCHEMA = {"type": "object"}
 
@@ -110,3 +111,38 @@ def test_photos_also_refuse_to_run_when_an_api_key_would_be_billed(
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
     with pytest.raises(AIError, match="ANTHROPIC_API_KEY"):
         connect_to_photos("small-model")
+
+
+@pytest.mark.parametrize("error", [AIError("limit"), KeyError("items"), OSError("bad photo")])
+def test_any_failure_stops_new_calls_and_saves_answers_already_on_their_way(
+    error: Exception, capsys: pytest.CaptureFixture[str]
+) -> None:
+    started, saved = [], []
+
+    def ask(job: int) -> int:
+        started.append(job)
+        if job == 0:
+            raise error
+        sleep(0.05)
+        return job
+
+    with pytest.raises(type(error)):
+        ask_all(range(100), ask, lambda job, answer: saved.append(answer))
+    assert len(started) <= 2 * CALLS_AT_ONCE
+    assert sorted(saved) == sorted(started)[1:]
+    assert "100 of 100" not in capsys.readouterr().out
+
+
+def test_a_failure_to_save_also_stops_new_calls() -> None:
+    started = []
+
+    def ask(job: int) -> None:
+        started.append(job)
+        sleep(0.01)
+
+    def save(job: int, answer: None) -> None:
+        raise OSError("disk full")
+
+    with pytest.raises(OSError, match="disk full"):
+        ask_all(range(100), ask, save)
+    assert len(started) <= 4 * CALLS_AT_ONCE

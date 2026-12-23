@@ -28,3 +28,10 @@ Add the two menu sections to the evaluation: generated menus with known answers,
 - `make eval` gives the final scores. Use `make eval-tuning` while improving a prompt, because it leaves out the examples kept aside.
 - The "Pro plan" message in `evaluate` assumes no call is paid. If the second model is paid, print its estimated cost too.
 - Commit the test set before the AI sees it, so the history shows it was fixed first.
+
+**24 December 2026: notes from ticket 05.**
+
+- Call `read_photo` in `nettworth/menu_reading.py` with `connect_to_photos` from `nettworth/ai.py`. `Section.run` only receives the text `Ask`, so it needs a way to pass the photo version too.
+- Include the faults seen on real photos: tilted boards where prices shift a row, several prices per dish, small text at the far side of an angled photo, and glare.
+- About 40 of the 295 trial photos have any priced items, so 30 real menu photos are only just available. Several are repeats of the same board.
+- **Prompt wording to fix:** "Prices include GST, subject to 10% service charge" fits both "nett" and "added". It should be "added". No trial menu says this. Any prompt change makes `make menus` read all 295 photos again.

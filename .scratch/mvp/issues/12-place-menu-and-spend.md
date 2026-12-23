@@ -20,3 +20,10 @@ Add nett prices and typical spend to each place.
 - [ ] Typical spend shows one $10 band, e.g. "$10–20", marked "est." where it applies, with its source label, "Prices may have changed" where it applies, or "Unknown"
 - [ ] Shows when the menu and spend were last updated
 - [ ] Browser tests cover these at 375 px
+
+## Comments
+
+**24 December 2026: notes from ticket 05.**
+
+- `MenuStore.menu` in `nettworth/menu_store.py` gives each place's dishes, charges, photo date and spend. `printed`, `nett_without_charges` and `spend.exact` are internal.
+- Menus can be long: James’ Quesadillas has 85 lines and Uncle Louis 61, mostly sizes of the same dish. Consider grouping sizes.
