@@ -31,3 +31,9 @@ Score photos of each place, apply the date night rules and evaluate them. This i
 
 - **`ask` in `nettworth/ai.py` takes text only** until ticket 05 adds photos.
 - Expect scores to vary between runs, as ticket 03's labels did. That matters most near the 4.0 pass mark.
+
+**23 December 2026: notes from ticket 04.**
+
+- **Adding a section:** write a class with the parts listed in `nettworth/eval_section.py` and add it to the list in `main` in `nettworth/evaluate.py`. `nettworth/eval_reviews.py` is an example.
+- `make eval` gives the final scores. Use `make eval-tuning` while improving a prompt, because it leaves out the examples kept aside.
+- All 20 date night test places are for the final score only, so this section makes no calls in a tuning run and needs to say so in its result.

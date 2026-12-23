@@ -10,6 +10,8 @@ import subprocess
 from collections.abc import Callable, Mapping
 from typing import Any
 
+CALLS_AT_ONCE = 8
+
 # Takes instructions, the text to read and a JSON schema. Returns an answer in that schema.
 Ask = Callable[[str, str, Mapping[str, Any]], Any]
 

@@ -163,7 +163,7 @@ def test_stopping_at_the_limit_keeps_the_last_report(tmp_path: Path) -> None:
 
 def test_the_committed_reviews_are_100_with_20_kept_aside() -> None:
     tuning = load(ROOT / "eval" / "reviews" / "tuning.yaml")
-    final = load(ROOT / "eval" / "reviews" / "final.yaml")
+    final = load(ROOT / "eval" / "reviews" / "kept_aside.yaml")
     assert (len(tuning), len(final)) == (80, 20)
     assert len({review.text for review in tuning + final}) == 100
     assert {review.kind for review in tuning} == {review.kind for review in final}

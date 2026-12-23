@@ -10,14 +10,13 @@ from pathlib import Path
 
 import yaml
 
-from nettworth.ai import AIError, Ask, connect
+from nettworth.ai import CALLS_AT_ONCE, AIError, Ask, connect
 from nettworth.labelling import INSTRUCTIONS, REVIEWS_PER_CALL, label_batch
 from nettworth.raw import RAW, load_reviews
 from nettworth.reviews import Review, ReviewStore
 from nettworth.reviews_plus import FEWEST_FOR_A_RATING, Label, ReviewsPlus, calculate
 
 ROOT = Path(__file__).parent.parent
-CALLS_AT_ONCE = 8
 
 
 def main() -> None:

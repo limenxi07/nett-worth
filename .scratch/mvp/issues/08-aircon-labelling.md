@@ -29,3 +29,9 @@ Label everything else that comes from reviews and photos in one pass, then apply
 - **Evidence from reviews is thin.** A rough keyword search found aircon in 11 reviews across 5 places, vouchers in 1 review, and queues or crowds in 37 reviews across 14 places. Expect many Unknowns, with aircon relying mostly on photos and `areas.yaml`.
 - Keep these prompts separate from `INSTRUCTIONS` in `nettworth/labelling.py`. Changing that text makes `make ratings` label every review again.
 - The `labels` table holds one Reviews+ label per review, so these labels need their own storage.
+
+**23 December 2026: notes from ticket 04.**
+
+- **Adding a section:** write a class with the parts listed in `nettworth/eval_section.py` and add it to the list in `main` in `nettworth/evaluate.py`. `nettworth/eval_reviews.py` is an example.
+- `make eval` gives the final scores. Use `make eval-tuning` while improving a prompt, because it leaves out the examples kept aside.
+- All 20 aircon test places are for the final score only, so this section makes no calls in a tuning run and needs to say so in its result.

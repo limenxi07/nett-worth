@@ -3,9 +3,9 @@
 Each AI task has its own section, in its own file. To add one, write a class with the parts
 listed in `eval_section.py` and add it to the list in `main`. No other section needs to change.
 
-There are two kinds of run. `make eval` uses only the tuning examples, so it can be repeated
-while a prompt is being improved. `make eval-final` also uses the examples kept aside. Those
-give an honest score only if nobody improves the prompt to suit them.
+There are two kinds of run. `make eval` is the final one: its scores come from the examples kept
+aside, which are honest only if nobody improves a prompt to suit them. `make eval-tuning` leaves
+those out, so use it while improving a prompt. It writes `eval/tuning.md`, which is not committed.
 """
 
 import sys
@@ -26,11 +26,12 @@ def main() -> None:
     model = yaml.safe_load((ROOT / "ai.yaml").read_text())["model"]
     examples = ROOT / "eval" / "reviews"
     sections: list[Section] = [
-        ReviewSection(load(examples / "tuning.yaml"), load(examples / "final.yaml")),
+        ReviewSection(load(examples / "tuning.yaml"), load(examples / "kept_aside.yaml")),
     ]
-    report = ROOT / "eval" / "report.md"
+    final = "--tuning" not in sys.argv
+    report = ROOT / "eval" / ("report.md" if final else "tuning.md")
     try:
-        evaluate(sections, connect(model), model, report, date.today(), "--final" in sys.argv)
+        evaluate(sections, connect(model), model, report, date.today(), final)
     except AIError as error:
         sys.exit(f"{error}\nThe last report was not changed.")
 
@@ -50,7 +51,7 @@ def evaluate(
     kind = (
         "This is a final run: scores come from examples kept aside while prompts were improved."
         if final
-        else "This is a tuning run, so it is not the final score. `make eval-final` gives that, "
+        else "This is a tuning run, so it is not the final score. `make eval` gives that, "
         "using examples kept aside."
     )
     lines = [

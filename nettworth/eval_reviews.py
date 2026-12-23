@@ -16,14 +16,13 @@ from random import Random
 
 import yaml
 
-from nettworth.ai import Ask
+from nettworth.ai import CALLS_AT_ONCE, Ask
 from nettworth.eval_section import Result
 from nettworth.labelling import REVIEWS_PER_CALL, label_batch
 from nettworth.reviews_plus import Label, choose_label
 
 PASS_MARK = 0.9
 RUNS = 3
-CALLS_AT_ONCE = 8
 MOST_FAILURES_SHOWN = 15
 
 NOTES = f"""\
@@ -32,9 +31,10 @@ baseline uses no AI: it looks for words such as "free" together with "review", a
 food, price and service words.
 
 These reviews are invented, and were written with help from an AI made by the same company as the \
-one being tested. They are tidier than real reviews, so real accuracy may be lower. Tricky kinds \
-are also more common here than in real reviews. With only 20 reviews kept aside, one review is \
-worth 5 points of the final score."""
+one being tested. They are tidier than real reviews, so real accuracy may be lower. Some short \
+tuning reviews are close to examples in the AI's instructions, which makes them easier. Tricky \
+kinds are more common here than in real reviews. Few reviews are kept aside, so one wrong answer \
+moves the final score a lot."""
 
 # The baseline's words. Chosen before any results were seen, and not adjusted since.
 REWARD_WORDS = {"free", "complimentary", "discount", "voucher", "gift", "off"}

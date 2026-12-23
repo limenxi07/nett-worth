@@ -32,3 +32,7 @@ Bring the trial results into one report so the owner can decide whether to start
 - **What is left out is mostly praise.** Blank reviews average 4.67 stars and low-detail ones 4.79, against 4.32 for counted ones. This supports leaving them out.
 - **AI use:** labelling 956 reviews took 48 calls and about 1% of the 5-hour allowance, measured to the nearest 1%. For the paid price, `claude -p` returns `total_cost_usd` with each answer, but the code does not record it yet.
 - **Popular times:** 0 of 20 places (ticket 01).
+
+**23 December 2026: notes from ticket 04.**
+
+- **Freebie and low-detail check: passes.** 98.3% on the 20 reviews kept aside; the pass mark is 90%. Details are in `eval/report.md`.

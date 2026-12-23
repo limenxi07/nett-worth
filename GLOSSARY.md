@@ -14,3 +14,5 @@ The words this project uses, in code, tests and the app. Rules are in `.scratch/
 - **Nett**: the price actually paid, with any service charge and GST included.
 - **Typical spend**: the nett cost of a typical meal with a drink, shown as one $10 band, e.g. "$10–20". It is normally the median main plus the median drink.
 - **Starting point**: where the user is travelling from. The default is Raffles Place MRT.
+- **Tuning examples**: the 80% of an evaluation's test set that may be looked at while improving a prompt.
+- **Kept aside**: the other 20%, used only for the final score. Nobody improves a prompt to suit them.

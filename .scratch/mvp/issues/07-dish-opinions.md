@@ -27,3 +27,9 @@ Extract dish opinions from counted reviews, apply the order and skip rules, and 
 - 884 reviews count, between 21 and 50 a place. Lin Da Ma has only 21, so it may have no dish with 3 reviewers.
 - Use `Review.english` for the text and the stored label to pick counted reviews.
 - Keep the dish prompt separate from `INSTRUCTIONS` in `nettworth/labelling.py`. Changing that text makes `make ratings` label all 956 written reviews again.
+
+**23 December 2026: notes from ticket 04.**
+
+- **Adding a section:** write a class with the parts listed in `nettworth/eval_section.py` and add it to the list in `main` in `nettworth/evaluate.py`. `nettworth/eval_reviews.py` is an example.
+- `make eval` gives the final scores. Use `make eval-tuning` while improving a prompt, because it leaves out the examples kept aside.
+- A result decides its own pass or fail, so it can also require 10 points above the baseline.
