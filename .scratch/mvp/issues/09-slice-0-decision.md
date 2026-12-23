@@ -56,3 +56,8 @@ Bring the trial results into one report so the owner can decide whether to start
 - **Website prices are reliable:** 851 of 851 were right when checked against the menus. The two-model check still scores 79.6% and fails, mostly because the models word dish names differently.
 - **Photos are the remaining weakness:** 47.5% agreement, and Haiku reads 436 prices where Sonnet reads 742.
 - Decide whether the agreement check should ignore wording. It counts against websites, where the prices are right.
+
+**24 December 2026: Sonnet 5.6 against Opus 5.6 on the 30 photos.** 84.7% agreement, up from 47.5% with Haiku, but still under 90%. Details are in ticket 06. For the owner to decide:
+
+- Whether to read menus with Sonnet instead of Haiku. Recommended.
+- Whether the check should ignore wording. With wording ignored this pair scores 91.4%. Changing the check after seeing scores must be said openly in the final report.

@@ -87,3 +87,19 @@ Add the two menu sections to the evaluation: generated menus with known answers,
 - **Fixed: a whole menu was called a promotion.** On a second reading, the AI flagged Shukuu's 148 dishes because the first page advertises an offer. Real promotions in the trial have 1 or 2 dishes, so more than 10 now counts as a menu.
 - **Shukuu's lunch menu is still missing.** The PDF is 33 MB and the limit is 20 MB. It used to be cut short and sent to the AI, which found nothing. It is now left out.
 - **A test sometimes fails:** `test_one_failed_call_keeps_the_answers_of_calls_made_at_the_same_time` in `tests/test_rate.py` failed once, then passed 16 times. Its code was not changed here.
+
+**24 December 2026: stronger models tried on the 30 real photos, agreed by the owner.** 30 calls to Claude Opus 5.6. Sonnet's and Haiku's saved readings were reused. The scoring rule and photos did not change.
+
+| Pair | Official agreement (pass mark 90%) | Same price where both read the dish | Same prices per photo, wording ignored |
+|---|---|---|---|
+| Haiku 5.5 and Sonnet 5.6 | 47.5% of 790 | 96.6% | 56.2% |
+| Sonnet 5.6 and Opus 5.6 | **84.7% of 784, so Fail** | 99.8% | 91.4% |
+
+- **Prices read:** Haiku 436, Sonnet 742, Opus 707. Sonnet reads the most, so Opus as the everyday reader has no clear benefit here.
+- **Five photos with 73 of the 120 disagreements were checked by eye**, by Claude Opus 5.6 and not by a person. That is the same model as one of the two readers, so it is not independent.
+  - Ah Zhong (3 photos): Opus skipped whole rows that are on the board, and Sonnet read them.
+  - James' Quesadillas: Sonnet skipped 12 real prices, for bacon quesadillas and pork and beef burritos.
+  - Gong He Guan, at an angle and blurred: Sonnet gave prices that cannot be read with confidence, and one for a dish whose price is outside the photo. Its $8.80 for Original Gui Ling Gao is $8.60 on a clearer photo. Opus left these out.
+- **91.4% was worked out afterwards and is an explanation, not a pass.**
+- **Nothing in the app was changed.** `model` in `ai.yaml` reads both reviews and menus. Reviews pass with Haiku, so switching only menus needs a separate setting, then about 340 Sonnet calls to read everything again.
+- Opus's readings are saved in `eval/menus/real_photo_readings.json`. `eval/report.md` still compares Haiku and Sonnet, the models in `ai.yaml`.
