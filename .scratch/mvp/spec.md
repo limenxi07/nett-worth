@@ -203,7 +203,7 @@ Areas are defined in `areas.yaml`, so adding one needs configuration, not new co
 |---|---|
 | Listings, hours, listing photos, menu links, popular times, price level | gosom/google-maps-scraper (open source, run in Docker, or by its Mac instructions if Docker fails) |
 | Newest reviews and their photos | An Apify Google Maps reviews scraper on the free plan, sorted newest first |
-| Restaurants' menus, and other places' menus where no photo shows one | The place's own website, from the link on its Google listing |
+| Restaurants' menus, cafes' and bars' menus where the website lists at least twice as many dishes as photos, and any place's menu where no photo shows one | The place's own website, from the link on its Google listing |
 | Google price range, e.g. "$10–20" | Apify, only where the menu gives no range |
 | CDC voucher merchants | CDC Vouchers GoWhere public list |
 | Addresses, walking and feeder-bus routes, ride times between neighbouring stations | OneMap API |
@@ -256,7 +256,7 @@ Reason for showing the higher price when unclear: one number is easier to read, 
 
 Menu selection: use the newest photo with at least 3 priced items, and add items from other photos posted within 90 days of it. If a dish appears twice, use the newest price. Undated photos are used only when no dated photo qualifies.
 
-**Photos or website:** a Restaurant uses its own website first, and photos only if the website gives no menu. Any other place uses photos first, and its website only if they give no menu. The two are never mixed in one menu.
+**Photos or website:** a Restaurant uses its own website first, and photos only if the website gives no menu. A Cafe or Bar uses photos first, unless its website lists at least twice as many dishes. A Hawker place uses photos. Any place uses its website if photos give no menu. The two are never mixed in one menu.
 
 **Reading a website:** follow links that look like the usual menu, up to 12 pages, and read web pages and PDFs. If a menu page has almost no prices in its text, read the larger pictures on it, up to 30. A link that says "menu" may lead to another site, but go no further there. The charges table applies as usual. Skip festive, catering and event menus, and social media pages. Obey robots.txt, and leave a site alone if it refuses. Reason: diners photograph food at restaurants, not menus.
 

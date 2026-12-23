@@ -65,5 +65,5 @@ Bring the trial results into one report so the owner can decide whether to start
 **24 December 2026: the owner chose Sonnet 5.6 for menus.** Everything was read again. Details are in ticket 06. Before deciding slice 0:
 
 - Run `make eval` again. `eval/report.md` still describes Haiku as the menu reader.
-- Decide whether a cafe's or bar's website should be used when it lists far more dishes than its photos. Group Therapy fell from 118 dishes to 9.
+- Done: a cafe's or bar's website is now used when it lists at least twice as many dishes as its photos. Group Therapy is back to a full menu.
 - Decide whether the agreement check should ignore wording.
