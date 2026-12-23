@@ -447,12 +447,14 @@ Optional, about 15 minutes: the owner looks at up to 20 cases where the two mode
 - **Google's terms.** Scraping Google Maps breaks its terms. Google could block access, request removal or take action. Showing only derived results lowers this risk but does not remove it. Showing Google-derived data on a non-Google map is part of the same risk. This is not legal advice.
 
 ### Unverified: check in slice 0
-- The chosen Apify scraper returns newest-first reviews with photos and dates at about US$0.35 per 1,000 or less.
-- The gosom scraper works on the owner's Mac and returns popular times without signing in. Popular times are reported to be often missing.
-- Enough places have recent, readable menu photos.
-- AI cost stays within US$10 for the first load.
-- The GoWhere list can be fetched and reused under its terms.
-- OneMap returns usable ride times for neighbouring stations, for a few hundred requests in one day.
+Checked on 24 December 2026. Details are in `eval/slice-0.md`.
+
+- The chosen Apify scraper returns newest-first reviews with photos and dates at about US$0.35 per 1,000 or less. **Confirmed:** about US$0.05 per 1,000.
+- The gosom scraper works on the owner's Mac and returns popular times without signing in. Popular times are reported to be often missing. **Scraper confirmed; popular times false:** none of 662 listings has them.
+- Enough places have recent, readable menu photos. **Confirmed for hawker stalls, false for restaurants,** which need their websites.
+- AI cost stays within US$10 for the first load. **False at paid prices:** about US$25 to US$57. No charge on the Pro plan.
+- The GoWhere list can be fetched and reused under its terms. **Still open:** ticket 20.
+- OneMap returns usable ride times for neighbouring stations, for a few hundred requests in one day. **Still open:** ticket 16.
 - The SemEval-2014 dataset can be downloaded and used under its terms. **Confirmed 24 December 2026:** academic, non-commercial use only, and no sharing.
 
 ### Known risks
