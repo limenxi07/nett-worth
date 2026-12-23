@@ -285,6 +285,7 @@ Menu selection: use the newest photo with at least 3 priced items, and add items
 - **Yes and Partial do not conflict,** because a photo of an air-conditioned room cannot show the tables outside. If together they reach 80%, the answer is Partial.
 - Otherwise the answer is Unknown, including when photos and reviews disagree.
 - Stalls in a hawker centre use one value set for the whole centre in `areas.yaml`.
+- A place on an air-conditioned floor of a mall listed in `areas.yaml` is Yes if its own reviews and photos give no answer. Ground floors are left out, because some units have tables outdoors.
 
 ### 6.8 CDC matching
 Match on the same postal code and a similar name (at least 85% similarity after removing words such as "Pte Ltd"). Where the unit number exists in both sources, it must also match.

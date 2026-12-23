@@ -33,12 +33,21 @@ class AirconAnswer:
 
 
 def decide_aircon(
-    reviews: Sequence[Evidence], photos: Sequence[Evidence], centre: Aircon | None = None
+    reviews: Sequence[Evidence],
+    photos: Sequence[Evidence],
+    centre: Aircon | None = None,
+    in_mall: bool = False,
 ) -> AirconAnswer:
-    """`centre` is the value for the whole hawker centre a stall is in. It always wins."""
+    """`centre` is the value for the whole hawker centre a stall is in. It always wins.
+
+    `in_mall` means it is on an air-conditioned floor of a mall. That gives Yes, but only if the
+    place's own reviews and photos give no answer, because they may know of seats outside.
+    """
     reviews = [piece for piece in reviews if piece.aircon is not Aircon.UNKNOWN]
     photos = [piece for piece in photos if piece.aircon is not Aircon.UNKNOWN]
     answer = centre if centre is not None else _decide(reviews, photos)
+    if answer is Aircon.UNKNOWN and centre is None and in_mall:
+        answer = Aircon.YES
     return AirconAnswer(answer, len(reviews), len(photos))
 
 

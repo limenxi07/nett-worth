@@ -7,8 +7,8 @@ stations: # places within radius_m of any of these are in the area
   - {name: Tanjong Pagar, lat: 1.27644, lon: 103.84571, radius_m: 500}
 
 # aircon is "Yes", "No", "Partial" or "Unknown", and applies to every stall in the centre. The quotes
-# matter: YAML reads a bare No as false. Checked online on 24 December 2026. Sources disagree on
-# whether part of Lau Pa Sat has aircon, so it stays Unknown until someone confirms it.
+# matter: YAML reads a bare No as false. Amoy Street and Maxwell were checked online on 24 December
+# 2026. The owner confirmed Lau Pa Sat.
 hawker_centres: # stalls here qualify with fewer reviews
   - name: Amoy Street Food Centre
     aliases: [Amoy Street Food Center]
@@ -27,7 +27,19 @@ hawker_centres: # stalls here qualify with fewer reviews
   - name: Lau Pa Sat
     aliases: [Telok Ayer Market]
     postal_code: "048582"
-    aircon: "Unknown"
+    aircon: "No"
     lat: 1.28057
     lon: 103.85039
     radius_m: 100
+
+# Floors that are inside an air-conditioned mall. A place there has aircon, unless its own reviews
+# and photos say otherwise. Ground floors are left out, because some units have tables outdoors. So
+# are Marina One's upper floors, which face an open-air garden, and the offices above each mall.
+# Guoco Tower's aircon was confirmed online on 24 December 2026. No source was found that says so
+# for the others, which are taken to have it because they are enclosed malls.
+malls:
+  - {name: Guoco Tower, postal_codes: ["078883", "078884"], floors: ["B2", "B1", "2"]}
+  - {name: 100AM, postal_codes: ["079027"], floors: ["2", "3", "4"]}
+  - {name: Downtown Gallery, postal_codes: ["068815"], floors: ["2", "3"]}
+  - {name: One Raffles Place, postal_codes: ["048616"], floors: ["B1", "2", "3", "4", "5"]}
+  - {name: Marina One, postal_codes: ["018935"], floors: ["B2", "B1"]}

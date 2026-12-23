@@ -92,3 +92,13 @@ def test_undated_photos_are_never_the_newest() -> None:
 def test_a_hawker_centres_value_wins_and_evidence_is_still_counted() -> None:
     found = decide_aircon(undated(YES, YES, YES), undated(YES, YES), centre=NO)
     assert found == AirconAnswer(NO, reviews=3, photos=2)
+
+
+def test_a_mall_gives_yes_only_when_the_places_own_evidence_gives_no_answer() -> None:
+    assert decide_aircon([], [], in_mall=True) == AirconAnswer(YES, reviews=0, photos=0)
+    assert decide_aircon(undated(YES, PARTIAL), [], in_mall=True).answer == PARTIAL
+    assert decide_aircon(undated(NO, NO), [], in_mall=True).answer == NO
+
+
+def test_a_hawker_centres_unknown_is_not_replaced_by_a_mall() -> None:
+    assert decide_aircon([], [], centre=UNKNOWN, in_mall=True).answer == UNKNOWN

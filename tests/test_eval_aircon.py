@@ -145,4 +145,4 @@ def test_the_committed_places_are_10_of_each_and_none_is_a_trial_place() -> None
 
 def test_every_hawker_centre_has_an_aircon_value() -> None:
     centres = load_areas(ROOT / "areas.yaml").hawker_centres
-    assert [centre.aircon for centre in centres] == [Aircon.NO, Aircon.NO, Aircon.UNKNOWN]
+    assert [centre.aircon for centre in centres] == [Aircon.NO] * 3

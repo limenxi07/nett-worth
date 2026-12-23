@@ -6,6 +6,8 @@ Slice: 3
 Spec: `.scratch/mvp/spec.md`, stories 8 and 10, 6.8
 Needs from owner: None
 
+**Remind the owner before starting:** on 24 December 2026 they asked to handle checking for CDC vouchers separately, and to be reminded here. Agree how it should be checked before building.
+
 ## What to build
 
 Match places to the official CDC voucher list and use recent reviews as a second source. The review labels are already stored by `make refresh` (ticket 13).

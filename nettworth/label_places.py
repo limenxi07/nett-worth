@@ -13,11 +13,12 @@ import yaml
 from nettworth import aircon_photos, review_topics
 from nettworth.ai import AI, AIError, ask_all, connect, connect_to_files
 from nettworth.aircon import Aircon, AirconAnswer, Evidence, decide_aircon
-from nettworth.areas import load_areas
+from nettworth.areas import load_areas, mall_of
 from nettworth.label_store import LabelStore
 from nettworth.raw import RAW, load_reviews
 from nettworth.review_topics import REVIEWS_PER_CALL, Queue, Topics, Vouchers, read_topics
 from nettworth.reviews import Review, ReviewStore
+from nettworth.store import ListingStore
 
 ROOT = Path(__file__).parent.parent
 
@@ -27,16 +28,25 @@ class LabelledPlace:
     place_id: str
     name: str
     centre_aircon: Aircon | None  # the value for its hawker centre, or None if not in one
+    mall: str | None  # if it is on an air-conditioned floor of one
 
 
 def main() -> None:
     model = yaml.safe_load((ROOT / "ai.yaml").read_text())["review_model"]
-    centres = {c.name: c.aircon for c in load_areas(ROOT / "areas.yaml").hawker_centres}
+    areas = load_areas(ROOT / "areas.yaml")
+    centres = {centre.name: centre.aircon for centre in areas.hawker_centres}
+    database = ROOT / "data" / "nettworth.sqlite"
+    listings = {listing.place_id: listing for listing in ListingStore(database).all()}
     places = [
         LabelledPlace(
             trial["place_id"],
             trial["name"],
             centres[trial["hawker_centre"]] if trial["hawker_centre"] else None,
+            mall_of(
+                listings[trial["place_id"]].address,
+                listings[trial["place_id"]].postal_code,
+                areas.malls,
+            ),
         )
         for trial in yaml.safe_load((ROOT / "trial_places.yaml").read_text())
     ]
@@ -45,8 +55,8 @@ def main() -> None:
             places,
             AI(connect(model), connect_to_files(model)),
             model,
-            ReviewStore(ROOT / "data" / "nettworth.sqlite"),
-            LabelStore(ROOT / "data" / "nettworth.sqlite"),
+            ReviewStore(database),
+            LabelStore(database),
             RAW,
             date.today(),
         )
@@ -82,6 +92,7 @@ def label_places(
             [Evidence(review_dates[id_], topic.aircon) for id_, topic in said.items()],
             [Evidence(photo_dates[id_], aircon) for id_, aircon in shown.items()],
             place.centre_aircon,
+            in_mall=place.mall is not None,
         )
         store.save_answer(place.place_id, found, today.isoformat())
         answers.append(found)
@@ -137,7 +148,9 @@ def _file(raw: Path, photo_id: str) -> Path:
 
 
 def _describe(place: LabelledPlace, found: AirconAnswer) -> str:
-    source = " | from its hawker centre" if place.centre_aircon is not None else ""
+    source = f" | in {place.mall}" if place.mall else ""
+    if place.centre_aircon is not None:
+        source = " | from its hawker centre"
     evidence = f"{found.reviews} reviews, {found.photos} photos"
     return f"{found.answer:<7} | {evidence}{source} | {place.name}"
 

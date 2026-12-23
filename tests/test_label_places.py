@@ -58,6 +58,7 @@ def run(
     *texts: str,
     photos: tuple[str, ...] = (),
     centre: Aircon | None = None,
+    mall: str | None = None,
     model: str = "small",
 ) -> LabelStore:
     """Label one place with these reviews, the first of which has the photos."""
@@ -76,7 +77,7 @@ def run(
     records.save_reviews(reviews)
     records.save_photos("place-1", reviews[0].photos)
     store = LabelStore(folder / "test.sqlite")
-    place = LabelledPlace("place-1", "Test Noodles", centre)
+    place = LabelledPlace("place-1", "Test Noodles", centre, mall)
     connected = AI(ai.ask, ai.ask_about_file)
     label_places([place], connected, model, records, store, folder / "raw", date(2026, 12, 24))
     return store
@@ -111,6 +112,11 @@ def test_a_hawker_stall_uses_its_centres_value(tmp_path: Path) -> None:
     ai = FakeAI(cold={"aircon": "Yes"}, room="Yes")
     store = run(tmp_path, ai, "cold", photos=("room",), centre=Aircon.NO)
     assert store.answer("place-1") == AirconAnswer(Aircon.NO, reviews=1, photos=1)
+
+
+def test_a_place_in_a_mall_with_no_evidence_has_aircon(tmp_path: Path) -> None:
+    store = run(tmp_path, FakeAI(), "Nice", mall="Big Mall")
+    assert store.answer("place-1") == AirconAnswer(Aircon.YES, reviews=0, photos=0)
 
 
 def test_blank_reviews_are_labelled_without_the_ai(tmp_path: Path) -> None:

@@ -68,3 +68,12 @@ Label everything else that comes from reviews and photos in one pass, then apply
 - **Cost:** 1,200 reviews and 296 photos. Apify's monthly total rose by about US$0.006 just after the run, and may settle higher.
 - The sentence in the report about weak evidence was added to the code and to `eval/report.md` by hand after the run, to avoid 100 more AI calls. No score was changed.
 - **The report combines two runs from the same day.** Another session had already run and published the menu and review sections, so its results were kept, and the aircon section was written from its own stored readings. In this ticket's own run the freebie check scored 95%, also a pass.
+
+**24 December 2026: values for malls added, and Lau Pa Sat set to No, both asked for by the owner.**
+
+- **Why places are Unknown:** too little evidence, not conflicting evidence. Of the 14 Unknown test places, 7 had nothing and 7 had one review or photo, where the rule needs 2. The 4 Unknown trial places are the same: 3 had nothing and 1 had one photo.
+- **Set by hand, not scraped.** Reviews of a mall describe the whole building, including its outdoor parts, and would cost AI calls to learn one fact that rarely changes.
+- **By floor, not whole mall.** A review of Guoco Tower mentions outdoor seating on its first floor, so ground floors get no mall value. A place's own evidence always comes first.
+- **Sources:** Guoco Tower's aircon was confirmed online. None was found for 100AM, Downtown Gallery, One Raffles Place or Marina One, which are assumed to have it as enclosed malls.
+- **Small effect:** 5 of the 200 picked places are on these floors, and no trial answer changed. All 10 mall test places would now be Yes in the app. The evaluation does not use mall values, or it would be marking its own answers.
+- The report's wording was updated by hand to match the code. No score was changed.

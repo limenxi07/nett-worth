@@ -297,7 +297,7 @@ The models gave the same opinion for 94.9% of the 1096 mentions both models foun
 
 Half the places are stalls in two open-air hawker centres, and half are restaurants in basements or on upper floors of malls. The right answers come from the kind of building. Nobody visited them. They were chosen before their reviews and photos were collected, and the instructions were improved only on the trial places.
 
-The AI is not told a place's name or address, but a review or photo may give away where it is. In the app, stalls use the value set for their whole centre, so this test is harder than real use for them. It has no places with both kinds of seating, which are the hardest to judge.
+The AI is not told a place's name or address, but a review or photo may give away where it is. In the app, stalls use their hawker centre's value, and places inside malls use the mall's if they have no answer of their own, so this test is harder than real use. It has no places with both kinds of seating, which are the hardest to judge.
 
 **A high score here is weak evidence.** Most places are Unknown, because customers mostly photograph food, so the score rests on a few answers and one mistake would move it a lot.
 

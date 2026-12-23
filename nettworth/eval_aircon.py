@@ -2,7 +2,7 @@
 
 The test places are stalls in open-air hawker centres (No) and restaurants inside malls (Yes).
 Their reviews and photos go through the same prompts and rules as the app's places, except that
-the hawker centre's value is not used. The AI is not told which place it is reading about.
+the hawker centre's or mall's value is not used. The AI is not told which place it is reading about.
 
 The reviews and photos are never committed. What the AI said about each one is, in
 `eval/aircon/readings.json`, so the report can be written again after they are deleted.
@@ -35,8 +35,8 @@ them. They were chosen before their reviews and photos were collected, and the i
 improved only on the trial places.
 
 The AI is not told a place's name or address, but a review or photo may give away where it is. In \
-the app, stalls use the value set for their whole centre, so this test is harder than real use for \
-them. It has no places with both kinds of seating, which are the hardest to judge.
+the app, stalls use their hawker centre's value, and places inside malls use the mall's if they \
+have no answer of their own, so this test is harder than real use. It has no places with both kinds of seating, which are the hardest to judge.
 
 **A high score here is weak evidence.** Most places are Unknown, because customers mostly \
 photograph food, so the score rests on a few answers and one mistake would move it a lot.
