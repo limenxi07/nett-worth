@@ -69,3 +69,11 @@ Score photos of each place, apply the date night rules and evaluate them. This i
 - `ai.yaml` now says `haiku`, `sonnet` and `opus`. Claude Code takes these to mean the latest version of each. Today they are the same versions as before (Haiku 5.5, Sonnet 5.6, Opus 5.6), and no saved answer had to be read again.
 - Each command first makes one tiny AI call per model to find the exact version, and saves that with its answers. So a new version is noticed, and answers are never credited to the wrong one. The report names the versions tested.
 - **The catch:** a new version can change scores without any change to the code, and is used before anyone has tested it unless `make eval` is run first.
+
+**24 December 2026: photo scoring dropped by the owner.** The acceptance criteria and the notes above about photos describe rules that are no longer used.
+
+- **The rule now:** 2 of the newest 60 reviews that suggest a date night. It needs no AI. Every place that had the tag keeps it, so no answer in the app changes.
+- **Evaluation: passes, 19 of 20 (95%).** Without photos, every place is judged. The tag went to 9 of 10 romantic places and 0 of 10 ordinary ones, the same as before. SUSHISAMBA is missed, with one review. Needing only 1 review also scores 95%, but then the mistake is Chick-fil-A. It is still not an independent test, because the rule was chosen after scores were seen.
+- **"Not assessed" now means a Hawker place only.** Any other place without enough reviews has no tag.
+- **Kept on this computer, and used by nothing:** the old photo scores, in the table `photo_date_night` in `data/nettworth.sqlite` and in `data/date_night_old_photo_scores.json`. They can be deleted.
+- `score_date_night.py` became `tag_date_night.py`.

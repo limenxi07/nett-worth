@@ -1,6 +1,6 @@
 # AI evaluation
 
-Model: claude-haiku-5-5 for reviews, aircon and date night, claude-sonnet-5-6 for menus. Run on 2026-12-24. This is a final run: where answers are known, scores come from examples kept aside while prompts were improved.
+Model: claude-haiku-5-5 for reviews and aircon, claude-sonnet-5-6 for menus. Run on 2026-12-24. This is a final run: where answers are known, scores come from examples kept aside while prompts were improved.
 
 | AI task | Score | Pass mark | Result |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Model: claude-haiku-5-5 for reviews, aircon and date night, claude-sonnet-5-6 fo
 | Dish opinions, DimABSA | 93.2% on 440 dishes found, kept aside | 80% accuracy, and 10 points above the baseline | Pass |
 | Dish opinions, trial places | 77.3% agreement on 1346 dish mentions | None | No pass mark |
 | Aircon | 92.3%: 12 of 13 answers right, 7 Unknown | 85% of answers other than Unknown | Pass |
-| Date night | 92.3%: 12 of 13 assessed places right, 7 not assessed | 80% of assessed places | Pass |
+| Date night | 95%: 19 of 20 places right | 80% of places | Pass |
 
 ## Reading generated menus
 
@@ -334,47 +334,43 @@ The baseline gave 2 answers other than Unknown, and 1 were right.
 
 ## Date night
 
-**Date night is a matter of taste, and this test compares clear extremes.** Half the places are restaurants that at least two published lists call romantic, and half are fast-food outlets and food courts. A good score shows that the AI can tell these apart. It does not show that it is right about the many ordinary restaurants in between, or that you would agree with it.
+**Date night is a matter of taste, and this test compares clear extremes.** Half the places are restaurants that at least two published lists call romantic, and half are fast-food outlets and food courts. A good score shows that the rule can tell these apart. It does not show that it is right about the many ordinary restaurants in between, or that you would agree with it.
 
-The lists, and how the places were picked from them, are in `eval/date_night/places.yaml`. They were chosen before their reviews and photos were collected, and the instructions were written using only the trial places. One restaurant on two lists, NOX, was left out because guests eat in the dark. Nobody visited any of them. The AI is not told a place's name, but a logo or a famous view in a photo may give it away.
+A place gets the tag if at least 2 of its newest 60 reviews say "romantic", "date night", "anniversary" or "candlelit". "Not romantic" does not count. No AI is used.
 
-**The rule changed after a score was seen.** At first only photos counted. That scored 80%, with 4 of 5 assessed places right and 15 not assessed, and the word search used as a baseline did better. So the owner chose to let reviews give the tag too. The words are the baseline's own, already known to do well on these 20 places, so this is no longer an independent test. The trial places' reviews showed that 2 reviews should be needed and that "not romantic" should not count, but it was also known by then that one review had wrongly tagged a fast-food outlet here.
+**The rule was chosen after scores on these places were seen, so this is not an independent test.** At first an AI scored photos of the room. That got 4 of 5 places right, and could not judge the other 15, because customers mostly photograph food. A search for these words was the baseline, and did better. The owner first let either one give the tag, then dropped photos, because they gave no place a tag that its reviews did not.
 
-A place gets the tag if its photos pass or 2 reviews suggest a date night. Without either, it needs 3 photos that show the place itself, or it is "not assessed" and left out of the score. In the app, food courts are never assessed. Here they are, to test the rule itself. **Look at how many were assessed before trusting the score:** with only a few, one mistake moves it a lot, and it says little about the rest. Fast food is also easier to get right, because a place without a tag is the usual answer.
-
-The baseline uses no AI and no photos. It gives a place the tag if even one of its reviews has "romantic", "date night", "anniversary" or "candlelit", even in "not romantic".
-
-Photos were read by claude-haiku-5-5.
+The lists, and how the places were picked from them, are in `eval/date_night/places.yaml`. They were chosen before anything about them was collected. One restaurant on two lists, NOX, was left out because guests eat in the dark, which photos could not show. Nobody visited any of them. In the app, food courts never get the tag. Here they are judged, to test the rule itself. There are only 20 places, so one mistake moves the score by 5 points.
 
 The tag went to 9 of 10 romantic places and 0 of 10 ordinary ones.
 
-| Method | Score |
+| Rule | Score |
 |---|---|
-| Photos and reviews, as in the app | 92.3%: 12 of 13 right, 7 not assessed |
-| Photos alone | 80%: 4 of 5 right, 15 not assessed |
-| Baseline, words in reviews | 95%: 19 of 20 right, 0 not assessed |
+| 2 reviews, as in the app | 95%: 19 of 20 right |
+| 1 review is enough | 95%: 19 of 20 right |
+| Never give the tag | 50%: 10 of 20 right |
 
 Wrong: SUSHISAMBA.
 
-| Place | Kind | Right answer | Photos and reviews | Photos alone | Baseline | Photos used | Reviews that suggest it |
-|---|---|---|---|---|---|---|---|
-| Arbora | Romantic: Eatbook, Chope | Date night | Date night | Not assessed | Date night | 2 of 15 | 4 |
-| SKAI | Romantic: Eatbook, Honeycombers | Date night | Date night | Not assessed | Date night | 1 of 15 | 3 |
-| The Summerhouse | Romantic: Eatbook, Honeycombers | Date night | Date night | Not assessed | Date night | 1 of 15 | 3 |
-| Altro Zafferano | Romantic: Eatbook, Honeycombers | Date night | Date night | Not assessed | Date night | 2 of 15 | 2 |
-| Mott 32 | Romantic: Chope, Honeycombers | Date night | Date night | Not assessed | Date night | 2 of 15 | 2 |
-| Firangi Superstar | Romantic: Tatler, SilverKris | Date night | Date night | Not assessed | Date night | 1 of 15 | 3 |
-| The Cliff | Romantic: Chope, Honeycombers | Date night | Date night | Not assessed | Date night | 0 of 15 | 3 |
-| SUSHISAMBA | Romantic: Chope, Tatler | Date night | No tag | No tag | Date night | 3 of 15 | 1 |
-| Claudine | Romantic: Chope, Honeycombers, Tatler | Date night | Date night | Not assessed | Date night | 1 of 15 | 5 |
-| JAAN by Kirk Westaway | Romantic: Honeycombers, Tatler | Date night | Date night | Date night | Date night | 6 of 15 | 4 |
-| McDonald's, Gardens by the Bay | Fast food | No tag | Not assessed | Not assessed | No tag | 2 of 15 | 0 |
-| Jollibee, Suntec City | Fast food | No tag | Not assessed | Not assessed | No tag | 0 of 15 | 0 |
-| Chick-fil-A, Bugis+ | Fast food | No tag | Not assessed | Not assessed | Date night | 0 of 15 | 1 |
-| KFC, Tiong Bahru Plaza | Fast food | No tag | Not assessed | Not assessed | No tag | 1 of 6 | 0 |
-| GOPIZZA, Suntec City | Fast food | No tag | No tag | No tag | No tag | 4 of 15 | 0 |
-| Food Republic, Suntec City | Food court | No tag | Not assessed | Not assessed | No tag | 0 of 15 | 0 |
-| The Food Place, Raffles City | Food court | No tag | Not assessed | Not assessed | No tag | 2 of 15 | 0 |
-| Jurassic Nest, Gardens by the Bay | Food court | No tag | No tag | No tag | No tag | 8 of 15 | 0 |
-| Essen, The Pinnacle | Food court | No tag | Not assessed | Not assessed | No tag | 1 of 15 | 0 |
-| Koufu, SMU | Food court | No tag | No tag | No tag | No tag | 4 of 11 | 0 |
+| Place | Kind | Right answer | The rule's answer |
+|---|---|---|---|
+| Arbora | Romantic: Eatbook, Chope | Date night | Date night |
+| SKAI | Romantic: Eatbook, Honeycombers | Date night | Date night |
+| The Summerhouse | Romantic: Eatbook, Honeycombers | Date night | Date night |
+| Altro Zafferano | Romantic: Eatbook, Honeycombers | Date night | Date night |
+| Mott 32 | Romantic: Chope, Honeycombers | Date night | Date night |
+| Firangi Superstar | Romantic: Tatler, SilverKris | Date night | Date night |
+| The Cliff | Romantic: Chope, Honeycombers | Date night | Date night |
+| SUSHISAMBA | Romantic: Chope, Tatler | Date night | No tag |
+| Claudine | Romantic: Chope, Honeycombers, Tatler | Date night | Date night |
+| JAAN by Kirk Westaway | Romantic: Honeycombers, Tatler | Date night | Date night |
+| McDonald's, Gardens by the Bay | Fast food | No tag | No tag |
+| Jollibee, Suntec City | Fast food | No tag | No tag |
+| Chick-fil-A, Bugis+ | Fast food | No tag | No tag |
+| KFC, Tiong Bahru Plaza | Fast food | No tag | No tag |
+| GOPIZZA, Suntec City | Fast food | No tag | No tag |
+| Food Republic, Suntec City | Food court | No tag | No tag |
+| The Food Place, Raffles City | Food court | No tag | No tag |
+| Jurassic Nest, Gardens by the Bay | Food court | No tag | No tag |
+| Essen, The Pinnacle | Food court | No tag | No tag |
+| Koufu, SMU | Food court | No tag | No tag |

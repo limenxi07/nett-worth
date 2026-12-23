@@ -15,6 +15,6 @@ Publish the derived data with a schema and a plain-language guide.
 - [ ] `/data/places.json` holds every place and every field marked "Shown" in section 6.14, readable without an account
 - [ ] `/data/schema.json` describes each field and its units, and the published data validates against it on every build
 - [ ] `/llms.txt` explains the data and links to both files
-- [ ] The build fails if any Internal field is public: date night score, exclusion tallies, dish mention counts, printed price, price without charges, or exact spend figure. Tested for each
+- [ ] The build fails if any Internal field is public: how many reviews suggest a date night, exclusion tallies, dish mention counts, printed price, price without charges, or exact spend figure. Tested for each
 - [ ] No review text, reviewer names or photos are included
 - [ ] If date night is held back (ticket 26), its field is left out of the data and schema

@@ -97,3 +97,8 @@ Bring the trial results into one report so the owner can decide whether to start
 - **Date night check: passes,** with 12 of 13 assessed places right and 7 not assessed. The owner let reviews give the tag after the first score (4 of 5, with 15 not assessed), so say openly that it is no longer an independent test.
 - **Decide whether to keep scoring photos.** For 200 places it needs about 2,100 AI calls, and so far it has not given any place a tag that its reviews did not. Without it, the tag would need no AI.
 - **Models:** `ai.yaml` now uses the latest version of each model. If a new one comes out before the decision, run `make eval` again.
+
+**24 December 2026: photo scoring for date night was dropped (ticket 25).** This replaces both sets of notes above about date night.
+
+- **Date night check: passes, 19 of 20 (95%), from reviews and without AI.** The rule was chosen after scores were seen, so say openly that it is not an independent test.
+- It adds no AI calls to the projection for 200 places. There is no decision left to make about photos.

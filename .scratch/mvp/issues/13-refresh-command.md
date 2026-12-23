@@ -59,3 +59,5 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 **24 December 2026: models are always the latest version (ticket 25).**
 
 - Commands find the exact version with `latest_version` in `nettworth/ai.py`. If a version changes between refreshes, everything whose raw data is still there is read again, so estimate the AI calls before a run. Decide whether a refresh should stop when the version is not the one named in `eval/report.md`.
+
+**24 December 2026: photo scoring for date night was dropped (ticket 25).** Call `tag_places` in `nettworth/tag_date_night.py` instead of `score_places`. It needs no AI, and must run before raw reviews are deleted.

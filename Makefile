@@ -37,11 +37,11 @@ labels:
 aircon-test-places:
 	uv run --env-file .env python -m nettworth.collect_test_places aircon
 
-# Score photos of the trial places' rooms with AI, then decide which suit a date night.
+# Decide from their reviews which trial places suit a date night. Uses no AI.
 date-night:
-	uv run python -m nettworth.score_date_night
+	uv run python -m nettworth.tag_date_night
 
-# Collect the 20 date night test places' reviews and photos (needs APIFY_TOKEN in .env).
+# Collect the 20 date night test places' reviews (needs APIFY_TOKEN in .env).
 date-night-test-places:
 	uv run --env-file .env python -m nettworth.collect_test_places date-night
 

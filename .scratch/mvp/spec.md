@@ -2,7 +2,7 @@
 
 *See what a meal in the CBD really costs.*
 
-Status: approved, 22 December 2026. Revised 23 December 2026: place details, date night, single nett price, spend bands (section 6.14 lists every field). Revised 24 December 2026: aircon rules (section 6.7), date night from reviews as well as photos (section 6.13), latest AI models (section 6.2).
+Status: approved, 22 December 2026. Revised 23 December 2026: place details, date night, single nett price, spend bands (section 6.14 lists every field). Revised 24 December 2026: aircon rules (section 6.7), date night from reviews instead of photos (section 6.13), latest AI models (section 6.2).
 
 ## 1. Problem, and who has it
 
@@ -136,11 +136,11 @@ Data is collected automatically. Anything the system cannot establish is shown a
 - Every place page has a "Report an error" link.
 
 ### 15. Find a place for date night
-- A "Date night" tag appears on places whose photos or reviews pass the rules in section 6.13.
-- The tag has a note: "Judged from reviews, and by AI from photos of the place".
+- A "Date night" tag appears on places whose reviews pass the rule in section 6.13.
+- The tag has a note: "Based on what reviews say".
 - Places without the tag show nothing. The app never says a place is unsuitable.
 - The tag is separate from place type, so a Restaurant, Bar or Cafe can have it. Hawker places cannot.
-- The score behind the tag is stored internally and never shown.
+- How many reviews suggested it is stored internally and never shown.
 
 ## 4. First version: the smallest useful release
 
@@ -350,12 +350,9 @@ The 60-stall limit in section 4 still counts only stalls in the three named hawk
 - The menu has at least 5 items of that kind.
 
 ### 6.13 Date night rules
-- Uses only photos that show the place itself, not close-ups of food or menus. Needs at least 3.
-- The AI scores each photo from 1 to 5 on lighting, decor, comfort and spacing of seating, and tidiness. It ignores the people in the photo.
-- The place gets the tag if its average across all four and all photos is 4.0 or more.
-- It also gets the tag if at least 2 of its newest 60 reviews say "romantic", "date night", "anniversary" or "candlelit", whatever its photos score. "Not romantic" does not count. This needs no AI. Reason: customers mostly photograph food, so most places have too few photos of the room.
-- With fewer than 3 usable photos and fewer than 2 such reviews, there is no tag, stored internally as "not assessed".
+- A place gets the tag if at least 2 of its newest 60 reviews say "romantic", "date night", "anniversary" or "candlelit". "Not romantic" does not count. This needs no AI.
 - Hawker places are not assessed.
+- Reason: at first an AI scored photos of the room. Customers mostly photograph food, so most places had too few photos to judge, and photos gave no place a tag that its reviews did not. The owner dropped them on 24 December 2026.
 
 ### 6.14 Every field stored for a place
 "Shown" means the app, public data and MCP connector. "Internal" means SQLite only. Each group also has a last-updated date, which is shown.
@@ -367,7 +364,7 @@ The 60-stall limit in section 4 still counts only stalls in the three named hawk
 | Basics | Cuisine | 1 to 3 labels, or Unknown | Shown |
 | Basics | Categories | Any of Coffee, Matcha, Desserts, Drinks; or none | Shown |
 | Basics | Date night | Tag, or nothing | Shown |
-| Basics | Date night score | 1.0 to 5.0, or not assessed | Internal |
+| Basics | Reviews that suggest a date night | Count | Internal |
 | Basics | Address | Street, unit number if known, postal code | Shown |
 | Basics | Location | Coordinates and Google Maps link | Shown |
 | Basics | Nearest MRT stations | 2 stations, each with walking minutes. The app shows the nearest | Shown |
@@ -420,7 +417,7 @@ Worked out live and not stored: travel time and route, and Open now, Closed or U
 | Dish opinions | SemEval-2014 restaurant reviews and DimABSA (Yelp reviews, 2026), two public datasets already labelled by people | On each: 80% accuracy on the dishes the AI found, and at least 10 points above a keyword baseline. The share found is reported |
 | Dish opinions, trial places | Two AI models read the same reviews | None. Reported as agreement |
 | Aircon | Places with near-certain answers: stalls in open-air hawker centres (No) and restaurants inside air-conditioned malls (Yes), 10 of each, judged without telling the AI where they are | 85% of answers other than Unknown are correct |
-| Date night | 10 restaurants that appear in published lists of romantic restaurants in Singapore, and 10 fast-food or food-court outlets, judged from photos and reviews | 80% correct |
+| Date night | 10 restaurants that appear in published lists of romantic restaurants in Singapore, and 10 fast-food or food-court outlets, judged from reviews without AI | 80% correct |
 | Freebie and low-detail reviews | 100 test reviews written to known labels, including traps such as free birthday desserts | 90% accuracy |
 
 Rules for honest reporting:
@@ -466,7 +463,7 @@ Optional, about 15 minutes: the owner looks at up to 20 cases where the two mode
 - **Fewer than 50 counted reviews at first.** The first load fetches 60 a place, and exclusions will leave many places below 50 until later refreshes top them up.
 - **Small rating differences mean little.** With 20 to 50 reviews, a gap of 0.1 or 0.2 between two places may be chance. The review count is shown so users can judge.
 - **Estimated prices can be too high.** A place that charges no service charge or GST may look up to 19.9% dearer when its menu does not say so. The "est." label warns users.
-- **Date night is subjective.** Diners' photos may flatter a place or miss its best side. Reviews may mention an anniversary at an ordinary place. The note says what it was judged from.
+- **Date night is subjective.** Reviews may mention an anniversary at an ordinary place, and a new or quiet place may have no review that says so. The note says what it is based on.
 - **Old menus.** A recently posted photo can still show old prices, so the app says "photo posted", not "menu date".
 
 ## 10. How we'll know it worked

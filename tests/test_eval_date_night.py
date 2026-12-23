@@ -1,174 +1,86 @@
-"""The date night section of `make eval`, with the AI replaced by scores given for each photo ID."""
+"""The date night section of `make eval`, on invented reviews."""
 
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-import pytest
 import yaml
 
 from nettworth.ai import AI
-from nettworth.eval_date_night import DateNightSection, KnownPlace, load_places, says_romantic
+from nettworth.eval_date_night import DateNightSection, KnownPlace, load_places
 from nettworth.eval_section import Result
 from nettworth.evaluate import ROOT
 from nettworth.raw import delete_after_asking, save_reviews
-from nettworth.reviews import Photo, Review
+from nettworth.reviews import Review
 
 BISTRO = KnownPlace("bistro", "Candle Bistro", "On romantic lists", True)
 BURGERS = KnownPlace("burgers", "Burger Barn", "Fast food", False)
 
 
-class FakeAI:
-    """A photo's name ends in the score it gets for every quality, or in 0 if it shows food."""
-
-    def __init__(self) -> None:
-        self.sent: list[str] = []
-
-    def ask(self, instructions: str, text: str, schema: Mapping[str, Any]) -> Any:
-        raise AssertionError("Date night is judged from photos only")
-
-    def ask_about_file(self, instructions: str, file: Path, schema: Mapping[str, Any]) -> Any:
-        self.sent.append(file.stem)
-        score = int(file.stem[-1])
-        qualities = ("lighting", "decor", "comfort", "tidiness")
-        return {"shows_place": score > 0, **dict.fromkeys(qualities, score or 1)}
-
-
-def collect(folder: Path, place: KnownPlace, scores: str, *texts: str) -> None:
-    """Give the place these reviews. The first has one photo for each digit in `scores`."""
-    photos = tuple(Photo(f"{place.place_id}{n}-{s}", None, "") for n, s in enumerate(scores))
+def collect(folder: Path, place: KnownPlace, *texts: str) -> None:
     reviews = [
-        Review(f"{place.place_id}{n}", place.place_id, "2026-12-01", 4, text, "", None,
-               photos if n == 0 else ())
-        for n, text in enumerate(texts or ("Nice",))
-    ]  # fmt: skip
+        Review(f"{place.place_id}{n}", place.place_id, "2026-12-01", 4, text, "", None, ())
+        for n, text in enumerate(texts)
+    ]
     save_reviews(reviews, folder / "raw", place.place_id)
-    (folder / "raw" / "photos").mkdir(exist_ok=True)
-    for photo in photos:
-        (folder / "raw" / "photos" / f"{photo.photo_id}.jpg").write_bytes(b"photo")
 
 
-def section(folder: Path, ai: FakeAI, *places: KnownPlace) -> DateNightSection:
-    return DateNightSection(
-        places, folder / "raw", folder / "readings.json", "small", ai.ask_about_file
-    )
+def run(folder: Path, *places: KnownPlace, final: bool = True) -> Result:
+    def no_ai(instructions: str, sent: Any, schema: Mapping[str, Any]) -> Any:
+        raise AssertionError("Date night needs no AI")
+
+    tested = DateNightSection(places, folder / "raw", folder / "readings.json")
+    assert tested.calls(final) == 0
+    return tested.run(AI(no_ai, no_ai), final)
 
 
-def run(tested: DateNightSection, ai: FakeAI, final: bool = True) -> Result:
-    return tested.run(AI(ai.ask, ai.ask_about_file), final)
-
-
-def test_scores_only_assessed_places_and_counts_the_rest(tmp_path: Path) -> None:
-    unseen = KnownPlace("unseen", "Unseen", "On romantic lists", True)
-    collect(tmp_path, BISTRO, "4440")
-    collect(tmp_path, BURGERS, "222")
-    collect(tmp_path, unseen, "5500")
-    ai = FakeAI()
-    result = run(section(tmp_path, ai, BISTRO, BURGERS, unseen), ai)
-    assert result.score == "100%: 2 of 2 assessed places right, 1 not assessed"
-    assert result.passed
-
-
-def test_food_courts_are_scored_like_any_other_place(tmp_path: Path) -> None:
-    hall = KnownPlace("hall", "Food Hall", "Food court", False)
-    collect(tmp_path, hall, "555")
-    ai = FakeAI()
-    result = run(section(tmp_path, ai, hall), ai)
-    assert result.score == "0%: 0 of 1 assessed places right, 0 not assessed"
+def test_scores_every_place_and_names_the_mistakes(tmp_path: Path) -> None:
+    collect(tmp_path, BISTRO, "So romantic", "Nice")
+    collect(tmp_path, BURGERS, "Quick lunch")
+    result = run(tmp_path, BISTRO, BURGERS)
+    assert result.score == "50%: 1 of 2 places right"
     assert not result.passed
+    assert "The tag went to 0 of 1 romantic places and 0 of 1 ordinary ones." in result.details
+    assert "Wrong: Candle Bistro." in result.details
 
 
-def test_none_assessed_is_not_a_pass(tmp_path: Path) -> None:
-    collect(tmp_path, BISTRO, "55")
-    ai = FakeAI()
-    assert not run(section(tmp_path, ai, BISTRO), ai).passed
+def test_all_right_is_a_pass(tmp_path: Path) -> None:
+    collect(tmp_path, BISTRO, "So romantic", "Lovely date night")
+    collect(tmp_path, BURGERS, "Quick lunch")
+    assert run(tmp_path, BISTRO, BURGERS).passed
 
 
-def test_compares_with_a_baseline_that_reads_reviews(tmp_path: Path) -> None:
-    collect(tmp_path, BISTRO, "444", "Perfect for our anniversary")
-    collect(tmp_path, BURGERS, "555", "Cheap")
-    ai = FakeAI()
-    result = run(section(tmp_path, ai, BISTRO, BURGERS), ai)
-    assert result.score.startswith("50%")
-    assert "| Baseline, words in reviews | 100%: 2 of 2 right, 0 not assessed |" in result.details
+def test_food_courts_are_judged_like_any_other_place(tmp_path: Path) -> None:
+    hall = KnownPlace("hall", "Food Hall", "Food court", False)
+    collect(tmp_path, hall, "Romantic", "Romantic")
+    assert run(tmp_path, hall).score == "0%: 0 of 1 places right"
 
 
-def test_reports_each_kind_of_place_apart_and_names_the_mistakes(tmp_path: Path) -> None:
-    collect(tmp_path, BISTRO, "333")
-    collect(tmp_path, BURGERS, "222")
-    ai = FakeAI()
-    details = run(section(tmp_path, ai, BISTRO, BURGERS), ai).details
-    assert "The tag went to 0 of 1 romantic places and 0 of 1 ordinary ones." in details
-    assert "Wrong: Candle Bistro." in details
-
-
-def test_two_reviews_give_the_tag_and_photos_alone_are_reported_too(tmp_path: Path) -> None:
-    collect(tmp_path, BISTRO, "0", "So romantic", "Lovely date night")
-    ai = FakeAI()
-    result = run(section(tmp_path, ai, BISTRO), ai)
-    assert result.score == "100%: 1 of 1 assessed places right, 0 not assessed"
-    assert "| Photos alone | none assessed |" in result.details
-
-
-def test_says_which_model_read_the_photos_even_after_a_newer_one_comes_out(
-    tmp_path: Path,
-) -> None:
-    collect(tmp_path, BISTRO, "444")
-    ai = FakeAI()
-    run(section(tmp_path, ai, BISTRO), ai)
-    delete_after_asking(tmp_path / "raw", lambda question: "yes")
-    newer = DateNightSection(
-        [BISTRO], tmp_path / "raw", tmp_path / "readings.json", "newer", ai.ask_about_file
-    )
-    assert "Photos were read by small." in run(newer, ai).details
-
-
-def test_the_committed_report_leaves_out_scores_which_are_internal(tmp_path: Path) -> None:
-    collect(tmp_path, BISTRO, "554")  # averages 4.67
-    ai = FakeAI()
-    assert "4.67" not in run(section(tmp_path, ai, BISTRO), ai).details
-
-
-def test_the_ai_sees_photos_only_and_not_which_place_it_is(tmp_path: Path) -> None:
-    collect(tmp_path, BISTRO, "444")
-    ai = FakeAI()
-    run(section(tmp_path, ai, BISTRO), ai)
-    assert sorted(ai.sent) == ["bistro0-4", "bistro1-4", "bistro2-4"]
+def test_compares_with_simpler_rules(tmp_path: Path) -> None:
+    collect(tmp_path, BISTRO, "Romantic", "Romantic")
+    collect(tmp_path, BURGERS, "Our anniversary")
+    details = run(tmp_path, BISTRO, BURGERS).details
+    assert "| 2 reviews, as in the app | 100%: 2 of 2 right |" in details
+    assert "| 1 review is enough | 50%: 1 of 2 right |" in details
+    assert "| Never give the tag | 50%: 1 of 2 right |" in details
 
 
 def test_a_tuning_run_leaves_the_test_places_alone(tmp_path: Path) -> None:
-    collect(tmp_path, BISTRO, "444")
-    ai = FakeAI()
-    tested = section(tmp_path, ai, BISTRO)
-    result = run(tested, ai, final=False)
-    assert (tested.calls(False), ai.sent, result.score) == (0, [], "Not run")
+    collect(tmp_path, BISTRO, "Romantic", "Romantic")
+    assert run(tmp_path, BISTRO, final=False).score == "Not run"
 
 
 def test_says_so_if_the_test_places_were_never_collected(tmp_path: Path) -> None:
-    ai = FakeAI()
-    result = run(section(tmp_path, ai, BISTRO), ai)
+    result = run(tmp_path, BISTRO)
     assert result.score == "Not tested" and not result.passed
 
 
 def test_works_after_raw_files_are_deleted_and_stores_no_text(tmp_path: Path) -> None:
-    collect(tmp_path, BISTRO, "444", "Romantic SECRETTEXT")
-    ai = FakeAI()
-    tested = section(tmp_path, ai, BISTRO)
-    assert tested.calls(True) == 3
-    before = run(tested, ai)
+    collect(tmp_path, BISTRO, "Romantic SECRETTEXT", "Date night")
+    before = run(tmp_path, BISTRO)
     delete_after_asking(tmp_path / "raw", lambda question: "yes")
-    assert tested.calls(True) == 0
-    assert run(tested, ai) == before
-    assert len(ai.sent) == 3
+    assert run(tmp_path, BISTRO) == before
     assert "SECRETTEXT" not in (tmp_path / "readings.json").read_text()
-
-
-@pytest.mark.parametrize(
-    ("text", "expected"),
-    [("So ROMANTIC!", True), ("Good for date night", True), ("Quick lunch", False)],
-)
-def test_baseline_looks_for_words(text: str, expected: bool) -> None:
-    assert says_romantic(text) is expected
 
 
 def test_the_committed_places_are_10_of_each_and_none_is_a_trial_place() -> None:

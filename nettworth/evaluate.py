@@ -93,11 +93,9 @@ def main() -> None:
                 load_date_night_places(ROOT / "eval" / "date_night" / "places.yaml"),
                 RAW / "date_night_test",
                 data / "date_night_test_readings.json",
-                reviewer,
-                connect_to_files(reviewer),
             ),
         ]
-        described = f"{reviewer} for reviews, aircon and date night, {reader} for menus"
+        described = f"{reviewer} for reviews and aircon, {reader} for menus"
         evaluate(sections, ai, described, report, date.today(), final)
     except AIError as error:
         sys.exit(f"{error}\nThe last report was not changed.")
