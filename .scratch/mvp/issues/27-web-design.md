@@ -1,0 +1,31 @@
+# 27. Design how the app looks
+
+Status: ready-for-agent
+Blocked by: 19, 20, 21, 26
+Slice: 4
+Spec: `.scratch/mvp/spec.md`, story 11
+Needs from owner: Choose a design direction, and approve the finished screens before they go live
+
+## What to build
+
+Give the app a considered look of its own, once every detail and filter is on screen. Until then each ticket keeps to the plain style from ticket 10.
+
+## Acceptance criteria
+
+- [ ] The owner chooses from at least 2 clearly different directions, shown as working screens with real places at 375 px wide
+- [ ] The chosen direction covers the map, pins, list, place page, filters and search, on phones and wide screens
+- [ ] A place's most useful facts (nett spend, Reviews+, travel time and open now) can be compared in the list without opening each place
+- [ ] Loading, empty, "Unknown" and error states are designed too, not only full ones
+- [ ] Colours, type sizes and spacing are defined once in the CSS and reused
+- [ ] Text contrast meets WCAG AA, nothing relies on colour alone, and everything to tap is at least 44 px
+- [ ] Works by keyboard, and respects the phone's reduced motion setting
+- [ ] OneMap's logo and credit stay visible
+- [ ] Every browser test still passes at 375 px in Chrome and Safari engines
+- [ ] The owner has approved screenshots of the finished screens
+
+## Comments
+
+**24 December 2026: added by the owner's request.**
+
+- **Why this late:** ratings, menus, travel time, filters, aircon, vouchers and peak times all need room, so designing earlier would mean doing it twice. It comes before ticket 24, so the README and demo video show the finished look.
+- The current style is in `app/src/style.css`: navy header, red pins and system fonts. It is a starting point, not a decision.

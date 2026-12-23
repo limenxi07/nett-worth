@@ -1,7 +1,7 @@
 # 24. Finish the evaluation report and README
 
 Status: ready-for-agent
-Blocked by: 15, 23
+Blocked by: 15, 23, 27
 Slice: 4
 Spec: `.scratch/mvp/spec.md`, section 8.1, 8.2, 10
 Needs from owner: Owner records the short demo video

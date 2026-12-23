@@ -27,7 +27,8 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - [ ] Raw data is deleted after a successful run, and after 7 days at most if a run fails. Tested
 - [ ] The pipeline test runs on invented data without internet access
 - [ ] Cuisine is also worked out from each place's stored menu, by Sonnet from the text of its dish names (see the comment of 24 December 2026 below)
-- [ ] Tapping a group pin whose places share one spot lists them, each with its stall number where known. Browser tested
+- [ ] Tapping a group pin filters the list to the places in that group, instead of zooming in. Browser tested at 375 px, including places at exactly the same spot
+- [ ] The filtered list says how many places it shows, gives each one's stall number where known, and has a "Show all places" button
 - [ ] A hawker stall with no stall number in its address gets one from its photos if a sign shows it. Otherwise the number is left out
 - [ ] The live site shows the full set of places
 
@@ -93,3 +94,11 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - **Stall numbers.** Of the 16 picked places that share a spot, 14 are stalls and all 14 already have a number in their address, such as "#01-80" or "Stall 5 & 6". So the map can list them by number without reading photos.
   - Of all 60 picked stalls, only 3 have no number at all: Heng Heng Hainanese Chicken Rice, Marina South Delicious Food and Lao Fu Zi Fried Kway Teow. Look for a sign in their photos once those are collected.
   - `UNIT` in `nettworth/areas.py` does not match "Stall 25" or "#01 26", so read those too.
+
+**24 December 2026: tapping a group pin filters the list. Asked for by the owner.** This replaces zooming in, which could never separate stalls at the same spot.
+
+- **On a phone** the list is right under the map, so the filtered places appear without the map moving. On a wide screen the list is beside the map. The behaviour is the same.
+- Keep every pin on the map and mark the tapped one, so another group can be tapped next. Scroll the list to its top.
+- Going back from a place opened this way returns to the filtered list.
+- Pinching and the + button still zoom in, and groups still split as they do now.
+- If the map is zoomed and the tapped group splits or grows, show all places again, because that group no longer exists.

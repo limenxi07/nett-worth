@@ -20,6 +20,6 @@ Build one shared filtering, sorting and travel-time module and its interface. Th
 - [ ] Price sorts by spend band, because the exact figure is internal; places in the same band are ordered by travel time
 - [ ] Places with an unknown value are hidden when that filter is on, and the app says how many
 - [ ] Search finds places by name or dish
-- [ ] The map and list always match
+- [ ] The map and list always match, except while a group pin is tapped, when the list shows only that group (ticket 13)
 - [ ] The module has no browser dependencies, so the connector can use it
 - [ ] Aircon, CDC and date-night filters are not shown yet

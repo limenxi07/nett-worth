@@ -115,7 +115,7 @@ Data is collected automatically. Anything the system cannot establish is shown a
 
 ### 11. Use it on a phone
 - At 375 px wide, every feature works without sideways scrolling.
-- The map and list show the same filtered places. Tapping a pin opens that place.
+- The map and list show the same filtered places. Tapping a pin opens that place. Tapping a pin that stands for several places filters the list to those places, until the user shows them all again.
 
 ### 12. Let AI agents read the data
 - `/data/places.json` holds every place and every field marked "Shown" in section 6.14, and is readable without an account.
@@ -158,7 +158,7 @@ Data is collected automatically. Anything the system cannot establish is shown a
 | 1 | Map and list, nett menus, typical spend, Reviews+, dishes, basic details, refresh command, corrections | 2, 3, 4, 5, 9, 11, 13, 14 |
 | 2 | Travel time with the MRT router, all filters and sorts | 1, 10 |
 | 3 | Aircon, CDC vouchers, peak times, date night | 6, 7, 8, 15 |
-| 4 | Public data files, MCP connector, finished README and evaluation report | 12 |
+| 4 | Web design (ticket 27), public data files, MCP connector, finished README and evaluation report | 12 |
 
 Filters that depend on aircon, CDC or date-night data appear in slice 3. Until a slice ships, its fields are left out of the app rather than shown as "Unknown".
 
