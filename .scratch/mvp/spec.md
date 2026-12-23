@@ -260,7 +260,9 @@ Menu selection: use the newest photo with at least 3 priced items, and add items
 ### 6.6 Typical spend
 - Uses the nett prices shown in the app, so estimates are included. If any price used is an estimate, the band is marked "est.".
 - **Restaurant:** average main + average drink. **Any other place type:** average main alone. "Average" is the mean. Needs at least 3 mains with prices.
-- A drink printed at $40 or more is left out, because it is a bottle or for sharing. Portions for two or more people are not mains.
+- **Every price is for one person.** A dish in several sizes counts once, at its smallest. A portion marked for a number of people, such as "2 pax", counts as a main at its price divided by that number, and "2-3 pax" is divided by 2. Sharing portions that do not say how many they serve, such as a whole chicken, are left out.
+- **Alcohol counts only at a Bar.** Anywhere else, the average drink leaves it out.
+- A drink printed at $40 or more is left out everywhere, because it is a bottle or for sharing.
 - With fewer than 3 mains, use the average of all food items (at least 3) in place of the average main. This covers cafes and dessert shops.
 - With no food prices but at least 3 drinks, use two average drinks. This covers bars and coffee stands.
 - At a restaurant with food but no drink prices, use the food figure alone and label it "From menu, no drink prices".

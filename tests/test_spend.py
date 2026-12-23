@@ -1,10 +1,11 @@
 """Seam 14: typical spend and its fallbacks (spec 6.6)."""
 
+from dataclasses import replace
 from decimal import Decimal
 
 import pytest
 
-from nettworth.menus import Charges, Dish, DishType, Menu
+from nettworth.menus import Charges, Dish, DishType, Kind, Menu
 from nettworth.place_type import PlaceType
 from nettworth.spend import Source, Spend, band, typical_spend
 
@@ -135,3 +136,55 @@ def test_warns_when_the_printed_figure_is_over_five_dollars_outside_googles_rang
     # The nett prices are double, which would wrongly warn at $25 if they were compared.
     result = spend(dishes(DishType.MAIN, price, price, price, times="2"), google="$10–20")
     assert result and result.may_have_changed is changed
+
+
+def named(kind: DishType, *items: tuple[str, str]) -> list[Dish]:
+    return [Dish(name, kind, (), Decimal(p), Decimal(p), None) for name, p in items]
+
+
+def alcohol(*prices: str) -> list[Dish]:
+    return [replace(dish, kinds=(Kind.ALCOHOL,)) for dish in dishes(DishType.DRINK, *prices)]
+
+
+@pytest.mark.parametrize("place", [PlaceType.RESTAURANT, PlaceType.CAFE, PlaceType.HAWKER])
+def test_alcohol_counts_only_at_a_bar(place: PlaceType) -> None:
+    assert exact(spend(alcohol("12", "14", "19"), place=PlaceType.BAR)) == ("30.00", Source.MENU)
+    assert spend(alcohol("12", "14", "19"), place=place) is None
+
+
+def test_a_restaurants_average_drink_leaves_out_alcohol() -> None:
+    assert exact(spend(MAINS, DRINKS, alcohol("22", "30"))) == ("22.33", Source.MENU)
+    assert exact(spend(MAINS, alcohol("22", "30"))) == ("17.33", Source.MENU_NO_DRINKS)
+
+
+def test_a_dish_in_several_sizes_counts_once_at_its_smallest() -> None:
+    mains = named(
+        DishType.MAIN,
+        *(("Duck Rice (1)", "5"), ("Duck Rice (2)", "8"), ("Duck Rice (3)", "15")),
+        *(("Pizza (6 Slices)", "46"), ("Pizza (4 Slices)", "29")),
+        *(("Pork Rice (Small)", "6"), ("Pork Rice (Large)", "10"), ("PORK RICE (Middle)", "8")),
+        ("Laksa", "8"),
+    )
+    assert exact(spend(mains, place=PlaceType.HAWKER)) == ("12.00", Source.MENU)  # 48 / 4
+
+
+def test_one_main_in_three_sizes_is_enough_prices() -> None:
+    mains = named(DishType.MAIN, ("Rice (S)", "5"), ("Rice (M)", "6"), ("Rice (L)", "9"))
+    sides = named(DishType.SIDE, ("Egg", "1"))
+    assert exact(spend(mains, sides, place=PlaceType.HAWKER)) == ("5.00", Source.MENU)
+
+
+def test_versions_that_are_not_sizes_each_count() -> None:
+    mains = named(DishType.MAIN, ("Wrap (Ala Carte)", "7"), ("Wrap (Set)", "9"), ("Bowl", "8"))
+    assert exact(spend(mains, place=PlaceType.CAFE)) == ("8.00", Source.MENU)
+
+
+def test_a_portion_for_several_people_counts_as_a_main_at_its_price_per_person() -> None:
+    shared = named(
+        DishType.OTHER,
+        *(("Chicken (2 Pax)", "12"), ("Chicken (3 Pax)", "15")),  # $6 each for two
+        ("Seafood Pasta (2 - 3 pax)", "80"),  # $40 each, using the smaller number of people
+        ("Whole Chicken", "34"),  # does not say how many it serves, so it is left out
+    )
+    mains = named(DishType.MAIN, ("Laksa", "8"))
+    assert exact(spend(shared, mains, place=PlaceType.HAWKER)) == ("18.00", Source.MENU)

@@ -1,17 +1,18 @@
 """Typical spend: the nett cost of a typical meal, as one $10 band (spec 6.6).
 
 At a restaurant that is the average main plus the average drink. Anywhere else it is the average
-main alone, because people often order no drink there.
+main alone, because people often order no drink there. Every price is for one person: a dish in
+several sizes counts once, at its smallest, and "2 pax" portions are divided by two.
 """
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from statistics import mean
 
-from nettworth.menus import Charges, Dish, DishType, Menu, to_cent
+from nettworth.menus import Charges, Dish, DishType, Kind, Menu, same_dish, to_cent
 from nettworth.place_type import PlaceType
 
 FEWEST_PRICES = 3  # an average of fewer prices than this says little
@@ -19,6 +20,12 @@ FOOD = {DishType.MAIN, DishType.SIDE, DishType.DESSERT}  # "Other" is add-ons an
 # A "drink" printed at this much or more is a bottle or something to share. Wine lists are full of
 # them, and one $700 bottle would swamp the average.
 SHARED_DRINK = Decimal(40)
+PEOPLE = re.compile(r"(\d+)(\s*(-|–|to)\s*\d+)?\s*(pax|persons?|people)\b", re.I)
+SIZE = re.compile(  # in brackets at the end of a name, as the AI is told to write sizes
+    r"\(\s*((extra )?(small|medium|middle|regular|large|big)( plate)?|[sml]|xl|\d+"
+    r"|\d+ ?(slices?|pcs?|pieces?|g|cm|inch))\s*\)$",
+    re.I,
+)
 WARN_BEYOND = Decimal(5)  # dollars outside Google's range
 
 
@@ -42,10 +49,9 @@ def typical_spend(
 ) -> Spend | None:
     """Use the menu if it has enough prices, then Google's range. None means "Unknown"."""
     google = _parse_range(google_range)
-    with_drink = place_type is PlaceType.RESTAURANT
-    if menu and (meal := _meal(menu.dishes, lambda dish: dish.nett, with_drink)):
+    if menu and (meal := _meal(menu.dishes, lambda dish: dish.nett, place_type)):
         nett, source = meal
-        printed = _meal(menu.dishes, lambda dish: dish.printed, with_drink)
+        printed = _meal(menu.dishes, lambda dish: dish.printed, place_type)
         return _spend(
             nett,
             source,
@@ -69,28 +75,53 @@ def band(figure: Decimal) -> str:
 
 
 def _meal(
-    dishes: tuple[Dish, ...], price: Callable[[Dish], Decimal], with_drink: bool
+    dishes: Sequence[Dish], price: Callable[[Dish], Decimal], place_type: PlaceType
 ) -> tuple[Decimal, Source] | None:
     """The cost of a typical meal using this price of each dish, or None if too few have one."""
-    mains = [price(dish) for dish in dishes if dish.type is DishType.MAIN]
-    food = [price(dish) for dish in dishes if dish.type in FOOD]
+    mains = [dish for dish in dishes if _is_main(dish)]
+    food = [dish for dish in dishes if _is_main(dish) or dish.type in FOOD]
     drinks = [
         price(dish)
         for dish in dishes
-        if dish.type is DishType.DRINK and dish.printed < SHARED_DRINK
+        if dish.type is DishType.DRINK
+        and dish.printed < SHARED_DRINK
+        # Away from bars, most people do not order alcohol, and it would push the figure up.
+        and (place_type is PlaceType.BAR or Kind.ALCOHOL not in dish.kinds)
     ]
 
     # Three mains are best. Otherwise any three foods, which covers cafes and dessert shops.
     eaten = mains if len(mains) >= FEWEST_PRICES else food
     if len(eaten) >= FEWEST_PRICES:
-        if not with_drink:
-            return mean(eaten), Source.MENU
+        average = mean(_prices_for_one(eaten, price))
+        if place_type is not PlaceType.RESTAURANT:
+            return average, Source.MENU
         if drinks:
-            return mean(eaten) + mean(drinks), Source.MENU
-        return mean(eaten), Source.MENU_NO_DRINKS
+            return average + mean(drinks), Source.MENU
+        return average, Source.MENU_NO_DRINKS
     if not food and len(drinks) >= FEWEST_PRICES:  # a bar: two drinks stand in for a meal
         return 2 * mean(drinks), Source.MENU
     return None
+
+
+def _is_main(dish: Dish) -> bool:
+    """Portions for several people are typed Other, but are mains once shared out."""
+    return dish.type is DishType.MAIN or (dish.type is DishType.OTHER and _people(dish) > 1)
+
+
+def _people(dish: Dish) -> int:
+    """How many people a dish says it is for. "2-3 pax" gives 2, so the cost is not too low."""
+    match = PEOPLE.search(dish.name)
+    return max(1, int(match[1])) if match else 1
+
+
+def _prices_for_one(dishes: Iterable[Dish], price: Callable[[Dish], Decimal]) -> list[Decimal]:
+    """One price per person for each dish, from its smallest size."""
+    smallest: dict[tuple[str, ...], Dish] = {}
+    for dish in dishes:
+        name = same_dish(SIZE.sub("", PEOPLE.sub("", dish.name).strip()))
+        if name not in smallest or price(dish) < price(smallest[name]):
+            smallest[name] = dish
+    return [price(dish) / _people(dish) for dish in smallest.values()]
 
 
 def _spend(

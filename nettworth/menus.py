@@ -119,7 +119,7 @@ def _combine(
     newest: dict[tuple[str, ...], PricedItem] = {}
     for reading in readings:  # newest first, so the first price seen for a dish is kept
         for item in reading.items:
-            newest.setdefault(_same_dish(item.name), item)
+            newest.setdefault(same_dish(item.name), item)
 
     multiplier, charges = _charges(readings, place_type, rates)
     return Menu(
@@ -190,7 +190,7 @@ def _with_charges(service: Decimal, gst: Decimal) -> Decimal:
     return (1 + service) * (1 + gst)
 
 
-def _same_dish(name: str) -> tuple[str, ...]:
+def same_dish(name: str) -> tuple[str, ...]:
     """A key that is equal for two names with the same words, in any order.
 
     One photo of a menu may give "1kg Roasted Pork" and another "Roasted Pork (1kg)".

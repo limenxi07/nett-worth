@@ -76,3 +76,11 @@ Not seen for real: the Google price fallback and "Prices may have changed", beca
 - **Drinks only:** a bar or coffee stand with no food prices still uses two average drinks, because the new rule has no main to average.
 - **Sizes:** every size of a dish still counts separately, so Ah Zhong stays at "$10–20".
 - **Checked:** the "Nett on menu" label for Group Therapy and the missing charges note for Bar-Roque match their PDFs. In 3 PDFs (222 items), a rough text search found the AI's price near the dish name for 204. Of the 18 others, 10 were checked by eye and all were right; the PDF just stores names and prices apart. The search can miss errors, so this is not an accuracy score. Ticket 06 covers photos only.
+
+**24 December 2026: typical spend is now per person, as the owner asked.** This settles the open question about sizes and replaces the bands above. It is worked out from stored readings, so it needed no AI calls.
+
+- Alcohol counts only at a Bar. A dish in several sizes counts once, at its smallest. "2 pax" portions are divided by the number of people.
+- The rule of at least 3 prices still counts every size, so a stall with one dish in three sizes has enough.
+- Drink sizes are not reduced to the smallest, because a larger beer is still for one person.
+- **Bands that changed:** Ah Zhong $10–20 to Under $10; Fortuna and Cenzo $60–70 to $50–60; Shukuu $30–40 to $20–30. The other 12 places with a menu kept theirs.
+- **Known limit:** the number of people is taken from the dish name. A large dish typed Main that does not say it is for sharing still counts in full.
