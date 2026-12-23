@@ -77,3 +77,13 @@ Add the two menu sections to the evaluation: generated menus with known answers,
 - **Fixed after review:** promotions on a website were mixed into the menu. A page could point to a file on this computer. A redirect to another site was followed without reading its robots.txt. A robots.txt that fails with a server error now means the site is left alone.
 - **robots.txt:** as the standard (RFC 9309) says, a 4xx answer means no rules. Wix's picture store answers 403 for robots.txt but serves its pictures, so Unatoto depends on this.
 - **Not read:** WebP pictures, pictures that load only on scrolling, and menus drawn by scripts.
+
+**24 December 2026: promotion months and newer menus, asked for by the owner.** This replaces three points above.
+
+- **Each promotion shows its month**, from when its photo was posted or its page last changed. This is not the date printed on the poster, which is not read. Over 90 days old is left out, now for website pages too.
+- **The newer page wins when a website contradicts itself.** Bar-Roque's menus date from December 2026 and April 2025, so the old one is dropped. Its typical spend moved from $40–50 to $50–60.
+- **Not solved: Fortuna's pizzas.** Both prices are on one page, so no date separates them, and none of its photos show prices. The app still uses the "4 Slices" price.
+- **Fixed: one slow page erased a saved menu.** Shukuu's site stalled and its menu was deleted. Now, if any page fails to open, earlier readings are kept.
+- **Fixed: a whole menu was called a promotion.** On a second reading, the AI flagged Shukuu's 148 dishes because the first page advertises an offer. Real promotions in the trial have 1 or 2 dishes, so more than 10 now counts as a menu.
+- **Shukuu's lunch menu is still missing.** The PDF is 33 MB and the limit is 20 MB. It used to be cut short and sent to the AI, which found nothing. It is now left out.
+- **A test sometimes fails:** `test_one_failed_call_keeps_the_answers_of_calls_made_at_the_same_time` in `tests/test_rate.py` failed once, then passed 16 times. Its code was not changed here.

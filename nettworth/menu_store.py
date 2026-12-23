@@ -11,7 +11,17 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from nettworth.menus import Charges, Dish, DishType, Kind, Menu, PhotoReading, PricedItem, Stated
+from nettworth.menus import (
+    Charges,
+    Dish,
+    DishType,
+    Kind,
+    Menu,
+    PhotoReading,
+    PricedItem,
+    Promotion,
+    Stated,
+)
 from nettworth.place_type import PlaceType
 from nettworth.spend import Source, Spend
 
@@ -35,8 +45,11 @@ class MenuStore:
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS menu_pages (place_id TEXT NOT NULL, url TEXT NOT NULL, "
             "position INTEGER NOT NULL, made_from TEXT NOT NULL, reading TEXT NOT NULL, "
-            "PRIMARY KEY (place_id, url))"
+            "updated TEXT, PRIMARY KEY (place_id, url))"
         )
+        columns = [column[1] for column in self._db.execute("PRAGMA table_info(menu_pages)")]
+        if "updated" not in columns:  # a database made before pages had dates
+            self._db.execute("ALTER TABLE menu_pages ADD COLUMN updated TEXT")
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS menus (place_id TEXT PRIMARY KEY, data TEXT NOT NULL)"
         )
@@ -69,11 +82,21 @@ class MenuStore:
     def save_page(
         self, place_id: str, url: str, position: int, made_from: str, reading: PhotoReading
     ) -> None:
-        """Like `save_reading`. `made_from` also covers the page's content, which can change."""
+        """Like `save_reading`. `made_from` also covers the page's content, which can change.
+        Its date is saved by `date_page`."""
         with self._db:
             self._db.execute(
-                "INSERT OR REPLACE INTO menu_pages VALUES (?, ?, ?, ?, ?)",
+                "INSERT OR REPLACE INTO menu_pages (place_id, url, position, made_from, reading) "
+                "VALUES (?, ?, ?, ?, ?)",
                 (place_id, url, position, made_from, _to_json(asdict(reading))),
+            )
+
+    def date_page(self, place_id: str, url: str, updated: str | None) -> None:
+        """Save when the website last changed this page, even if it did not need reading again."""
+        with self._db:
+            self._db.execute(
+                "UPDATE menu_pages SET updated = ? WHERE place_id = ? AND url = ?",
+                (updated, place_id, url),
             )
 
     def pages_read(self, place_id: str) -> dict[str, str]:
@@ -91,12 +114,13 @@ class MenuStore:
                 [(place_id, url) for url in urls],
             )
 
-    def page_readings(self, place_id: str) -> list[PhotoReading]:
-        """The place's website pages, in the order the website links them."""
+    def page_readings(self, place_id: str) -> list[tuple[str | None, PhotoReading]]:
+        """(date last changed, reading) for each of the place's website pages, as linked."""
         rows = self._db.execute(
-            "SELECT reading FROM menu_pages WHERE place_id = ? ORDER BY position", (place_id,)
+            "SELECT updated, reading FROM menu_pages WHERE place_id = ? ORDER BY position",
+            (place_id,),
         )
-        return [_reading(json.loads(reading)) for (reading,) in rows]
+        return [(updated, _reading(json.loads(reading))) for updated, reading in rows]
 
     def save_menu(self, place_id: str, saved: PlaceMenu) -> None:
         with self._db:
@@ -142,7 +166,9 @@ def _menu(data: Mapping[str, Any]) -> Menu:
         charges=Charges(data["charges"]),
         photo_posted=data["photo_posted"],
         website=data["website"],
-        promotions=tuple(_dish(dish) for dish in data.get("promotions", [])),
+        promotions=tuple(
+            Promotion(_dish(found["dish"]), found["posted"]) for found in data["promotions"]
+        ),
     )
 
 

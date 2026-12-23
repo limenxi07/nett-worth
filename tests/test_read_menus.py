@@ -233,7 +233,7 @@ def test_a_restaurant_adds_promotions_from_photos_but_not_to_typical_spend(
     saved = restaurant(tmp_path / "b", {"p": PROMOTION, "%PDF menu": MENU}, "p").menu("cafe")
     assert without and saved and saved.menu
     (truffle,) = saved.menu.promotions  # Laksa is on the main menu, so its price stays
-    assert (truffle.name, truffle.nett) == ("Truffle Set", Decimal("45.56"))
+    assert (truffle.dish.name, truffle.dish.nett) == ("Truffle Set", Decimal("45.56"))
     assert saved.spend == without.spend
     assert re.search(r"Promotions:\n +\$45\.56.*Truffle Set", capsys.readouterr().out)
 
@@ -256,33 +256,127 @@ def test_a_dish_spelled_differently_at_the_same_price_is_not_a_promotion(tmp_pat
     answers = {"p": {**PROMOTION, "items": items}, "%PDF menu": MENU}
     saved = restaurant(tmp_path, answers, "p").menu("cafe")
     assert saved and saved.menu
-    assert [dish.name for dish in saved.menu.promotions] == ["Laksa Set"]
+    assert [p.dish.name for p in saved.menu.promotions] == ["Laksa Set"]
 
 
 def test_a_promotion_follows_its_own_note_about_charges(tmp_path: Path) -> None:
     answers = {"p": {**PROMOTION, "charges": "nett"}, "%PDF menu": {**MENU, "charges": "added"}}
     saved = restaurant(tmp_path, answers, "p").menu("cafe")
     assert saved and saved.menu
-    assert saved.menu.promotions[0].nett == Decimal(38)
+    assert saved.menu.promotions[0].dish.nett == Decimal(38)
     assert saved.menu.dishes[0].nett == Decimal("11.99")
 
 
 def test_a_promotion_on_the_website_is_kept_apart_from_the_menu_too(tmp_path: Path) -> None:
     def fetch(url: str) -> Fetched | None:
         if url.endswith(".pdf"):
-            return Fetched(url, "application/pdf", b"%PDF brunch" if "brunch" in url else b"%PDF menu")
+            content = b"%PDF brunch" if "brunch" in url else b"%PDF menu"
+            return Fetched(url, "application/pdf", content)
         return Fetched(url, "text/html", b'<a href="/menu.pdf">Menu</a><a href="/brunch.pdf"></a>')
 
     answers = {"%PDF menu": MENU, "%PDF brunch": PROMOTION}
     saved = restaurant(tmp_path, answers, web=fetch).menu("cafe")
     assert saved and saved.menu
-    assert [dish.name for dish in saved.menu.promotions] == ["Truffle Set"]
+    assert [p.dish.name for p in saved.menu.promotions] == ["Truffle Set"]
     assert "Truffle Set" not in [dish.name for dish in saved.menu.dishes]
 
 
-def test_a_poster_that_only_says_plus_plus_uses_the_menus_own_service_charge(tmp_path: Path) -> None:
+def test_a_poster_that_only_says_plus_plus_uses_the_menus_service_charge(tmp_path: Path) -> None:
     menu = {**MENU, "charges": "added", "service_charge_percent": 5}
     answers = {"p": {**PROMOTION, "charges": "added"}, "%PDF menu": menu}
     saved = restaurant(tmp_path, answers, "p").menu("cafe")
     assert saved and saved.menu
-    assert saved.menu.promotions[0].nett == Decimal("43.49")
+    assert saved.menu.promotions[0].dish.nett == Decimal("43.49")
+
+
+def dated_website(*files: tuple[str, str, str | None]) -> Any:
+    """A web with one website that links to these PDFs, given as (name, content, last changed)."""
+    pdfs = {f"{SITE}/{name}.pdf": (content, updated) for name, content, updated in files}
+    links = "".join(f'<a href="/{name}.pdf">Menu</a>' for name, _, _ in files)
+
+    def fetch(url: str) -> Fetched | None:
+        if url in pdfs:
+            content, updated = pdfs[url]
+            return Fetched(url, "application/pdf", content.encode(), updated)
+        return Fetched(url, "text/html", links.encode())
+
+    return fetch
+
+
+OLD_MENU = {
+    **NOTHING,
+    "items": [item("Laksa", 8), item("Satay", 7), item("Mee Siam", 5), item("Gone Dish", 9)],
+}
+
+
+def test_an_old_version_of_the_same_menu_is_dropped_even_if_linked_first(tmp_path: Path) -> None:
+    web = dated_website(("old", "%PDF old", "2025-04-22"), ("new", "%PDF new", "2026-12-03"))
+    saved = restaurant(tmp_path, {"%PDF old": OLD_MENU, "%PDF new": MENU}, web=web).menu("cafe")
+    assert saved and saved.menu
+    prices = {dish.name: dish.printed for dish in saved.menu.dishes}
+    assert prices["Laksa"] == Decimal(10)
+    assert "Gone Dish" not in prices
+
+
+def test_an_old_page_with_different_dishes_is_kept(tmp_path: Path) -> None:
+    drinks = {**NOTHING, "items": [item("Kopi", 2, "Drink"), item("Teh", 2, "Drink")]}
+    web = dated_website(("drinks", "%PDF drinks", "2025-04-22"), ("new", "%PDF new", "2026-12-03"))
+    saved = restaurant(tmp_path, {"%PDF drinks": drinks, "%PDF new": MENU}, web=web).menu("cafe")
+    assert saved and saved.menu and "Kopi" in [dish.name for dish in saved.menu.dishes]
+
+
+def test_the_newer_page_wins_when_two_recent_pages_disagree(tmp_path: Path) -> None:
+    web = dated_website(("a", "%PDF old", "2026-11-01"), ("b", "%PDF new", "2026-12-03"))
+    saved = restaurant(tmp_path, {"%PDF old": OLD_MENU, "%PDF new": MENU}, web=web).menu("cafe")
+    assert saved and saved.menu
+    prices = {dish.name: dish.printed for dish in saved.menu.dishes}
+    assert (prices["Laksa"], prices["Gone Dish"]) == (Decimal(10), Decimal(9))
+
+
+def test_a_page_already_read_still_gets_its_date(tmp_path: Path) -> None:
+    answers = {"%PDF old": OLD_MENU, "%PDF new": MENU}
+    undated = dated_website(("old", "%PDF old", None), ("new", "%PDF new", None))
+    restaurant(tmp_path, answers, web=undated)
+    web = dated_website(("old", "%PDF old", "2025-04-22"), ("new", "%PDF new", "2026-12-03"))
+    saved = restaurant(tmp_path, {}, web=web).menu("cafe")
+    assert saved and saved.menu and saved.menu.dishes[0].printed == Decimal(10)
+
+
+def test_each_promotion_shows_its_month(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    web = dated_website(("menu", "%PDF menu", "2026-12-03"), ("brunch", "%PDF b", "2026-11-20"))
+    brunch = {**PROMOTION, "items": [item("Brunch Set", 68)]}
+    answers = {"p": PROMOTION, "%PDF menu": MENU, "%PDF b": brunch}
+    saved = restaurant(tmp_path, answers, "p", web=web).menu("cafe")
+    assert saved and saved.menu
+    assert [(p.dish.name, p.posted) for p in saved.menu.promotions] == [
+        ("Truffle Set", "2026-12-01"),
+        ("Brunch Set", "2026-11-20"),
+    ]
+    printed = capsys.readouterr().out
+    assert re.search(r"Truffle Set.*\(December 2026\)", printed)
+    assert re.search(r"Brunch Set.*\(November 2026\)", printed)
+
+
+def test_an_old_promotion_page_on_the_website_is_left_out(tmp_path: Path) -> None:
+    web = dated_website(("menu", "%PDF menu", "2026-12-03"), ("xmas", "%PDF x", "2026-09-01"))
+    saved = restaurant(tmp_path, {"%PDF menu": MENU, "%PDF x": PROMOTION}, web=web).menu("cafe")
+    assert saved and saved.menu and saved.menu.promotions == ()
+
+
+def test_a_menu_page_that_fails_to_open_once_keeps_its_last_reading(tmp_path: Path) -> None:
+    run(tmp_path, FakeAI({"%PDF menu": MENU}), web=website())
+    front = b'<a href="/menu.pdf">Menu</a><a href="/lunch">Lunch menu: 1, 2, 3</a>'
+
+    def pdf_times_out(url: str) -> Fetched | None:
+        if url.endswith(".pdf"):
+            return None
+        return Fetched(url, "text/html", front + b"<p>1.00 2.00 3.00</p>")
+
+    saved = run(tmp_path, FakeAI({}), web=pdf_times_out).menu("cafe")
+    assert saved and saved.menu and len(saved.menu.dishes) == 5
+
+
+def test_a_long_menu_called_a_promotion_by_mistake_is_still_the_menu(tmp_path: Path) -> None:
+    long = {**MENU, "items": [item(f"Dish {n}", 10) for n in range(30)], "promotion": True}
+    saved = restaurant(tmp_path, {"%PDF menu": long}).menu("cafe")
+    assert saved and saved.menu and len(saved.menu.dishes) == 30

@@ -99,6 +99,7 @@ def test_opens_a_menu_linked_on_another_site_but_goes_no_further() -> None:
 
 def test_reads_pictures_on_a_menu_page_that_has_no_prices_in_its_words() -> None:
     menu = '<p>Call 6015 0591</p><img src="/a.jpg"><img src="/icon.jpg"><img src="/b.png">'
+    menu += '<img src="https://www.facebook.com/tr?id=1">'
     big = b"x" * 200_000
     web = FakeWeb(
         {"/": link("/menu", "Menu") + '<img src="/front.jpg">', "/menu": menu},
@@ -108,6 +109,7 @@ def test_reads_pictures_on_a_menu_page_that_has_no_prices_in_its_words() -> None
     kinds = {page.url.removeprefix(SITE): page.kind for page in pages}
     assert kinds == {"/a.jpg": "jpg", "/b.png": "png"}
     assert SITE + "/front.jpg" not in web.opened
+    assert not any("facebook" in url for url in web.opened)
 
 
 def test_opens_only_so_many_pictures() -> None:
@@ -177,7 +179,11 @@ class Site(BaseHTTPRequestHandler):
         self.send_response(self.robots if self.path == "/robots.txt" else 302 if away else 200)
         if away:
             self.send_header("Location", f"http://localhost:{self.server.server_port}/other")  # type: ignore[attr-defined]
+        if self.path == "/dated":
+            self.send_header("Last-Modified", "Thu, 03 Dec 2026 03:57:43 GMT")
         self.end_headers()
+        if self.path == "/big":
+            self.wfile.write(b"x" * 11)
 
     def log_message(self, *_: object) -> None:
         pass
@@ -205,3 +211,16 @@ def test_a_site_whose_robots_rules_cannot_be_read_follows_the_standard(
 def test_a_redirect_to_another_site_is_not_followed(site: str) -> None:
     assert fetch_page(site + "/away") is None
     assert "/other" not in Site.opened
+
+
+def test_gives_the_date_a_page_was_last_changed(site: str) -> None:
+    dated, undated = fetch_page(site + "/dated"), fetch_page(site + "/menu")
+    assert dated and dated.updated == "2026-12-03"
+    assert undated and undated.updated is None
+
+
+def test_a_file_too_big_to_read_whole_is_not_used_cut_short(
+    site: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("nettworth.online_menu.MOST_BYTES", 10)
+    assert fetch_page(site + "/big") is None

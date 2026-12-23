@@ -19,6 +19,7 @@ FEWEST_ITEMS = 3  # a photo needs this many priced items to be the main menu pho
 # uses this too, so changing it changes those scores.
 ALIKE = 0.8
 DAYS_APART = 90  # other photos are used if posted within this many days of the main one
+MOST_ON_PROMOTION = 10  # a longer list is a menu, even if the AI calls it a promotion
 PROMOTION_DAYS = 90  # a promotion is used if its photo was posted this recently
 
 
@@ -91,12 +92,21 @@ class Dish:
 
 
 @dataclass(frozen=True)
+class Promotion:
+    dish: Dish
+    posted: str | None  # when its photo was posted, or its website page last changed
+
+
+@dataclass(frozen=True)
 class Menu:
     dishes: tuple[Dish, ...]
     charges: Charges
     photo_posted: str | None  # date of the main photo. None means "Photo date unknown"
     website: str | None  # set if the menu came from the place's own website, not from photos
-    promotions: tuple[Dish, ...] = ()  # from recent photos. Only used beside a website menu
+    promotions: tuple[Promotion, ...] = ()  # from recent photos. Only used beside a website menu
+
+
+DatedReading = tuple[str | None, PhotoReading]  # when it was posted or last changed, if known
 
 
 def build_menu(
@@ -108,19 +118,53 @@ def build_menu(
 
 
 def build_online_menu(
-    pages: Sequence[PhotoReading], website: str, place_type: PlaceType, rates: Rates
+    pages: Iterable[DatedReading], website: str, place_type: PlaceType, rates: Rates
 ) -> Menu | None:
-    """Combine the pages of a place's website, leaving out promotions."""
-    usual = [page for page in pages if not page.promotion]
+    """Combine the pages of a place's website, leaving out promotions and old versions."""
+    usual = _without_old_versions([page for page in pages if not _is_promotion(page[1])])
     if all(len(page.items) < FEWEST_ITEMS for page in usual):
         return None
     return _combine(usual, None, website, place_type, rates)
 
 
+def _is_promotion(reading: PhotoReading) -> bool:
+    """The AI once called a whole menu a promotion, because its first page advertised one."""
+    return reading.promotion and len(reading.items) <= MOST_ON_PROMOTION
+
+
+def _without_old_versions(pages: list[DatedReading]) -> list[PhotoReading]:
+    """The pages, newest first, so that the newest price is used for a dish on several of them.
+
+    Websites sometimes still link last year's menu. A page is an old version if a page at least 90
+    days newer has half of its dishes or more. Pages with no date go last, and are kept.
+    """
+    pages = sorted(pages, key=lambda page: page[0] or "", reverse=True)
+    kept: list[DatedReading] = []
+    for updated, reading in pages:
+        replaced = any(
+            updated
+            and newer
+            and _days_between(updated, newer) >= DAYS_APART
+            and _shared(reading, other) * 2 >= len(reading.items) > 0
+            for newer, other in kept
+        )
+        if not replaced:
+            kept.append((updated, reading))
+    return [reading for _, reading in kept]
+
+
+def _shared(reading: PhotoReading, other: PhotoReading) -> int:
+    """How many of the first page's dishes are also on the other, by name."""
+    return sum(
+        any(alike(item.name, theirs.name) >= ALIKE for theirs in other.items)
+        for item in reading.items
+    )
+
+
 def add_promotions(
     menu: Menu,
-    pages: Sequence[PhotoReading],
-    photos: Iterable[tuple[str | None, PhotoReading]],
+    pages: Sequence[DatedReading],
+    photos: Iterable[DatedReading],
     place_type: PlaceType,
     rates: Rates,
     today: date,
@@ -132,11 +176,12 @@ def add_promotions(
     not.
     """
     now = today.isoformat()
-    recent = [(now, page) for page in pages if page.promotion]
-    recent += [
+    # An undated photo could be years old, but an undated page is on the website today.
+    found = [*pages, *(photo for photo in photos if photo[0])]
+    recent = [
         (posted, reading)
-        for posted, reading in photos
-        if reading.promotion and posted and _days_between(posted, now) <= PROMOTION_DAYS
+        for posted, reading in found
+        if _is_promotion(reading) and (not posted or _days_between(posted, now) <= PROMOTION_DAYS)
     ]
 
     def on_menu(item: PricedItem) -> bool:
@@ -146,12 +191,15 @@ def add_promotions(
             for dish in menu.dishes
         )
 
-    promotions: dict[tuple[str, ...], Dish] = {}
-    for _, reading in sorted(recent, key=lambda photo: photo[0], reverse=True):
-        multiplier, charges = _charges([reading, *pages], place_type, rates)
+    promotions: dict[tuple[str, ...], Promotion] = {}
+    for posted, reading in sorted(recent, key=lambda one: one[0] or "", reverse=True):
+        multiplier, charges = _charges(
+            [reading, *(page for _, page in pages)], place_type, rates
+        )
         for item in reading.items:
             if not on_menu(item):
-                promotions.setdefault(same_dish(item.name), _dish(item, multiplier, charges))
+                promotion = Promotion(_dish(item, multiplier, charges), posted)
+                promotions.setdefault(same_dish(item.name), promotion)
     return replace(menu, promotions=tuple(promotions.values()))
 
 

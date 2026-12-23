@@ -27,7 +27,7 @@ from nettworth.menus import (
     build_menu,
     build_online_menu,
 )
-from nettworth.online_menu import Fetch, MenuPage, fetch_page, find_menu_pages
+from nettworth.online_menu import Fetch, Fetched, MenuPage, fetch_page, find_menu_pages
 from nettworth.place_type import PlaceType, place_type
 from nettworth.raw import RAW, load_reviews
 from nettworth.reviews import Photo
@@ -169,14 +169,14 @@ def _read_websites(
 ) -> None:
     """Find the menu pages on these places' websites, and read any that are new or changed."""
     with ThreadPoolExecutor(max_workers=WEBSITES_AT_ONCE) as pool:
-        found = list(pool.map(lambda place: find_menu_pages(place.website, fetch), places))
+        found = list(pool.map(lambda place: _find_pages(place.website, fetch), places))
 
     folder = raw / "pages"
     folder.mkdir(parents=True, exist_ok=True)
     todo: list[_FoundPage] = []
-    for place, pages in zip(places, found, strict=True):
+    for place, (pages, all_opened) in zip(places, found, strict=True):
         done = store.pages_read(place.place_id)
-        if pages:  # none may mean the website is down, so keep what was read last time
+        if all_opened:  # if not, a missing page may only be slow, so keep what was read last time
             store.forget_pages(place.place_id, done.keys() - {page.url for page in pages})
         for position, page in enumerate(pages):
             made_from = made_from_hash(model, PAGE_INSTRUCTIONS, sha256(page.content).hexdigest())
@@ -192,6 +192,22 @@ def _read_websites(
         )
 
     ask_all(todo, lambda found: read_file(found.file, PAGE_INSTRUCTIONS, ask), save)
+    for place, (pages, _) in zip(places, found, strict=True):
+        for page in pages:
+            store.date_page(place.place_id, page.url, page.updated)
+
+
+def _find_pages(website: str, fetch: Fetch) -> tuple[list[MenuPage], bool]:
+    """The website's menu pages, and whether every address tried could be opened."""
+    all_opened = True
+
+    def watch(url: str) -> Fetched | None:
+        nonlocal all_opened
+        fetched = fetch(url)
+        all_opened = all_opened and fetched is not None
+        return fetched
+
+    return find_menu_pages(website, watch), all_opened
 
 
 def _file(raw: Path, photo: Photo) -> Path:
@@ -215,7 +231,7 @@ def _describe(place: TrialPlace, menu: Menu | None, spend: Spend | None) -> str:
     lines += [_describe_dish(dish) for dish in menu.dishes]
     if menu.promotions:
         lines.append("  Promotions:")
-        lines += [_describe_dish(dish) for dish in menu.promotions]
+        lines += [f"{_describe_dish(p.dish)} ({_month(p.posted)})" for p in menu.promotions]
     return "\n".join(lines)
 
 
@@ -223,6 +239,10 @@ def _describe_dish(dish: Dish) -> str:
     price = f"${dish.nett}{_est(dish.nett_without_charges is not None)}"
     kinds = f" [{', '.join(dish.kinds)}]" if dish.kinds else ""
     return f"  {price:>12}  {dish.type:<7}  {dish.name}{kinds}"
+
+
+def _month(posted: str | None) -> str:
+    return f"{date.fromisoformat(posted):%B %Y}" if posted else "date unknown"
 
 
 def _est(estimated: bool) -> str:

@@ -10,6 +10,7 @@ import re
 import urllib.request
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from http.client import HTTPException
 from typing import Any
@@ -41,6 +42,7 @@ class Fetched:
     url: str  # after any redirect
     content_type: str
     body: bytes
+    updated: str | None = None  # the date it last changed, if the website says
 
 
 @dataclass(frozen=True)
@@ -48,6 +50,7 @@ class MenuPage:
     url: str
     kind: str  # "pdf", "txt", "jpg" or "png"
     content: bytes
+    updated: str | None
 
 
 # Opens a web address. Returns None if it is missing, refused or not allowed by robots.txt.
@@ -70,10 +73,10 @@ def find_menu_pages(website: str, fetch: Fetch) -> list[MenuPage]:
         if not fetched or _host(fetched.url) != _host(url):
             continue
         if "pdf" in fetched.content_type:
-            pages.append(MenuPage(fetched.url, "pdf", fetched.body))
+            pages.append(MenuPage(fetched.url, "pdf", fetched.body, fetched.updated))
             continue
         if is_menu and (kind := _picture_kind(fetched)):
-            pages.append(MenuPage(fetched.url, kind, fetched.body))
+            pages.append(MenuPage(fetched.url, kind, fetched.body, fetched.updated))
             continue
         if "html" not in fetched.content_type:
             continue
@@ -81,7 +84,7 @@ def find_menu_pages(website: str, fetch: Fetch) -> list[MenuPage]:
         reader.feed(fetched.body.decode("utf-8", errors="ignore"))
         text = "\n".join(reader.text)[:MOST_CHARACTERS]
         if is_menu and len(re.findall(r"\d+", text)) >= FEWEST_PRICES:
-            pages.append(MenuPage(fetched.url, "txt", text.encode()))
+            pages.append(MenuPage(fetched.url, "txt", text.encode(), fetched.updated))
         if is_menu and len(PRICE.findall(text)) < FEWEST_PRICES:
             pictures = dict.fromkeys(_full_size(urljoin(fetched.url, p)) for p in reader.pictures)
             chosen = list(pictures)[:pictures_left]
@@ -107,9 +110,11 @@ def _open_pictures(addresses: Iterable[str], fetch: Fetch) -> list[MenuPage]:
     """The pictures big enough to be a menu. Some will be food: the AI finds no prices in those."""
     found = []
     for address in addresses:
+        if _host(address).endswith(SOCIAL):
+            continue  # a tracker, not a picture
         fetched = fetch(address)
         if fetched and (kind := _picture_kind(fetched)):
-            found.append(MenuPage(fetched.url, kind, fetched.body))
+            found.append(MenuPage(fetched.url, kind, fetched.body, fetched.updated))
     return found
 
 
@@ -134,7 +139,7 @@ def fetch_page(url: str) -> Fetched | None:
             return None
         return _open(url)
     except (URLError, HTTPException, OSError, ValueError):
-        return None  # missing, refused, too slow or a broken address
+        return None  # missing, refused, too slow, too big or a broken address
 
 
 def _allowed(url: str) -> bool:
@@ -169,7 +174,18 @@ def _open(url: str) -> Fetched:
     request = urllib.request.Request(url, headers={"User-Agent": AGENT})
     with OPENER.open(request, timeout=SECONDS) as answer:
         kind = answer.headers.get("Content-Type", "")
-        return Fetched(answer.geturl(), kind.lower(), answer.read(MOST_BYTES))
+        updated = _date(answer.headers.get("Last-Modified"))
+        body = answer.read(MOST_BYTES + 1)
+        if len(body) > MOST_BYTES:
+            raise ValueError("Too big: part of a PDF cannot be read")
+        return Fetched(answer.geturl(), kind.lower(), body, updated)
+
+
+def _date(header: str | None) -> str | None:
+    try:
+        return parsedate_to_datetime(header).date().isoformat() if header else None
+    except ValueError:
+        return None
 
 
 def _looks_like_menu(link: str, words: str) -> bool:

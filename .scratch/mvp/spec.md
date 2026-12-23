@@ -70,7 +70,7 @@ Data is collected automatically. Anything the system cannot establish is shown a
 - Applies charges by the rules in section 6.5 and shows which rule was used.
 - If charges are unclear, shows only the higher price with "est.", e.g. "$11.99 est.". Both prices are stored.
 - If the menu came from the place's website, shows "From the place's website" with a link and the date it was read, instead of a photo date.
-- If the menu came from the website, promotions from the website or recent photos are listed separately, under "Promotions".
+- If the menu came from the website, promotions from the website or recent photos are listed separately, each with its month, under "Promotions".
 - If neither photos nor the website give a readable menu, says "No menu found" and links to Google Maps.
 
 ### 5. See typical spend
@@ -260,7 +260,9 @@ Menu selection: use the newest photo with at least 3 priced items, and add items
 
 **Reading a website:** follow links that look like the usual menu, up to 12 pages, and read web pages and PDFs. If a menu page has almost no prices in its text, read the larger pictures on it, up to 30. A link that says "menu" may lead to another site, but go no further there. The charges table applies as usual. Skip festive, catering and event menus, and social media pages. Obey robots.txt, and leave a site alone if it refuses. Reason: diners photograph food at restaurants, not menus.
 
-**Promotions:** where a menu came from the place's website, dishes come from the website's own promotion pages and from photos of promotions posted in the last 90 days, if the menu does not list them. They are kept apart from the menu and do not count towards typical spend.
+**Promotions:** where a menu came from the place's website, dishes come from the website's own promotion pages and from photos of promotions, if the menu does not list them. Each shows the month its photo was posted or its page last changed, or "date unknown". Anything over 90 days old is left out, and so are undated photos. A list of more than 10 dishes is treated as a menu, not a promotion.
+
+**If a website contradicts itself:** use the price on the page that changed most recently, by the date the website gives. If a page has at least half of its dishes on another page at least 90 days newer, it is an old version and is left out. Two prices on one page cannot be settled this way. They are kept apart from the menu and do not count towards typical spend.
 
 ### 6.6 Typical spend
 - Uses the nett prices shown in the app, so estimates are included. If any price used is an estimate, the band is marked "est.".
@@ -379,7 +381,7 @@ The 60-stall limit in section 4 still counts only stalls in the three named hawk
 | Menu | Charges | Nett on menu, Charges added, Assumed nett, Charges estimated | Shown |
 | Menu | Photo posted | Month and year, or Photo date unknown | Shown |
 | Menu | Website | Link, if the menu came from the place's website | Shown |
-| Menu | Promotions | Dishes and nett prices from website promotions and recent promotion photos, or nothing | Shown |
+| Menu | Promotions | Dishes, nett prices and months from website promotions and recent promotion photos, or nothing | Shown |
 | Spend | Typical spend | A $10 band, or Unknown | Shown |
 | Spend | Exact figure | Dollars | Internal |
 | Spend | Source | From menu; From menu, no drink prices; From Google, charges unknown | Shown |
