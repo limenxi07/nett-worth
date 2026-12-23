@@ -13,7 +13,7 @@ from pathlib import Path
 import yaml
 
 from nettworth.ai import AI, CALLS_AT_ONCE
-from nettworth.compare_menus import Pair, Priced, pair_dishes, same_price, share_same
+from nettworth.compare_menus import Pair, Priced, pair_dishes, same_price, share_same, show
 from nettworth.eval_section import Result, percent
 from nettworth.menu_reading import PHOTO_INSTRUCTIONS, read_file
 from nettworth.menus import PhotoReading, Stated
@@ -145,10 +145,6 @@ def _wrong(marked: Sequence[_Marked]) -> list[str]:
             for menu, (known, read) in wrong[:MOST_FAILURES_SHOWN]
         ),
     ]
-
-
-def show(dish: Priced | None, if_none: str) -> str:
-    return f"{dish[0]} ${dish[1]:.2f}" if dish else if_none
 
 
 def _pairs(marked: Iterable[_Marked]) -> list[Pair]:

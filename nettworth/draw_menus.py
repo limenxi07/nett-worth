@@ -28,15 +28,15 @@ KEPT_ASIDE_EVERY = 5  # every fifth clean and every fifth distorted menu: 20 in 
 WIDTH, HEIGHT = 1200, 1600  # the size of the trial photos
 MARGIN = 80
 
-SYSTEM, MORE = Path("/System/Library/Fonts"), Path("/System/Library/Fonts/Supplemental")
+SYSTEM, EXTRA = Path("/System/Library/Fonts"), Path("/System/Library/Fonts/Supplemental")
 FONTS = [
     *(SYSTEM / name for name in ("Helvetica.ttc", "Avenir.ttc", "Palatino.ttc")),
-    *(MORE / name for name in ("Arial.ttf", "Georgia.ttf", "GillSans.ttc", "Verdana.ttf")),
+    *(EXTRA / name for name in ("Arial.ttf", "Georgia.ttf", "GillSans.ttc", "Verdana.ttf")),
 ]
 UNUSUAL_FONTS = [
     *(SYSTEM / name for name in ("MarkerFelt.ttc", "Noteworthy.ttc")),
-    *(MORE / name for name in ("Chalkduster.ttf", "Bradley Hand Bold.ttf", "Luminari.ttf")),
-    *(MORE / name for name in ("Apple Chancery.ttf", "Brush Script.ttf", "Herculanum.ttf")),
+    *(EXTRA / name for name in ("Chalkduster.ttf", "Bradley Hand Bold.ttf", "Luminari.ttf")),
+    *(EXTRA / name for name in ("Apple Chancery.ttf", "Brush Script.ttf", "Herculanum.ttf")),
 ]
 CHINESE_FONT = SYSTEM / "STHeiti Medium.ttc"
 
@@ -299,13 +299,17 @@ def _tilt(image: Image.Image, random: Random) -> Image.Image:
     return wall.rotate(random.uniform(-4, 4), Image.Resampling.BICUBIC, fillcolor="#6d655c")
 
 
-def _perspective(to: list[tuple[float, float]], frm: list[tuple[float, float]]) -> list[float]:
-    """The 8 numbers Pillow needs to move the corners `frm` to `to`, by solving 8 equations."""
+def _perspective(new: list[tuple[float, float]], old: list[tuple[float, float]]) -> list[float]:
+    """The 8 numbers Pillow needs to move the `old` corners to the `new` ones.
+
+    Each corner gives 2 equations, so 4 corners give 8, which are solved by elimination: use each
+    equation in turn to remove one unknown from all the others.
+    """
     rows: list[list[float]] = []
-    for (x, y), (u, v) in zip(to, frm, strict=True):
+    for (x, y), (u, v) in zip(new, old, strict=True):
         rows.append([x, y, 1, 0, 0, 0, -u * x, -u * y, u])
         rows.append([0, 0, 0, x, y, 1, -v * x, -v * y, v])
-    for i in range(8):  # Gauss-Jordan elimination
+    for i in range(8):
         best = max(range(i, 8), key=lambda r: abs(rows[r][i]))
         rows[i], rows[best] = rows[best], rows[i]
         rows[i] = [value / rows[i][i] for value in rows[i]]

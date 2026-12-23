@@ -10,7 +10,7 @@ from difflib import SequenceMatcher
 
 from nettworth.menus import same_dish
 
-ALIKE = 0.6  # how similar two names must be, from 0 to 1, to be the same dish read differently
+ALIKE = 0.8  # how similar two names must be, from 0 to 1, to be one name spelled differently
 
 Priced = tuple[str, Decimal]  # a dish's name and printed price
 # The same dish in both lists. None means the other list does not have it.
@@ -20,26 +20,28 @@ Pair = tuple[Priced | None, Priced | None]
 def pair_dishes(first: Sequence[Priced], second: Sequence[Priced]) -> list[Pair]:
     """Match each dish in one list with at most one in the other, by name only.
 
-    Prices are never used to match, or two lists would look more alike than they are. Dishes with
-    the same words are matched first. The rest are matched from the most alike name down, and
-    equally alike names by their place in the list: "Rojak (1)" goes with "Rojak (Small)".
+    Prices are never used to match, or two lists would look more alike than they are.
+
+    1. Match names with the same words: "1kg Roasted Pork" and "Roasted Pork (1kg)".
+    2. For the rest, find dishes with almost the same name, leaving out the size or version in
+       brackets. Then match their versions: "Rojak (1)" is the first size of "Rojak (Small)".
     """
-    likeness = [
-        (_likeness(a[0], b[0]), -abs(i - j), -i, -j)
-        for i, a in enumerate(first)
-        for j, b in enumerate(second)
-    ]
-    match: dict[int, int] = {}
-    taken: set[int] = set()
-    for alike, _, minus_i, minus_j in sorted(likeness, reverse=True):
-        i, j = -minus_i, -minus_j
-        if alike >= ALIKE and i not in match and j not in taken:
-            match[i] = j
-            taken.add(j)
+    match: dict[int, int] = {}  # place in the first list -> place in the second
+    for i, (name, _) in enumerate(first):
+        for j, (other, _) in enumerate(second):
+            if j not in match.values() and same_dish(name) == same_dish(other):
+                match[i] = j
+                break
+    for versions, others in _same_names(_by_name(first), _by_name(second)):
+        for place, (i, version) in enumerate(versions, 1):
+            for other_place, (j, other_version) in enumerate(others, 1):
+                free = i not in match and j not in match.values()
+                if free and _same_version(version, place, other_version, other_place):
+                    match[i] = j
     pairs: list[Pair] = [
         (dish, second[match[i]] if i in match else None) for i, dish in enumerate(first)
     ]
-    return pairs + [(None, dish) for j, dish in enumerate(second) if j not in taken]
+    return pairs + [(None, dish) for j, dish in enumerate(second) if j not in match.values()]
 
 
 def same_price(pair: Pair) -> bool:
@@ -55,11 +57,54 @@ def share_same(pairs: Sequence[Pair]) -> float:
     return sum(map(same_price, pairs)) / len(pairs) if pairs else 0.0
 
 
-def _likeness(first: str, second: str) -> float:
-    if same_dish(first) == same_dish(second):
-        return 2.0  # always before names that are only alike
-    return SequenceMatcher(None, _plain(first), _plain(second), autojunk=False).ratio()
+def show(dish: Priced | None, if_none: str) -> str:
+    return f"{dish[0]} ${dish[1]:.2f}" if dish else if_none
 
 
-def _plain(name: str) -> str:
-    return " ".join(re.findall(r"\w+", name.casefold()))
+# Every version of one dish: its place in the list, and what the last brackets say, or "".
+Versions = list[tuple[int, str]]
+
+
+def _by_name(dishes: Sequence[Priced]) -> dict[str, Versions]:
+    """Group a list by dish name, without the size or version in the last brackets."""
+    groups: dict[str, Versions] = {}
+    for i, (full_name, _) in enumerate(dishes):
+        found = re.fullmatch(r"(.+?)\s*\(([^()]*)\)\s*", full_name)
+        name, version = found.groups() if found else (full_name, "")
+        groups.setdefault(" ".join(re.findall(r"\w+", name.casefold())), []).append((i, version.casefold().strip()))
+    return groups
+
+
+def _same_names(
+    first: dict[str, Versions], second: dict[str, Versions]
+) -> list[tuple[Versions, Versions]]:
+    """The dishes in both lists, most alike first, using each dish at most once."""
+    likeness = sorted(
+        ((_likeness(a, b) if same_dish(a) != same_dish(b) else 2, a, b) for a in first for b in second), key=lambda x: x[0], reverse=True
+    )
+    used_first: set[str] = set()
+    used_second: set[str] = set()
+    found = []
+    for alike, a, b in likeness:
+        if alike >= ALIKE and a not in used_first and b not in used_second:
+            used_first.add(a)
+            used_second.add(b)
+            found.append((first[a], second[b]))
+    return found
+
+
+def _same_version(one: str, place: int, other: str, other_place: int) -> bool:
+    """`place` counts from 1 among the dish's versions, so "(2)" can mean its second size."""
+    if not one or not other or one == other:
+        return True
+    if one.isdigit() != other.isdigit():
+        return int(one) == other_place if one.isdigit() else int(other) == place
+    if (numbers := re.findall(r"\d+", one)) or re.search(r"\d", other):
+        return numbers == re.findall(r"\d+", other)  # "6 pcs" is "6 pieces", but not "12 pcs"
+    # "S" is short for "Small".
+    return one.startswith(other) or other.startswith(one) or _likeness(one, other) >= ALIKE
+
+
+def _likeness(one: str, other: str) -> float:
+    """From 0 to 1. Spaces are ignored, because "Soya Beancurd" is also written "Soyabean Curd"."""
+    return SequenceMatcher(None, one.replace(" ", ""), other.replace(" ", ""), False).ratio()

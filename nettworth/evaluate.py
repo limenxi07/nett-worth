@@ -3,8 +3,8 @@
 Each AI task has its own section, in its own file. To add one, write a class with the parts
 listed in `eval_section.py` and add it to the list in `main`. No other section needs to change.
 
-There are two kinds of run. `make eval` is the final one: its scores come from the examples kept
-aside, which are honest only if nobody improves a prompt to suit them. `make eval-tuning` leaves
+There are two kinds of run. `make eval` is the final one: where answers are known, its scores come
+from the examples kept aside, which are honest only if nobody improves a prompt to suit them. `make eval-tuning` leaves
 those out, so use it while improving a prompt. It writes `eval/tuning.md`, which is not committed.
 """
 

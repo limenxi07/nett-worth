@@ -13,8 +13,9 @@
 - Collect the trial places' newest reviews and photos: `make reviews` (needs `APIFY_TOKEN` in `.env`; spends Apify credit, limited by `limits.yaml`)
 - Label the reviews with AI and print Reviews+ for the trial places: `make ratings` (needs Claude Code signed in to the Pro plan; model set in `ai.yaml`)
 - Read the trial places' menu photos, or their websites if no photo shows a menu, with AI and print nett menus and typical spend: `make menus` (about 300 AI calls on the Pro plan the first time; charge rates set in `charges.yaml`)
-- Test the AI on known answers and write `eval/report.md`: `make eval` (15 AI calls on the Pro plan)
+- Test the AI and write `eval/report.md`: `make eval` (115 AI calls on the Pro plan, plus 60 if the menu prompt or a model changed)
 - The same while improving a prompt: `make eval-tuning` (leaves out the examples kept aside; never improve a prompt to suit those)
+- Draw the 100 test menus: `make menu-images` (already done and committed; needs a Mac. Never redraw them to get a better score)
 - Delete raw reviews and photos: `make clean-raw` (asks first)
 
 ## Constraints
