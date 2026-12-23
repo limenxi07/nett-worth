@@ -27,3 +27,11 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - [ ] Raw data is deleted after a successful run, and after 7 days at most if a run fails. Tested
 - [ ] The pipeline test runs on invented data without internet access
 - [ ] The live site shows the full set of places
+
+## Comments
+
+**23 December 2026: notes from ticket 03.**
+
+- **Busy places move fast.** Fortuna's newest 60 reviews cover 8 days, while James' Quesadillas' go back to 2022. Fetching a fixed number at each refresh would leave gaps at busy places if refreshes are weeks apart.
+- `make ratings` already resumes after a stop and only labels new or edited reviews. Reuse that.
+- Labels must be made before raw text is deleted. A review with no label and no text is left out of Reviews+, and the run says how many there are.

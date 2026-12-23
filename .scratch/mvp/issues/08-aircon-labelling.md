@@ -21,3 +21,11 @@ Label everything else that comes from reviews and photos in one pass, then apply
 - [ ] The 20 test places are fixed before any prompt tuning and are not trial places. Prompts are tuned on the trial places, and the test places are used only for the final score
 - [ ] The evaluation uses 10 open-air hawker stalls and 10 restaurants in air-conditioned malls, without telling the AI where they are or using the centre-wide value
 - [ ] The report scores answers other than Unknown against 85% correct, and also shows how many were Unknown
+
+## Comments
+
+**23 December 2026: notes from ticket 03.**
+
+- **Evidence from reviews is thin.** A rough keyword search found aircon in 11 reviews across 5 places, vouchers in 1 review, and queues or crowds in 37 reviews across 14 places. Expect many Unknowns, with aircon relying mostly on photos and `areas.yaml`.
+- Keep these prompts separate from `INSTRUCTIONS` in `nettworth/labelling.py`. Changing that text makes `make ratings` label every review again.
+- The `labels` table holds one Reviews+ label per review, so these labels need their own storage.

@@ -24,3 +24,10 @@ Score photos of each place, apply the date night rules and evaluate them. This i
 - [ ] The report says date night is a matter of taste and that the test compares clear extremes
 - [ ] A failed evaluation is reported as failed and does not block slice 1
 - [ ] No photo is committed
+
+## Comments
+
+**23 December 2026: notes from ticket 03.**
+
+- **`ask` in `nettworth/ai.py` takes text only** until ticket 05 adds photos.
+- Expect scores to vary between runs, as ticket 03's labels did. That matters most near the 4.0 pass mark.

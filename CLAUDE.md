@@ -28,6 +28,16 @@
 - First version is the CBD only, up to 200 places. Do not build for island-wide coverage.
 - The owner must be able to explain the rating rules, MRT router and evaluation, so keep that code clear and explain it as it is written.
 
+## Git and GitHub
+
+The owner wants GitHub kept up to date after every ticket, so this needs no further asking:
+
+1. Start each ticket on its own branch from an up-to-date `main`, named `ticket-NN-short-name`.
+2. When the ticket is done and tests and type checks pass, add anything later tickets need to know under `## Comments` in those tickets, and commit.
+3. Fast-forward `main` to the branch, push `main`, and check that GitHub has the same commit.
+
+Never force-push. Ask before deleting a branch.
+
 ## Agent skills
 
 ### Issue tracker

@@ -25,3 +25,13 @@ Choose the best menu photos, read dishes and prices, apply the charge rules and 
 - [ ] The band is marked "est." if any price used is an estimate
 - [ ] "Prices may have changed" is set when the menu figure before charges is more than $5 outside Google's range, where a Google range is available
 - [ ] Prints menus for the trial places and how many of the 20 are readable
+
+## Comments
+
+**23 December 2026: notes from ticket 03.**
+
+- **`ask` in `nettworth/ai.py` takes text only.** Photos need adding there: base64 through `--input-format stream-json`, as noted in ticket 03.
+- `load_reviews` in `nettworth/raw.py` gives each review with its photos and dates. Images are in `data/raw/photos/<photo_id>.jpg`.
+- **The Google price fallback has no data yet.** None of the 20 trial places has a price range (ticket 01), so the "From Google" step needs Apify or will give Unknown.
+- About 51 reviews in 15 of the 20 places mention a dollar price, by a rough keyword search. The spec does not use these.
+- 8 AI calls at once worked without errors. Follow `_label` in `nettworth/rate.py`: save after each group, so a stop loses little.

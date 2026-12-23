@@ -18,3 +18,9 @@ Show busy periods from popular times, falling back to review mentions. The queue
 - [ ] Otherwise shows "Unknown"
 - [ ] Shows when peak times were last updated
 - [ ] Never described as live
+
+## Comments
+
+**23 December 2026: notes from ticket 03.**
+
+- No listing has popular times (0 of 662, ticket 01), so review mentions are the only source for now. A rough keyword search found queues or crowds in 37 reviews across 14 of the 20 places, before asking for 3 that agree on a mealtime. Expect many Unknowns.

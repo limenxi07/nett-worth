@@ -22,3 +22,11 @@ Bring the trial results into one report so the owner can decide whether to start
 - [ ] Every label in section 6.4 is stored for the trial places before raw data is deleted
 - [ ] Once the trial is complete, the owner is asked to confirm, and only then are raw trial text and photos deleted with `make clean-raw`
 - [ ] The owner's decision is written under `## Comments`
+
+**23 December 2026: notes from ticket 03.**
+
+- **Counted reviews check: passes.** 20 of 20 places have 20 or more; the pass mark is 15.
+- **Reviews+ against Google:** on average 0.09 lower. 10 places are lower, 7 higher and 3 the same. The biggest drops are Tian Tian and Rojak · Popiah & Cockle (0.5 each). Part of the gap is that Reviews+ uses recent reviews and Google uses all of them.
+- **What is left out is mostly praise.** Blank reviews average 4.67 stars and low-detail ones 4.79, against 4.32 for counted ones. This supports leaving them out.
+- **AI use:** labelling 956 reviews took 48 calls and about 1% of the 5-hour allowance, measured to the nearest 1%. For the paid price, `claude -p` returns `total_cost_usd` with each answer, but the code does not record it yet.
+- **Popular times:** 0 of 20 places (ticket 01).

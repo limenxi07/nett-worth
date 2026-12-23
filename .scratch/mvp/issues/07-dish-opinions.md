@@ -19,3 +19,11 @@ Extract dish opinions from counted reviews, apply the order and skip rules, and 
 - [ ] The SemEval-2014 terms of use are checked and recorded; the dataset is not committed if they forbid it
 - [ ] The report scores 80% accuracy and at least 10 points above a keyword baseline
 - [ ] The report says the AI may have seen this dataset in training
+
+## Comments
+
+**23 December 2026: notes from ticket 03.**
+
+- 884 reviews count, between 21 and 50 a place. Lin Da Ma has only 21, so it may have no dish with 3 reviewers.
+- Use `Review.english` for the text and the stored label to pick counted reviews.
+- Keep the dish prompt separate from `INSTRUCTIONS` in `nettworth/labelling.py`. Changing that text makes `make ratings` label all 956 written reviews again.
