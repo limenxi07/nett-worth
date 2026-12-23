@@ -21,3 +21,9 @@ If the evaluation in ticket 25 has not passed, finish this ticket with the tag h
 - [ ] The score appears nowhere in the app or its data
 - [ ] Until the evaluation passes, the tag, its filter and its field are left out. Tested
 - [ ] Browser tests cover these at 375 px
+
+**24 December 2026: notes from ticket 25.**
+
+- The evaluation passed at exactly its pass mark, with only 5 of 20 places assessed. **Ask the owner whether that is enough to show the tag** before building it.
+- Few places will have the tag: none of the 20 trial places does. A filter that finds almost nothing may not be worth showing.
+- `DateNightStore.answer` gives a place's answer. Show the tag only for `DateNight.YES`, and never the score or "Not assessed".

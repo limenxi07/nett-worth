@@ -83,3 +83,11 @@ Bring the trial results into one report so the owner can decide whether to start
 - **Done: the owner decided that neutral mentions do not count** towards the 70% or the 50%. Tian Tian's chicken rice is still not listed, at 67% (16 of 24 clear opinions).
 - AI use: two calls per place, one to read reviews and a short one to join repeated names, so 200 places need about 400 calls. The share of the plan this uses was not measured.
 - The SemEval-2014 dataset can be used for academic, non-commercial work but not shared. It needs a free account, which the owner made.
+
+**24 December 2026: notes from ticket 25.**
+
+- **Date night check: passes, but only just and on weak evidence.** 4 of 5 assessed places are right (80%), 15 of 20 could not be assessed, and a simple search for words like "romantic" in reviews was right for 19 of 20. Say this openly in the decision. It does not block slice 1.
+- **Expect very few tags.** 9 of the 12 trial places that are not Hawker have too few photos of the room, and none has the tag. Options are in ticket 25.
+- AI use: one call for each photo of a place that is not Hawker, so about 2,100 for 140 places at 15 photos each. The share of the plan this uses was not measured.
+- Date night scores are stored for all 20 trial places. Decide about reading more photos before raw data is deleted, because the links to them are in the raw reviews.
+- `make clean-raw` also deletes the date night test places' reviews and photos. The report can still be written afterwards on this computer.

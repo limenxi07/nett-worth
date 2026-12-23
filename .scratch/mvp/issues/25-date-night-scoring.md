@@ -1,6 +1,6 @@
 # 25. Score places for date night and evaluate it
 
-Status: ready-for-agent
+Status: done
 Blocked by: 02, 04, 05
 Slice: 0
 Spec: `.scratch/mvp/spec.md`, story 15, 6.13, 8.1
@@ -12,18 +12,18 @@ Score photos of each place, apply the date night rules and evaluate them. This i
 
 ## Acceptance criteria
 
-- [ ] Uses only photos that show the place itself, not close-ups of food or menus
-- [ ] The AI scores each usable photo from 1 to 5 on lighting, decor, comfort and spacing of seating, and tidiness, and is told to ignore the people in it
-- [ ] A place gets the tag if its average across all four and all photos is 4.0 or more. Unit tested at the boundary
-- [ ] Fewer than 3 usable photos gives no tag, stored as "not assessed". Unit tested
-- [ ] Hawker places are not assessed. Unit tested
-- [ ] Photo scores and the place's score are stored as internal
-- [ ] The evaluation uses 10 restaurants from published lists of romantic restaurants in Singapore, with the lists recorded, and 10 fast-food or food-court outlets. It judges photos only and skips the Hawker rule, so food-court outlets are scored
-- [ ] The 20 test places are fixed before any prompt tuning and are not trial places. Prompts are tuned on the trial places, and the test places are used only for the final score
-- [ ] The report scores assessed places against 80% correct, compares them with a simple non-AI baseline, and shows how many could not be assessed
-- [ ] The report says date night is a matter of taste and that the test compares clear extremes
-- [ ] A failed evaluation is reported as failed and does not block slice 1
-- [ ] No photo is committed
+- [x] Uses only photos that show the place itself, not close-ups of food or menus
+- [x] The AI scores each usable photo from 1 to 5 on lighting, decor, comfort and spacing of seating, and tidiness, and is told to ignore the people in it
+- [x] A place gets the tag if its average across all four and all photos is 4.0 or more. Unit tested at the boundary
+- [x] Fewer than 3 usable photos gives no tag, stored as "not assessed". Unit tested
+- [x] Hawker places are not assessed. Unit tested
+- [x] Photo scores and the place's score are stored as internal
+- [x] The evaluation uses 10 restaurants from published lists of romantic restaurants in Singapore, with the lists recorded, and 10 fast-food or food-court outlets. It judges photos only and skips the Hawker rule, so food-court outlets are scored
+- [x] The 20 test places are fixed before any prompt tuning and are not trial places. Prompts are tuned on the trial places, and the test places are used only for the final score
+- [x] The report scores assessed places against 80% correct, compares them with a simple non-AI baseline, and shows how many could not be assessed
+- [x] The report says date night is a matter of taste and that the test compares clear extremes
+- [x] A failed evaluation is reported as failed and does not block slice 1
+- [x] No photo is committed
 
 ## Comments
 
@@ -37,3 +37,19 @@ Score photos of each place, apply the date night rules and evaluate them. This i
 - **Adding a section:** write a class with the parts listed in `nettworth/eval_section.py` and add it to the list in `main` in `nettworth/evaluate.py`. `nettworth/eval_reviews.py` is an example.
 - `make eval` gives the final scores. Use `make eval-tuning` while improving a prompt, because it leaves out the examples kept aside.
 - All 20 date night test places are for the final score only, so this section makes no calls in a tuning run and needs to say so in its result.
+
+**24 December 2026: built and evaluated. Ticket done.**
+
+- **The evaluation passes, but only just, and it is weak evidence.** 4 of 5 assessed places are right (80%, and the pass mark is 80%). 15 of the 20 could not be assessed. Of the 10 romantic restaurants, 2 were assessed: JAAN got the tag, and SUSHISAMBA just missed it. The other 3 right answers are "No tag" for fast food and food courts. One more mistake would have failed it.
+- **The baseline did better.** Looking for "romantic", "date night", "anniversary" or "candlelit" in a place's 60 newest reviews was right for all 5 assessed places and for 19 of all 20, with no AI. Its one mistake was Chick-fil-A.
+- **The cause is too few photos of rooms.** Customers photograph food. On the trial places 14 of 180 photos show the room, so 9 of the 12 that are not Hawker are not assessed. None has the tag. 164 of the 180 were looked at by eye, as small pictures, and the AI's sorting looked right apart from two close-ups of food with a room behind them.
+- **For the owner to decide before ticket 26:** keep photos only, as built, and expect very few tags; read more photos, since reviews already collected hold 34 to 262 a place and only 15 are used; or use review words, alone or with photos. Any change comes after seeing this score, so the report must say so, and the 20 test places are no longer an independent test.
+- **Test places:** committed in `eval/date_night/places.yaml` before anything about them was collected, with the lists and rules used to pick them. The ends of the Tatler and Eatbook lists were read from a summary of the page. Only JAAN needs one of those entries to be on two lists. Time Out refused automated reading and Coconuts did not load, so neither was used.
+- **The instructions were not changed after the first run on the trial places.** No trial place is an obvious date night restaurant, so nothing showed whether 4.0 is within reach for one.
+- **The instructions ask for scores "as someone choosing a place for a quiet, romantic dinner would".** The spec lists only the four qualities.
+- **Scores are not in the repository,** because section 6.14 makes them internal. They are in SQLite for trial places and in `data/date_night_test_readings.json` for test places, so only this computer can write that report section again without collecting photos.
+- **Commands:** `make date-night` and `make date-night-test-places`. `collect_aircon_test.py` became `collect_test_places.py`, which serves both tests.
+- **Scores from an older prompt or model are ignored,** never averaged with new ones.
+- **Cost:** US$0.027 for 1,200 reviews, and 180 + 286 AI calls on the Pro plan.
+- **The whole evaluation was run again.** Every section still passes. SemEval-2014 moved from 94.3% to 93.7%, because answers vary between runs. The date night section was then written again from its saved answers, to leave out scores and add the breakdown by kind of place. No result changed.
+- **Not tested:** ordinary restaurants between the two extremes, and whether the same photo gets the same score twice.

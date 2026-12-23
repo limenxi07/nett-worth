@@ -51,3 +51,7 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 **24 December 2026: neutral mentions and repeated names (ticket 07).**
 
 - `make dishes` now also joins repeated dish names, which works without review text. That also covers new names from a refresh that mean a dish already stored.
+
+**24 December 2026: notes from ticket 25.**
+
+- `score_places` in `nettworth/score_date_night.py` scores new photos and stores each place's date night answer. It needs each place's type, and makes no AI calls for Hawker places.
