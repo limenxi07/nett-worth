@@ -23,6 +23,8 @@ Bring the trial results into one report so the owner can decide whether to start
 - [ ] Once the trial is complete, the owner is asked to confirm, and only then are raw trial text and photos deleted with `make clean-raw`
 - [ ] The owner's decision is written under `## Comments`
 
+## Comments
+
 **23 December 2026: notes from ticket 03.**
 
 - **Counted reviews check: passes.** 20 of 20 places have 20 or more; the pass mark is 15.
