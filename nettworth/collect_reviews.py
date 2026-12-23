@@ -12,7 +12,7 @@ from typing import Protocol
 import yaml
 
 from nettworth.apify import ESTIMATED_USD_PER_REVIEW, Apify, ApifyError, connect, download_photo
-from nettworth.raw import RAW, delete_expired
+from nettworth.raw import RAW
 from nettworth.reviews import Fetched, Photo, Review, ReviewStore
 
 ROOT = Path(__file__).parent.parent
@@ -35,7 +35,6 @@ class ReviewSource(Protocol):
 
 
 def main() -> None:
-    delete_expired(RAW)
     token = os.environ.get("APIFY_TOKEN")
     if not token:
         sys.exit("Add APIFY_TOKEN to .env first.")

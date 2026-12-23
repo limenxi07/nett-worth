@@ -21,6 +21,6 @@ trial:
 reviews:
 	uv run --env-file .env python -m nettworth.collect_reviews
 
-# Delete raw reviews and photos now. Records in SQLite are kept.
+# Delete raw reviews and photos, after asking. Records in SQLite are kept.
 clean-raw:
 	uv run python -m nettworth.raw

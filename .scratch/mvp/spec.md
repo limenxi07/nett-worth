@@ -228,7 +228,8 @@ Reason: this follows the owner's idea of storing station-to-station times, so 20
 - The app and public data contain **derived results only**. They never contain review text, reviewer names, profile links or photos.
 - "Shown" fields go in the app and public data. "Internal" fields stay in SQLite (section 6.14).
 - Because raw data is deleted, every label from reviews and photos (menus, dishes, aircon, queues, CDC, date night) is made in the same collection run. Slices decide only when a field is shown.
-- Raw review text and photos are deleted when a run completes successfully, and after 7 days at most if it does not.
+- **Slice 0:** the trial places' raw review text and photos are kept until slice 0 ends, so every ticket works on the same reviews. They are deleted once the owner confirms.
+- **From slice 1:** raw review text and photos are deleted when a run completes successfully, and after 7 days at most if it does not.
 - To keep the rolling 50-review rating working, SQLite keeps one record per review: hashed review ID, date, stars, whether it had text, and labels for exclusion reason, freebies, dishes, aircon, CDC vouchers and queues.
 - **In the repository:** all "Shown" derived data, so anyone can clone the project and run it with real results straight away.
 - **Not in the repository:** raw review text, reviewer names, scraped photos, SQLite and secrets. Reason: a public repository would republish other people's writing, names and photos, it could be taken down, and deleted files stay in Git history. The app does not need any of it.

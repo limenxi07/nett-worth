@@ -19,5 +19,5 @@ Bring the trial results into one report so the owner can decide whether to start
 - [ ] Marks each "Unverified" item in section 9 as confirmed, false or still open
 - [ ] For any failed check, applies or proposes the fallback in the table
 - [ ] Every label in section 6.4 is stored for the trial places before raw data is deleted
-- [ ] Raw trial text and photos are deleted once the trial is complete
+- [ ] Once the trial is complete, the owner is asked to confirm, and only then are raw trial text and photos deleted with `make clean-raw`
 - [ ] The owner's decision is written under `## Comments`

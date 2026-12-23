@@ -11,7 +11,7 @@
 - Collect listings and pick the trial places: `make listings` (needs Docker running; scrapes Google Maps)
 - Pick places again from stored listings, without scraping: `make trial`
 - Collect the trial places' newest reviews and photos: `make reviews` (needs `APIFY_TOKEN` in `.env`; spends Apify credit, limited by `limits.yaml`)
-- Delete raw reviews and photos now: `make clean-raw` (files over 7 days old are deleted whenever a collection command runs)
+- Delete raw reviews and photos: `make clean-raw` (asks first)
 
 ## Constraints
 
@@ -19,6 +19,7 @@
 - Monthly limits: US$5 Apify (free credit) and US$10 AI. Free hosting only.
 - Build in slices, in order. Slice 0 (the 20-place trial) must pass before any interface work.
 - Never commit raw review text, reviewer names, scraped photos, SQLite files or secrets. Derived data is committed.
+- Keep the trial places' raw reviews and photos until slice 0 ends (ticket 09). Then ask the owner to confirm before deleting them.
 - Never scrape while signed in to a Google account, and never try to evade a block.
 - Show "Unknown" rather than guess. The one exception is a nett price where the menu does not mention charges: show the higher price, marked "est.".
 - First version is the CBD only, up to 200 places. Do not build for island-wide coverage.

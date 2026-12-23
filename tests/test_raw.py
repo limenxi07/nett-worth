@@ -1,43 +1,45 @@
-"""Seam 7: the raw folder. Review text and photos never stay longer than 7 days."""
+"""Seam 7: the raw folder. Nothing is deleted until the owner says yes."""
 
-import os
-import time
 from pathlib import Path
 
 import pytest
 
-from nettworth.raw import delete_all, delete_expired
-
-DAY = 24 * 60 * 60
+from nettworth.raw import delete_after_asking
 
 
 @pytest.fixture
 def raw(tmp_path: Path) -> Path:
-    """Holds a review file from 8 days ago and a photo from 6 days ago."""
-    folder = tmp_path / "raw"
-    for name, age_days in (("reviews/old.jsonl", 8), ("photos/recent.jpg", 6)):
-        path = folder / name
-        path.parent.mkdir(parents=True)
-        path.write_text("private")
-        written = time.time() - age_days * DAY
-        os.utime(path, (written, written))
-    return folder
+    for name in ("reviews/a.jsonl", "photos/a.jpg", "photos/b.jpg"):
+        path = tmp_path / "raw" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"x" * 1_000_000)
+    return tmp_path / "raw"
 
 
 def files(folder: Path) -> list[str]:
     return sorted(path.name for path in folder.rglob("*") if path.is_file())
 
 
-def test_files_older_than_7_days_are_deleted(raw: Path) -> None:
-    assert delete_expired(raw) == 1
-    assert files(raw) == ["recent.jpg"]
+def test_says_what_will_go_and_deletes_after_a_yes(raw: Path) -> None:
+    questions: list[str] = []
 
+    def say_yes(question: str) -> str:
+        questions.append(question)
+        return "yes"
 
-def test_everything_can_be_deleted_on_demand(raw: Path) -> None:
-    assert delete_all(raw) == 2
+    assert delete_after_asking(raw, say_yes) == 3
     assert files(raw) == []
+    assert "3 raw files (3 MB)" in questions[0]
 
 
-def test_a_missing_folder_is_fine(tmp_path: Path) -> None:
-    assert delete_expired(tmp_path / "none") == 0
-    assert delete_all(tmp_path / "none") == 0
+@pytest.mark.parametrize("answer", ["", "n", "no", "y", "maybe"])
+def test_anything_but_yes_deletes_nothing(raw: Path, answer: str) -> None:
+    assert delete_after_asking(raw, lambda question: answer) == 0
+    assert files(raw) == ["a.jpg", "a.jsonl", "b.jpg"]
+
+
+def test_does_not_ask_when_there_is_nothing_to_delete(tmp_path: Path) -> None:
+    def fail(question: str) -> str:
+        raise AssertionError("should not ask")
+
+    assert delete_after_asking(tmp_path / "none", fail) == 0

@@ -7,15 +7,15 @@ from pathlib import Path
 
 import yaml
 
-from nettworth import raw
 from nettworth.areas import Areas, load_areas
+from nettworth.raw import RAW as RAW_FOLDER
 from nettworth.scraper import ScrapeError, scrape_area, scrape_by_name, scrape_stalls
 from nettworth.selection import Candidate, find_candidates, pick_places, pick_trial_places
 from nettworth.store import ListingStore, place_ids
 
 ROOT = Path(__file__).parent.parent
 DATA = ROOT / "data"
-RAW = raw.RAW / "listings"
+RAW = RAW_FOLDER / "listings"
 TRIAL_FILE = ROOT / "trial_places.yaml"
 
 
@@ -24,7 +24,6 @@ def main() -> None:
     parser.add_argument("--stored", action="store_true", help="use stored listings, do not scrape")
     args = parser.parse_args()
 
-    raw.delete_expired(raw.RAW)
     areas = load_areas(ROOT / "areas.yaml")
     store = ListingStore(DATA / "nettworth.sqlite")
     if not args.stored:
@@ -33,7 +32,8 @@ def main() -> None:
             collect_listings(store, areas)
         except ScrapeError as error:
             sys.exit(str(error))
-        shutil.rmtree(RAW)  # raw rows include reviewer names
+        finally:
+            shutil.rmtree(RAW, ignore_errors=True)  # raw rows include reviewer names
 
     listings = store.all()
     candidates = find_candidates(listings, areas)

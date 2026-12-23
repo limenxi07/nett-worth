@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from nettworth.collect_reviews import OverBudget, collect_reviews
-from nettworth.raw import delete_all
+from nettworth.raw import delete_after_asking
 from nettworth.reviews import Fetched, Photo, Review, ReviewStore
 
 PLACES = {"place-1": "Test Noodles", "place-2": "Empty Cafe"}
@@ -149,6 +149,6 @@ def test_prints_reviews_per_place_and_the_real_cost(
 
 def test_records_survive_when_the_raw_files_are_deleted(tmp_path: Path) -> None:
     run(tmp_path, FakeApify(review(photos=1)))
-    delete_all(tmp_path / "raw")
+    delete_after_asking(tmp_path / "raw", lambda question: "yes")
     with sqlite3.connect(tmp_path / "test.sqlite") as db:
         assert db.execute("SELECT count(*) FROM photos").fetchone() == (1,)
