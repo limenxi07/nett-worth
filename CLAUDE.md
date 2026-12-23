@@ -33,6 +33,7 @@
 - AI runs through `claude -p` on the owner's Pro plan, with no API key, for up to 200 places. Paid prices would go over the US$10 limit (`eval/slice-0.md`). Agree the estimate with the owner before the first full run. Ask before using another provider or model company, or a paid key.
 - Name models in `ai.yaml` as `haiku`, `sonnet` or `opus`, never by version, so the latest is always used. When a new version comes out, tell the owner, and run `make eval` before any other command: each then reads everything still stored again. That is about 770 AI calls for the trial places, and up to 700 for `make eval`.
 - Never set `ANTHROPIC_API_KEY` in `.env`: Claude Code would bill it instead of the plan.
+- The app is live at https://nett-worth.pages.dev.
 - Build in slices, in order. Slice 0 (the 20-place trial) passed on 24 December 2026.
 - Never commit or quote the SemEval-2014 or DimABSA datasets. SemEval-2014's licence forbids sharing it and allows only academic, non-commercial use. DimABSA forbids commercial use and has no licence for sharing.
 - Never commit raw review text, reviewer names, scraped photos, SQLite files or secrets. Derived data is committed.

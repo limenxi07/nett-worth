@@ -152,3 +152,10 @@ test("says so if the places cannot be loaded", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("alert")).toContainText("could not be loaded");
 });
+
+test("the list still works if the map's code cannot be loaded", async ({ page }) => {
+  await page.route("**/assets/PlaceMap-*.js", (route) => route.abort());
+  await openApp(page);
+  await expect(map(page)).toContainText("The map could not be loaded");
+  await expect(list(page)).toHaveCount(3);
+});

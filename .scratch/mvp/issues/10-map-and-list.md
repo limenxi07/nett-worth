@@ -1,6 +1,6 @@
 # 10. Show places on a map and in a list
 
-Status: ready-for-agent
+Status: done
 Blocked by: 09
 Slice: 1
 Spec: `.scratch/mvp/spec.md`, stories 9 and 11, 6.1, 6.4, 6.12, 6.14
@@ -22,7 +22,7 @@ Build the first public version from the trial data: a map, a list and basic deta
 - [x] Everything works at 375 px wide without sideways scrolling, tested in Chrome and Safari engines
 - [x] One list in the code marks every field in section 6.14 as Shown or Internal. The build fails if public files contain an Internal field or a field not on the list. Tested
 - [x] Fields from later slices are left out, not shown as "Unknown"
-- [ ] Live on Cloudflare Pages
+- [x] Live on Cloudflare Pages
 
 ## Comments
 
@@ -57,3 +57,11 @@ Problem with the stored data:
 - **Many opening hours are for Christmas week.** Listings were collected on 23 December, and Google shows the coming days, holidays included. Collect them again from 4 January 2027, for which a reminder is set. Details are in ticket 13.
 
 Review: two reviews found gaps in the public file check (file types it skipped, and nested lists), new cuisine labels split by capital letters or never listed, and lost unit numbers. All fixed, with tests. Places at exactly the same spot cannot be tapped apart; no trial place is affected, and it is noted in ticket 13.
+
+**24 December 2026: live at https://nett-worth.pages.dev. Ticket done.** The owner agreed to the deploy.
+
+- `make deploy` builds the app, checks it and uploads it to Cloudflare Pages from the owner's Mac. Nothing deploys by itself when `main` changes.
+- **Cloudflare now steers new static sites to Workers.** Without `--force`, `wrangler pages project create` set up a Worker that would have uploaded the whole `app` source folder. The sign-in had no access to Workers, so nothing was uploaded. The project now exists, so `--force` is not needed again.
+- **Checked live** with OneMap's real tiles in both engines at 375 px, and the live data file matches this repository.
+- Just after the first deploy, the map's pins did not appear in one of two browsers. Three later runs worked, and the cause was not found. If the map's code cannot load, the list now still works. Tested.
+- **Cuisine order, decided by the owner:** Google's categories, the place's name, the menu, then reviews if at least 3 reviewers agree. To be built in ticket 13.

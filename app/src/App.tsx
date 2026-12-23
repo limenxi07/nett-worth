@@ -4,7 +4,11 @@ import { PlaceList } from "./PlaceList";
 import { loadPlaces, type Place, PLACE_LINK } from "./places";
 
 // MapLibre is most of the app's size, so the list appears without waiting for it.
-const PlaceMap = lazy(() => import("./PlaceMap"));
+const PlaceMap = lazy(() => import("./PlaceMap").catch(() => ({ default: MapFailed })));
+
+function MapFailed() {
+  return <p className="message">The map could not be loaded. The list has every place.</p>;
+}
 
 export function App() {
   const [places, setPlaces] = useState<Place[] | "loading" | "failed">("loading");
