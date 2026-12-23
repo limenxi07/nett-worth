@@ -24,7 +24,7 @@ app:
 build:
 	cd app && npm run build
 
-# Put the app online, for anyone to see. Needs `npx wrangler login` once. Ask the owner first.
+# Put the app online, for anyone to see. Needs `npx wrangler login` once. Run it at the end of each ticket, once its tests pass.
 deploy: build
 	npx -y wrangler@4 pages deploy app/dist --project-name nett-worth --branch main
 

@@ -9,7 +9,7 @@
 - Test: `make test`, and `make test-browser` for the app at phone size in Chrome and Safari engines
 - Type-check: `make typecheck`
 - Run the app: `make app`. Build it: `make build`, which fails if a public file has an Internal field, or one not listed in `nettworth/public_fields.py`
-- Put the app online: `make deploy` (Cloudflare Pages, public; ask the owner first)
+- Put the app online: `make deploy` (Cloudflare Pages, public; done at the end of every ticket, see "Git and GitHub")
 - Write the app's data file, `app/public/data/places.json`, from SQLite: `make places` (no AI; lists new cuisines to add to `cuisines.yaml`)
 - Collect listings and pick the trial places: `make listings` (needs Docker running; scrapes Google Maps)
 - Pick places again from stored listings, without scraping: `make trial`
@@ -51,6 +51,7 @@ The owner wants GitHub kept up to date after every ticket, so this needs no furt
 2. When the ticket is done and tests and type checks pass, log its findings under `## Comments` in its own file: results, surprises, decisions, what was tried and what is still unverified. Add anything later tickets need to know under `## Comments` in those tickets too, and commit.
 3. Push the branch and wait for its checks on GitHub to pass (`.github/workflows/checks.yml`).
 4. Fast-forward `main` to the branch, push `main`, and check that GitHub has the same commit.
+5. If every test and check passed, run `make deploy` from `main`, then check the live site at phone size in both engines. If anything failed, do not deploy; tell the owner.
 
 Never force-push. Ask before deleting a branch.
 
