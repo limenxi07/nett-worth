@@ -19,7 +19,8 @@ name: a short name for the dish or drink, in English unless it is known by anoth
 is "Beef Brisket Noodles". If reviews clearly mean the same dish, give it exactly the same name in \
 all of them, even if they word or spell it differently. Keep different dishes apart: "Chicken \
 Rice" and "Chicken Soup" are two dishes.
-Only name something a customer could order. Leave out general words such as "food", "dishes", \
+A type of dish or drink counts too, if the review names nothing more exact: "Pizza", "Cake", \
+"Beer". Leave out general words such as "food", "dishes", \
 "drinks", "menu", "lunch", "dessert" or "portions", and leave out service, price and the place \
 itself. Leave out dishes the reviewer only compares with or had somewhere else.
 
