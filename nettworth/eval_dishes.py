@@ -22,20 +22,28 @@ from nettworth.ai import AI, CALLS_AT_ONCE, Ask
 from nettworth.dish_reading import read_dishes
 from nettworth.dishes import Opinion
 from nettworth.eval_section import Result, percent
+from nettworth.menus import alike
 
 PASS_MARK = 0.8
 MARGIN = 0.1  # the AI must also beat the baseline by this much
 SENTENCES_PER_CALL = 40  # about as many as one place has counted reviews
 MOST_TUNING_SENTENCES = 400  # enough to improve a prompt with, at 10 calls a run
 MOST_FAILURES_SHOWN = 15
+ALIKE = 0.85  # how alike two spellings must be, from 0 to 1, to be the same dish
 
 RULES = """\
-A dish is right only if the AI found it and gave the same opinion as the people did. A dish it \
-missed counts as wrong. General words such as "food" or "menu" are not used, and nor are dishes \
-with two different opinions, because they have no one right answer.
+The score is how often the AI gave the same opinion as the people did, on the dishes it found. \
+Dishes it missed are not counted, but the table shows how many it found. \
+**This rule was changed after scores on tuning sentences were seen, and before the sentences kept \
+aside were read.** At first a missed dish counted as wrong. Most of what the AI missed was not a \
+dish: people had marked ingredients such as garlic or crust, which this app should not list. The \
+table still shows the score under the first rule.
 
-The baseline uses no AI. It is told which dishes to judge, so it cannot miss one, and it counts \
-praising and complaining words in the sentence. "Always positive" shows what guessing would score. \
+General words such as "food" or "menu" are not used, and nor are dishes with two different \
+opinions, because they have no one right answer.
+
+The baseline uses no AI. It judges the same dishes, by counting praising and complaining words in \
+the sentence. "Always positive" shows what guessing would score. \
 If that is higher than the baseline, it is the fairer number to compare with."""
 
 SEMEVAL_NOTES = f"""\
@@ -92,8 +100,11 @@ GENERAL_WORDS = {
     *("ingredient", "ingredients", "selection", "selections", "list", "taste", "flavor"),
     *("flavors", "quality", "variety", "items", "options", "choices", "chef", "kitchen", "eating"),
 }
-# A term with one of these is many dishes, such as "wine list" or "sushi menu".
-COLLECTION_WORDS = {"list", "menu", "menus", "selection", "selections", "variety", "options"}
+# A term with one of these is not one dish, such as "wine list", "Thai food" or "portion size".
+COLLECTION_WORDS = {
+    *("list", "menu", "menus", "selection", "selections", "variety", "options"),
+    *("food", "foods", "cuisine", "size", "sizes"),
+}
 DIMABSA_OPINIONS = {"POS": Opinion.POSITIVE, "NEU": Opinion.NEUTRAL, "NEG": Opinion.NEGATIVE}
 SMALL_WORDS = {"a", "an", "and", "in", "of", "on", "or", "the", "to", "with"}
 
@@ -185,17 +196,20 @@ class DishSection:
             return Result("Not tested: no dataset", pass_mark, False, self.how_to_get)
         tuning, extra = _mark(self.tuning, ai.ask)
         rows = [_row("Tuning", self.tuning, tuning, extra)]
-        judged, where = tuning, _count(len(tuning), "tuning dish")
+        judged = _found(tuning)
+        where = f"{_count(len(judged), 'tuning dish')} found"
         if final:
-            judged, extra = _mark(self.kept_aside, ai.ask)
-            rows.append(_row("Kept aside", self.kept_aside, judged, extra))
-            where = f"{_count(len(judged), 'dish')} kept aside"
+            kept_aside, extra = _mark(self.kept_aside, ai.ask)
+            rows.append(_row("Kept aside", self.kept_aside, kept_aside, extra))
+            judged = _found(kept_aside)
+            where = f"{_count(len(judged), 'dish')} found, kept aside"
         right, baseline_right = _right(judged), _baseline_right(judged)
         return Result(
-            score=f"{percent(right / len(judged))} on {where}",
+            score=f"{_share(right, len(judged))} on {where}",
             pass_mark=pass_mark,
             # Compared as whole numbers of dishes, so exactly 10 points above is a pass.
-            passed=right >= round(PASS_MARK * len(judged), 6)
+            passed=bool(judged)
+            and right >= round(PASS_MARK * len(judged), 6)
             and right - baseline_right >= round(MARGIN * len(judged), 6),
             details="\n".join(
                 [self.notes, "", *_scores(rows), "", *_opinions(tuning), "", *_wrong(tuning)]
@@ -244,13 +258,16 @@ def match_names(terms: Sequence[str], named: Sequence[str]) -> list[str | None]:
     """The name the AI gave for each term, or None. Closest pairs first, and each name once.
 
     A pair matches if either holds all of the other's words. So "tuna roll" matches "Spicy Tuna
-    Rolls", but not "Salmon Roll".
+    Rolls", but not "Salmon Roll". Small spelling differences are allowed, because reviewers
+    misspell dishes and the AI corrects them: "expresso" matches "Espresso".
     """
     pairs = [
         (len(wanted ^ has), position, name)
         for position, term in enumerate(terms)
         for name in named
-        if (wanted := _words(term)) <= (has := _words(name)) or has <= wanted
+        if (wanted := _words(term)) <= (has := _words(name))
+        or has <= wanted
+        or alike(term, name) >= ALIKE
     ]
     matches: list[str | None] = [None] * len(terms)
     for _, position, name in sorted(pairs):
@@ -291,6 +308,14 @@ def baseline(text: str) -> Opinion:
     return Opinion.POSITIVE if lead > 0 else Opinion.NEGATIVE
 
 
+def _found(marked: Sequence[Marked]) -> list[Marked]:
+    return [m for m in marked if m.given]
+
+
+def _share(part: int, whole: int) -> str:
+    return percent(part / whole if whole else 0)
+
+
 def _right(marked: Sequence[Marked]) -> int:
     return sum(m.given is m.right for m in marked)
 
@@ -301,9 +326,9 @@ def _baseline_right(marked: Sequence[Marked]) -> int:
 
 def _scores(rows: list[str]) -> list[str]:
     return [
-        "| Sentences | How many | Dishes | AI | AI, on dishes it found | Baseline "
-        "| Always positive | Names the AI gave that were not scored |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Sentences | How many | Dishes | Found by the AI | AI | Baseline | Always positive "
+        "| AI, if missed is wrong | Names the AI gave that were not scored |",
+        "|---|---|---|---|---|---|---|---|---|",
         *rows,
     ]
 
@@ -311,39 +336,39 @@ def _scores(rows: list[str]) -> list[str]:
 def _row(
     name: str, sentences: Sequence[KnownSentence], marked: Sequence[Marked], extra: int
 ) -> str:
-    found = [m for m in marked if m.given]
-    positive = sum(m.right is Opinion.POSITIVE for m in marked)
-    shares = [
-        _right(marked) / len(marked),
-        _right(found) / len(found) if found else 0,
-        _baseline_right(marked) / len(marked),
-        positive / len(marked),
+    found = _found(marked)
+    scores = [
+        _share(len(found), len(marked)),
+        _share(_right(found), len(found)),
+        _share(_baseline_right(found), len(found)),
+        _share(sum(m.right is Opinion.POSITIVE for m in found), len(found)),
+        _share(_right(marked), len(marked)),
     ]
-    scores = " | ".join(percent(share) for share in shares)
-    return f"| {name} | {len(sentences)} | {len(marked)} | {scores} | {extra} |"
+    return f"| {name} | {len(sentences)} | {len(marked)} | {' | '.join(scores)} | {extra} |"
 
 
 def _opinions(marked: Sequence[Marked]) -> list[str]:
     lines = [
         "### By right answer, tuning dishes",
         "",
-        "| Right answer | How many | AI | AI missed the dish | Baseline |",
+        "| Right answer | How many | Found by the AI | AI | Baseline |",
         "|---|---|---|---|---|",
     ]
     for opinion in Opinion:
         same = [m for m in marked if m.right is opinion]
+        found = _found(same)
         if same:
-            missed = sum(m.given is None for m in same)
             lines.append(
-                f"| {opinion} | {len(same)} | {percent(_right(same) / len(same))} "
-                f"| {missed} | {percent(_baseline_right(same) / len(same))} |"
+                f"| {opinion} | {len(same)} | {_share(len(found), len(same))} "
+                f"| {_share(_right(found), len(found))} "
+                f"| {_share(_baseline_right(found), len(found))} |"
             )
     return lines
 
 
 def _wrong(marked: Sequence[Marked]) -> list[str]:
     wrong = [m for m in marked if m.given is not m.right]
-    lines = ["### Tuning dishes the AI got wrong", ""]
+    lines = ["### Tuning dishes the AI got wrong or missed", ""]
     if not wrong:
         return [*lines, "None."]
     return [

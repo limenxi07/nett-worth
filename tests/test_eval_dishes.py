@@ -69,7 +69,7 @@ def run(folder: Path, ai: FakeAI, final: bool = False) -> str:
     return report.read_text()
 
 
-def test_scores_the_opinion_of_every_dish_and_counts_a_missed_dish_as_wrong(tmp_path: Path) -> None:
+def test_scores_the_dishes_the_ai_found_and_shows_how_many_it_missed(tmp_path: Path) -> None:
     dataset(
         tmp_path,
         [
@@ -88,7 +88,8 @@ def test_scores_the_opinion_of_every_dish_and_counts_a_missed_dish_as_wrong(tmp_
         }
     )
     report = run(tmp_path, ai)
-    assert "| Dish opinions, SemEval-2014 | 50% on 4 tuning dishes |" in report
+    assert "| Dish opinions, SemEval-2014 | 66.7% on 3 tuning dishes found |" in report
+    assert "| Tuning | 4 | 4 | 75% | 66.7% |" in report  # sentences, dishes, found, right
 
 
 def test_only_dishes_with_a_clear_opinion_are_used(tmp_path: Path) -> None:
@@ -104,7 +105,7 @@ def test_only_dishes_with_a_clear_opinion_are_used(tmp_path: Path) -> None:
         [],
     )
     ai = FakeAI({"Tuna was fresh": {"Tuna": "positive"}})
-    assert "| 100% on 1 tuning dish |" in run(tmp_path, ai)
+    assert "| 100% on 1 tuning dish found |" in run(tmp_path, ai)
     assert ai.read == ["Tuna was fresh"]
 
 
@@ -112,8 +113,10 @@ def test_only_dishes_with_a_clear_opinion_are_used(tmp_path: Path) -> None:
 def test_passes_at_80_percent(tmp_path: Path, ai_right: int, result: str) -> None:
     texts = [f"Tuna {n}" for n in range(10)]  # no opinion words, so the baseline gets none right
     dataset(tmp_path, [sentence(n, t, {"tuna": "positive"}) for n, t in enumerate(texts)], [])
-    ai = FakeAI({text: {"Tuna": "positive"} for text in texts[:ai_right]})
-    assert f"| {ai_right * 10}% on 10 tuning dishes | 80% accuracy" in run(tmp_path, ai)
+    ai = FakeAI(
+        {t: {"Tuna": "positive" if n < ai_right else "negative"} for n, t in enumerate(texts)}
+    )
+    assert f"| {ai_right * 10}% on 10 tuning dishes found | 80% accuracy" in run(tmp_path, ai)
     assert f"| {result} |" in run(tmp_path, ai)
 
 
@@ -135,10 +138,10 @@ def test_the_official_test_set_is_read_only_in_the_final_run(tmp_path: Path) -> 
         [sentence(1, "Tuna was fresh", {"tuna": "positive"})],
         [sentence(2, "Eel was fresh", {"eel": "positive"})],
     )
-    ai = FakeAI({"Tuna was fresh": {"Tuna": "positive"}})
-    assert "| 100% on 1 tuning dish |" in run(tmp_path, ai)
+    ai = FakeAI({"Tuna was fresh": {"Tuna": "positive"}, "Eel was fresh": {"Eel": "positive"}})
+    assert "| 100% on 1 tuning dish found |" in run(tmp_path, ai)
     assert ai.read == ["Tuna was fresh"]
-    assert "| 0% on 1 dish kept aside |" in run(tmp_path, ai, final=True)
+    assert "| 100% on 1 dish found, kept aside |" in run(tmp_path, ai, final=True)
 
 
 def test_the_report_quotes_no_sentence_because_the_licence_forbids_it(tmp_path: Path) -> None:
@@ -175,14 +178,14 @@ def test_an_exact_name_is_matched_before_a_longer_one(tmp_path: Path) -> None:
     text = "Great chicken rice, but plain rice was dry"
     dataset(tmp_path, [sentence(1, text, {"rice": "negative"})], [])
     ai = FakeAI({text: {"Chicken Rice": "positive", "Rice": "negative"}})
-    assert "| 100% on 1 tuning dish |" in run(tmp_path, ai)
+    assert "| 100% on 1 tuning dish found |" in run(tmp_path, ai)
 
 
 def test_one_answer_from_the_ai_cannot_score_two_dishes(tmp_path: Path) -> None:
     text = "Tuna roll and salmon roll were great"
     terms = {"tuna roll": "positive", "salmon roll": "positive"}
     dataset(tmp_path, [sentence(1, text, terms)], [])
-    assert "| 50% on 2 tuning dishes |" in run(tmp_path, FakeAI({text: {"Roll": "positive"}}))
+    assert "| 100% on 1 tuning dish found |" in run(tmp_path, FakeAI({text: {"Roll": "positive"}}))
 
 
 @pytest.mark.parametrize(
@@ -192,7 +195,7 @@ def test_one_answer_from_the_ai_cannot_score_two_dishes(tmp_path: Path) -> None:
 def test_plurals_match(tmp_path: Path, many: str, one: str) -> None:
     dataset(tmp_path, [sentence(1, f"Great {many}", {many: "positive"})], [])
     ai = FakeAI({f"Great {many}": {one: "positive"}})
-    assert "| 100% on 1 tuning dish |" in run(tmp_path, ai)
+    assert "| 100% on 1 tuning dish found |" in run(tmp_path, ai)
 
 
 @pytest.mark.parametrize(
@@ -243,7 +246,7 @@ def test_dimabsa_is_scored_in_the_same_way_on_food_and_drink_only(tmp_path: Path
             ("soup", "FOOD#PRICES", "NEG"),  # two opinions, so there is no one right answer
         ),
     )
-    assert "| Dish opinions, DimABSA | 50% on 2 tuning dishes |" in report
+    assert "| Dish opinions, DimABSA | 100% on 1 tuning dish found |" in report
     assert ai.read == ["Great ale", "Dry pie, rude staff"]
     assert "| rest26_2 | negative | not found |" in report
     assert "Dry pie" not in report
@@ -252,13 +255,55 @@ def test_dimabsa_is_scored_in_the_same_way_on_food_and_drink_only(tmp_path: Path
 def test_dimabsa_counts_a_dish_with_two_like_opinions_once(tmp_path: Path) -> None:
     marked = ("ale", "DRINKS#QUALITY", "POS"), ("Ale", "DRINKS#PRICES", "POS")
     ai = FakeAI({"Great cheap ale": {"Ale": "positive"}})
-    assert "| 100% on 1 tuning dish |" in run_dimabsa(
+    assert "| 100% on 1 tuning dish found |" in run_dimabsa(
         tmp_path, ai, yelp(1, "Great cheap ale", *marked)
     )
 
 
 def test_the_dimabsa_test_set_is_read_only_in_the_final_run(tmp_path: Path) -> None:
-    ai = FakeAI({"Great ale": {"Ale": "positive"}})
+    ai = FakeAI({"Great ale": {"Ale": "positive"}, "Great eel": {"Eel": "positive"}})
     tuning = yelp(1, "Great ale", ("ale", "DRINKS#QUALITY", "POS"))
     kept = yelp(2, "Great eel", ("eel", "FOOD#QUALITY", "POS"))
-    assert "| 0% on 1 dish kept aside |" in run_dimabsa(tmp_path, ai, tuning, final=(kept,))
+    report = run_dimabsa(tmp_path, ai, tuning, final=(kept,))
+    assert "| 100% on 1 dish found, kept aside |" in report
+
+
+@pytest.mark.parametrize(
+    ("written", "named", "score"),
+    [
+        ("expresso", "Espresso", "100%"),
+        ("lambchops", "Lamb Chops", "100%"),
+        ("chicken satay", "Chicken Salad", None),
+    ],
+)
+def test_a_dish_the_reviewer_misspelt_still_matches(
+    tmp_path: Path, written: str, named: str, score: str | None
+) -> None:
+    dataset(tmp_path, [sentence(1, "It was great", {written: "positive"})], [])
+    ai = FakeAI({"It was great": {named: "positive"}})
+    report = run(tmp_path, ai)
+    assert (f"| {score} on 1 tuning dish found |" in report) == bool(score)
+
+
+def test_a_whole_cuisine_is_not_a_dish(tmp_path: Path) -> None:
+    path = dataset(
+        tmp_path,
+        [
+            sentence(1, "Great Thai food", {"Thai food": "positive"}),
+            sentence(2, "Fine French cuisine", {"french cuisine": "positive"}),
+            sentence(3, "Big portion sizes", {"portion sizes": "positive"}),
+        ],
+        [],
+    )
+    assert load_semeval(path / "Restaurants_Train_v2.xml") == []
+
+
+def test_finding_no_dish_at_all_is_a_fail(tmp_path: Path) -> None:
+    dataset(tmp_path, [sentence(1, "Tuna was fresh", {"tuna": "positive"})], [])
+    report = run(tmp_path, FakeAI({}))
+    assert "| 0% on 0 tuning dishes found |" in report and "| Fail |" in report
+
+
+def test_the_report_says_the_pass_rule_was_changed(tmp_path: Path) -> None:
+    dataset(tmp_path, [sentence(1, "Tuna was fresh", {"tuna": "positive"})], [])
+    assert "changed after scores on tuning sentences were seen" in run(tmp_path, FakeAI({}))

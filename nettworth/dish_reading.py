@@ -25,7 +25,7 @@ A type of dish or drink counts too, if the review names nothing more exact: "Piz
 compares with or had somewhere else.
 
 opinion: what this reviewer thinks of that dish, not of the place.
-positive: they praise or recommend it.
+positive: they praise or recommend it. Mild praise counts, such as "good" or "nice".
 negative: they criticise it, or say it is not worth ordering.
 neutral: they only mention it, call it average, or both praise and criticise it."""
 
