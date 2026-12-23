@@ -1,4 +1,4 @@
-.PHONY: install test test-browser typecheck app build listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
+.PHONY: install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
 
 install:
 	uv sync
@@ -23,6 +23,10 @@ app:
 # Build the app into app/dist. Fails if a public file has an Internal field or one not on the list.
 build:
 	cd app && npm run build
+
+# Put the app online, for anyone to see. Needs `npx wrangler login` once. Ask the owner first.
+deploy: build
+	npx -y wrangler@4 pages deploy app/dist --project-name nett-worth --branch main
 
 # Scrape listings with gosom (needs Docker running), then pick places.
 listings:
