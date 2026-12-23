@@ -1,0 +1,27 @@
+# The first-version area: spec section 4.
+# Coordinates checked against Wikipedia and Google Maps on 23 December 2026.
+
+stations: # places within radius_m of any of these are in the area
+  - {name: Raffles Place, lat: 1.28389, lon: 103.85139, radius_m: 500}
+  - {name: Telok Ayer, lat: 1.28222, lon: 103.84833, radius_m: 500}
+  - {name: Tanjong Pagar, lat: 1.27644, lon: 103.84571, radius_m: 500}
+
+hawker_centres: # stalls here qualify with fewer reviews
+  - name: Amoy Street Food Centre
+    aliases: [Amoy Street Food Center]
+    postal_code: "069111"
+    lat: 1.27935
+    lon: 103.84670
+    radius_m: 100
+  - name: Maxwell Food Centre
+    aliases: [Maxwell Food Center, Maxwell Hawker Centre]
+    postal_code: "069184"
+    lat: 1.28033
+    lon: 103.84476
+    radius_m: 100
+  - name: Lau Pa Sat
+    aliases: [Telok Ayer Market]
+    postal_code: "048582"
+    lat: 1.28057
+    lon: 103.85039
+    radius_m: 100

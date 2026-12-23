@@ -1,0 +1,17 @@
+[project]
+name = "nett-worth"
+version = "0.1.0"
+description = "Data collection and analysis for Nett Worth"
+requires-python = ">=3.12"
+dependencies = ["pyyaml>=6"]
+
+[dependency-groups]
+dev = ["mypy>=1.13", "pytest>=8", "types-pyyaml>=6"]
+
+[tool.mypy]
+strict = true
+files = ["nettworth", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
