@@ -39,3 +39,7 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 **24 December 2026: notes from ticket 06.**
 
 - Restaurants use their website first, so check websites before reading restaurant photos: only promotions are needed from those. `make menus` still reads every photo, which wastes AI calls at 200 places.
+
+**24 December 2026: notes from ticket 07.**
+
+- **Dishes will need a change.** `make dishes` reads all of a place's counted reviews together, so it needs all their text. Once raw text is deleted after each run, a refresh has text only for new reviews, and the place would keep its old dishes. Read the new reviews alone, give the AI the place's existing dish names to reuse, and add to the stored opinions.

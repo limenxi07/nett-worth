@@ -20,9 +20,9 @@ is "Beef Brisket Noodles". If reviews clearly mean the same dish, give it exactl
 all of them, even if they word or spell it differently. Keep different dishes apart: "Chicken \
 Rice" and "Chicken Soup" are two dishes.
 A type of dish or drink counts too, if the review names nothing more exact: "Pizza", "Cake", \
-"Beer". Leave out general words such as "food", "dishes", \
-"drinks", "menu", "lunch", "dessert" or "portions", and leave out service, price and the place \
-itself. Leave out dishes the reviewer only compares with or had somewhere else.
+"Beer". Leave out general words such as "food", "dishes", "drinks", "menu", "lunch", "dessert" or \
+"portions", and leave out service, price and the place itself. Leave out dishes the reviewer only \
+compares with or had somewhere else.
 
 opinion: what this reviewer thinks of that dish, not of the place.
 positive: they praise or recommend it.

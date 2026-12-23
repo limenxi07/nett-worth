@@ -46,11 +46,14 @@ def find_dishes(
 ) -> None:
     """Read any new or changed reviews of `places` (ID to name), then print each one's dishes."""
     todo: dict[str, dict[str, str]] = {}  # place ID to its counted reviews: ID to English text
-    for place_id in places:
+    not_again: list[str] = []
+    for place_id, name in places.items():
         texts = {review.review_id: review.english for review in load_reviews(raw, place_id)}
         counted = review_store.counted(place_id)
         if not all(review_id in texts for review_id in counted):
-            continue  # some text is deleted, so keep what was read before
+            if dish_store.made_from(place_id):
+                not_again.append(name)  # keep what was read before
+            continue
         reviews = {review_id: texts[review_id] for review_id in counted}
         if reviews and dish_store.made_from(place_id) != _made_from(reviews, model):
             todo[place_id] = reviews
@@ -68,15 +71,22 @@ def find_dishes(
     print()
     found = 0
     for place_id, name in places.items():
-        lists = choose_dishes(dish_store.opinions(place_id))
+        counted = review_store.counted(place_id)
+        opinions = dish_store.opinions(place_id)
+        # Only reviews that count now, in case some stopped counting after they were read.
+        lists = choose_dishes(opinions[review] for review in counted if review in opinions)
         found += bool(lists.order or lists.skip)
-        if review_store.counted(place_id) and dish_store.made_from(place_id) is None:
+        if review_store.reviews(place_id) and not review_store.labelled(place_id):
+            result = "Unknown: run `make ratings` first"
+        elif counted and dish_store.made_from(place_id) is None:
             result = "Unknown: its review text is deleted"
         else:
             named = [("Order this", lists.order), ("Maybe skip", lists.skip)]
             result = " | ".join(f"{title}: {', '.join(names)}" for title, names in named if names)
         print(f"{name} | {result or 'Not enough dish mentions'}")
     print(f"\n{found} of {len(places)} places have a dish to order or skip")
+    if not_again:
+        print(f"Not read again, because some review text is deleted: {', '.join(not_again)}")
 
 
 def _made_from(reviews: Mapping[str, str], model: str) -> str:

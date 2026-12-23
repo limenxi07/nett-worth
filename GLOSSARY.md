@@ -20,4 +20,4 @@ The words this project uses, in code, tests and the app. Rules are in `.scratch/
 - **Typical spend**: the nett cost of a typical meal for one person, shown as one $10 band, e.g. "$10–20". For a Restaurant it is the average (mean) main plus the average drink. For any other place type it is the average main alone. Alcohol counts only at a Bar.
 - **Starting point**: where the user is travelling from. The default is Raffles Place MRT.
 - **Tuning examples**: the 80% of an evaluation's test set that may be looked at while improving a prompt.
-- **Kept aside**: the other 20%, used only for the final score. Nobody improves a prompt to suit them.
+- **Kept aside**: the other 20%, used only for the final score. Nobody improves a prompt to suit them. For dish opinions, tuning examples are 400 of SemEval-2014's training sentences, and its official test sentences are kept aside.

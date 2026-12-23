@@ -8,7 +8,7 @@ So it is kept in `data/`, which is never committed, and the report quotes none o
 """
 
 import xml.etree.ElementTree as ET
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from itertools import batched
@@ -33,7 +33,8 @@ PAGES = "http://metashare.ilsp.gr:8080/repository/browse"
 
 HOW_TO_GET_IT = f"""\
 The SemEval-2014 dataset is not on this computer, so this was not tested. Its licence forbids \
-sharing it, so it is not in this repository. To get it, make a free META-SHARE account, download \
+sharing it, so it is not in this repository. The AI may have seen this dataset in training, so \
+once tested, its score on new reviews could be lower. To get it, make a free META-SHARE account, download \
 both of these, and put the two restaurant files in `data/semeval2014/`:
 
 - Training sentences (`Restaurants_Train_v2.xml`): \
@@ -50,10 +51,12 @@ reviews of places in Singapore.
 A dish is right only if the AI found it and gave the same opinion as the people did. A dish it \
 missed counts as wrong. The dataset does not say which words are dishes, so a rule chooses them: \
 sentences marked as being only about food, without general words such as "food" or "menu". Dishes \
-with a conflicting opinion are left out, as is usual with this dataset.
+with a conflicting opinion are left out, as is usual with this dataset. Sentences that also \
+discuss service, price or atmosphere are left out too, and those may be harder.
 
 The baseline uses no AI. It is told which dishes to judge, so it cannot miss one, and it counts \
-praising and complaining words in the sentence. "Always positive" shows what guessing would score.
+praising and complaining words in the sentence. "Always positive" shows what guessing would score. \
+If that is higher than the baseline, it is the fairer number to compare with.
 
 The dataset's licence allows academic, non-commercial use and forbids sharing it. So sentences \
 are given here by their number only."""
@@ -80,8 +83,9 @@ PRAISE_WORDS = {
 COMPLAINT_WORDS = {
     *("bad", "worst", "terrible", "awful", "bland", "horrible", "disappointing", "disappointed"),
     *("dry", "cold", "overcooked", "undercooked", "greasy", "oily", "salty", "tasteless", "stale"),
-    *("not", "never", "poor", "mediocre", "overpriced", "soggy", "tough", "burnt", "wasn't"),
+    *("poor", "mediocre", "overpriced", "soggy", "tough", "burnt"),
 }
+NEGATIONS = {"not", "never", "no", "nothing"}  # and words ending in "n't"
 
 
 @dataclass(frozen=True)
@@ -161,28 +165,37 @@ class DishSection:
 
 
 def _mark(sentences: Sequence[KnownSentence], ask: Ask) -> tuple[list[Marked], int]:
-    """Ask about every sentence. Also gives how many dishes the AI named that people did not."""
+    """Ask about every sentence. Also gives how many names from the AI matched no dish."""
     batches = list(batched(sentences, SENTENCES_PER_CALL))
     with ThreadPoolExecutor(max_workers=CALLS_AT_ONCE) as pool:
         answers = pool.map(lambda batch: read_dishes([s.text for s in batch], ask), batches)
         given = [dishes for batch in answers for dishes in batch]
     marked, extra = [], 0
     for sentence, named in zip(sentences, given, strict=True):
-        matches = [_match(term, named) for term, _ in sentence.dishes]
-        extra += len(named) - len(set(matches) - {None})
+        matches = _match([term for term, _ in sentence.dishes], list(named))
+        extra += len(named) - sum(match is not None for match in matches)
         for (_, right), match in zip(sentence.dishes, matches, strict=True):
             marked.append(Marked(sentence, right, named[match] if match else None))
     return marked, extra
 
 
-def _match(term: str, named: Iterable[str]) -> str | None:
-    """The named dish that means `term`: the one sharing most words, if either holds the other.
+def _match(terms: Sequence[str], named: Sequence[str]) -> list[str | None]:
+    """The name the AI gave for each term, or None. Closest pairs first, and each name once.
 
-    So "tuna roll" matches "Spicy Tuna Rolls", but not "Salmon Roll".
+    A pair matches if either holds all of the other's words. So "tuna roll" matches "Spicy Tuna
+    Rolls", but not "Salmon Roll".
     """
-    wanted = _words(term)
-    matches = [name for name in named if (has := _words(name)) and (has <= wanted or wanted <= has)]
-    return max(matches, key=lambda name: len(_words(name) & wanted), default=None)
+    pairs = [
+        (len(wanted ^ has), position, name)
+        for position, term in enumerate(terms)
+        for name in named
+        if (wanted := _words(term)) <= (has := _words(name)) or has <= wanted
+    ]
+    matches: list[str | None] = [None] * len(terms)
+    for _, position, name in sorted(pairs):
+        if matches[position] is None and name not in matches:
+            matches[position] = name
+    return matches
 
 
 def _is_dish(term: str) -> bool:
@@ -190,17 +203,26 @@ def _is_dish(term: str) -> bool:
 
 
 def _words(name: str) -> frozenset[str]:
-    """The words that identify a dish, in a form where "Rolls" and "roll" are the same."""
+    """The words that identify a dish, in a form where "Rolls" and "roll" are the same.
+
+    Dropping these endings also joins "berries" to "berry" and "sandwiches" to "sandwich".
+    """
     words = (word.strip(".,!?:()\"'").lower() for word in name.replace("-", " ").split())
     return frozenset(
-        word.removesuffix("s") for word in words if word and word not in GENERAL_WORDS | SMALL_WORDS
+        word.rstrip("eiys") or word for word in words if word and word not in GENERAL_WORDS | SMALL_WORDS
     )
 
 
 def baseline(text: str) -> Opinion:
     """Judge a dish by counting opinion words in its sentence, to show what the AI adds."""
-    words = [word.strip(".,!?:;()\"'").lower() for word in text.split()]
-    lead = sum(w in PRAISE_WORDS for w in words) - sum(w in COMPLAINT_WORDS for w in words)
+    words = [word.strip(".,!?:;()\"'").lower() for word in text.replace("’", "'").split()]
+    lead = 0
+    for position, word in enumerate(words):
+        # "not good" is a complaint, and "not bad" is praise.
+        before = words[max(0, position - 3) : position]
+        negated = any(w in NEGATIONS or w.endswith("n't") for w in before)
+        lead += (word in PRAISE_WORDS) * (-1 if negated else 1)
+        lead -= (word in COMPLAINT_WORDS) * (-1 if negated else 1)
     if lead == 0:
         return Opinion.NEUTRAL
     return Opinion.POSITIVE if lead > 0 else Opinion.NEGATIVE
@@ -217,7 +239,7 @@ def _baseline_right(marked: Sequence[Marked]) -> int:
 def _scores(rows: list[str]) -> list[str]:
     return [
         "| Sentences | How many | Dishes | AI | AI, on dishes it found | Baseline "
-        "| Always positive | Dishes only the AI named |",
+        "| Always positive | Names the AI gave that were not scored |",
         "|---|---|---|---|---|---|---|---|",
         *rows,
     ]
@@ -228,13 +250,13 @@ def _row(
 ) -> str:
     found = [m for m in marked if m.given]
     positive = sum(m.right is Opinion.POSITIVE for m in marked)
-    shares: Mapping[str, float] = {
-        "AI": _right(marked) / len(marked),
-        "found": _right(found) / len(found) if found else 0,
-        "baseline": _baseline_right(marked) / len(marked),
-        "positive": positive / len(marked),
-    }
-    scores = " | ".join(percent(share) for share in shares.values())
+    shares = [
+        _right(marked) / len(marked),
+        _right(found) / len(found) if found else 0,
+        _baseline_right(marked) / len(marked),
+        positive / len(marked),
+    ]
+    scores = " | ".join(percent(share) for share in shares)
     return f"| {name} | {len(sentences)} | {len(marked)} | {scores} | {extra} |"
 
 

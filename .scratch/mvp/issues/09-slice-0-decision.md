@@ -67,3 +67,11 @@ Bring the trial results into one report so the owner can decide whether to start
 - Run `make eval` again. `eval/report.md` still describes Haiku as the menu reader.
 - Done: a cafe's or bar's website is now used when it lists at least twice as many dishes as its photos. Group Therapy is back to a full menu.
 - Decide whether the agreement check should ignore wording.
+
+**24 December 2026: notes from ticket 07.**
+
+- **Dish opinions check: not run yet.** The dataset needs an account the owner has to make. Details are in ticket 07.
+- 20 of 20 places have a dish to order or skip.
+- **Decide whether neutral mentions count.** Tian Tian's chicken rice has 13 positive, 10 neutral and 6 negative mentions, so it is not listed. Without neutral ones it would be 68%, still just under 70%.
+- AI use: one call per place, so 200 places need about 200 calls. The share of the plan this uses was not measured.
+- The SemEval-2014 dataset can be used for academic, non-commercial work but not shared. It needs a free account.

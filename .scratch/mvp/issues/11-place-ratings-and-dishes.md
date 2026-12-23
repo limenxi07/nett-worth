@@ -20,3 +20,10 @@ Add the stricter rating and dish lists to each place.
 - [ ] Dish mention counts appear nowhere in the app or its data
 - [ ] Shows when the ratings were last updated
 - [ ] Browser tests cover these at 375 px
+
+## Comments
+
+**24 December 2026: notes from ticket 07.**
+
+- `choose_dishes` in `nettworth/dishes.py` gives the names to show. Both lists empty means "Not enough dish mentions". Show nothing for one empty list.
+- `make dishes` also says "Unknown" for a place whose reviews were never labelled or read.

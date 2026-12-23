@@ -9,7 +9,8 @@ from typing import Any
 import pytest
 
 from nettworth.ai import AI
-from nettworth.eval_dishes import DishSection, load_semeval
+from nettworth.dishes import Opinion
+from nettworth.eval_dishes import DishSection, baseline, load_semeval
 from nettworth.evaluate import evaluate
 
 
@@ -157,6 +158,7 @@ def test_without_the_dataset_it_is_reported_as_not_tested(
     report = run(tmp_path, ai)
     assert "| Dish opinions | Not tested: no dataset |" in report and "| Fail |" in report
     assert "metashare.ilsp.gr" in report  # where to get it
+    assert "may have seen this dataset in training" in report
     assert ai.read == []
     assert capsys.readouterr().out.startswith("0 AI calls")
 
@@ -164,3 +166,41 @@ def test_without_the_dataset_it_is_reported_as_not_tested(
 def test_a_sentence_with_no_dish_is_left_out(tmp_path: Path) -> None:
     path = dataset(tmp_path, [sentence(1, "Yum", {})], []) / "Restaurants_Train_v2.xml"
     assert load_semeval(path) == []
+
+
+def test_an_exact_name_is_matched_before_a_longer_one(tmp_path: Path) -> None:
+    text = "Great chicken rice, but plain rice was dry"
+    dataset(tmp_path, [sentence(1, text, {"rice": "negative"})], [])
+    ai = FakeAI({text: {"Chicken Rice": "positive", "Rice": "negative"}})
+    assert "| 100% on 1 tuning dish |" in run(tmp_path, ai)
+
+
+def test_one_answer_from_the_ai_cannot_score_two_dishes(tmp_path: Path) -> None:
+    text = "Tuna roll and salmon roll were great"
+    terms = {"tuna roll": "positive", "salmon roll": "positive"}
+    dataset(tmp_path, [sentence(1, text, terms)], [])
+    assert "| 50% on 2 tuning dishes |" in run(tmp_path, FakeAI({text: {"Roll": "positive"}}))
+
+
+@pytest.mark.parametrize(
+    ("many", "one"),
+    [("sandwiches", "Sandwich"), ("berries", "Berry"), ("cookies", "Cookie"), ("noodles", "Noodle")],
+)
+def test_plurals_match(tmp_path: Path, many: str, one: str) -> None:
+    dataset(tmp_path, [sentence(1, f"Great {many}", {many: "positive"})], [])
+    ai = FakeAI({f"Great {many}": {one: "positive"}})
+    assert "| 100% on 1 tuning dish |" in run(tmp_path, ai)
+
+
+@pytest.mark.parametrize(
+    ("text", "opinion"),
+    [
+        ("The pizza is good.", Opinion.POSITIVE),
+        ("The pizza is not good.", Opinion.NEGATIVE),
+        ("The pizza isn't very good.", Opinion.NEGATIVE),
+        ("Bland pizza", Opinion.NEGATIVE),
+        ("We had pizza", Opinion.NEUTRAL),
+    ],
+)
+def test_the_baseline_counts_opinion_words(text: str, opinion: Opinion) -> None:
+    assert baseline(text) is opinion

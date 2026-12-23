@@ -10,7 +10,7 @@ import pytest
 
 from nettworth.ai import AIError, Ask
 from nettworth.dish_store import DishStore
-from nettworth.dishes import Opinion
+from nettworth.dishes import Opinion, count_mentions
 from nettworth.find_dishes import find_dishes
 from nettworth.raw import delete_after_asking, save_reviews
 from nettworth.reviews import Review, ReviewStore
@@ -113,7 +113,7 @@ def test_reads_only_the_newest_50_as_reviews_plus_does(tmp_path: Path) -> None:
 
 def test_stores_how_often_each_dish_was_mentioned_and_no_review_text(tmp_path: Path) -> None:
     store = run(tmp_path, FakeAI(), *LIKED, review("x", "SECRET-TEXT bad laksa"))
-    assert store.mention_counts("place-1") == {
+    assert count_mentions(store.opinions("place-1").values()) == {
         "Laksa": {Opinion.POSITIVE: 3, Opinion.NEUTRAL: 0, Opinion.NEGATIVE: 1}
     }
     assert b"SECRET-TEXT" not in (tmp_path / "test.sqlite").read_bytes()
@@ -137,7 +137,7 @@ def test_a_second_run_asks_nothing_unless_a_review_or_the_model_changed(
     assert "Order this: Laksa" in capsys.readouterr().out
     store = run(tmp_path, edited, *LIKED[:2], review("r2", "Laksa went bad"))
     assert len(edited.read) == 1
-    assert store.mention_counts("place-1")["Laksa"][Opinion.NEGATIVE] == 1
+    assert count_mentions(store.opinions("place-1").values())["Laksa"][Opinion.NEGATIVE] == 1
     run(tmp_path, other_model, model="large")
     assert len(other_model.read) == 1
 
@@ -175,3 +175,36 @@ def test_a_place_never_read_is_unknown_once_its_text_is_deleted(
     save_and_delete.save_labels((r.review_id, Label.COUNTED, "") for r in LIKED)
     run(tmp_path, FakeAI())
     assert "Test Noodles | Unknown: its review text is deleted" in capsys.readouterr().out
+
+
+def test_says_which_places_could_not_be_read_again(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    run(tmp_path, FakeAI(), *LIKED)
+    save_reviews(LIKED[1:], tmp_path / "raw", "place-1")  # one counted review's text is gone
+    ai = FakeAI()
+    run(tmp_path, ai)
+    assert ai.read == []
+    assert (
+        "Not read again, because some review text is deleted: Test Noodles"
+        in capsys.readouterr().out
+    )
+
+
+def test_a_review_that_no_longer_counts_is_left_out_even_if_text_is_deleted(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    run(tmp_path, FakeAI(), *LIKED)
+    delete_after_asking(tmp_path / "raw", lambda question: "yes")
+    ReviewStore(tmp_path / "test.sqlite").save_labels([("r0", Label.FREEBIE, "")])
+    capsys.readouterr()
+    run(tmp_path, FakeAI())
+    assert "Test Noodles | Not enough dish mentions" in capsys.readouterr().out
+
+
+def test_a_place_with_no_labels_yet_is_unknown(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ReviewStore(tmp_path / "test.sqlite").save_reviews(LIKED)
+    run(tmp_path, FakeAI())
+    assert "Test Noodles | Unknown: run `make ratings` first" in capsys.readouterr().out

@@ -7,7 +7,7 @@ import sqlite3
 from collections.abc import Mapping
 from pathlib import Path
 
-from nettworth.dishes import Opinion, count_mentions
+from nettworth.dishes import Opinion
 
 
 class DishStore:
@@ -52,8 +52,8 @@ class DishStore:
         ).fetchone()
         return row[0] if row else None
 
-    def opinions(self, place_id: str) -> list[dict[str, Opinion]]:
-        """Each review's opinion of each dish. Reviews that mention no dish are left out."""
+    def opinions(self, place_id: str) -> dict[str, dict[str, Opinion]]:
+        """Review ID to its opinion of each dish. Reviews that mention no dish are left out."""
         reviews: dict[str, dict[str, Opinion]] = {}
         rows = self._db.execute(
             "SELECT review_id, dish, opinion FROM dish_opinions WHERE place_id = ? "
@@ -62,8 +62,4 @@ class DishStore:
         )
         for review_id, dish, opinion in rows:
             reviews.setdefault(review_id, {})[dish] = Opinion(opinion)
-        return list(reviews.values())
-
-    def mention_counts(self, place_id: str) -> dict[str, dict[Opinion, int]]:
-        """How many reviews hold each opinion of each dish."""
-        return count_mentions(self.opinions(place_id))
+        return reviews
