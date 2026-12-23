@@ -57,3 +57,23 @@ Add the two menu sections to the evaluation: generated menus with known answers,
 - **Not tested:** PDFs and website pages.
 - What both models read is in `eval/menus/real_readings.json`, so the report can be rebuilt after the photos are deleted. A new model needs the photos, so choose it before `make clean-raw`.
 - **Suggested next step, following the spec's "try a stronger model":** read menus with Sonnet, and check it against Claude Opus 5.6 on the same 30 photos. Swapping Haiku for Sonnet alone cannot change the score, because it compares the same two models.
+
+**24 December 2026: restaurants now use their own website first, asked for by the owner.** Photos only add promotions. Other places still use photos first. Google gives no separate menu link for any listing, so the website is the only lead.
+
+| Restaurants' websites, 41 files from 5 restaurants | Result |
+|---|---|
+| Prices the app's model (Haiku 5.5) read, checked against the menus | 851 of 851 right |
+| Official check: agreement with Sonnet 5.6 | 79.6% of 953 prices; pass mark 90%, so **Fail** |
+| Dishes both models matched: same price | 100% of 759 |
+| Same prices in each file, whatever the dish is called | 98.1% (photos: 56.2%) |
+
+- **How the 851 were checked:** 470 by a script that looks for the price beside the dish name in the page's own text, with the 80 it could not settle read by hand. The other 381 (Shukuu, Unatoto and Cenzo's set lunch) were compared with the pages by eye, by Claude Opus 5.6 and not by a person. The evaluation read the pages afresh, so its Haiku count is 853. A second reading of Unatoto's pictures gave the same prices.
+- **What was missed:** about 7 small priced lines, such as soft drinks, "mocktails $12" and beef add-ons, and a chef's menu priced as a range.
+- **Why the official check fails:** wording. "Jameson" and "Jameson Whisky", or "(Glass)" and "[Barley] (Glass)", count as two different dishes. The scoring rule was fixed before the scores were seen, so it was not changed. The 98.1% was worked out afterwards and is an explanation, not a pass.
+- **All 5 restaurants now have a menu**, up to 162 dishes each, and 17 of 20 places in all. Unatoto is new: its menu is 22 pictures on its website.
+- **Photos did not improve:** 47.5% agreement on the same 30 photos (46.9% before the prompt gained the promotion question). Freebie reviews scored 96.7% this time, a pass.
+- **Promotions:** Unatoto has 3 and Cenzo 3. The AI's promotion flag was not evaluated. A promotion's end date is not checked, only that its photo is under 90 days old. Shukuu's Yaki Soba, on offer until 31 December, is in its main menu because it is in the same PDF.
+- **Still wrong at the source:** Fortuna's site gives two prices for some 4-slice pizzas ($38 and "4 Slices $34"); the app shows the second. Bar-Roque's site has two versions of its menu with different prices, and the one linked first is used.
+- **Fixed after review:** promotions on a website were mixed into the menu. A page could point to a file on this computer. A redirect to another site was followed without reading its robots.txt. A robots.txt that fails with a server error now means the site is left alone.
+- **robots.txt:** as the standard (RFC 9309) says, a 4xx answer means no rules. Wix's picture store answers 403 for robots.txt but serves its pictures, so Unatoto depends on this.
+- **Not read:** WebP pictures, pictures that load only on scrolling, and menus drawn by scripts.

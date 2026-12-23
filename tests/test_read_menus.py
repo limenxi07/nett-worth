@@ -1,6 +1,7 @@
 """Seam 15: a whole `make menus` run, with the AI replaced by set answers for each photo."""
 
 import json
+import re
 from collections.abc import Mapping
 from datetime import date
 from decimal import Decimal
@@ -84,7 +85,7 @@ def run(
     model: str = "small",
     web: Any = None,
     its_type: PlaceType = PlaceType.CAFE,
-    posted: str = "2026-12-01",
+    posted: str | None = "2026-12-01",
 ) -> MenuStore:
     """Read the photos of one place, a cafe unless given, plus a hawker place that has none."""
     raw = folder / "raw"
@@ -234,12 +235,13 @@ def test_a_restaurant_adds_promotions_from_photos_but_not_to_typical_spend(
     (truffle,) = saved.menu.promotions  # Laksa is on the main menu, so its price stays
     assert (truffle.name, truffle.nett) == ("Truffle Set", Decimal("45.56"))
     assert saved.spend == without.spend
-    assert "Promotions" in capsys.readouterr().out
+    assert re.search(r"Promotions:\n +\$45\.56.*Truffle Set", capsys.readouterr().out)
 
 
-def test_an_old_promotion_is_left_out(tmp_path: Path) -> None:
+@pytest.mark.parametrize("posted", ["2026-09-01", None])
+def test_an_old_or_undated_promotion_is_left_out(tmp_path: Path, posted: str | None) -> None:
     answers = {"p": PROMOTION, "%PDF menu": MENU}
-    saved = restaurant(tmp_path, answers, "p", posted="2026-09-01").menu("cafe")
+    saved = restaurant(tmp_path, answers, "p", posted=posted).menu("cafe")
     assert saved and saved.menu and saved.menu.promotions == ()
 
 
@@ -255,3 +257,32 @@ def test_a_dish_spelled_differently_at_the_same_price_is_not_a_promotion(tmp_pat
     saved = restaurant(tmp_path, answers, "p").menu("cafe")
     assert saved and saved.menu
     assert [dish.name for dish in saved.menu.promotions] == ["Laksa Set"]
+
+
+def test_a_promotion_follows_its_own_note_about_charges(tmp_path: Path) -> None:
+    answers = {"p": {**PROMOTION, "charges": "nett"}, "%PDF menu": {**MENU, "charges": "added"}}
+    saved = restaurant(tmp_path, answers, "p").menu("cafe")
+    assert saved and saved.menu
+    assert saved.menu.promotions[0].nett == Decimal(38)
+    assert saved.menu.dishes[0].nett == Decimal("11.99")
+
+
+def test_a_promotion_on_the_website_is_kept_apart_from_the_menu_too(tmp_path: Path) -> None:
+    def fetch(url: str) -> Fetched | None:
+        if url.endswith(".pdf"):
+            return Fetched(url, "application/pdf", b"%PDF brunch" if "brunch" in url else b"%PDF menu")
+        return Fetched(url, "text/html", b'<a href="/menu.pdf">Menu</a><a href="/brunch.pdf"></a>')
+
+    answers = {"%PDF menu": MENU, "%PDF brunch": PROMOTION}
+    saved = restaurant(tmp_path, answers, web=fetch).menu("cafe")
+    assert saved and saved.menu
+    assert [dish.name for dish in saved.menu.promotions] == ["Truffle Set"]
+    assert "Truffle Set" not in [dish.name for dish in saved.menu.dishes]
+
+
+def test_a_poster_that_only_says_plus_plus_uses_the_menus_own_service_charge(tmp_path: Path) -> None:
+    menu = {**MENU, "charges": "added", "service_charge_percent": 5}
+    answers = {"p": {**PROMOTION, "charges": "added"}, "%PDF menu": menu}
+    saved = restaurant(tmp_path, answers, "p").menu("cafe")
+    assert saved and saved.menu
+    assert saved.menu.promotions[0].nett == Decimal("43.49")

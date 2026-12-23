@@ -1,8 +1,14 @@
 """Seam 16: finding menu pages on a place's own website, with the web replaced by set pages."""
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from typing import ClassVar
 
-from nettworth.online_menu import Fetched, find_menu_pages
+import pytest
+
+from nettworth.online_menu import Fetched, fetch_page, find_menu_pages
 
 SITE = "https://cafe.example"
 
@@ -104,6 +110,15 @@ def test_reads_pictures_on_a_menu_page_that_has_no_prices_in_its_words() -> None
     assert SITE + "/front.jpg" not in web.opened
 
 
+def test_opens_only_so_many_pictures() -> None:
+    names = [f"/{n}.jpg" for n in range(50)]
+    menu = "".join(f'<img src="{name}">' for name in names)
+    web = FakeWeb(
+        {"/": link("/menu", "Menu"), "/menu": menu}, images=dict.fromkeys(names, b"x" * 200_000)
+    )
+    assert found(web) == names[:30]
+
+
 def test_pictures_are_ignored_if_the_words_already_have_prices() -> None:
     page = PRICES + "<p>$3</p><p>$4</p><p>$5</p><img src='/a.jpg'>"
     web = FakeWeb({"/": link("/menu", "Menu"), "/menu": page}, images={"/a.jpg": b"x" * 200_000})
@@ -137,3 +152,56 @@ def test_social_media_and_missing_websites_are_not_opened() -> None:
 def test_a_menu_page_with_no_numbers_is_left_out() -> None:
     web = FakeWeb({"/": link("/menu", "Menu"), "/menu": "<img src='menu.jpg'>"})
     assert found(web) == []
+
+
+def test_opens_a_link_that_goes_straight_to_a_picture_of_the_menu() -> None:
+    web = FakeWeb({"/": link("/menu.jpg", "Menu")}, images={"/menu.jpg": b"x" * 200_000})
+    assert found(web) == ["/menu.jpg"]
+
+
+def test_a_file_on_this_computer_is_never_opened(tmp_path: Path) -> None:
+    secret = tmp_path / "photo.jpg"
+    secret.write_bytes(b"x")
+    assert fetch_page(secret.as_uri()) is None
+
+
+class Site(BaseHTTPRequestHandler):
+    """A real local website: /robots.txt answers with `robots`, and /away redirects elsewhere."""
+
+    robots = 404
+    opened: ClassVar[list[str]] = []
+
+    def do_GET(self) -> None:
+        self.opened.append(self.path)
+        away = self.path == "/away"
+        self.send_response(self.robots if self.path == "/robots.txt" else 302 if away else 200)
+        if away:
+            self.send_header("Location", f"http://localhost:{self.server.server_port}/other")  # type: ignore[attr-defined]
+        self.end_headers()
+
+    def log_message(self, *_: object) -> None:
+        pass
+
+
+@pytest.fixture
+def site() -> Iterator[str]:
+    Site.robots, Site.opened[:] = 404, []
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Site)
+    Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_port}"
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.mark.parametrize(("robots", "opens"), [(404, True), (403, True), (429, False), (500, False)])
+def test_a_site_whose_robots_rules_cannot_be_read_follows_the_standard(
+    site: str, robots: int, opens: bool
+) -> None:
+    Site.robots = robots
+    assert (fetch_page(site + "/menu") is not None) == opens
+    assert ("/menu" in Site.opened) == opens
+
+
+def test_a_redirect_to_another_site_is_not_followed(site: str) -> None:
+    assert fetch_page(site + "/away") is None
+    assert "/other" not in Site.opened

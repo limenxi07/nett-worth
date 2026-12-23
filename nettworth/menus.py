@@ -15,8 +15,11 @@ from enum import StrEnum
 from nettworth.place_type import PlaceType
 
 FEWEST_ITEMS = 3  # a photo needs this many priced items to be the main menu photo
-ALIKE = 0.8  # how similar two names must be, from 0 to 1, to be one name spelled differently
+# How similar two names must be, from 0 to 1, to be one name spelled differently. The evaluation
+# uses this too, so changing it changes those scores.
+ALIKE = 0.8
 DAYS_APART = 90  # other photos are used if posted within this many days of the main one
+PROMOTION_DAYS = 90  # a promotion is used if its photo was posted this recently
 
 
 class DishType(StrEnum):
@@ -69,7 +72,7 @@ class PricedItem:
 
 @dataclass(frozen=True)
 class PhotoReading:
-    """What the AI read in one photo. Most photos show no menu, so they have no items."""
+    """What the AI read in one photo or website page. Most photos show no menu, so have no items."""
 
     items: tuple[PricedItem, ...]
     stated: Stated
@@ -107,10 +110,11 @@ def build_menu(
 def build_online_menu(
     pages: Sequence[PhotoReading], website: str, place_type: PlaceType, rates: Rates
 ) -> Menu | None:
-    """Combine the pages of a place's website."""
-    if all(len(page.items) < FEWEST_ITEMS for page in pages):
+    """Combine the pages of a place's website, leaving out promotions."""
+    usual = [page for page in pages if not page.promotion]
+    if all(len(page.items) < FEWEST_ITEMS for page in usual):
         return None
-    return _combine(pages, None, website, place_type, rates)
+    return _combine(usual, None, website, place_type, rates)
 
 
 def add_promotions(
@@ -121,15 +125,18 @@ def add_promotions(
     rates: Rates,
     today: date,
 ) -> Menu:
-    """Add dishes that recent photos show on a promotion and the website menu does not have.
+    """Add dishes on a promotion, from the website or recent photos, that the menu does not have.
 
-    Photos of the usual menu are ignored, because the website is newer and easier to read. A
-    promotion's own note about charges is used if it has one, and the menu's if not.
+    Photos of the usual menu are ignored, because the website is the restaurant's own copy and
+    easier to read. A promotion's own note about charges is used if it has one, and the menu's if
+    not.
     """
-    recent = [
+    now = today.isoformat()
+    recent = [(now, page) for page in pages if page.promotion]
+    recent += [
         (posted, reading)
         for posted, reading in photos
-        if reading.promotion and posted and _days_between(posted, today.isoformat()) <= DAYS_APART
+        if reading.promotion and posted and _days_between(posted, now) <= PROMOTION_DAYS
     ]
 
     def on_menu(item: PricedItem) -> bool:
@@ -205,18 +212,20 @@ def _choose_photos(
 
 
 def _charges(
-    readings: Iterable[PhotoReading], place_type: PlaceType, rates: Rates
+    readings: Sequence[PhotoReading], place_type: PlaceType, rates: Rates
 ) -> tuple[Decimal, Charges]:
     """What to multiply printed prices by, and the rule used.
 
     One page often states the charges for the whole menu, so the newest statement on any of the
-    photos applies to every dish.
+    photos or pages applies to every dish.
     """
     for reading in readings:
         if reading.stated is Stated.NETT:
             return Decimal(1), Charges.NETT
         if reading.stated is Stated.ADDED:
-            percent = reading.service_percent
+            # "++" does not say how much service is, but another page may.
+            percents = (r.service_percent for r in [reading, *readings])
+            percent = next((p for p in percents if p is not None), None)
             service = rates.service_charge if percent is None else percent / 100
             return _with_charges(service, rates.gst), Charges.ADDED
     if place_type is PlaceType.HAWKER:

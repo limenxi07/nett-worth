@@ -5,7 +5,8 @@ listed in `eval_section.py` and add it to the list in `main`. No other section n
 
 There are two kinds of run. `make eval` is the final one: where answers are known, its scores come
 from the examples kept aside, which are honest only if nobody improves a prompt to suit them.
-`make eval-tuning` leaves those out, so use it while improving a prompt. It writes `eval/tuning.md`, which is not committed.
+`make eval-tuning` leaves those out, so use it while improving a prompt. It writes
+`eval/tuning.md`, which is not committed.
 """
 
 import sys
@@ -40,21 +41,21 @@ def main() -> None:
             GeneratedMenuSection(load_menus(menus / "generated")),
             RealMenuSection(
                 "Reading real menu photos",
-                PHOTO_NOTES,
-                PHOTO_INSTRUCTIONS,
-                load_real(menus / "real_photos.yaml"),
-                RAW / "photos",
-                menus / "real_photo_readings.json",
-                two_models,
+                notes=PHOTO_NOTES,
+                instructions=PHOTO_INSTRUCTIONS,
+                menus=load_real(menus / "real_photos.yaml"),
+                folder=RAW / "photos",
+                readings=menus / "real_photo_readings.json",
+                models=two_models,
             ),
             RealMenuSection(
                 "Reading restaurants' websites",
-                PAGE_NOTES,
-                PAGE_INSTRUCTIONS,
-                load_real(menus / "real_pages.yaml"),
-                RAW / "pages",
-                menus / "real_page_readings.json",
-                two_models,
+                notes=PAGE_NOTES,
+                instructions=PAGE_INSTRUCTIONS,
+                menus=load_real(menus / "real_pages.yaml"),
+                folder=RAW / "pages",
+                readings=menus / "real_page_readings.json",
+                models=two_models,
             ),
             ReviewSection(load(examples / "tuning.yaml"), load(examples / "kept_aside.yaml")),
         ]

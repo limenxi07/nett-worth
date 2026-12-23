@@ -31,8 +31,12 @@ class FakeReader:
             {"name": name, "type": "Main", "kinds": [], "price": float(price)}
             for name, price in self.seen[file.stem].items()
         ]
-        answer = {"items": items, "charges": self.charges}
-        return {**answer, "service_charge_percent": None, "promotion": False}
+        return {
+            "items": items,
+            "charges": self.charges,
+            "service_charge_percent": None,
+            "promotion": False,
+        }
 
 
 def no_text(instructions: str, text: str, schema: Mapping[str, Any]) -> Any:

@@ -1,4 +1,4 @@
-# The 30 real menu photos that two AI models read. Only IDs are kept here, never the photos.
+# The 30 real menu photos that two AI models read. Only file names are kept here, never the photos.
 # Chosen before either model was compared: of the trial photos in which `make menus` had found a
 # price, the newest from each place, then the second newest from each place, and so on up to 30.
 - file: 39c77c3460b73a340623015eb665c43732ed14adb5ee53962fdf1823a69e9c05.jpg

@@ -196,21 +196,21 @@ def _load(path: Path) -> Readings:
     if not path.exists():
         return {}
     return {
-        photo_id: {
+        file: {
             model: StoredReading(
                 reading["made_from"],
                 tuple((name, Decimal(price)) for name, price in reading["dishes"]),
             )
             for model, reading in models.items()
         }
-        for photo_id, models in json.loads(path.read_text(encoding="utf-8")).items()
+        for file, models in json.loads(path.read_text(encoding="utf-8")).items()
     }
 
 
 def _save(stored: Readings, path: Path) -> None:
     data = {
-        photo_id: {model: asdict(reading) for model, reading in models.items()}
-        for photo_id, models in stored.items()
+        file: {model: asdict(reading) for model, reading in models.items()}
+        for file, models in stored.items()
     }
     text = json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True, default=str)
     path.write_text(text + "\n", encoding="utf-8")

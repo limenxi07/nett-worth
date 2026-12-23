@@ -14,7 +14,8 @@ The words this project uses, in code, tests and the app. Rules are in `.scratch/
 - **Nett**: the price actually paid, with any service charge and GST included.
 - **Reading**: what the AI copied from one photo or website page: dishes, printed prices and any note about charges. Rules turn a place's readings into its menu.
 - **Main menu photo**: the newest photo with at least 3 priced items. Its date is the one shown with the menu.
-- **Website menu**: a menu read from the place's own website. Used only when its photos give no menu.
+- **Website menu**: a menu read from the place's own website. A Restaurant uses it before photos. Any other place uses it only when its photos give no menu.
+- **Promotion**: a dish from an offer or special menu, on the website or in a recent photo, that a website menu does not list. Shown apart from the menu, and not counted in typical spend.
 - **Typical spend**: the nett cost of a typical meal for one person, shown as one $10 band, e.g. "$10–20". For a Restaurant it is the average (mean) main plus the average drink. For any other place type it is the average main alone. Alcohol counts only at a Bar.
 - **Starting point**: where the user is travelling from. The default is Raffles Place MRT.
 - **Tuning examples**: the 80% of an evaluation's test set that may be looked at while improving a prompt.

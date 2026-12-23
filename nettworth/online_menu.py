@@ -12,7 +12,8 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from http.client import HTTPException
-from urllib.error import URLError
+from typing import Any
+from urllib.error import HTTPError, URLError
 from urllib.parse import urldefrag, urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 
@@ -31,7 +32,7 @@ UNUSUAL = re.compile(  # menus that are not what a customer normally orders from
 LANDING = re.compile(r"/home/?$", re.I)  # some sites open on a page that only says "Enter"
 PICTURES = {"image/jpeg": "jpg", "image/png": "png"}
 SOCIAL = ("facebook.com", "instagram.com", "tiktok.com", "linktr.ee")  # these need an account
-FEWEST_NUMBERS = 3  # a page with fewer cannot hold a menu with 3 prices
+FEWEST_PRICES = 3  # a page with fewer cannot hold a menu with 3 prices
 PRICE = re.compile(r"\$\s?\d|\b\d+\.\d{1,2}\b")
 
 
@@ -71,14 +72,17 @@ def find_menu_pages(website: str, fetch: Fetch) -> list[MenuPage]:
         if "pdf" in fetched.content_type:
             pages.append(MenuPage(fetched.url, "pdf", fetched.body))
             continue
+        if is_menu and (kind := _picture_kind(fetched)):
+            pages.append(MenuPage(fetched.url, kind, fetched.body))
+            continue
         if "html" not in fetched.content_type:
             continue
         reader = _PageReader()
         reader.feed(fetched.body.decode("utf-8", errors="ignore"))
         text = "\n".join(reader.text)[:MOST_CHARACTERS]
-        if is_menu and len(re.findall(r"\d+", text)) >= FEWEST_NUMBERS:
+        if is_menu and len(re.findall(r"\d+", text)) >= FEWEST_PRICES:
             pages.append(MenuPage(fetched.url, "txt", text.encode()))
-        if is_menu and len(PRICE.findall(text)) < FEWEST_NUMBERS:
+        if is_menu and len(PRICE.findall(text)) < FEWEST_PRICES:
             pictures = dict.fromkeys(_full_size(urljoin(fetched.url, p)) for p in reader.pictures)
             chosen = list(pictures)[:pictures_left]
             pictures_left -= len(chosen)
@@ -104,10 +108,16 @@ def _open_pictures(addresses: Iterable[str], fetch: Fetch) -> list[MenuPage]:
     found = []
     for address in addresses:
         fetched = fetch(address)
-        kind = PICTURES.get(fetched.content_type.partition(";")[0]) if fetched else None
-        if fetched and kind and len(fetched.body) >= SMALLEST_PICTURE:
+        if fetched and (kind := _picture_kind(fetched)):
             found.append(MenuPage(fetched.url, kind, fetched.body))
     return found
+
+
+def _picture_kind(fetched: Fetched) -> str | None:
+    """ "jpg" or "png", or None if this is not a picture or is too small to be a menu."""
+    if len(fetched.body) < SMALLEST_PICTURE:
+        return None
+    return PICTURES.get(fetched.content_type.partition(";")[0])
 
 
 def _full_size(picture: str) -> str:
@@ -117,12 +127,14 @@ def _full_size(picture: str) -> str:
 
 def fetch_page(url: str) -> Fetched | None:
     """Open a real web address, if the site's robots.txt allows it."""
+    if not url.startswith(("https://", "http://")):
+        return None  # never a file on this computer
     try:
         if not _allowed(url):
             return None
         return _open(url)
-    except (URLError, HTTPException, OSError, ValueError):  # missing, refused, too slow or a broken address
-        return None
+    except (URLError, HTTPException, OSError, ValueError):
+        return None  # missing, refused, too slow or a broken address
 
 
 def _allowed(url: str) -> bool:
@@ -130,15 +142,32 @@ def _allowed(url: str) -> bool:
     robots = RobotFileParser()
     try:
         page = _open(f"{address.scheme}://{address.netloc}/robots.txt")
-    except URLError:
-        return True  # the site has no rules for robots
+    except HTTPError as error:
+        # The robots.txt standard, RFC 9309: a 4xx answer means the site has no rules for robots,
+        # and a 5xx one means stay away. 429 is "too many requests", so that means stay away too.
+        # If the page itself then refuses, it is not opened either.
+        return error.code < 500 and error.code != 429
     robots.parse(page.body.decode("utf-8", errors="ignore").splitlines())
     return robots.can_fetch(AGENT, url)
 
 
+class _StayOnSite(urllib.request.HTTPRedirectHandler):
+    """Refuses to be sent to another site, whose robots.txt has not been checked."""
+
+    def redirect_request(
+        self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str
+    ) -> Any:
+        if _host(newurl) != _host(req.full_url):
+            return None  # the redirect is then an error
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+OPENER = urllib.request.build_opener(_StayOnSite)
+
+
 def _open(url: str) -> Fetched:
     request = urllib.request.Request(url, headers={"User-Agent": AGENT})
-    with urllib.request.urlopen(request, timeout=SECONDS) as answer:
+    with OPENER.open(request, timeout=SECONDS) as answer:
         kind = answer.headers.get("Content-Type", "")
         return Fetched(answer.geturl(), kind.lower(), answer.read(MOST_BYTES))
 

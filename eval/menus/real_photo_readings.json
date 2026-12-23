@@ -11,11 +11,11 @@
      "4.30"
     ],
     [
-     "Macchiato (Hot)",
+     "Macchiato",
      "4.20"
     ],
     [
-     "Piccolo (Hot)",
+     "Piccolo",
      "4.80"
     ],
     [
@@ -59,7 +59,7 @@
      "8.50"
     ],
     [
-     "Cold Brew Black (Iced)",
+     "Cold Brew Black",
      "7.60"
     ],
     [
@@ -119,7 +119,7 @@
      "1.50"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -240,7 +240,7 @@
      "1.50"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "12cb67e9dedf5a9b1ed220080d212f1b613c45c6ad8b12a830ddac8c3ae49ad1.jpg": {
@@ -255,7 +255,7 @@
      "25.00"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -268,43 +268,43 @@
      "25.00"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "141c2991768beb3d931f1daffe3a8e22ad6cee3643c2aaaa677d1a14691d7d1b.jpg": {
   "claude-haiku-5-5": {
    "dishes": [
     [
-     "Cockle (Small)",
-     "10.00"
+     "Cockle (Large)",
+     "15.00"
     ],
     [
      "Cockle (Medium)",
      "13.00"
     ],
     [
-     "Cockle (Large)",
-     "15.00"
+     "Cockle (Small)",
+     "10.00"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
     [
-     "Cockle (Large)",
-     "15.00"
+     "Cockle (Small)",
+     "10.00"
     ],
     [
      "Cockle (Medium)",
      "13.00"
     ],
     [
-     "Cockle (Small)",
-     "10.00"
+     "Cockle (Large)",
+     "15.00"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "20c97e8589c0db37d6ab2b11241804c5139a06d645410a5bdd34ced44529f8e4.jpg": {
@@ -351,7 +351,7 @@
      "10.00"
     ],
     [
-     "Chicken Drumstick Rice",
+     "Roasted/Steamed Chicken Drumstick Rice",
      "6.00"
     ],
     [
@@ -493,49 +493,9 @@
     [
      "Rice (Big)",
      "0.50"
-    ],
-    [
-     "Char Siew + Veg Set (2 pax)",
-     "22.00"
-    ],
-    [
-     "Char Siew + Veg Set (3 pax)",
-     "33.00"
-    ],
-    [
-     "Char Siew + Veg Set (4 pax)",
-     "44.00"
-    ],
-    [
-     "Char Siew + Roasted Pork + Veg Set (2 pax)",
-     "26.00"
-    ],
-    [
-     "Char Siew + Roasted Pork + Veg Set (3 pax)",
-     "36.00"
-    ],
-    [
-     "Char Siew + Roasted Pork + Veg Set (4 pax)",
-     "46.00"
-    ],
-    [
-     "Chicken Liver, Gizzard (Small)",
-     "3.00"
-    ],
-    [
-     "Chicken Liver, Gizzard (Medium)",
-     "5.00"
-    ],
-    [
-     "Chicken Liver, Gizzard (Large)",
-     "8.00"
-    ],
-    [
-     "Braised Egg (1 pc)",
-     "0.80"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -720,15 +680,15 @@
      "0.80"
     ],
     [
-     "Liver/Gizzard Per Plate (Small)",
+     "Liver/Gizzard (Per Plate)",
      "3.00"
     ],
     [
-     "Liver/Gizzard Per Plate (Middle)",
+     "Chicken Liver, Gizzard (Medium)",
      "5.00"
     ],
     [
-     "Liver/Gizzard Per Plate (Large)",
+     "Chicken Liver, Gizzard (Large)",
      "8.00"
     ],
     [
@@ -744,7 +704,7 @@
      "0.50"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "2bf9e801effa81c4b940c67f240ff6bc04f80409e22b0cbdf9d9d549b57bbc54.jpg": {
@@ -775,11 +735,11 @@
      "2.00"
     ],
     [
-     "Grass Jelly Drink",
+     "Grassjelly Drink",
      "2.00"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -812,24 +772,11 @@
      "2.00"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "39c77c3460b73a340623015eb665c43732ed14adb5ee53962fdf1823a69e9c05.jpg": {
   "claude-haiku-5-5": {
-   "dishes": [
-    [
-     "Condiments (Chilli, Ginger, Dark Sauce)",
-     "0.30"
-    ],
-    [
-     "Forks & Spoons (Additional Pair)",
-     "0.10"
-    ]
-   ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
-  },
-  "claude-sonnet-5-6": {
    "dishes": [
     [
      "Chilli",
@@ -842,16 +789,41 @@
     [
      "Dark Sauce",
      "0.30"
+    ],
+    [
+     "Forks & Spoons (Additional Pair)",
+     "0.10"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
+  },
+  "claude-sonnet-5-6": {
+   "dishes": [
+    [
+     "Condiments (Chilli)",
+     "0.30"
+    ],
+    [
+     "Condiments (Ginger)",
+     "0.30"
+    ],
+    [
+     "Condiments (Dark Sauce)",
+     "0.30"
+    ],
+    [
+     "Additional Cutlery (Fork & Spoon Pair)",
+     "0.10"
+    ]
+   ],
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "3e8f01b3579438ed03ec28f5a658155b053a14e055cb7d45b3fa529e20b16fa2.jpg": {
   "claude-haiku-5-5": {
    "dishes": [
     [
-     "Roasted Duck (Whole)",
+     "Whole Roasted Duck",
      "550.00"
     ],
     [
@@ -863,7 +835,7 @@
      "5.00"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -912,23 +884,23 @@
      "18.00"
     ],
     [
-     "Char Siew Roasted Pork Rice/Noodle (1)",
+     "Roasted Pork Char Siew Rice/Noodle (1)",
      "5.00"
     ],
     [
-     "Char Siew Roasted Pork Rice/Noodle (2)",
+     "Roasted Pork Char Siew Rice/Noodle (2)",
      "8.00"
     ],
     [
-     "Char Siew Roasted Pork Rice/Noodle (3)",
+     "Roasted Pork Char Siew Rice/Noodle (3)",
      "10.00"
     ],
     [
-     "Char Siew Roasted Pork Rice/Noodle (4)",
+     "Roasted Pork Char Siew Rice/Noodle (4)",
      "12.00"
     ],
     [
-     "Char Siew Roasted Pork Rice/Noodle (5)",
+     "Roasted Pork Char Siew Rice/Noodle (5)",
      "15.00"
     ],
     [
@@ -1160,7 +1132,7 @@
      "5.00"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "4546f974a0308b650c15d54fdc0fec021be45c747ec516205f0d8e756b00ad14.jpg": {
@@ -1168,7 +1140,7 @@
    "dishes": [
     [
      "Mango Gui Ling Gao",
-     "5.80"
+     "6.80"
     ],
     [
      "Milk Gui Ling Gao Tea with Cubes",
@@ -1179,7 +1151,7 @@
      "4.50"
     ],
     [
-     "24 Herbs Original Herbal Tea (Bottle) with Cough or Sore Throat Powder",
+     "24 Herbs Original Herbal Tea with Cough or Sore Throat Powder",
      "4.20"
     ],
     [
@@ -1207,7 +1179,7 @@
      "1.50"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -1232,7 +1204,7 @@
      "4.50"
     ],
     [
-     "Cough or Sore Throat Powder (for 24 Herbs Tea)",
+     "Cough or Sore Throat Powder (Add-on)",
      "4.20"
     ],
     [
@@ -1250,10 +1222,6 @@
     [
      "Steamed Egg with Ginger",
      "4.70"
-    ],
-    [
-     "Mango Pudding",
-     "5.50"
     ],
     [
      "Aloe Vera, Ice Jelly with Lime & Honey",
@@ -1284,6 +1252,10 @@
      "4.50"
     ],
     [
+     "Sesame mix Almond Paste",
+     "4.50"
+    ],
+    [
      "Peanut Paste",
      "4.50"
     ],
@@ -1292,11 +1264,11 @@
      "4.50"
     ],
     [
-     "Sesame Mix Walnut Paste",
+     "Sesame mix Walnut Paste",
      "4.50"
     ],
     [
-     "Almond Mix Walnut Paste",
+     "Almond mix Walnut Paste",
      "4.50"
     ],
     [
@@ -1304,7 +1276,7 @@
      "1.50"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "46f77f93546de8db59f6ac6f8f965dd2bd3e7c3c37d6d7aa5f1a3f3fd0dde980.jpg": {
@@ -1312,10 +1284,10 @@
    "dishes": [
     [
      "Yang Zhi Gan Lu + Mango Ice Cream (Cold)",
-     "7.50"
+     "7.80"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -1328,26 +1300,18 @@
      "7.60"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "48308b861d29c329cc8b21ea4ff6e33da1640559bce4a96dfb53fe0466517c1e.jpg": {
   "claude-haiku-5-5": {
    "dishes": [
     [
-     "Lemon Matcha Tart",
-     "3.70"
-    ],
-    [
-     "Taro Matcha Tart",
-     "3.70"
-    ],
-    [
      "Kunafa",
      "4.90"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -1368,22 +1332,22 @@
      "4.90"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "4d64c0f36d595b95dbd727a4daf3dabfd072c7af5536bbf7c2b43997a4787c3f.jpg": {
   "claude-haiku-5-5": {
    "dishes": [],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
     [
-     "Chicken Breast Quesadilla (A La Carte)",
+     "Chicken Breast Quesadilla (Ala Carte)",
      "7.00"
     ],
     [
-     "Chicken Breast Quesadilla (Set with Potato Wedges & Salsa)",
+     "Chicken Breast Quesadilla (Set)",
      "9.50"
     ],
     [
@@ -1395,11 +1359,11 @@
      "11.50"
     ],
     [
-     "Salmon Quesadilla (A La Carte)",
+     "Salmon Quesadilla (Ala Carte)",
      "8.00"
     ],
     [
-     "Salmon Quesadilla (Set with Potato Wedges & Salsa)",
+     "Salmon Quesadilla (Set)",
      "10.50"
     ],
     [
@@ -1411,11 +1375,11 @@
      "12.50"
     ],
     [
-     "Mushroom Quesadilla (A La Carte)",
+     "Mushroom Quesadilla (Ala Carte)",
      "8.00"
     ],
     [
-     "Mushroom Quesadilla (Set with Potato Wedges & Salsa)",
+     "Mushroom Quesadilla (Set)",
      "10.50"
     ],
     [
@@ -1427,11 +1391,11 @@
      "12.50"
     ],
     [
-     "Eggplant Quesadilla (A La Carte)",
+     "Eggplant Quesadilla (Ala Carte)",
      "7.00"
     ],
     [
-     "Eggplant Quesadilla (Set with Potato Wedges & Salsa)",
+     "Eggplant Quesadilla (Set)",
      "9.50"
     ],
     [
@@ -1443,11 +1407,11 @@
      "11.50"
     ],
     [
-     "Black Bean Quesadilla (A La Carte)",
+     "Black Bean Quesadilla (Ala Carte)",
      "6.00"
     ],
     [
-     "Black Bean Quesadilla (Set with Potato Wedges & Salsa)",
+     "Black Bean Quesadilla (Set)",
      "8.50"
     ],
     [
@@ -1459,11 +1423,15 @@
      "10.50"
     ],
     [
-     "Chicken Breast Burrito (A La Carte)",
+     "Mozzarella Cheese",
+     "1.00"
+    ],
+    [
+     "Chicken Breast Burrito (Ala Carte)",
      "6.50"
     ],
     [
-     "Chicken Breast Burrito (Set with Potato Wedges & Salsa)",
+     "Chicken Breast Burrito (Set)",
      "9.00"
     ],
     [
@@ -1475,11 +1443,11 @@
      "11.00"
     ],
     [
-     "Bacon Burrito (A La Carte)",
+     "Bacon Burrito (Ala Carte)",
      "6.50"
     ],
     [
-     "Bacon Burrito (Set with Potato Wedges & Salsa)",
+     "Bacon Burrito (Set)",
      "9.00"
     ],
     [
@@ -1491,11 +1459,11 @@
      "11.00"
     ],
     [
-     "Salmon Burrito (A La Carte)",
+     "Salmon Burrito (Ala Carte)",
      "7.50"
     ],
     [
-     "Salmon Burrito (Set with Potato Wedges & Salsa)",
+     "Salmon Burrito (Set)",
      "10.00"
     ],
     [
@@ -1507,11 +1475,11 @@
      "12.00"
     ],
     [
-     "Mushroom Burrito (A La Carte)",
+     "Mushroom Burrito (Ala Carte)",
      "7.50"
     ],
     [
-     "Mushroom Burrito (Set with Potato Wedges & Salsa)",
+     "Mushroom Burrito (Set)",
      "10.00"
     ],
     [
@@ -1523,11 +1491,11 @@
      "12.00"
     ],
     [
-     "Eggplant Burrito (A La Carte)",
+     "Eggplant Burrito (Ala Carte)",
      "6.50"
     ],
     [
-     "Eggplant Burrito (Set with Potato Wedges & Salsa)",
+     "Eggplant Burrito (Set)",
      "9.00"
     ],
     [
@@ -1539,11 +1507,11 @@
      "11.00"
     ],
     [
-     "Black Bean Burrito (A La Carte)",
+     "Black Bean Burrito (Ala Carte)",
      "5.50"
     ],
     [
-     "Black Bean Burrito (Set with Potato Wedges & Salsa)",
+     "Black Bean Burrito (Set)",
      "8.00"
     ],
     [
@@ -1555,51 +1523,51 @@
      "10.00"
     ],
     [
-     "Chicken Breast Rice Bowl / Salad Bowl (A La Carte)",
+     "Chicken Breast Mexican Rice Bowl / Salad Bowl (Ala Carte)",
      "7.50"
     ],
     [
-     "Chicken Breast Rice Bowl / Salad Bowl (Set)",
+     "Chicken Breast Mexican Rice Bowl / Salad Bowl (Set)",
      "10.00"
     ],
     [
-     "Chicken Breast Rice Bowl / Salad Bowl (Healthy Choice)",
+     "Chicken Breast Mexican Rice Bowl / Salad Bowl (Healthy Choice)",
      "12.00"
     ],
     [
-     "Salmon Rice Bowl / Salad Bowl (A La Carte)",
+     "Salmon Mexican Rice Bowl / Salad Bowl (Ala Carte)",
      "8.50"
     ],
     [
-     "Salmon Rice Bowl / Salad Bowl (Set)",
+     "Salmon Mexican Rice Bowl / Salad Bowl (Set)",
      "11.00"
     ],
     [
-     "Salmon Rice Bowl / Salad Bowl (Healthy Choice)",
+     "Salmon Mexican Rice Bowl / Salad Bowl (Healthy Choice)",
      "13.00"
     ],
     [
-     "Mushroom Rice Bowl / Salad Bowl (A La Carte)",
+     "Mushroom Mexican Rice Bowl / Salad Bowl (Ala Carte)",
      "8.50"
     ],
     [
-     "Mushroom Rice Bowl / Salad Bowl (Set)",
+     "Mushroom Mexican Rice Bowl / Salad Bowl (Set)",
      "11.00"
     ],
     [
-     "Mushroom Rice Bowl / Salad Bowl (Healthy Choice)",
+     "Mushroom Mexican Rice Bowl / Salad Bowl (Healthy Choice)",
      "13.00"
     ],
     [
-     "Eggplant Rice Bowl / Salad Bowl (A La Carte)",
+     "Eggplant Mexican Rice Bowl / Salad Bowl (Ala Carte)",
      "7.50"
     ],
     [
-     "Eggplant Rice Bowl / Salad Bowl (Set)",
+     "Eggplant Mexican Rice Bowl / Salad Bowl (Set)",
      "10.00"
     ],
     [
-     "Eggplant Rice Bowl / Salad Bowl (Healthy Choice)",
+     "Eggplant Mexican Rice Bowl / Salad Bowl (Healthy Choice)",
      "12.00"
     ],
     [
@@ -1615,7 +1583,7 @@
      "0.30"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "56c60ffbf321d8b93e42fe5d043541dc2332226597725c908ddee55353283d7f.jpg": {
@@ -1886,84 +1854,68 @@
      "10.00"
     ],
     [
-     "Pulled Pork Mexican Rice Bowl (Ala Carte)",
+     "Sous Vide Chicken Breast Bowl (Option 1)",
      "7.50"
     ],
     [
-     "Pulled Pork Mexican Rice Bowl (Set)",
+     "Sous Vide Chicken Breast Bowl (Option 2)",
      "10.00"
     ],
     [
-     "Pulled Pork Mexican Rice Bowl (Healthy Choice)",
-     "12.00"
-    ],
-    [
-     "Pulled Beef Mexican Rice Bowl (Ala Carte)",
+     "Pulled Pork Bowl (Option 1)",
      "7.50"
     ],
     [
-     "Pulled Beef Mexican Rice Bowl (Set)",
+     "Pulled Pork Bowl (Option 2)",
      "10.00"
     ],
     [
-     "Pulled Beef Mexican Rice Bowl (Healthy Choice)",
-     "12.00"
-    ],
-    [
-     "Smoked Salmon Mexican Rice Bowl (Ala Carte)",
+     "Pulled Beef Bowl (Option 1)",
      "7.50"
     ],
     [
-     "Smoked Salmon Mexican Rice Bowl (Set)",
+     "Pulled Beef Bowl (Option 2)",
      "10.00"
     ],
     [
-     "Smoked Salmon Mexican Rice Bowl (Healthy Choice)",
-     "12.00"
+     "Smoked Salmon Bowl (Option 1)",
+     "7.50"
     ],
     [
-     "Portobello Mushroom Mexican Rice Bowl (Ala Carte)",
+     "Smoked Salmon Bowl (Option 2)",
+     "10.00"
+    ],
+    [
+     "Portobello Mushroom Bowl (Option 1)",
      "8.50"
     ],
     [
-     "Portobello Mushroom Mexican Rice Bowl (Set)",
+     "Portobello Mushroom Bowl (Option 2)",
      "11.00"
     ],
     [
-     "Portobello Mushroom Mexican Rice Bowl (Healthy Choice)",
-     "13.00"
-    ],
-    [
-     "Grilled Eggplant Mexican Rice Bowl (Ala Carte)",
+     "Grilled Eggplant Bowl (Option 1)",
      "8.50"
     ],
     [
-     "Grilled Eggplant Mexican Rice Bowl (Set)",
+     "Grilled Eggplant Bowl (Option 2)",
      "11.00"
     ],
     [
-     "Grilled Eggplant Mexican Rice Bowl (Healthy Choice)",
-     "13.00"
-    ],
-    [
-     "Add on Guacamole (Ala Carte)",
+     "Add on Guacamole (Option 1)",
      "7.50"
     ],
     [
-     "Add on Guacamole (Set)",
+     "Add on Guacamole (Option 2)",
      "10.00"
-    ],
-    [
-     "Add on Guacamole (Healthy Choice)",
-     "12.00"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
     [
-     "Sous Vide Chicken Breast Quesadilla (Ala Carte)",
+     "Sous Vide Chicken Breast Quesadilla (A La Carte)",
      "7.00"
     ],
     [
@@ -1979,7 +1931,7 @@
      "11.50"
     ],
     [
-     "Pulled Pork Quesadilla (Ala Carte)",
+     "Pulled Pork Quesadilla (A La Carte)",
      "7.00"
     ],
     [
@@ -1995,7 +1947,7 @@
      "11.50"
     ],
     [
-     "Pulled Beef Quesadilla (Ala Carte)",
+     "Pulled Beef Quesadilla (A La Carte)",
      "7.00"
     ],
     [
@@ -2011,7 +1963,7 @@
      "11.50"
     ],
     [
-     "Streaky Bacon Quesadilla (Ala Carte)",
+     "Streaky Bacon Quesadilla (A La Carte)",
      "7.00"
     ],
     [
@@ -2027,7 +1979,7 @@
      "11.50"
     ],
     [
-     "Smoked Salmon Quesadilla (Ala Carte)",
+     "Smoked Salmon Quesadilla (A La Carte)",
      "8.00"
     ],
     [
@@ -2043,7 +1995,7 @@
      "12.50"
     ],
     [
-     "Portobello Mushroom Quesadilla (Ala Carte)",
+     "Portobello Mushroom Quesadilla (A La Carte)",
      "8.00"
     ],
     [
@@ -2059,7 +2011,7 @@
      "12.50"
     ],
     [
-     "Grilled Eggplant Quesadilla (Ala Carte)",
+     "Grilled Eggplant Quesadilla (A La Carte)",
      "7.00"
     ],
     [
@@ -2075,7 +2027,7 @@
      "11.50"
     ],
     [
-     "Corn & Black Bean Quesadilla (Ala Carte)",
+     "Corn & Black Bean Quesadilla (A La Carte)",
      "6.00"
     ],
     [
@@ -2099,11 +2051,15 @@
      "2.00"
     ],
     [
-     "Quesadilla Upsize (8\" to 10\")",
+     "Upsize Quesadilla (8\" to 10\")",
      "1.50"
     ],
     [
-     "Sous Vide Chicken Breast Burrito (Ala Carte)",
+     "Upsize Burrito (10\" to 12\")",
+     "1.50"
+    ],
+    [
+     "Sous Vide Chicken Breast Burrito (A La Carte)",
      "6.50"
     ],
     [
@@ -2119,7 +2075,7 @@
      "11.00"
     ],
     [
-     "Pulled Pork Burrito (Ala Carte)",
+     "Pulled Pork Burrito (A La Carte)",
      "6.50"
     ],
     [
@@ -2135,7 +2091,7 @@
      "11.00"
     ],
     [
-     "Pulled Beef Burrito (Ala Carte)",
+     "Pulled Beef Burrito (A La Carte)",
      "6.50"
     ],
     [
@@ -2151,7 +2107,7 @@
      "11.00"
     ],
     [
-     "Streaky Bacon Burrito (Ala Carte)",
+     "Streaky Bacon Burrito (A La Carte)",
      "6.50"
     ],
     [
@@ -2167,7 +2123,7 @@
      "11.00"
     ],
     [
-     "Smoked Salmon Burrito (Ala Carte)",
+     "Smoked Salmon Burrito (A La Carte)",
      "7.50"
     ],
     [
@@ -2183,7 +2139,7 @@
      "12.00"
     ],
     [
-     "Portobello Mushroom Burrito (Ala Carte)",
+     "Portobello Mushroom Burrito (A La Carte)",
      "7.50"
     ],
     [
@@ -2199,7 +2155,7 @@
      "12.00"
     ],
     [
-     "Grilled Eggplant Burrito (Ala Carte)",
+     "Grilled Eggplant Burrito (A La Carte)",
      "6.50"
     ],
     [
@@ -2215,7 +2171,7 @@
      "11.00"
     ],
     [
-     "Corn & Black Bean Burrito (Ala Carte)",
+     "Corn & Black Bean Burrito (A La Carte)",
      "5.50"
     ],
     [
@@ -2231,11 +2187,7 @@
      "10.00"
     ],
     [
-     "Burrito Upsize (10\" to 12\")",
-     "1.50"
-    ],
-    [
-     "Sous Vide Chicken Breast Rice Bowl / Salad Bowl (Ala Carte)",
+     "Sous Vide Chicken Breast Rice Bowl / Salad Bowl (A La Carte)",
      "7.50"
     ],
     [
@@ -2247,7 +2199,7 @@
      "12.00"
     ],
     [
-     "Pulled Pork Rice Bowl / Salad Bowl (Ala Carte)",
+     "Pulled Pork Rice Bowl / Salad Bowl (A La Carte)",
      "7.50"
     ],
     [
@@ -2259,7 +2211,7 @@
      "12.00"
     ],
     [
-     "Pulled Beef Rice Bowl / Salad Bowl (Ala Carte)",
+     "Pulled Beef Rice Bowl / Salad Bowl (A La Carte)",
      "7.50"
     ],
     [
@@ -2271,7 +2223,7 @@
      "12.00"
     ],
     [
-     "Smoked Salmon Rice Bowl / Salad Bowl (Ala Carte)",
+     "Smoked Salmon Rice Bowl / Salad Bowl (A La Carte)",
      "8.50"
     ],
     [
@@ -2283,7 +2235,7 @@
      "13.00"
     ],
     [
-     "Portobello Mushroom Rice Bowl / Salad Bowl (Ala Carte)",
+     "Portobello Mushroom Rice Bowl / Salad Bowl (A La Carte)",
      "8.50"
     ],
     [
@@ -2295,7 +2247,7 @@
      "13.00"
     ],
     [
-     "Grilled Eggplant Rice Bowl / Salad Bowl (Ala Carte)",
+     "Grilled Eggplant Rice Bowl / Salad Bowl (A La Carte)",
      "7.50"
     ],
     [
@@ -2307,20 +2259,12 @@
      "12.00"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "5807fbf9557f439e3870bd0354755fd3de56919156625c24fba7e74a37776f4e.jpg": {
   "claude-haiku-5-5": {
    "dishes": [
-    [
-     "Roasted Duck (Whole)",
-     "50.00"
-    ],
-    [
-     "Roasted Duck (Half)",
-     "25.00"
-    ],
     [
      "Soy Sauce Chicken (Whole)",
      "30.00"
@@ -2330,12 +2274,12 @@
      "15.00"
     ],
     [
-     "Char Siew (100g)",
-     "5.00"
+     "Roasted Duck (Whole)",
+     "50.00"
     ],
     [
-     "Roasted Pork (100g)",
-     "5.00"
+     "Roasted Duck (Half)",
+     "25.00"
     ],
     [
      "Crispy Skin Pig",
@@ -2348,42 +2292,50 @@
     [
      "Golden Pig",
      "408.00"
+    ],
+    [
+     "Char Siew",
+     "5.00"
+    ],
+    [
+     "Roasted Pork",
+     "5.00"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
     [
-     "3 Combo Duck Rice/Noodle (1)",
+     "3 Combo Rice/Noodle with Roasted Duck (1)",
      "7.00"
     ],
     [
-     "3 Combo Duck Rice/Noodle (2)",
+     "3 Combo Rice/Noodle with Roasted Duck (2)",
      "10.00"
     ],
     [
-     "3 Combo Duck Rice/Noodle (3)",
+     "3 Combo Rice/Noodle with Roasted Duck (3)",
      "12.00"
     ],
     [
-     "3 Combo Duck Rice/Noodle (4)",
+     "3 Combo Rice/Noodle with Roasted Duck (4)",
      "15.00"
     ],
     [
-     "3 Combo Chicken Rice/Noodle (1)",
+     "3 Combo Rice/Noodle with Chicken (1)",
      "7.00"
     ],
     [
-     "3 Combo Chicken Rice/Noodle (2)",
+     "3 Combo Rice/Noodle with Chicken (2)",
      "10.00"
     ],
     [
-     "3 Combo Chicken Rice/Noodle (3)",
+     "3 Combo Rice/Noodle with Chicken (3)",
      "12.00"
     ],
     [
-     "3 Combo Chicken Rice/Noodle (4)",
+     "3 Combo Rice/Noodle with Chicken (4)",
      "15.00"
     ],
     [
@@ -2627,6 +2579,38 @@
      "15.00"
     ],
     [
+     "4 Combo (1)",
+     "12.00"
+    ],
+    [
+     "4 Combo (2)",
+     "18.00"
+    ],
+    [
+     "Chicken + Duck + Roasted Pork Rice/Noodles (1)",
+     "8.00"
+    ],
+    [
+     "Chicken + Duck + Roasted Pork Rice/Noodles (2)",
+     "10.00"
+    ],
+    [
+     "Chicken + Duck + Roasted Pork Rice/Noodles (3)",
+     "15.00"
+    ],
+    [
+     "Chicken + Duck Rice/Noodle (1)",
+     "8.00"
+    ],
+    [
+     "Chicken + Duck Rice/Noodle (2)",
+     "10.00"
+    ],
+    [
+     "Chicken + Duck Rice/Noodle (3)",
+     "15.00"
+    ],
+    [
      "Soy Sauce Chicken (Whole)",
      "30.00"
     ],
@@ -2657,41 +2641,9 @@
     [
      "Char Siew (100g)",
      "5.00"
-    ],
-    [
-     "4 Combo (1)",
-     "12.00"
-    ],
-    [
-     "4 Combo (2)",
-     "18.00"
-    ],
-    [
-     "Chicken + Duck + Roast Pork Rice/Noodles (1)",
-     "8.00"
-    ],
-    [
-     "Chicken + Duck + Roast Pork Rice/Noodles (2)",
-     "10.00"
-    ],
-    [
-     "Chicken + Duck + Roast Pork Rice/Noodles (3)",
-     "15.00"
-    ],
-    [
-     "Chicken + Duck Rice/Noodle (1)",
-     "8.00"
-    ],
-    [
-     "Chicken + Duck Rice/Noodle (2)",
-     "10.00"
-    ],
-    [
-     "Chicken + Duck Rice/Noodle (3)",
-     "15.00"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "59f6a916166db710bec163a480510c9f0b477583f757421771f9d98db355c01d.jpg": {
@@ -2726,20 +2678,20 @@
      "2.00"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
     [
-     "Original Soyabeancurd",
+     "Original Soyabean Curd",
      "2.00"
     ],
     [
-     "Original Soyabeancurd (No Sugar)",
+     "Original Soyabean Curd (No Sugar)",
      "2.00"
     ],
     [
-     "Almond Soyabeancurd",
+     "Almond Soyabean Curd",
      "2.50"
     ],
     [
@@ -2755,11 +2707,11 @@
      "2.00"
     ],
     [
-     "Grassjelly Drink",
+     "Grass Jelly Drink",
      "2.00"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "5a7c3e601884526edc231abf3d694119d2c3437f39136c37db7c7e91dee60530.jpg": {
@@ -2770,22 +2722,31 @@
      "268.00"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
     [
      "Twin Bottle Promo (Mix and Match)",
      "268.00"
+    ],
+    [
+     "Chuga Soju (Single Bottle)",
+     "17.00"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "6196ff93d833380c7d025670bf42f4f51cc2a8e3209b3a8482e1374f3bf030c4.jpg": {
   "claude-haiku-5-5": {
-   "dishes": [],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "dishes": [
+    [
+     "3 Course Lunch",
+     "38.00"
+    ]
+   ],
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -2794,11 +2755,11 @@
      "38.00"
     ],
     [
-     "Heritage Beef, Garlic Puree & Maitake (3 Course Lunch Supplement)",
+     "Heritage Beef, Garlic Puree & Maitake (Add-on)",
      "10.00"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "63d58503e8ebcbb2dbecae13cb30dba0e12721f0770b523e9a3ab0ecdf5f9a7f.jpg": {
@@ -2841,7 +2802,7 @@
      "10.00"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -2882,35 +2843,23 @@
      "10.00"
     ],
     [
-     "Chicken Rice Set (Without Veg, Small)",
+     "Chicken Rice Set (Small)",
+     "7.00"
+    ],
+    [
+     "Chicken Rice Set (Large)",
+     "10.00"
+    ],
+    [
+     "Chicken Rice Set without Veg (Small)",
      "5.00"
     ],
     [
-     "Chicken Rice Set (Without Veg, Medium)",
+     "Chicken Rice Set without Veg (Medium)",
      "7.00"
     ],
     [
-     "Chicken Rice Set (Without Veg, Large)",
-     "10.00"
-    ],
-    [
-     "Chicken Rice Set (With Veg, Small)",
-     "7.00"
-    ],
-    [
-     "Chicken Rice Set (With Veg, Large)",
-     "10.00"
-    ],
-    [
-     "Char Siew + Roasted Pork + Rice Set (Without Veg, Small)",
-     "6.00"
-    ],
-    [
-     "Char Siew + Roasted Pork + Rice Set (Without Veg, Medium)",
-     "8.00"
-    ],
-    [
-     "Char Siew + Roasted Pork + Rice Set (Without Veg, Large)",
+     "Chicken Rice Set without Veg (Large)",
      "10.00"
     ],
     [
@@ -2922,11 +2871,15 @@
      "10.00"
     ],
     [
-     "Chicken + Roasted Pork Set (Without Veg, Small)",
-     "7.00"
+     "Char Siew + Roasted Pork + Rice Set without Veg (Small)",
+     "6.00"
     ],
     [
-     "Chicken + Roasted Pork Set (Without Veg, Large)",
+     "Char Siew + Roasted Pork + Rice Set without Veg (Medium)",
+     "8.00"
+    ],
+    [
+     "Char Siew + Roasted Pork + Rice Set without Veg (Large)",
      "10.00"
     ],
     [
@@ -2938,12 +2891,12 @@
      "12.00"
     ],
     [
-     "Chicken + Char Siew + Roasted Pork Set (Without Veg, Small)",
-     "10.00"
+     "Chicken + Roasted Pork Set without Veg (Small)",
+     "7.00"
     ],
     [
-     "Chicken + Char Siew + Roasted Pork Set (Without Veg, Large)",
-     "12.00"
+     "Chicken + Roasted Pork Set without Veg (Large)",
+     "10.00"
     ],
     [
      "Chicken + Char Siew + Roasted Pork + Veg Set (Small)",
@@ -2952,40 +2905,48 @@
     [
      "Chicken + Char Siew + Roasted Pork + Veg Set (Large)",
      "15.00"
+    ],
+    [
+     "Chicken + Char Siew + Roasted Pork Set without Veg (Small)",
+     "10.00"
+    ],
+    [
+     "Chicken + Char Siew + Roasted Pork Set without Veg (Large)",
+     "12.00"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "667af4b89a8c9f2b296674981a28a5972a5565cde302bdcb8ef4f74864011f68.jpg": {
   "claude-haiku-5-5": {
    "dishes": [
     [
-     "1 Whole Roasted/Steamed Chicken",
+     "Whole Roasted/Steamed Chicken",
      "34.00"
     ],
     [
-     "1/2 Roasted/Steamed Chicken",
+     "Half Roasted/Steamed Chicken",
      "17.00"
     ],
     [
-     "1/4 Roasted/Steamed Chicken",
+     "Quarter Roasted/Steamed Chicken",
      "12.00"
     ],
     [
-     "1kg Roasted Pork",
+     "Roasted Pork (1kg)",
      "48.00"
     ],
     [
-     "1/2kg Roasted Pork",
+     "Roasted Pork (1/2kg)",
      "24.00"
     ],
     [
-     "1kg Char Siew",
+     "Char Siew (1kg)",
      "48.00"
     ],
     [
-     "1/2kg Char Siew",
+     "Char Siew (1/2kg)",
      "24.00"
     ],
     [
@@ -3145,6 +3106,22 @@
      "0.50"
     ],
     [
+     "Chicken Liver, Gizzard (Small)",
+     "3.00"
+    ],
+    [
+     "Chicken Liver, Gizzard (Medium)",
+     "5.00"
+    ],
+    [
+     "Chicken Liver, Gizzard (Large)",
+     "8.00"
+    ],
+    [
+     "Braised Egg (1 pc)",
+     "0.80"
+    ],
+    [
      "Char Siew + Veg Set (2 pax)",
      "22.00"
     ],
@@ -3169,7 +3146,7 @@
      "46.00"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -3354,15 +3331,15 @@
      "0.80"
     ],
     [
-     "Chicken Liver/Gizzard Plate (Small)",
+     "Chicken Liver, Gizzard (Small)",
      "3.00"
     ],
     [
-     "Chicken Liver/Gizzard Plate (Medium)",
+     "Chicken Liver, Gizzard (Medium)",
      "5.00"
     ],
     [
-     "Chicken Liver/Gizzard Plate (Large)",
+     "Chicken Liver, Gizzard (Large)",
      "8.00"
     ],
     [
@@ -3378,7 +3355,7 @@
      "0.50"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "6a031a0b6a716b4df88d7cdf94384eb5e21f90121e4f8010716c79857bed9495.jpg": {
@@ -3389,23 +3366,23 @@
      "4.00"
     ],
     [
-     "Rojak (Small)",
+     "Rojak (1)",
      "5.00"
     ],
     [
-     "Rojak (Medium)",
+     "Rojak (2)",
      "8.00"
     ],
     [
-     "Rojak (Large)",
+     "Rojak (3)",
      "10.00"
     ],
     [
-     "Rojak (Extra Large)",
+     "Rojak (4)",
      "12.00"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -3430,19 +3407,19 @@
      "15.00"
     ],
     [
-     "Cuttlefish, Yu Tiao, Tau Pok, Century Egg (1)",
+     "Cuttle Fish, Yu Tiao, Tau Pok, Century Egg (1)",
      "6.00"
     ],
     [
-     "Cuttlefish, Yu Tiao, Tau Pok, Century Egg (2)",
+     "Cuttle Fish, Yu Tiao, Tau Pok, Century Egg (2)",
      "8.00"
     ],
     [
-     "Cuttlefish, Yu Tiao, Tau Pok, Century Egg (3)",
+     "Cuttle Fish, Yu Tiao, Tau Pok, Century Egg (3)",
      "10.00"
     ],
     [
-     "Cuttlefish, Yu Tiao, Tau Pok, Century Egg (4)",
+     "Cuttle Fish, Yu Tiao, Tau Pok, Century Egg (4)",
      "12.00"
     ],
     [
@@ -3462,7 +3439,7 @@
      "12.00"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "7f56af1690c0310bf6ffa2fced885ba59f8c8ceecb3f4748d714b06322c147d7.jpg": {
@@ -3477,7 +3454,7 @@
      "5.50"
     ],
     [
-     "Without Rice Lei Cha",
+     "Lei Cha Without Rice",
      "5.20"
     ],
     [
@@ -3493,15 +3470,15 @@
      "2.00"
     ],
     [
-     "Lava Egg (1 pc)",
+     "Lava Egg",
      "1.40"
     ],
     [
-     "Specialty Meatballs (3 pc)",
+     "Specialty Meatballs",
      "1.30"
     ],
     [
-     "Specialty Minced Meat Tofu (1 pc)",
+     "Specialty Minced Meat Tofu",
      "1.30"
     ],
     [
@@ -3509,11 +3486,11 @@
      "2.00"
     ],
     [
-     "Lei Cha Handmade Noodle",
+     "Lei Cha Hand-rolled Noodle",
      "3.80"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -3558,11 +3535,11 @@
      "2.00"
     ],
     [
-     "Lei Cha Handpull Noodle",
+     "Lei Cha Hanspell Noodle",
      "3.80"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "818f0a1e813b9b1054bde2148cba0daa8f37b7637b89542cae8c709c9af396ee.jpg": {
@@ -3577,7 +3554,7 @@
      "2.50"
     ],
     [
-     "Croffin",
+     "Cruffin",
      "3.80"
     ],
     [
@@ -3587,6 +3564,10 @@
     [
      "Butter Croissant",
      "2.70"
+    ],
+    [
+     "Canele",
+     "3.80"
     ],
     [
      "Almond Croissant",
@@ -3599,13 +3580,9 @@
     [
      "French Butter Cake",
      "3.50"
-    ],
-    [
-     "Canele",
-     "3.80"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -3626,7 +3603,7 @@
      "3.80"
     ],
     [
-     "Pain Au Chocolat",
+     "Pain Au Chocolate",
      "3.80"
     ],
     [
@@ -3658,7 +3635,7 @@
      "3.50"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "9b396b8724b15c3f1451de84b626d98debf70878c8f33cb5aac1147ab5b6695d.jpg": {
@@ -3669,10 +3646,6 @@
      "4.00"
     ],
     [
-     "Town Popiah",
-     "2.00"
-    ],
-    [
      "Rojak (1)",
      "5.00"
     ],
@@ -3705,19 +3678,19 @@
      "15.00"
     ],
     [
-     "Cuttle Fish & Yu Tiao (1)",
+     "Cuttlefish & You Tiao (1)",
      "6.00"
     ],
     [
-     "Cuttle Fish & Yu Tiao (2)",
+     "Cuttlefish & You Tiao (2)",
      "8.00"
     ],
     [
-     "Cuttle Fish & Yu Tiao (3)",
+     "Cuttlefish & You Tiao (3)",
      "10.00"
     ],
     [
-     "Cuttle Fish & Yu Tiao (4)",
+     "Cuttlefish & You Tiao (4)",
      "12.00"
     ],
     [
@@ -3725,60 +3698,64 @@
      "0.20"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
     [
-     "Popiah",
+     "Popiah (Small)",
+     "2.00"
+    ],
+    [
+     "Popiah (Large)",
      "4.00"
     ],
     [
-     "Fresh Cockles (1)",
+     "Fresh Cockles (Small)",
      "8.00"
     ],
     [
-     "Fresh Cockles (2)",
+     "Fresh Cockles (Medium)",
      "10.00"
     ],
     [
-     "Fresh Cockles (3)",
+     "Fresh Cockles (Large)",
      "13.00"
     ],
     [
-     "Fresh Cockles (4)",
+     "Fresh Cockles (Extra Large)",
      "15.00"
     ],
     [
-     "Cuttlefish, Yu Tiao, Tau Pok, Century Egg (1)",
+     "Cuttlefish, You Tiao, Tau Pok, Century Egg (Small)",
      "6.00"
     ],
     [
-     "Cuttlefish, Yu Tiao, Tau Pok, Century Egg (2)",
+     "Cuttlefish, You Tiao, Tau Pok, Century Egg (Medium)",
      "8.00"
     ],
     [
-     "Cuttlefish, Yu Tiao, Tau Pok, Century Egg (3)",
+     "Cuttlefish, You Tiao, Tau Pok, Century Egg (Large)",
      "10.00"
     ],
     [
-     "Cuttlefish, Yu Tiao, Tau Pok, Century Egg (4)",
+     "Cuttlefish, You Tiao, Tau Pok, Century Egg (Extra Large)",
      "12.00"
     ],
     [
-     "Rojak (1)",
+     "Rojak (Small)",
      "5.00"
     ],
     [
-     "Rojak (2)",
+     "Rojak (Medium)",
      "8.00"
     ],
     [
-     "Rojak (3)",
+     "Rojak (Large)",
      "10.00"
     ],
     [
-     "Rojak (4)",
+     "Rojak (Extra Large)",
      "12.00"
     ],
     [
@@ -3786,7 +3763,7 @@
      "0.20"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "ada5b584ba272a05168e9aee17db609cdc7be09e87d177ff10db4ba5248f581e.jpg": {
@@ -3797,11 +3774,11 @@
      "7.50"
     ],
     [
-     "Burundi Maruri Hill (Iced)",
+     "Burundi Maruri Hill (Ice)",
      "8.50"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -3814,7 +3791,7 @@
      "8.50"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "b71dac821e1e0c86881a2f09b1770316c623ee015e2fcdcecc0196cbb2a6fc40.jpg": {
@@ -3833,7 +3810,7 @@
      "3.80"
     ],
     [
-     "Madeline Double Choc",
+     "Madeleine Double Choc",
      "2.00"
     ],
     [
@@ -3879,9 +3856,13 @@
     [
      "Taro Mochi Egg Tart",
      "2.70"
+    ],
+    [
+     "Pandan Chiffon",
+     "3.50"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -3950,7 +3931,7 @@
      "3.50"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "cc596fcbc864a88c637957b6ca16339aff23a2e604df0e74cb917af4462b9e08.jpg": {
@@ -3961,7 +3942,7 @@
      "5.50"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -3974,7 +3955,7 @@
      "1.50"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "d4f929d93ed689e59922221fe3ce8275abc8fa6d0c4cb592c693c1ebd7531c47.jpg": {
@@ -3985,16 +3966,16 @@
      "9.80"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
     [
-     "Yebisu Premium Draft Beer",
+     "Yebisu Premium Beer (Glass)",
      "9.80"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "dac22a7aedccf4fa3decf70a5518c3017ff2cc18ef9e8421cdcdacd50bc94154.jpg": {
@@ -4010,6 +3991,95 @@
     ],
     [
      "Chicken Rice (Large)",
+     "9.00"
+    ],
+    [
+     "Half Chicken",
+     "17.00"
+    ],
+    [
+     "Whole Chicken",
+     "32.00"
+    ],
+    [
+     "Add Chicken Drumstick",
+     "5.00"
+    ],
+    [
+     "Add Chicken Wing",
+     "2.50"
+    ],
+    [
+     "Add Lower Chicken Thigh",
+     "12.00"
+    ],
+    [
+     "Oyster Sauce Vegetables (Small)",
+     "4.00"
+    ],
+    [
+     "Oyster Sauce Vegetables (Medium)",
+     "6.00"
+    ],
+    [
+     "Oyster Sauce Vegetables (Large)",
+     "8.00"
+    ],
+    [
+     "Beansprouts with Cuttlefish (Small)",
+     "4.00"
+    ],
+    [
+     "Beansprouts with Cuttlefish (Medium)",
+     "6.00"
+    ],
+    [
+     "Beansprouts with Cuttlefish (Large)",
+     "8.00"
+    ],
+    [
+     "Plain Beansprouts (Small)",
+     "3.00"
+    ],
+    [
+     "Plain Beansprouts (Medium)",
+     "5.00"
+    ],
+    [
+     "Chicken Gizzard / Liver (Per piece)",
+     "1.00"
+    ],
+    [
+     "Chicken Gizzard / Liver (Plate, Small)",
+     "3.00"
+    ],
+    [
+     "Chicken Gizzard / Liver (Plate, Medium)",
+     "5.00"
+    ],
+    [
+     "Braised Egg (Per piece)",
+     "1.00"
+    ],
+    [
+     "Plain Chicken Rice",
+     "1.00"
+    ]
+   ],
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
+  },
+  "claude-sonnet-5-6": {
+   "dishes": [
+    [
+     "Chicken Rice (S, Roasted)",
+     "5.00"
+    ],
+    [
+     "Chicken Rice (M)",
+     "6.00"
+    ],
+    [
+     "Chicken Rice (L)",
      "9.00"
     ],
     [
@@ -4077,96 +4147,7 @@
      "5.00"
     ],
     [
-     "Braised Egg (per piece)",
-     "1.00"
-    ],
-    [
-     "Plain Chicken Rice",
-     "1.00"
-    ]
-   ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
-  },
-  "claude-sonnet-5-6": {
-   "dishes": [
-    [
-     "Chicken Rice (Small, Roasted only)",
-     "5.00"
-    ],
-    [
-     "Chicken Rice (Medium)",
-     "6.00"
-    ],
-    [
-     "Chicken Rice (Large)",
-     "9.00"
-    ],
-    [
-     "Half Chicken",
-     "17.00"
-    ],
-    [
-     "Whole Chicken",
-     "32.00"
-    ],
-    [
-     "Add Chicken Drumstick (Per Piece)",
-     "5.00"
-    ],
-    [
-     "Add Chicken Wing (Per Piece)",
-     "2.50"
-    ],
-    [
-     "Add Lower Chicken Thigh (Per Piece)",
-     "12.00"
-    ],
-    [
-     "Oyster Sauce Vegetables (Small)",
-     "4.00"
-    ],
-    [
-     "Oyster Sauce Vegetables (Medium)",
-     "6.00"
-    ],
-    [
-     "Oyster Sauce Vegetables (Large)",
-     "8.00"
-    ],
-    [
-     "Beansprouts with Cuttlefish (Small)",
-     "4.00"
-    ],
-    [
-     "Beansprouts with Cuttlefish (Medium)",
-     "6.00"
-    ],
-    [
-     "Beansprouts with Cuttlefish (Large)",
-     "8.00"
-    ],
-    [
-     "Plain Beansprouts (Small)",
-     "3.00"
-    ],
-    [
-     "Plain Beansprouts (Medium)",
-     "5.00"
-    ],
-    [
-     "Chicken Gizzard / Liver (Per Piece)",
-     "1.00"
-    ],
-    [
-     "Chicken Gizzard / Liver (Per Plate, Small)",
-     "3.00"
-    ],
-    [
-     "Chicken Gizzard / Liver (Per Plate, Medium)",
-     "5.00"
-    ],
-    [
-     "Braised Egg (Per Piece)",
+     "Braised Egg",
      "1.00"
     ],
     [
@@ -4178,17 +4159,26 @@
      "0.30"
     ],
     [
-     "Cutlery (Forks & Spoons, Additional Pair)",
+     "Cutlery (Additional Pair)",
      "0.10"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "eb2a41e351e59e86f6e351efeb794ba7941f663d45a04b47893172360adc8d66.jpg": {
   "claude-haiku-5-5": {
-   "dishes": [],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "dishes": [
+    [
+     "Unagi Don (Large)",
+     "21.50"
+    ],
+    [
+     "Salmon & Ikura Don",
+     "23.50"
+    ]
+   ],
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -4197,7 +4187,7 @@
      "25.00"
     ],
     [
-     "Unajyu Large",
+     "Unajyu (Large)",
      "21.50"
     ],
     [
@@ -4205,7 +4195,7 @@
      "23.50"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "f08ba0b6c3784c208a004584cfd816d2b19f88f4843486e1fd9818d5879ab9a7.jpg": {
@@ -4308,11 +4298,11 @@
      "12.00"
     ],
     [
-     "NZH-105 (475ml)",
+     "Flower of the Southern Realm NZH-105 (475ml)",
      "21.00"
     ],
     [
-     "NZH-105 (330ml)",
+     "Flower of the Southern Realm NZH-105 (330ml)",
      "17.00"
     ],
     [
@@ -4340,7 +4330,7 @@
      "12.00"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -4401,11 +4391,11 @@
      "15.00"
     ],
     [
-     "Cold Day in Hell! (475ml)",
+     "Cold Day In Hell! (475ml)",
      "22.00"
     ],
     [
-     "Cold Day in Hell! (330ml)",
+     "Cold Day In Hell! (330ml)",
      "18.00"
     ],
     [
@@ -4441,11 +4431,11 @@
      "12.00"
     ],
     [
-     "NZH-105 (475ml)",
+     "Flower of the Southern Land NZH-105 (475ml)",
      "21.00"
     ],
     [
-     "NZH-105 (330ml)",
+     "Flower of the Southern Land NZH-105 (330ml)",
      "17.00"
     ],
     [
@@ -4473,7 +4463,7 @@
      "12.00"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  },
  "f742c64a7fdfaf3a1b8dec03fc0eb8fd83ce6148a93ef7cdfa67f92cc51277da.jpg": {
@@ -4512,460 +4502,472 @@
      "15.00"
     ],
     [
-     "Char Siew Rice/Noodle (1)",
+     "Char Siu Rice/Noodle (1)",
      "5.00"
     ],
     [
-     "Char Siew Rice/Noodle (2)",
+     "Char Siu Rice/Noodle (2)",
      "8.00"
     ],
     [
-     "Char Siew Rice/Noodle (3)",
+     "Char Siu Rice/Noodle (3)",
      "10.00"
     ],
     [
-     "Char Siew Rice/Noodle (4)",
+     "Char Siu Rice/Noodle (4)",
      "12.00"
     ],
     [
-     "Char Siew Rice/Noodle (5)",
+     "Char Siu Rice/Noodle (5)",
      "15.00"
     ],
     [
-     "Roasted Duck & Roasted Pork Rice/Noodle (1)",
+     "Roasted Duck Roasted Pork Rice/Noodle (1)",
      "5.00"
     ],
     [
-     "Roasted Duck & Roasted Pork Rice/Noodle (2)",
+     "Roasted Duck Roasted Pork Rice/Noodle (2)",
      "8.00"
     ],
     [
-     "Roasted Duck & Roasted Pork Rice/Noodle (3)",
+     "Roasted Duck Roasted Pork Rice/Noodle (3)",
      "10.00"
     ],
     [
-     "Roasted Duck & Roasted Pork Rice/Noodle (4)",
+     "Roasted Duck Roasted Pork Rice/Noodle (4)",
      "12.00"
     ],
     [
-     "Roasted Duck & Roasted Pork Rice/Noodle (5)",
+     "Roasted Duck Roasted Pork Rice/Noodle (5)",
      "15.00"
     ],
     [
-     "Soy Sauce Chicken & Roasted Pork Rice/Noodle (1)",
+     "Soy Sauce Chicken Roasted Pork Rice/Noodle (1)",
      "5.00"
     ],
     [
-     "Soy Sauce Chicken & Roasted Pork Rice/Noodle (2)",
+     "Soy Sauce Chicken Roasted Pork Rice/Noodle (2)",
      "8.00"
     ],
     [
-     "Soy Sauce Chicken & Roasted Pork Rice/Noodle (3)",
+     "Soy Sauce Chicken Roasted Pork Rice/Noodle (3)",
      "10.00"
     ],
     [
-     "Soy Sauce Chicken & Roasted Pork Rice/Noodle (4)",
+     "Soy Sauce Chicken Roasted Pork Rice/Noodle (4)",
      "12.00"
     ],
     [
-     "Soy Sauce Chicken & Roasted Pork Rice/Noodle (5)",
+     "Soy Sauce Chicken Roasted Pork Rice/Noodle (5)",
      "15.00"
     ],
     [
-     "Roasted Duck & Char Siew Rice/Noodle (1)",
+     "Roasted Duck Char Siew Rice/Noodle (1)",
      "5.00"
     ],
     [
-     "Roasted Duck & Char Siew Rice/Noodle (2)",
+     "Roasted Duck Char Siew Rice/Noodle (2)",
      "8.00"
     ],
     [
-     "Roasted Duck & Char Siew Rice/Noodle (3)",
+     "Roasted Duck Char Siew Rice/Noodle (3)",
      "10.00"
     ],
     [
-     "Roasted Duck & Char Siew Rice/Noodle (4)",
+     "Roasted Duck Char Siew Rice/Noodle (4)",
      "12.00"
     ],
     [
-     "Roasted Duck & Char Siew Rice/Noodle (5)",
+     "Roasted Duck Char Siew Rice/Noodle (5)",
      "15.00"
     ],
     [
-     "Soy Sauce Chicken & Char Siew Rice/Noodle (1)",
+     "Soy Sauce Chicken Char Siew Rice/Noodle (1)",
      "5.00"
     ],
     [
-     "Soy Sauce Chicken & Char Siew Rice/Noodle (2)",
+     "Soy Sauce Chicken Char Siew Rice/Noodle (2)",
      "8.00"
     ],
     [
-     "Soy Sauce Chicken & Char Siew Rice/Noodle (3)",
+     "Soy Sauce Chicken Char Siew Rice/Noodle (3)",
      "10.00"
     ],
     [
-     "Soy Sauce Chicken & Char Siew Rice/Noodle (4)",
+     "Soy Sauce Chicken Char Siew Rice/Noodle (4)",
      "12.00"
     ],
     [
-     "Soy Sauce Chicken & Char Siew Rice/Noodle (5)",
+     "Soy Sauce Chicken Char Siew Rice/Noodle (5)",
      "15.00"
     ],
     [
-     "Roasted Duck & Roasted Pork Noodle/Rice (1)",
+     "Roasted Duck Roasted Pork Noodle/Rice (1)",
      "5.00"
     ],
     [
-     "Roasted Duck & Roasted Pork Noodle/Rice (2)",
+     "Roasted Duck Roasted Pork Noodle/Rice (2)",
      "8.00"
     ],
     [
-     "Roasted Duck & Roasted Pork Noodle/Rice (3)",
+     "Roasted Duck Roasted Pork Noodle/Rice (3)",
      "10.00"
     ],
     [
-     "Roasted Duck & Roasted Pork Noodle/Rice (4)",
+     "Roasted Duck Roasted Pork Noodle/Rice (4)",
      "12.00"
     ],
     [
-     "Roasted Duck & Roasted Pork Noodle/Rice (5)",
+     "Roasted Duck Roasted Pork Noodle/Rice (5)",
      "15.00"
     ],
     [
-     "Soy Sauce Chicken & Roasted Pork Noodle/Rice (1)",
+     "Soy Sauce Chicken Roasted Pork Noodle/Rice (1)",
      "5.00"
     ],
     [
-     "Soy Sauce Chicken & Roasted Pork Noodle/Rice (2)",
+     "Soy Sauce Chicken Roasted Pork Noodle/Rice (2)",
      "8.00"
     ],
     [
-     "Soy Sauce Chicken & Roasted Pork Noodle/Rice (3)",
+     "Soy Sauce Chicken Roasted Pork Noodle/Rice (3)",
      "10.00"
     ],
     [
-     "Soy Sauce Chicken & Roasted Pork Noodle/Rice (4)",
+     "Soy Sauce Chicken Roasted Pork Noodle/Rice (4)",
      "12.00"
     ],
     [
-     "Soy Sauce Chicken & Roasted Pork Noodle/Rice (5)",
+     "Soy Sauce Chicken Roasted Pork Noodle/Rice (5)",
      "15.00"
     ],
     [
-     "Roasted Duck & Char Siew Noodle/Rice (1)",
+     "Roasted Duck Char Siew Noodle/Rice (1)",
      "5.00"
     ],
     [
-     "Roasted Duck & Char Siew Noodle/Rice (2)",
+     "Roasted Duck Char Siew Noodle/Rice (2)",
      "8.00"
     ],
     [
-     "Roasted Duck & Char Siew Noodle/Rice (3)",
+     "Roasted Duck Char Siew Noodle/Rice (3)",
      "10.00"
     ],
     [
-     "Roasted Duck & Char Siew Noodle/Rice (4)",
+     "Roasted Duck Char Siew Noodle/Rice (4)",
      "12.00"
     ],
     [
-     "Roasted Duck & Char Siew Noodle/Rice (5)",
+     "Roasted Duck Char Siew Noodle/Rice (5)",
      "15.00"
     ],
     [
-     "Soy Sauce Chicken & Char Siew Noodle/Rice (1)",
+     "Soy Sauce Chicken Char Siew Noodle/Rice (1)",
      "5.00"
     ],
     [
-     "Soy Sauce Chicken & Char Siew Noodle/Rice (2)",
+     "Soy Sauce Chicken Char Siew Noodle/Rice (2)",
      "8.00"
     ],
     [
-     "Soy Sauce Chicken & Char Siew Noodle/Rice (3)",
+     "Soy Sauce Chicken Char Siew Noodle/Rice (3)",
      "10.00"
     ],
     [
-     "Soy Sauce Chicken & Char Siew Noodle/Rice (4)",
+     "Soy Sauce Chicken Char Siew Noodle/Rice (4)",
      "12.00"
     ],
     [
-     "Soy Sauce Chicken & Char Siew Noodle/Rice (5)",
+     "Soy Sauce Chicken Char Siew Noodle/Rice (5)",
      "15.00"
     ]
    ],
-   "made_from": "dec24b2a64f1064ec601c6ed8f15851a8703769e543727aede544c35d225cfef"
+   "made_from": "cb104ff36ba6e0e229cf838ae10e8a535d1b82a1495f5e6b32349dc95628a209"
   },
   "claude-sonnet-5-6": {
    "dishes": [
     [
-     "3 Combo Rice/Noodle (Roasted Duck) (Size 1)",
+     "3 Combo Rice/Noodle (Roasted Duck) (1)",
      "7.00"
     ],
     [
-     "3 Combo Rice/Noodle (Roasted Duck) (Size 2)",
+     "3 Combo Rice/Noodle (Roasted Duck) (2)",
      "10.00"
     ],
     [
-     "3 Combo Rice/Noodle (Roasted Duck) (Size 3)",
+     "3 Combo Rice/Noodle (Roasted Duck) (3)",
      "12.00"
     ],
     [
-     "3 Combo Rice/Noodle (Roasted Duck) (Size 4)",
+     "3 Combo Rice/Noodle (Roasted Duck) (4)",
      "15.00"
     ],
     [
-     "3 Combo Rice/Noodle (Chicken) (Size 1)",
+     "3 Combo Rice/Noodle (Chicken) (1)",
      "7.00"
     ],
     [
-     "3 Combo Rice/Noodle (Chicken) (Size 2)",
+     "3 Combo Rice/Noodle (Chicken) (2)",
      "10.00"
     ],
     [
-     "3 Combo Rice/Noodle (Chicken) (Size 3)",
+     "3 Combo Rice/Noodle (Chicken) (3)",
      "12.00"
     ],
     [
-     "3 Combo Rice/Noodle (Chicken) (Size 4)",
+     "3 Combo Rice/Noodle (Chicken) (4)",
      "15.00"
     ],
     [
-     "Char Siew Roasted Pork Rice/Noodle (Size 1)",
-     "5.00"
-    ],
-    [
-     "Char Siew Roasted Pork Rice/Noodle (Size 2)",
-     "8.00"
-    ],
-    [
-     "Char Siew Roasted Pork Rice/Noodle (Size 3)",
-     "10.00"
-    ],
-    [
-     "Char Siew Roasted Pork Rice/Noodle (Size 4)",
+     "4 Combo Rice/Noodle (1)",
      "12.00"
     ],
     [
-     "Char Siew Roasted Pork Rice/Noodle (Size 5)",
+     "4 Combo Rice/Noodle (2)",
      "15.00"
     ],
     [
-     "Roasted Duck Roasted Pork Rice/Noodle (Size 1)",
+     "4 Combo Rice/Noodle (3)",
+     "18.00"
+    ],
+    [
+     "Char Siew Roasted Pork Rice/Noodle (1)",
      "5.00"
     ],
     [
-     "Roasted Duck Roasted Pork Rice/Noodle (Size 2)",
+     "Char Siew Roasted Pork Rice/Noodle (2)",
      "8.00"
     ],
     [
-     "Roasted Duck Roasted Pork Rice/Noodle (Size 3)",
+     "Char Siew Roasted Pork Rice/Noodle (3)",
      "10.00"
     ],
     [
-     "Roasted Duck Roasted Pork Rice/Noodle (Size 4)",
+     "Char Siew Roasted Pork Rice/Noodle (4)",
      "12.00"
     ],
     [
-     "Roasted Duck Roasted Pork Rice/Noodle (Size 5)",
+     "Char Siew Roasted Pork Rice/Noodle (5)",
      "15.00"
     ],
     [
-     "Soy Sauce Chicken Roasted Pork Rice/Noodle (Size 1)",
+     "Roasted Duck Roasted Pork Rice/Noodle (1)",
      "5.00"
     ],
     [
-     "Soy Sauce Chicken Roasted Pork Rice/Noodle (Size 2)",
+     "Roasted Duck Roasted Pork Rice/Noodle (2)",
      "8.00"
     ],
     [
-     "Soy Sauce Chicken Roasted Pork Rice/Noodle (Size 3)",
+     "Roasted Duck Roasted Pork Rice/Noodle (3)",
      "10.00"
     ],
     [
-     "Soy Sauce Chicken Roasted Pork Rice/Noodle (Size 4)",
+     "Roasted Duck Roasted Pork Rice/Noodle (4)",
      "12.00"
     ],
     [
-     "Soy Sauce Chicken Roasted Pork Rice/Noodle (Size 5)",
+     "Roasted Duck Roasted Pork Rice/Noodle (5)",
      "15.00"
     ],
     [
-     "Roasted Duck Char Siew Rice/Noodle (Size 1)",
+     "Soy Sauce Chicken Roasted Pork Rice/Noodle (1)",
      "5.00"
     ],
     [
-     "Roasted Duck Char Siew Rice/Noodle (Size 2)",
+     "Soy Sauce Chicken Roasted Pork Rice/Noodle (2)",
      "8.00"
     ],
     [
-     "Roasted Duck Char Siew Rice/Noodle (Size 3)",
+     "Soy Sauce Chicken Roasted Pork Rice/Noodle (3)",
      "10.00"
     ],
     [
-     "Roasted Duck Char Siew Rice/Noodle (Size 4)",
+     "Soy Sauce Chicken Roasted Pork Rice/Noodle (4)",
      "12.00"
     ],
     [
-     "Roasted Duck Char Siew Rice/Noodle (Size 5)",
+     "Soy Sauce Chicken Roasted Pork Rice/Noodle (5)",
      "15.00"
     ],
     [
-     "Soy Sauce Chicken Char Siew Rice/Noodle (Size 1)",
+     "Roasted Duck Char Siew Rice/Noodle (1)",
      "5.00"
     ],
     [
-     "Soy Sauce Chicken Char Siew Rice/Noodle (Size 2)",
+     "Roasted Duck Char Siew Rice/Noodle (2)",
      "8.00"
     ],
     [
-     "Soy Sauce Chicken Char Siew Rice/Noodle (Size 3)",
+     "Roasted Duck Char Siew Rice/Noodle (3)",
      "10.00"
     ],
     [
-     "Soy Sauce Chicken Char Siew Rice/Noodle (Size 4)",
+     "Roasted Duck Char Siew Rice/Noodle (4)",
      "12.00"
     ],
     [
-     "Soy Sauce Chicken Char Siew Rice/Noodle (Size 5)",
+     "Roasted Duck Char Siew Rice/Noodle (5)",
      "15.00"
     ],
     [
-     "Roasted Duck Roasted Pork Noodle/Rice (Size 1)",
+     "Soy Sauce Chicken Char Siew Rice/Noodle (1)",
      "5.00"
     ],
     [
-     "Roasted Duck Roasted Pork Noodle/Rice (Size 2)",
+     "Soy Sauce Chicken Char Siew Rice/Noodle (2)",
      "8.00"
     ],
     [
-     "Roasted Duck Roasted Pork Noodle/Rice (Size 3)",
+     "Soy Sauce Chicken Char Siew Rice/Noodle (3)",
      "10.00"
     ],
     [
-     "Roasted Duck Roasted Pork Noodle/Rice (Size 4)",
+     "Soy Sauce Chicken Char Siew Rice/Noodle (4)",
      "12.00"
     ],
     [
-     "Roasted Duck Roasted Pork Noodle/Rice (Size 5)",
+     "Soy Sauce Chicken Char Siew Rice/Noodle (5)",
      "15.00"
     ],
     [
-     "Soy Sauce Chicken Roasted Pork Noodle/Rice (Size 1)",
+     "Roasted Duck Roasted Pork Noodle/Rice (1)",
      "5.00"
     ],
     [
-     "Soy Sauce Chicken Roasted Pork Noodle/Rice (Size 2)",
+     "Roasted Duck Roasted Pork Noodle/Rice (2)",
      "8.00"
     ],
     [
-     "Soy Sauce Chicken Roasted Pork Noodle/Rice (Size 3)",
+     "Roasted Duck Roasted Pork Noodle/Rice (3)",
      "10.00"
     ],
     [
-     "Soy Sauce Chicken Roasted Pork Noodle/Rice (Size 4)",
+     "Roasted Duck Roasted Pork Noodle/Rice (4)",
      "12.00"
     ],
     [
-     "Soy Sauce Chicken Roasted Pork Noodle/Rice (Size 5)",
+     "Roasted Duck Roasted Pork Noodle/Rice (5)",
      "15.00"
     ],
     [
-     "Roasted Duck Char Siew Noodle/Rice (Size 1)",
+     "Soy Sauce Chicken Roasted Pork Noodle/Rice (1)",
      "5.00"
     ],
     [
-     "Roasted Duck Char Siew Noodle/Rice (Size 2)",
+     "Soy Sauce Chicken Roasted Pork Noodle/Rice (2)",
      "8.00"
     ],
     [
-     "Roasted Duck Char Siew Noodle/Rice (Size 3)",
+     "Soy Sauce Chicken Roasted Pork Noodle/Rice (3)",
      "10.00"
     ],
     [
-     "Roasted Duck Char Siew Noodle/Rice (Size 4)",
+     "Soy Sauce Chicken Roasted Pork Noodle/Rice (4)",
      "12.00"
     ],
     [
-     "Roasted Duck Char Siew Noodle/Rice (Size 5)",
+     "Soy Sauce Chicken Roasted Pork Noodle/Rice (5)",
      "15.00"
     ],
     [
-     "Soy Sauce Chicken Char Siew Noodle/Rice (Size 1)",
+     "Roasted Duck Char Siew Noodle/Rice (1)",
      "5.00"
     ],
     [
-     "Soy Sauce Chicken Char Siew Noodle/Rice (Size 2)",
+     "Roasted Duck Char Siew Noodle/Rice (2)",
      "8.00"
     ],
     [
-     "Soy Sauce Chicken Char Siew Noodle/Rice (Size 3)",
+     "Roasted Duck Char Siew Noodle/Rice (3)",
      "10.00"
     ],
     [
-     "Soy Sauce Chicken Char Siew Noodle/Rice (Size 4)",
+     "Roasted Duck Char Siew Noodle/Rice (4)",
      "12.00"
     ],
     [
-     "Soy Sauce Chicken Char Siew Noodle/Rice (Size 5)",
+     "Roasted Duck Char Siew Noodle/Rice (5)",
      "15.00"
     ],
     [
-     "Wanton Noodle (Size 1)",
+     "Soy Sauce Chicken Char Siew Noodle/Rice (1)",
      "5.00"
     ],
     [
-     "Wanton Noodle (Size 2)",
+     "Soy Sauce Chicken Char Siew Noodle/Rice (2)",
      "8.00"
     ],
     [
-     "Wanton Noodle (Size 3)",
+     "Soy Sauce Chicken Char Siew Noodle/Rice (3)",
      "10.00"
     ],
     [
-     "Wanton Noodle (Size 4)",
+     "Soy Sauce Chicken Char Siew Noodle/Rice (4)",
      "12.00"
     ],
     [
-     "Wanton Noodle (Size 5)",
+     "Soy Sauce Chicken Char Siew Noodle/Rice (5)",
      "15.00"
     ],
     [
-     "Roasted Duck Noodle (Size 1)",
+     "Wanton Noodle (1)",
      "5.00"
     ],
     [
-     "Roasted Duck Noodle (Size 2)",
+     "Wanton Noodle (2)",
      "8.00"
     ],
     [
-     "Roasted Duck Noodle (Size 3)",
+     "Wanton Noodle (3)",
      "10.00"
     ],
     [
-     "Roasted Duck Noodle (Size 4)",
+     "Wanton Noodle (4)",
      "12.00"
     ],
     [
-     "Roasted Duck Noodle (Size 5)",
+     "Wanton Noodle (5)",
      "15.00"
     ],
     [
-     "Soy Sauce Chicken Noodle (Size 1)",
+     "Roasted Duck Noodle (1)",
      "5.00"
     ],
     [
-     "Soy Sauce Chicken Noodle (Size 2)",
+     "Roasted Duck Noodle (2)",
      "8.00"
     ],
     [
-     "Soy Sauce Chicken Noodle (Size 3)",
+     "Roasted Duck Noodle (3)",
      "10.00"
     ],
     [
-     "Soy Sauce Chicken Noodle (Size 4)",
+     "Roasted Duck Noodle (4)",
      "12.00"
     ],
     [
-     "Soy Sauce Chicken Noodle (Size 5)",
+     "Roasted Duck Noodle (5)",
+     "15.00"
+    ],
+    [
+     "Soy Sauce Chicken Noodle (1)",
+     "5.00"
+    ],
+    [
+     "Soy Sauce Chicken Noodle (2)",
+     "8.00"
+    ],
+    [
+     "Soy Sauce Chicken Noodle (3)",
+     "10.00"
+    ],
+    [
+     "Soy Sauce Chicken Noodle (4)",
+     "12.00"
+    ],
+    [
+     "Soy Sauce Chicken Noodle (5)",
      "15.00"
     ],
     [
@@ -4981,55 +4983,91 @@
      "3.00"
     ],
     [
-     "Chicken Feet Noodle/Hor Fun (Small)",
-     "5.00"
+     "Wanton Dumpling Soup",
+     "1.50"
     ],
     [
-     "Chicken Feet Noodle/Hor Fun (Medium)",
-     "8.00"
-    ],
-    [
-     "Chicken Feet Noodle/Hor Fun (Large)",
-     "10.00"
-    ],
-    [
-     "Braised Mushroom Oyster Sauce Vegetable Hor Fun/Noodle (Small)",
-     "5.00"
-    ],
-    [
-     "Braised Mushroom Oyster Sauce Vegetable Hor Fun/Noodle (Medium)",
-     "8.00"
-    ],
-    [
-     "Braised Mushroom Oyster Sauce Vegetable Hor Fun/Noodle (Large)",
-     "10.00"
-    ],
-    [
-     "Braised Mushroom Chicken Feet & Dumpling (Small)",
-     "5.00"
-    ],
-    [
-     "Braised Mushroom Chicken Feet & Dumpling (Medium)",
-     "10.00"
-    ],
-    [
-     "Braised Mushroom Chicken Feet & Dumpling (Large)",
-     "15.00"
-    ],
-    [
-     "Braised Mushroom Chicken Feet (Small)",
+     "4 Pcs Wanton + 2 Pcs Dumpling Soup (Small)",
      "3.00"
     ],
     [
-     "Braised Mushroom Chicken Feet (Medium)",
+     "4 Pcs Wanton + 2 Pcs Dumpling Soup (Large)",
+     "5.00"
+    ],
+    [
+     "Ipoh Hor Fun/Noodle (1)",
+     "5.00"
+    ],
+    [
+     "Ipoh Hor Fun/Noodle (2)",
+     "8.00"
+    ],
+    [
+     "Ipoh Hor Fun/Noodle (3)",
+     "10.00"
+    ],
+    [
+     "Shredded Chicken Hor Fun/Noodle (1)",
+     "5.00"
+    ],
+    [
+     "Shredded Chicken Hor Fun/Noodle (2)",
+     "8.00"
+    ],
+    [
+     "Shredded Chicken Hor Fun/Noodle (3)",
+     "10.00"
+    ],
+    [
+     "Chicken Feet Noodle/Hor Fun (1)",
+     "5.00"
+    ],
+    [
+     "Chicken Feet Noodle/Hor Fun (2)",
+     "8.00"
+    ],
+    [
+     "Chicken Feet Noodle/Hor Fun (3)",
+     "10.00"
+    ],
+    [
+     "Braised Mushroom Oyster Sauce Veg Hor Fun/Noodle (1)",
+     "5.00"
+    ],
+    [
+     "Braised Mushroom Oyster Sauce Veg Hor Fun/Noodle (2)",
+     "8.00"
+    ],
+    [
+     "Braised Mushroom Oyster Sauce Veg Hor Fun/Noodle (3)",
+     "10.00"
+    ],
+    [
+     "Braised Mushroom Chicken Feet & Dumpling (1)",
+     "5.00"
+    ],
+    [
+     "Braised Mushroom Chicken Feet & Dumpling (2)",
+     "10.00"
+    ],
+    [
+     "Braised Mushroom Chicken Feet & Dumpling (3)",
+     "15.00"
+    ],
+    [
+     "Braised Mushroom Chicken Feet (1)",
+     "3.00"
+    ],
+    [
+     "Braised Mushroom Chicken Feet (2)",
      "6.00"
     ],
     [
-     "Braised Mushroom Chicken Feet (Large)",
+     "Braised Mushroom Chicken Feet (3)",
      "9.00"
     ]
    ],
-   "made_from": "2d5ca3e3e62df500e1afae2879d1cbcab84711970da5b01ff291f3f8c66c23b8"
+   "made_from": "e3e28d0def4849e67fc43a69ff00f130e604f9804a795810903a00bb12857497"
   }
  }
 }

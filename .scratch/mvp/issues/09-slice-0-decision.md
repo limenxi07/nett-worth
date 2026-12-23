@@ -49,3 +49,10 @@ Bring the trial results into one report so the owner can decide whether to start
 - **Generated menus: pass. Real menu photos: fail**, with 46.9% agreement against 90%. Slice 1 cannot start until this passes or the owner changes the check. Mostly Haiku 5.5 leaves out dishes that Sonnet 5.6 reads. Details are in ticket 06.
 - **Question from the owner:** should the app cover restaurants only? Stall prices were as consistent as others where both models read them, and all 8 stalls have a menu from photos, against 0 of 5 restaurants. Restaurants depend on their websites (4 of 5), and reading those has not been evaluated.
 - Try any stronger model on the 30 photos before raw photos are deleted.
+
+**24 December 2026: restaurants' websites were tried and evaluated.** Details are in ticket 06.
+
+- **17 of 20 places have a menu, including all 5 restaurants.**
+- **Website prices are reliable:** 851 of 851 were right when checked against the menus. The two-model check still scores 79.6% and fails, mostly because the models word dish names differently.
+- **Photos are the remaining weakness:** 47.5% agreement, and Haiku reads 436 prices where Sonnet reads 742.
+- Decide whether the agreement check should ignore wording. It counts against websites, where the prices are right.

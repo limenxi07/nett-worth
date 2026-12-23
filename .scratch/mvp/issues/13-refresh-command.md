@@ -35,3 +35,7 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - **Busy places move fast.** Fortuna's newest 60 reviews cover 8 days, while James' Quesadillas' go back to 2022. Fetching a fixed number at each refresh would leave gaps at busy places if refreshes are weeks apart.
 - `make ratings` already resumes after a stop and only labels new or edited reviews. Reuse that.
 - Labels must be made before raw text is deleted. A review with no label and no text is left out of Reviews+, and the run says how many there are.
+
+**24 December 2026: notes from ticket 06.**
+
+- Restaurants use their website first, so check websites before reading restaurant photos: only promotions are needed from those. `make menus` still reads every photo, which wastes AI calls at 200 places.

@@ -214,7 +214,7 @@ def _describe(place: TrialPlace, menu: Menu | None, spend: Spend | None) -> str:
     lines.append(f"  {menu.charges}. {source}")
     lines += [_describe_dish(dish) for dish in menu.dishes]
     if menu.promotions:
-        lines.append("  Promotions, from photos:")
+        lines.append("  Promotions:")
         lines += [_describe_dish(dish) for dish in menu.promotions]
     return "\n".join(lines)
 
