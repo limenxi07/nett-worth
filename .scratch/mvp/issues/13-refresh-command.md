@@ -4,7 +4,7 @@ Status: ready-for-agent
 Blocked by: 09
 Slice: 1
 Spec: `.scratch/mvp/spec.md`, story 13, 6.2, 6.4, 8.2
-Needs from owner: Add the OneMap login to `.env`, then start the first full run
+Needs from owner: Start the first full run
 
 ## What to build
 
@@ -23,7 +23,7 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - [ ] Later refreshes fetch only newer reviews; leftover credit tops up places with fewer than 50 counted reviews
 - [x] The build fails if public files or the repository contain a review-text, reviewer-name or photo field
 - [x] The build also fails if public files contain an Internal field (the check from ticket 10)
-- [ ] Places more than 150 m from their postal code's location, or with a malformed Google Maps link, are hidden
+- [x] Places more than 150 m from their postal code's location, or with a malformed Google Maps link, are hidden
 - [x] Raw data is deleted after a successful run, and about 7 days after a failed one, by the next command run. Tested
 - [x] The pipeline test runs on invented data without internet access
 - [x] Cuisine is also worked out from each place's stored menu, by Sonnet from the text of its dish names (see the comment of 24 December 2026 below)
@@ -184,3 +184,8 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - **`cuisine_review.yaml` is a list for the owner to fill in.** `make places` and `make refresh` add each place with no cuisine. An answer replaces what was found, goes through `cuisines.yaml` like any other, and is kept at every refresh. "none" stops the place being listed. If the file has a typing mistake, the run stops and leaves it as it is. 5 trial places are waiting.
 - **The Apify cost of the first full run is agreed,** about US$1.27. The owner will start `make refresh` at a time that suits them, so do not start it.
 - **OneMap:** the account exists. Its access tokens last 3 days, so `make refresh` gets its own with the email and password. Still to do: add those to `.env`, then try the postal code check for real.
+
+**24 December 2026: the postal code check works with the real OneMap.** The owner's login was accepted, and the 200 places picked from the stored listings needed 125 searches. This spent nothing, and nothing was saved.
+
+- 199 of 200 are within 150 m of their postal code.
+- One would be hidden: Sisaket Thai Food at Maxwell Food Centre. Google gives it the postal code 069148, which OneMap does not know. The centre's is 069184, so two digits are probably swapped.
