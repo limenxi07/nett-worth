@@ -116,7 +116,7 @@ def publish(
     ids = [(row["id"], row["name"]) for row in rows]
     no_label = [(name, len(reviews.reviews(one)) - len(reviews.labelled(one))) for one, name in ids]
     print(f"Reviews with no label: {_total(no_label)}. `make ratings` labels them.")
-    unread = [(name, len(set(reviews.counted(one)) - dishes.read(one))) for one, name in ids]
+    unread = [(name, len(set(reviews.counted(one)) - dishes.read(one).keys())) for one, name in ids]
     print(f"Counted reviews not read for dishes: {_total(unread)}. `make dishes` reads them.")
     if new_cuisines:
         print("New cuisine labels to check and add to cuisines.yaml:", *new_cuisines, sep="\n  ")

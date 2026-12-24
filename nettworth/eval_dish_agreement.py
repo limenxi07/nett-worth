@@ -44,7 +44,7 @@ class AgreementSection:
 
     def run(self, ai: AI, final: bool) -> Result:
         for model, (ask, store) in self.models.items():
-            read_places(self._unread(model), ask, model, store)
+            read_places(self._unread(model), ask, model, self.review_store, store)
 
         both = agree = total = 0
         rows = []

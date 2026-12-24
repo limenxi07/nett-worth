@@ -30,9 +30,13 @@ class FakeAI:
     def __init__(self, skips: int | None = None) -> None:
         self.skips = skips
         self.read: list[list[str]] = []
+        self.known: list[list[str]] = []  # the dish names it was given to use again
 
     def __call__(self, instructions: str, text: str, schema: Mapping[str, Any]) -> Any:
         asked = json.loads(text)
+        if isinstance(asked, dict):
+            self.known.append(asked["dish_names"])
+            asked = asked["reviews"]
         self.read.append([item["text"] for item in asked])
         return {
             "reviews": [
@@ -150,7 +154,7 @@ def test_a_second_run_asks_nothing_unless_a_review_or_the_model_changed(
     assert same.read == []
     assert "Order this: Laksa" in capsys.readouterr().out
     store = run(tmp_path, edited, *LIKED[:2], review("r2", "Laksa went bad"))
-    assert len(edited.read) == 1
+    assert edited.read == [["Laksa went bad"]]
     assert count_mentions(store.opinions("place-1").values())["Laksa"][Opinion.NEGATIVE] == 1
     run(tmp_path, other_model, model="large")
     assert len(other_model.read) == 1
@@ -166,7 +170,7 @@ def test_says_how_many_calls_it_will_make_first(
 def test_an_answer_that_leaves_out_a_review_is_not_saved(tmp_path: Path) -> None:
     with pytest.raises(AIError, match="every review"):
         run(tmp_path, FakeAI(skips=2), *LIKED)
-    assert DishStore(tmp_path / "test.sqlite").made_from("place-1") is None
+    assert DishStore(tmp_path / "test.sqlite").read("place-1") == {}
 
 
 def test_dishes_are_kept_after_the_review_text_is_deleted(
@@ -191,18 +195,30 @@ def test_a_place_never_read_is_unknown_once_its_text_is_deleted(
     assert "Test Noodles | Unknown: its review text is deleted" in capsys.readouterr().out
 
 
-def test_says_which_places_could_not_be_read_again(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    run(tmp_path, FakeAI(), *LIKED)
-    save_reviews(LIKED[1:], tmp_path / "raw", "place-1")  # one counted review's text is gone
+def test_a_new_review_is_read_alone_and_added_to_what_was_read_before(tmp_path: Path) -> None:
+    run(tmp_path, FakeAI(), *LIKED, merger=FakeMerger())
+    delete_after_asking(tmp_path / "raw", lambda question: "yes")
     ai = FakeAI()
-    run(tmp_path, ai)
-    assert ai.read == []
-    assert (
-        "Not read again, because some review text is deleted: Test Noodles"
-        in capsys.readouterr().out
-    )
+    store = run(tmp_path, ai, review("new", "The laksa is bad", date="2027-01-20"))
+    assert ai.read == [["The laksa is bad"]]
+    assert ai.known == [["Laksa"]]  # so that it words the same dish the same way
+    assert store.read("place-1").keys() == {"r0", "r1", "r2", "new"}
+    assert count_mentions(store.opinions("place-1").values())["Laksa"] == {
+        Opinion.POSITIVE: 3, Opinion.NEUTRAL: 0, Opinion.NEGATIVE: 1,
+    }  # fmt: skip
+
+
+def test_a_place_read_for_the_first_time_is_given_no_names(tmp_path: Path) -> None:
+    ai = FakeAI()
+    run(tmp_path, ai, *LIKED)
+    assert ai.known == []
+
+
+def test_a_name_already_joined_to_another_is_given_as_the_one_in_use(tmp_path: Path) -> None:
+    run(tmp_path, FakeAI(), *MIX, merger=FakeMerger(("Laksa", ["Laksa", "Satay"])))
+    ai = FakeAI()
+    run(tmp_path, ai, *MIX, review("d", "Laksa again"))
+    assert ai.known == [["Laksa"]]
 
 
 def test_a_review_that_no_longer_counts_is_left_out_even_if_text_is_deleted(

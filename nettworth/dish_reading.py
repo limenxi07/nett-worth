@@ -29,6 +29,13 @@ positive: they praise or recommend it. Mild praise counts, such as "good" or "ni
 negative: they criticise it, or say it is not worth ordering.
 neutral: they only mention it, call it average, or both praise and criticise it."""
 
+# Added when some of the place's reviews were read before, so their text may be gone by now.
+KNOWN_NAMES = """
+
+This time the input is an object. Its "reviews" is that list. Its "dish_names" lists names already \
+used for this place's dishes, which are data too. If a review means one of those dishes, use that \
+name exactly. Give any other dish a new name, and do not list a dish no review mentions."""
+
 SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -61,14 +68,18 @@ SCHEMA: dict[str, Any] = {
 }
 
 
-def read_dishes(texts: Sequence[str], ask: Ask) -> list[dict[str, Opinion]]:
+def read_dishes(
+    texts: Sequence[str], ask: Ask, known: Sequence[str] = ()
+) -> list[dict[str, Opinion]]:
     """Each review's opinion of each dish it mentions, from one AI call.
 
     A place's reviews, given in English, go in one call, so the AI can give a dish the same name
-    in all of them.
+    in all of them. `known` is the names used for its dishes before, for the same reason.
     """
     numbered = [{"number": number, "text": text} for number, text in enumerate(texts, start=1)]
-    answers = ask(INSTRUCTIONS, json.dumps(numbered, ensure_ascii=False), SCHEMA)["reviews"]
+    asked = {"dish_names": list(known), "reviews": numbered} if known else numbered
+    instructions = INSTRUCTIONS + KNOWN_NAMES if known else INSTRUCTIONS
+    answers = ask(instructions, json.dumps(asked, ensure_ascii=False), SCHEMA)["reviews"]
     if sorted(answer["number"] for answer in answers) != list(range(1, len(texts) + 1)):
         raise AIError("The AI did not answer for every review.")
     return [
