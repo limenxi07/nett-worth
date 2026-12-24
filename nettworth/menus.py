@@ -133,7 +133,7 @@ def build_menu(
     photos: Iterable[tuple[str | None, PhotoReading]], place_type: PlaceType, rates: Rates
 ) -> Menu | None:
     """Combine a place's photos, given as (date posted, reading). None means "No menu found"."""
-    posted, readings = _choose_photos(list(photos))
+    posted, readings = choose_photos(list(photos))
     return _combine(readings, posted, None, place_type, rates) if readings else None
 
 
@@ -341,7 +341,7 @@ def to_cent(amount: Decimal) -> Decimal:
     return amount.quantize(Decimal("0.01"), ROUND_HALF_UP)
 
 
-def _choose_photos(
+def choose_photos(
     photos: list[tuple[str | None, PhotoReading]],
 ) -> tuple[str | None, list[PhotoReading]]:
     """The main photo's date, and the readings to use, newest first."""

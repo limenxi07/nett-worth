@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+import subprocess
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from datetime import date
@@ -24,7 +25,9 @@ from nettworth.menus import Rates
 from nettworth.online_menu import Fetched as FetchedPage
 from nettworth.public_fields import problems
 from nettworth.refresh import Outside, RefreshError, Settings, check_tested, refresh
+from nettworth.raw import photo_file
 from nettworth.refresh_run import delete_if_old
+from nettworth.review_photos import KEPT
 from nettworth.reviews import Fetched, Photo, Review, ReviewStore
 from nettworth.store import ListingStore
 from tests.test_store import row, write
@@ -68,8 +71,8 @@ class World:
             output=folder / "public" / "places.json",
             log=folder / "log.txt",
             areas=AREAS,
-            cuisine_review=folder / "cuisine_review.yaml",
             overrides=folder / "overrides.yaml",
+            kept=folder / "review",
             cuisines=CuisineRules({}, {}, frozenset({"Thai"}), frozenset()),
             rates=Rates(Decimal("0.10"), Decimal("0.09")),
             apify_usd=5,
@@ -553,6 +556,57 @@ def test_a_mistake_in_the_corrections_stops_the_run_before_it_spends(
     with pytest.raises(SystemExit, match="overrides.yaml"):
         world.refresh()
     assert (world.started, world.asked, world.published()) == ([], [], {})
+
+
+def kept_photos(world: World) -> set[str]:
+    return {file.stem for file in world.settings.kept.rglob("*") if file.is_file()}
+
+
+def test_only_the_photos_that_waiting_items_need_are_kept(
+    world: World, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The cafe's and bar's menus do not mention charges. The stall's is assumed nett."""
+    world.refresh()
+    assert kept_photos(world) == {f"r-{one}-menu" for one in (CAFE, BAR)}
+    assert raw_files(world) == []
+    assert "2 items wait for your answer. Run `make review`." in capsys.readouterr().out
+
+    world.settings.overrides.write_text(
+        f"- {{place_id: {CAFE}, date: 2027-01-05, change: {{menu.charges: GST added}}}}"
+    )
+    second_refresh(world)
+    assert not any(CAFE in photo for photo in kept_photos(world))
+    assert any(BAR in photo for photo in kept_photos(world))
+
+
+def test_answers_given_while_a_refresh_runs_are_used_when_it_ends(world: World) -> None:
+    world.rows[1] = {**world.rows[1], "latitude": HERE[0] + 0.002}  # far from its postal code
+    start = world.start
+
+    def answer_then_start(*asked: Any, **more: Any) -> str:
+        world.settings.overrides.write_text(f"- {{place_id: {CAFE}, date: 2027-01-05, hide: false}}")
+        return start(*asked, **more)
+
+    world.start = answer_then_start  # type: ignore[method-assign]
+    assert world.refresh().keys() == {STALL, CAFE, BAR}
+
+
+def test_photos_for_review_outlast_a_refresh_that_never_finishes(world: World) -> None:
+    world.refresh()
+    all_calls = len(world.asked)
+    stopped = World(world.folder / "stopped")
+    stopped.folder.mkdir()
+    stopped.calls_left = all_calls - 1  # after the menus are read, but before the end
+    with pytest.raises(AIError):
+        stopped.refresh()
+    delete_if_old(stopped.settings.raw, LATER)
+    assert kept_photos(stopped) == {f"r-{one}-menu" for one in (CAFE, BAR)}
+
+
+def test_kept_photos_are_never_committed() -> None:
+    photo = photo_file(KEPT, "photo")
+    done = subprocess.run(["git", "check-ignore", "-q", str(photo)], cwd=module.ROOT)
+    assert done.returncode == 0
 
 
 def test_no_review_text_is_kept_outside_the_raw_folder(world: World) -> None:

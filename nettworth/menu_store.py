@@ -93,11 +93,15 @@ class MenuStore:
 
     def readings(self, place_id: str) -> list[tuple[str | None, PhotoReading]]:
         """(date posted, reading) for each of the place's photos."""
+        return [(date, reading) for _, date, reading in self.photos_read(place_id)]
+
+    def photos_read(self, place_id: str) -> list[tuple[str, str | None, PhotoReading]]:
+        """(photo ID, date posted, reading) for each of the place's photos."""
         rows = self._db.execute(
-            "SELECT date, reading FROM menu_photos WHERE place_id = ? ORDER BY photo_id",
+            "SELECT photo_id, date, reading FROM menu_photos WHERE place_id = ? ORDER BY photo_id",
             (place_id,),
         )
-        return [(date, _reading(json.loads(reading))) for date, reading in rows]
+        return [(one, date, _reading(json.loads(reading))) for one, date, reading in rows]
 
     def save_price_check(self, photo_id: str, shows_price: bool, made_from: str) -> None:
         with self._db:
@@ -165,6 +169,14 @@ class MenuStore:
             (place_id,),
         )
         return [(updated, _reading(json.loads(reading))) for updated, reading in rows]
+
+    def page_links(self, place_id: str) -> list[tuple[str, PhotoReading]]:
+        """(address, reading) for each of the place's website pages, as linked."""
+        rows = self._db.execute(
+            "SELECT url, reading FROM menu_pages WHERE place_id = ? ORDER BY position",
+            (place_id,),
+        )
+        return [(url, _reading(json.loads(reading))) for url, reading in rows]
 
     def save_names(self, place_id: str, made_from: str, names: Mapping[str, str]) -> None:
         """Save each repeated dish name with the name to use instead. The readings keep the names

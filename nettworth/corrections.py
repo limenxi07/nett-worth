@@ -52,18 +52,24 @@ def correct_menu(
     ignored: list[str] = []
     dishes = []
     for dish, change in _matched("menu.dishes", menu.dishes, _dish_name, changes, ignored):
-        if not change.get("hide"):
+        if not _left_out(change, map(_dish_name, menu.dishes)):
             dishes.append(_corrected(dish, change))
     promotions = []
     for one, change in _matched(
         "menu.promotions", menu.promotions, _promotion_name, changes, ignored
     ):
-        if not change.get("hide"):
+        if not _left_out(change, map(_promotion_name, menu.promotions)):
             posted = change.get("month", one.posted)
             promotions.append(Promotion(_corrected(one.dish, change), posted))
     menu = replace(menu, dishes=tuple(dishes), promotions=tuple(promotions))
     spend = typical_spend(menu, google_range, place_type)
     return replace(saved, menu=menu, spend=spend, place_type=place_type), ignored
+
+
+def _left_out(change: Mapping[str, Any], names: Iterable[str]) -> bool:
+    """Whether the owner hid this dish, or said it is another one that is also on the menu."""
+    other = change.get("same_as")
+    return bool(change.get("hide") or (other and same_dish(other) in map(same_dish, names)))
 
 
 def _dish_name(dish: Dish) -> str:
@@ -119,7 +125,13 @@ def correct_row(row: dict[str, Any], changes: Mapping[str, Any]) -> list[str]:
             whole = {one for one in CORRECTABLE if one.startswith(f"{group}.")}
             row[group] = {} if whole <= changes.keys() else None
         inside = row[group] if group else row
-        if inside is None or (group == "menu" and not inside["dishes"]):
+        if field == "menu.website" and inside is not None:
+            # The next refresh reads it. Until then it is only shown if there are no prices, because
+            # these did not come from it.
+            no_effect = bool(inside["dishes"]) and inside["website"] != value
+        else:
+            no_effect = inside is None or (group == "menu" and not inside["dishes"])
+        if no_effect:
             ignored.append(field)
         else:
             inside[name] = value

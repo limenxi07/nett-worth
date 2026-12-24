@@ -57,17 +57,20 @@ class MenuPage:
 Fetch = Callable[[str], Fetched | None]
 
 
-def find_menu_pages(website: str, fetch: Fetch) -> list[MenuPage]:
-    """The menu pages, PDFs and pictures on this website, in the order they are linked."""
+def find_menu_pages(website: str, fetch: Fetch, is_menu: bool = False) -> list[MenuPage]:
+    """The menu pages, PDFs and pictures on this website, in the order they are linked.
+
+    `is_menu` means the address is the menu itself, not the website's first page.
+    """
     if not website.startswith("http") or _host(website).endswith(SOCIAL):
         return []
     pages: list[MenuPage] = []
-    waiting = [(website, False)]  # (address, whether its link looked like a menu)
+    waiting = [(website, is_menu)]  # (address, whether its link looked like a menu)
     seen = {_same_page(website)}
     opened = 0
     pictures_left = MOST_PICTURES
     while waiting and opened < MOST_PAGES:
-        url, is_menu = waiting.pop(0)
+        url, looks_like_menu = waiting.pop(0)
         opened += 1
         fetched = fetch(url)
         if not fetched or _host(fetched.url) != _host(url):
@@ -75,7 +78,7 @@ def find_menu_pages(website: str, fetch: Fetch) -> list[MenuPage]:
         if "pdf" in fetched.content_type:
             pages.append(MenuPage(fetched.url, "pdf", fetched.body, fetched.updated))
             continue
-        if is_menu and (kind := _picture_kind(fetched)):
+        if looks_like_menu and (kind := _picture_kind(fetched)):
             pages.append(MenuPage(fetched.url, kind, fetched.body, fetched.updated))
             continue
         if "html" not in fetched.content_type:
@@ -83,13 +86,15 @@ def find_menu_pages(website: str, fetch: Fetch) -> list[MenuPage]:
         reader = _PageReader()
         reader.feed(fetched.body.decode("utf-8", errors="ignore"))
         text = "\n".join(reader.text)[:MOST_CHARACTERS]
-        if is_menu and len(re.findall(r"\d+", text)) >= FEWEST_PRICES:
+        if looks_like_menu and len(re.findall(r"\d+", text)) >= FEWEST_PRICES:
             pages.append(MenuPage(fetched.url, "txt", text.encode(), fetched.updated))
-        if is_menu and len(PRICE.findall(text)) < FEWEST_PRICES:
+        if looks_like_menu and len(PRICE.findall(text)) < FEWEST_PRICES:
             pictures = dict.fromkeys(_full_size(urljoin(fetched.url, p)) for p in reader.pictures)
             chosen = list(pictures)[:pictures_left]
             pictures_left -= len(chosen)
             pages += _open_pictures(chosen, fetch)
+        if is_menu and url == website and len(PRICE.findall(text)) >= FEWEST_PRICES:
+            break  # this is the menu. Its links may lead to another outlet's
         if _host(url) != _host(website):
             continue  # a menu on another site: go no further there
         for target, words in reader.links:
@@ -98,15 +103,15 @@ def find_menu_pages(website: str, fetch: Fetch) -> list[MenuPage]:
                 _host(link)
             except ValueError:  # an address that is not one, such as "http://[menu]"
                 continue
-            looks_like_menu = _looks_like_menu(link, words)
+            is_menu_link = _looks_like_menu(link, words)
             on_this_site = _host(link) == _host(website)
             if (
-                (looks_like_menu or LANDING.search(link))
+                (is_menu_link or LANDING.search(link))
                 and (on_this_site or _menu_elsewhere(link, words))
                 and _same_page(link) not in seen
             ):
                 seen.add(_same_page(link))
-                waiting.append((link, looks_like_menu))
+                waiting.append((link, is_menu_link))
     return pages
 
 

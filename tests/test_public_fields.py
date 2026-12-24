@@ -8,6 +8,7 @@ import pytest
 
 from nettworth.public_fields import FIELDS, Visibility, problems
 
+ROOT = Path(__file__).parent.parent
 PLACE: dict[str, Any] = {
     "id": "id-1",
     "name": "Test Noodles",
@@ -88,6 +89,21 @@ def test_a_kind_of_file_that_cannot_be_checked_is_a_problem(tmp_path: Path, name
     (folder / name).write_text("anything")
     [problem] = problems(folder)
     assert name in problem
+
+
+@pytest.mark.parametrize("name", ["review_screen.html", "index.js"])
+def test_the_review_screen_cannot_be_public(tmp_path: Path, name: str) -> None:
+    folder = site(tmp_path, PLACE)
+    (folder / name).write_text((ROOT / "nettworth" / "review_screen.html").read_text())
+    [problem] = problems(folder)
+    assert name in problem and "review screen" in problem
+
+
+def test_what_the_review_screen_shows_cannot_be_public(tmp_path: Path) -> None:
+    """Its photos are covered by the kinds of file above."""
+    folder = site(tmp_path, PLACE)
+    (folder / "state.json").write_text(json.dumps({"items": [{"kind": "charges"}], "entries": []}))
+    assert any("not on the list" in problem for problem in problems(folder))
 
 
 def test_an_empty_folder_is_a_problem(tmp_path: Path) -> None:

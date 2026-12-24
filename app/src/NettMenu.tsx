@@ -35,6 +35,14 @@ export function NettMenu({ menu, googleMaps, now }: Props) {
       <h2 id="menu">Nett menu</h2>
       {!menu ? (
         <p>Unknown</p>
+      ) : menu.dishes.length === 0 && menu.website ? (
+        <p>
+          No prices to show.{" "}
+          <a href={menu.website} target="_blank" rel="noopener noreferrer">
+            See the menu online
+          </a>
+          .
+        </p>
       ) : menu.dishes.length === 0 ? (
         <p>
           No menu found. There may be one on{" "}

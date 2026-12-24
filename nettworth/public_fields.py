@@ -95,6 +95,7 @@ TRAVEL_TABLE_FIELDS = {"stations.name", "stations.lat", "stations.lon", "minutes
 INTERNAL_NAMES = {
     field.split(".")[-1] for field, visibility in FIELDS.items() if visibility is INTERNAL
 }
+REVIEW_SCREEN = "/review-api/"  # in `make review`'s page, which is only for the owner's computer
 CODE = {".js", ".css", ".html", ".txt"}
 
 
@@ -123,6 +124,8 @@ def problems(folder: Path) -> list[str]:
             text = path.read_text(encoding="utf-8")
             inside = [one for one in sorted(INTERNAL_NAMES) if re.search(rf"\b{one}\b", text)]
             found += [f"{name}: {one} is an Internal field" for one in inside]
+            if REVIEW_SCREEN in text:
+                found.append(f"{name}: has part of the review screen")
         else:  # such as a photo or database. Add its type here only with a way to check it.
             found.append(f"{name}: files of this type are not checked, so cannot be public")
     return found

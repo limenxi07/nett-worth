@@ -1,4 +1,4 @@
-"""The owner's corrections, typed by hand in `overrides.yaml` (spec story 14).
+"""The owner's corrections in `overrides.yaml`, from `make review` or typed by hand (spec story 14).
 
 The file is read again every time the app's data file is written, so a correction survives every
 refresh. This reads and checks it. `corrections.py` applies it.
@@ -23,7 +23,8 @@ from nettworth.reviews import ReviewStore
 from nettworth.spend import Source, band
 
 HIDDEN = "hidden in overrides.yaml"
-ENTRY_KEYS = {"place_id", "name", "date", "hide", "change"}
+ENTRY_KEYS = {"place_id", "name", "date", "hide", "change", "item"}
+ITEM_KEYS = {"kind", "dishes", "data", "mark"}  # see review_items.py
 LISTS = ("menu.dishes", "menu.promotions")  # corrected one dish at a time, by its name
 BANDS = {band(Decimal(figure)) for figure in range(0, 101, 10)}
 OPENING = re.compile(r"([01]\d|2[0-3]):([0-5]\d)-(([01]\d|2[0-3]):([0-5]\d)|24:00)")
@@ -149,6 +150,10 @@ LINK = ("a link that starts with https://", _link)
 PRICE = ("a price in dollars, such as 8.50", _price)
 HOURS = ('times such as 11:00-14:30, 18:00-02:00, or "closed"', _opening)
 
+# Settings of a dish that are not fields of the app. "same_as" names another dish that this one is,
+# so this row is left out while the other is on the menu.
+DISH_SETTINGS = {"hide": YES_NO, "same_as": TEXT}
+
 # Every field that can be corrected: what to type, and how it is read. The names are the ones in
 # `public_fields.py`. The place's ID is not here, because it says which place is corrected.
 CORRECTABLE: dict[str, tuple[str, Read]] = {
@@ -193,6 +198,22 @@ CORRECTABLE: dict[str, tuple[str, Read]] = {
 }
 
 
+def load_entries(file: Path) -> list[Any]:
+    """The entries as they are written, not checked. Stops the program if it cannot be read."""
+    try:
+        text = file.read_text(encoding="utf-8") if file.exists() else ""
+        entries = parse(text)
+    except (yaml.YAMLError, TypeError, ValueError) as error:  # such as 30 February
+        sys.exit(f"{file.name} cannot be read. Correct it, then run this again.\n{error}")
+    if not isinstance(entries, list | None):
+        sys.exit(f'{file.name} must be a list, with a "-" before each entry.')
+    return entries or []
+
+
+def parse(text: str) -> Any:
+    return yaml.load(text, _Loader)
+
+
 class Overrides:
     """Read once, when made. Stops the program with every mistake in the file, if there are any."""
 
@@ -201,14 +222,7 @@ class Overrides:
         self._changes: dict[str, dict[str, Any]] = {}  # by place ID, then field
         self._hide: dict[str, bool] = {}
         self._mistakes: list[str] = []
-        try:
-            text = file.read_text(encoding="utf-8") if file.exists() else ""
-            entries = yaml.load(text, _Loader)
-        except (yaml.YAMLError, TypeError, ValueError) as error:  # such as 30 February
-            sys.exit(f"{file.name} cannot be read. Correct it, then run this again.\n{error}")
-        if not isinstance(entries, list | None):
-            sys.exit(f'{file.name} must be a list, with a "-" before each entry.')
-        for entry in entries or []:
+        for entry in load_entries(file):
             self._read(entry)
         self._stop_if_mistaken()
 
@@ -219,6 +233,10 @@ class Overrides:
     def hides(self, place_id: str) -> bool:
         return self._hide.get(place_id) is True
 
+    def shows(self, place_id: str) -> bool:
+        """Whether the owner shows this place even if the refresh's own checks hide it."""
+        return self._hide.get(place_id) is False
+
     def hidden(self, places: Iterable[str], found: Mapping[str, str]) -> dict[str, str]:
         """Which of these places must not be shown, with the reason.
 
@@ -226,13 +244,11 @@ class Overrides:
         """
         reasons = {one: HIDDEN if self.hides(one) else found.get(one) for one in places}
         return {
-            one: why for one, why in reasons.items() if why and self._hide.get(one) is not False
+            one: why for one, why in reasons.items() if why and not self.shows(one)
         }
 
-    def check(
-        self, listed: Collection[str], reviews: ReviewStore, has_cuisine: Collection[str]
-    ) -> None:
-        """Stop if a place was never seen, or has a cuisine in `cuisine_review.yaml` as well.
+    def check(self, listed: Collection[str], reviews: ReviewStore) -> None:
+        """Stop if a place was never seen.
 
         A place with stored reviews was seen before, even if Google no longer lists it.
         """
@@ -241,10 +257,6 @@ class Overrides:
                 self._mistakes.append(
                     f"{one}: no place has this ID. Copy it from the end of the place's address in "
                     "the app. If it was right before, Google has given the place a new one"
-                )
-            if "cuisines" in self.changes(one) and one in has_cuisine:
-                self._mistakes.append(
-                    f"{one}: its cuisines are also in cuisine_review.yaml. Delete one of the two"
                 )
         self._stop_if_mistaken()
 
@@ -269,8 +281,12 @@ class Overrides:
             wrong.append("hide is set twice")
         elif "hide" in entry:
             self._hide[place_id] = _value(YES_NO, "hide", entry["hide"], wrong)
+        item = entry.get("item")
+        if item is not None and not (isinstance(item, dict) and item.keys() <= ITEM_KEYS):
+            wrong.append("item is written by `make review`. Delete the entry to undo the answer")
         change = entry.get("change")
-        if not isinstance(change, dict | None) or not (change or "hide" in entry):
+        # An answer may change nothing, such as "these are two dishes".
+        if not isinstance(change, dict | None) or not (change or "hide" in entry or item):
             wrong.append('it needs "hide:", or fields under "change:"')
         else:
             changes = self._changes.setdefault(place_id, {}) if change else {}
@@ -307,16 +323,25 @@ def _value(kind: tuple[str, Read], shown_as: str, typed: Any, wrong: list[str]) 
 
 
 def _read_dishes(field: str, typed: Any, dishes: Dishes, wrong: list[str]) -> None:
-    """Add the changes to each dish to `dishes`, which has the ones from earlier entries."""
+    """Add the changes to each dish to `dishes`, which has the ones from earlier entries. Two entries
+    can correct one dish, but not the same field of it."""
     if not isinstance(typed, dict) or not all(isinstance(one, dict) for one in typed.values()):
         wrong.append(f"{field} must be dish names, each with its own fields")
         return
+    here: set[Any] = set()
     for name, changes in typed.items():
-        if same_dish(str(name)) in map(same_dish, dishes):
+        dish = same_dish(str(name))
+        if dish in here:
             wrong.append(f"{field} {name} is corrected twice")
-        dishes[str(name)] = {
-            key: _value(YES_NO, f"{field} {name} hide", value, wrong)
-            if key == "hide"
-            else _read_field(f"{field}.{key}", f"{field} {name} {key}", value, wrong)
-            for key, value in changes.items()
-        }
+        here.add(dish)
+        known = next((one for one in dishes if same_dish(one) == dish), str(name))
+        fields = dishes.setdefault(known, {})
+        for key, value in changes.items():
+            shown_as = f"{field} {name} {key}"
+            if key in fields:
+                wrong.append(f"{shown_as} is corrected twice")
+            fields[key] = (
+                _value(DISH_SETTINGS[key], shown_as, value, wrong)
+                if key in DISH_SETTINGS
+                else _read_field(f"{field}.{key}", shown_as, value, wrong)
+            )

@@ -26,7 +26,6 @@ from nettworth.apify import Apify, ApifyError, download_photo
 from nettworth.areas import Areas, load_areas
 from nettworth.collect import collect_and_tidy
 from nettworth.collect_reviews import PHOTOS_PER_PLACE, OverBudget
-from nettworth.cuisine_review import CuisineReview
 from nettworth.cuisines import CuisineRules, load_cuisine_rules
 from nettworth.date_night_store import DateNightStore
 from nettworth.dish_store import DishStore
@@ -42,10 +41,11 @@ from nettworth.menus import Rates, load_rates
 from nettworth.onemap import OneMapError
 from nettworth.online_menu import Fetch, fetch_page
 from nettworth.overrides import Overrides
+from nettworth.place_facts import unit_in
 from nettworth.place_type import PlaceType, place_type
 from nettworth.postal_codes import Locate, PostalCodeStore, why_hidden
 from nettworth.public_fields import problems
-from nettworth.publish import CUISINE_REVIEW, OUTPUT, OVERRIDES, publish, unit_in
+from nettworth.publish import OUTPUT, OVERRIDES, publish
 from nettworth.rate import rate
 from nettworth.raw import load_reviews
 from nettworth.read_menus import menu_place, photos_to_read, read_menus, unchecked_photos
@@ -57,6 +57,8 @@ from nettworth.review_batches import (
     plan_batches,
     save_dates,
 )
+from nettworth.review_items import Item, find_items, needed_photos, summary
+from nettworth.review_photos import KEPT, delete_unneeded, keep_photos
 from nettworth.reviews import ReviewStore
 from nettworth.reviews_plus import calculate
 from nettworth.scraper import ScrapeError
@@ -112,8 +114,8 @@ class Settings:
     log: Path
     areas: Areas
     cuisines: CuisineRules
-    cuisine_review: Path  # where the owner fills in cuisines
-    overrides: Path  # where the owner corrects anything else
+    overrides: Path  # the owner's answers and corrections
+    kept: Path  # photos the owner still needs, for `make review`
     rates: Rates
     apify_usd: float
     ai_calls: int
@@ -133,8 +135,8 @@ def main() -> None:
         log=LOG,
         areas=areas,
         cuisines=load_cuisine_rules(ROOT / "cuisines.yaml"),
-        cuisine_review=CUISINE_REVIEW,
         overrides=OVERRIDES,
+        kept=KEPT,
         rates=load_rates(ROOT / "charges.yaml"),
         apify_usd=limits["apify_usd_per_month"],
         ai_calls=limits["ai_calls_per_refresh"],
@@ -209,8 +211,7 @@ def refresh(outside: Outside, settings: Settings, today: date) -> None:
 
     listings = {one.place_id: one for one in ListingStore(settings.database).all()}
     reviews = ReviewStore(settings.database)
-    by_owner = CuisineReview(settings.cuisine_review)
-    corrections.check(listings.keys(), reviews, by_owner.answers.keys())
+    corrections.check(listings.keys(), reviews)
     failed_checks = _hidden(run.places, listings, outside.locate, settings)
     hidden = corrections.hidden(run.places, failed_checks)
     shown = {place_id: centre for place_id, centre in run.places.items() if place_id not in hidden}
@@ -221,24 +222,44 @@ def refresh(outside: Outside, settings: Settings, today: date) -> None:
             f"That is over {MOST_LOST_PERCENT}% fewer, so something is wrong."
         )
 
-    _agree_cost(run, listings, outside.reviews, settings, today)
+    _agree_cost(run, listings, outside.reviews, corrections, settings, today)
     save_run(raw, run)
     names = {place_id: listings[place_id].name for place_id in run.places}
     collect_batches(
         run, names, outside.reviews, outside.download, reviews, raw, settings.apify_usd
     )
+    corrections = Overrides(settings.overrides)  # again, for links given since it started
     with _quietly(settings.log):
-        _analyse(run.places, listings, outside, settings, today)
+        _analyse(run.places, listings, outside, corrections, settings, today)
     if unfinished := _unfinished(run.places, listings, outside, settings):
         raise RefreshError("\n".join(["Some labels are missing:", *unfinished]))
     save_dates(run, reviews)
 
+    corrections = Overrides(settings.overrides)  # again, for answers given since it started
+    hidden = corrections.hidden(run.places, failed_checks)
+    shown = {place_id: centre for place_id, centre in run.places.items() if place_id not in hidden}
     _publish(shown, outside.build, settings, today)
     ListingStore(settings.database).save_published(run.places, failed_checks)
     after = _published(settings.output)
     print(_summary(before, after, run, hidden, listings, reviews, today))
+    print(_keep_for_review(run.places, settings))
     delete_run(raw)  # only now, because everything in it is labelled and published
     print("The raw reviews and photos are deleted. Run `make deploy` to put the data online.")
+
+
+def _keep_for_review(places: Places, settings: Settings) -> str:
+    """Keep only the photos that the owner needs to look at. Returns how many items wait."""
+    items = _review_items(places, settings)
+    keep_photos(needed_photos(items), settings.raw, settings.kept)
+    delete_unneeded(needed_photos(items), settings.kept)
+    return summary(items)
+
+
+def _review_items(places: Places, settings: Settings) -> list[Item]:
+    centres = {centre.name: centre.postal_code for centre in settings.areas.hawker_centres}
+    return find_items(
+        places, centres, settings.database, settings.cuisines, settings.rates, settings.overrides
+    )
 
 
 def _published(file: Path) -> dict[str, dict[str, Any]]:
@@ -266,6 +287,7 @@ def _agree_cost(
     run: Run,
     listings: Mapping[str, Listing],
     source: ReviewSource,
+    corrections: Overrides,
     settings: Settings,
     today: date,
 ) -> None:
@@ -288,7 +310,8 @@ def _agree_cost(
             Work(
                 reviews=reviews,
                 photos=min(PHOTOS_PER_PLACE, reviews),
-                website=bool(listing.website) and not hawker,
+                website=bool(listing.website) and not hawker
+                or bool(corrections.changes(place_id).get("menu.website")),
                 needs_number=place_id in without_number,
             )
         )
@@ -310,6 +333,7 @@ def _analyse(
     places: Places,
     listings: Mapping[str, Listing],
     outside: Outside,
+    corrections: Overrides,
     settings: Settings,
     today: date,
 ) -> None:
@@ -330,9 +354,11 @@ def _analyse(
     )  # fmt: skip
     tag_places(_tagged(places, listings), DateNightStore(database), raw, today)
     read_menus(
-        [menu_place(listings[one], centre) for one, centre in places.items()],
+        [menu_place(listings[one], centre, corrections) for one, centre in places.items()],
         small, outside.reader, namer, outside.fetch, settings.rates, menus, raw, today,
     )  # fmt: skip
+    # Now, not only at the end, because a run that is never finished is deleted after 7 days.
+    keep_photos(needed_photos(_review_items(places, settings)), raw, settings.kept)
     read_menu_cuisines(places, namer.ask, namer.version, menus)
     read_stall_numbers(
         _without_number(places, listings), small.ask_about_file, small.version,
@@ -399,8 +425,8 @@ def _publish(places: Places, build: Callable[[], None], settings: Settings, toda
     """Write the app's data file and build the app. Puts the old file back if anything fails."""
     staged = settings.raw / "public" / "places.json"
     publish(
-        places, settings.database, settings.cuisines, settings.rates, settings.cuisine_review,
-        settings.overrides, staged, today,
+        places, settings.database, settings.cuisines, settings.rates, settings.overrides,
+        staged, today,
     )  # fmt: skip
     if found := problems(staged.parent):
         raise RefreshError("\n".join(["The data file has fields that must not be public:", *found]))
