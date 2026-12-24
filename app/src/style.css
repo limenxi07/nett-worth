@@ -64,7 +64,7 @@ header a {
   white-space: nowrap;
 }
 
-header p {
+header > div p {
   margin: 0;
   font-size: 0.75rem;
   color: #c9d1e2;

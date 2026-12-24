@@ -1,6 +1,6 @@
 # 17. Show travel time from a starting point
 
-Status: ready-for-agent
+Status: done
 Blocked by: 10, 13, 16
 Slice: 2
 Spec: `.scratch/mvp/spec.md`, story 1, 6.3
@@ -13,7 +13,7 @@ Add travel time to every place, using one live server function for the start of 
 ## Acceptance criteria
 
 - [x] Opens with results from Raffles Place MRT
-- [ ] Accepts an address, postal code, MRT/LRT station or device location
+- [x] Accepts an address, postal code, MRT/LRT station or device location
 - [x] Tries the 2 nearest stations at each end and uses the fastest of the 4 combinations. Unit tested
 - [x] Shows total minutes and the route, e.g. "Bedok → Tanjong Pagar, then 4 min walk"
 - [x] Shows each place's nearest station and walking minutes
@@ -39,9 +39,10 @@ Add travel time to every place, using one live server function for the start of 
 - `nettworth/onemap.py` has the sign-in, search and train journeys. OneMap refuses more than about 4 questions a second, which limits the live server function too.
 - OneMap's own answer is not always its fastest, so expect the same in the 100 whole journeys of spec section 8.2.
 
-**24 December 2026: built and tested. Only the OneMap login on Cloudflare is missing, which the owner sets.** Until then the live app has every time from a station, but cannot search addresses, and a device location gives a "rough estimate". The unticked criterion works on this Mac in Cloudflare's own runtime with the real OneMap. Tick it once it works live.
+**24 December 2026: live. Ticket done.** The owner put the OneMap login on Cloudflare. On the live site, a station, an address, a postal code and a device location all give travel times.
 
-- **To finish:** the owner runs `grep '^ONEMAP_' .env | npx -y wrangler@4 pages secret bulk --project-name nett-worth`. Then run `make deploy`, because secrets apply only to a new deployment, and search an address on the live site.
+- **If the OneMap password changes,** the owner runs the command in CLAUDE.md again, then `make deploy`, because secrets apply only to a new deployment.
+- **After a deploy, Cloudflare can serve the old version for a minute or two, to some requests only.** So one page with the new file name is not proof. Ask several times before checking the live site.
 - **How it works:** `make walks` stores OneMap's walk to each place from its 2 nearest stations (`nettworth/station_walks.py`), and `make refresh` does the same. `app/src/travel.ts` works out journeys. `app/server/start.ts` finds addresses and times the way to the nearest stations, and Cloudflare runs it at `/api/start`.
 - **Speed:** sorting 200 places took 3 to 6 ms in Chrome slowed down 6 times. The limit is 50 ms. Not measured on a real phone. The server function answers in 0.1 to 0.5 seconds.
 - **Accuracy, a first look:** 39 of 40 random journeys were within 10 minutes of OneMap's public transport, and 32 within 5. The middle one was 1.7 minutes faster. These are not the 100 journeys of spec 8.2, which ticket 24 does.

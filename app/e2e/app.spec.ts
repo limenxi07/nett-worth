@@ -650,7 +650,11 @@ test("if addresses cannot be searched, the box says so and stations still work",
   await openApp(page);
   await openBox(page, "1 Bedok Road");
   await page.keyboard.press("Enter");
-  await expect(box(page).getByRole("status")).toContainText("Address search is not working");
+  const message = box(page).getByRole("status");
+  await expect(message).toContainText("Address search is not working");
+  await expect(message).toHaveCSS("color", "rgb(20, 33, 61)"); // dark on white, not the header's pale text
+  await expectNoSidewaysScrolling(page);
+  expect(await box(page).evaluate((one) => one.scrollWidth > one.clientWidth)).toBe(false);
   await box(page).getByRole("searchbox").fill("bugis");
   await box(page).getByRole("button", { name: "Bugis station" }).tap();
   await expect(page.getByRole("button", { name: "From Bugis" })).toBeVisible();
