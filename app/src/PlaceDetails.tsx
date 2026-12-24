@@ -6,6 +6,7 @@ import { NettMenu } from "./NettMenu";
 import { OpenStatus } from "./OpenStatus";
 import { DAYS, type Hours, type Place } from "./places";
 import { Ratings } from "./Ratings";
+import { ReportError } from "./ReportError";
 import { TypicalSpend } from "./TypicalSpend";
 
 export function PlaceDetails({ place, now }: { place: Place; now: Date }) {
@@ -46,7 +47,8 @@ export function PlaceDetails({ place, now }: { place: Place; now: Date }) {
       <p className="updated">
         Details and hours last updated {LONG_DATE.format(new Date(place.basics_updated))}
       </p>
-      {/* Last, because it can be very long. */}
+      {/* The menu is last because it can be very long, so the link goes before it. */}
+      <ReportError place={place} />
       <NettMenu menu={place.menu} googleMaps={place.google_maps} now={now} />
     </article>
   );

@@ -24,8 +24,12 @@ class ListingStore:
         )
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS published "
-            "(position INTEGER PRIMARY KEY, place_id TEXT NOT NULL, hawker_centre TEXT)"
+            "(position INTEGER PRIMARY KEY, place_id TEXT NOT NULL, hawker_centre TEXT, "
+            "hidden TEXT)"
         )
+        columns = [column[1] for column in self._db.execute("PRAGMA table_info(published)")]
+        if "hidden" not in columns:  # a database made before hidden places were remembered
+            self._db.execute("ALTER TABLE published ADD COLUMN hidden TEXT")
 
     def replace_from(self, raw_files: Iterable[Path], collected: date) -> None:
         """Replace every stored listing with the ones in these files, scraped on this date.
@@ -43,20 +47,26 @@ class ListingStore:
         rows = self._db.execute("SELECT data FROM listings ORDER BY place_id")
         return [_from_json(data) for (data,) in rows]
 
-    def save_published(self, places: Mapping[str, str | None]) -> None:
-        """Remember which places the last refresh put in the app: ID to hawker centre, if any."""
+    def save_published(
+        self, places: Mapping[str, str | None], hidden: Mapping[str, str]
+    ) -> None:
+        """Remember the last refresh's places (ID to hawker centre, if any), and why its checks hid
+        some of them."""
         with self._db:
             self._db.execute("DELETE FROM published")
             self._db.executemany(
-                "INSERT INTO published (place_id, hawker_centre) VALUES (?, ?)", places.items()
+                "INSERT INTO published (place_id, hawker_centre, hidden) VALUES (?, ?, ?)",
+                [(one, centre, hidden.get(one)) for one, centre in places.items()],
             )
 
-    def published(self) -> dict[str, str | None]:
-        """The places of the last refresh, or none if there has not been one."""
-        rows = self._db.execute(
-            "SELECT place_id, hawker_centre FROM published ORDER BY position"
+    def published(self) -> tuple[dict[str, str | None], dict[str, str]]:
+        """What `save_published` was last given, or nothing if there has not been a refresh."""
+        rows = list(
+            self._db.execute(
+                "SELECT place_id, hawker_centre, hidden FROM published ORDER BY position"
+            )
         )
-        return dict(rows)
+        return {one: centre for one, centre, _ in rows}, {one: why for one, _, why in rows if why}
 
     def _save(self, listing: Listing) -> None:
         self._db.execute(

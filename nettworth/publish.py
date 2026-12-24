@@ -20,7 +20,8 @@ from nettworth.hours import opening_hours
 from nettworth.label_store import LabelStore
 from nettworth.listings import Listing
 from nettworth.menu_store import MenuStore, PlaceMenu
-from nettworth.menus import Dish, Menu
+from nettworth.menus import Dish, Menu, Rates, load_rates
+from nettworth.overrides import Overrides, correct_menu, correct_row
 from nettworth.place_type import place_type
 from nettworth.reviews import ReviewStore
 from nettworth.reviews_plus import calculate
@@ -31,6 +32,7 @@ from nettworth.unknowns import unknowns
 
 ROOT = Path(__file__).parent.parent
 CUISINE_REVIEW = ROOT / "cuisine_review.yaml"
+OVERRIDES = ROOT / "overrides.yaml"
 OUTPUT = ROOT / "app" / "public" / "data" / "places.json"
 UNIT_NUMBER = re.compile(
     r"\bstall #?\d+( & \d+)*"  # "Stall 5 & 6"
@@ -45,12 +47,16 @@ UNIT_NUMBER = re.compile(
 def main() -> None:
     database = ROOT / "data" / "nettworth.sqlite"
     trial = yaml.safe_load((ROOT / "trial_places.yaml").read_text())
+    places, hidden = ListingStore(database).published()
+    hidden = Overrides(OVERRIDES).hidden(places, hidden)
     publish(
-        ListingStore(database).published()
+        {one: centre for one, centre in places.items() if one not in hidden}
         or {place["place_id"]: place["hawker_centre"] for place in trial},
         database,
         load_cuisine_rules(ROOT / "cuisines.yaml"),
+        load_rates(ROOT / "charges.yaml"),
         CUISINE_REVIEW,
+        OVERRIDES,
         OUTPUT,
         date.today(),
     )
@@ -60,7 +66,9 @@ def publish(
     places: Mapping[str, str | None],
     database: Path,
     rules: CuisineRules,
+    rates: Rates,
     cuisine_review: Path,
+    overrides: Path,
     output: Path,
     today: date,
 ) -> None:
@@ -78,14 +86,23 @@ def publish(
     rows: list[dict[str, Any]] = []
     new_cuisines: list[str] = []
     by_owner = CuisineReview(cuisine_review)
+    corrections = Overrides(overrides)
+    corrections.check(
+        lambda one: one in listings or bool(reviews.reviews(one)), by_owner.answers.keys()
+    )
+    no_effect = []  # corrections that changed nothing, to tell the owner
     waiting = []  # places whose cuisine the owner is asked for
     for place_id, hawker_centre in places.items():
         listing = listings[place_id]
-        if listing.closed:
+        if listing.closed or corrections.hides(place_id):
             continue
+        changes = corrections.changes(place_id)
+        its_type = changes.get("place_type") or place_type(listing, hawker_centre)
         topics = labels.topics(place_id)
         counted = [topics[one] for one in reviews.counted(place_id) if one in topics]
-        saved = menus.menu(place_id)
+        saved, ignored = correct_menu(
+            menus.menu(place_id), changes, its_type, listing.price_level, rates
+        )
         menu_updated = _menu_updated(saved, reviews.collected(place_id)) if saved else ""
         cuisines = find_cuisines(
             listing.categories,
@@ -94,24 +111,25 @@ def publish(
             listing.name,
             menus.cuisines(place_id),
         )
-        if place_id in by_owner.answers:
-            typed = by_owner.answers[place_id]
+        typed = changes.get("cuisines", by_owner.answers.get(place_id))
+        if typed is not None:
             cuisines = find_cuisines((), (), rules, menu=typed)  # to merge spellings, add parents
         elif not cuisines.labels:
             waiting.append((place_id, listing.name, _maps_link(listing)))
         new_cuisines += [f"{label} ({listing.name})" for label in cuisines.new]
+        address = changes.get("address") or _address(listing)
         rows.append(
             {
                 "id": place_id,
                 "name": listing.name,
-                "place_type": place_type(listing, hawker_centre),
+                "place_type": its_type,
                 "cuisines": cuisines.labels or None,  # None means "Unknown"
                 "categories": find_categories(
                     listing.categories,
                     [one.categories for one in counted],
                     saved.menu.dishes if saved and saved.menu else (),
                 ),
-                "address": (address := _address(listing)),
+                "address": address,
                 "unit_number": unit_in(address) or signs.number(place_id),
                 "lat": round(listing.lat, 6),
                 "lon": round(listing.lon, 6),
@@ -125,6 +143,8 @@ def publish(
                 "spend": _spend(saved.spend, menu_updated, listing) if saved else None,
             }
         )
+        ignored += correct_row(rows[-1], changes)
+        no_effect += [f"{listing.name}: {field}" for field in ignored]
 
     output.parent.mkdir(parents=True, exist_ok=True)
     lines = ",\n".join(json.dumps(row, ensure_ascii=False) for row in rows)  # one place a line
@@ -145,6 +165,11 @@ def publish(
     if new_cuisines:
         print("New cuisine labels to check and add to cuisines.yaml:", *new_cuisines, sep="\n  ")
     print("\n".join(unknowns(rows)))
+    shown = [one for one, _ in ids]
+    no_effect += [f"{one} is not in the app" for one in corrections.not_shown(shown)]
+    if no_effect:
+        print(f"NEEDS ATTENTION: these corrections in {overrides.name} have no effect:")
+        print("\n".join(f"  {one}" for one in no_effect))
 
 
 def _total(counts: list[tuple[str, int]]) -> str:

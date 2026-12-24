@@ -69,6 +69,7 @@ class World:
             log=folder / "log.txt",
             areas=AREAS,
             cuisine_review=folder / "cuisine_review.yaml",
+            overrides=folder / "overrides.yaml",
             cuisines=CuisineRules({}, {}, frozenset({"Thai"}), frozenset()),
             rates=Rates(Decimal("0.10"), Decimal("0.09")),
             apify_usd=5,
@@ -505,7 +506,53 @@ def test_a_place_far_from_its_postal_code_is_hidden(
         capsys.readouterr().out
     )
     # `make places` must leave it out too.
-    assert ListingStore(world.settings.database).published().keys() == {STALL, BAR}
+    places, hidden = ListingStore(world.settings.database).published()
+    assert places.keys() - hidden.keys() == {STALL, BAR}
+
+
+def test_corrections_survive_a_refresh_that_finds_new_reviews(world: World) -> None:
+    world.settings.overrides.write_text(
+        f"- place_id: {CAFE}\n  date: 2027-01-05\n  change:\n"
+        "    name: Better Cafe\n    menu.charges: Nett on menu\n"
+        "    menu.dishes: {Satay: {nett_price: 7.5}}\n"
+    )
+    for places in (world.refresh(), second_refresh(world)):
+        cafe = places[CAFE]
+        prices = [dish["nett_price"] for dish in cafe["menu"]["dishes"]]
+        assert (cafe["name"], cafe["menu"]["charges"], prices) == (
+            "Better Cafe", "Nett on menu", [5.0, 7.5, 5.0],
+        )  # fmt: skip
+
+
+def test_a_place_the_owner_hides_stays_hidden(
+    world: World, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world.settings.overrides.write_text(f"- {{place_id: {CAFE}, date: 2027-01-05, hide: true}}")
+    assert world.refresh().keys() == {STALL, BAR}
+    assert "Cafe: hidden in overrides.yaml" in capsys.readouterr().out
+    assert second_refresh(world).keys() == {STALL, BAR}
+
+
+def test_the_owner_can_show_a_place_that_fails_the_postal_code_check(world: World) -> None:
+    world.rows[1] = {**world.rows[1], "latitude": HERE[0] + 0.002}
+    world.settings.overrides.write_text(f"- {{place_id: {CAFE}, date: 2027-01-05, hide: false}}")
+    assert world.refresh().keys() == {STALL, CAFE, BAR}
+    # If the owner takes that back, `make places` must know that the check hid it.
+    assert ListingStore(world.settings.database).published()[1].keys() == {CAFE}
+
+
+@pytest.mark.parametrize(
+    ("place_id", "change"), [(CAFE, "adress: 1 Test Rd"), ("ChIJunknown", "name: New")]
+)
+def test_a_mistake_in_the_corrections_stops_the_run_before_it_spends(
+    world: World, place_id: str, change: str
+) -> None:
+    world.settings.overrides.write_text(
+        f"- {{place_id: {place_id}, date: 2027-01-05, change: {{{change}}}}}"
+    )
+    with pytest.raises(SystemExit, match="overrides.yaml"):
+        world.refresh()
+    assert (world.started, world.asked, world.published()) == ([], [], {})
 
 
 def test_no_review_text_is_kept_outside_the_raw_folder(world: World) -> None:

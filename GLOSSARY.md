@@ -28,7 +28,8 @@ The words this project uses, in code, tests and the app. Rules are in `.scratch/
 - **Refresh**: one run of `make refresh`, which updates every place. A run that stops is carried on by the next one, for up to 7 days.
 - **Top-up**: fetching the newest 100 reviews of a place with fewer than 50 counted ones, with Apify credit left over.
 - **Price check**: a small AI model saying whether a photo shows any price, so that the larger one reads only those.
-- **Hidden place**: a picked place kept out of the app because it is over 150 m from its postal code, that code is missing or unknown to OneMap, or its Google Maps link would not work.
+- **Override**: a correction the owner typed in `overrides.yaml`, with its date. It wins over what was found, at every refresh.
+- **Hidden place**: a picked place kept out of the app because an override hides it, or because it is over 150 m from its postal code, that code is missing or unknown to OneMap, or its Google Maps link would not work.
 - **Starting point**: where the user is travelling from. The default is Raffles Place MRT.
 - **Tuning examples**: the 80% of an evaluation's test set that may be looked at while improving a prompt.
 - **Kept aside**: the other 20%, used only for the final score. Nobody improves a prompt to suit them. For dish opinions, each dataset's official test sentences are kept aside. Tuning examples are 400 of SemEval-2014's training sentences, and DimABSA's practice sentences.

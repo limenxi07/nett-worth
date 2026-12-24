@@ -1,0 +1,311 @@
+"""Seam: a whole `make places` run, with corrections the owner typed in `overrides.yaml`."""
+
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from nettworth.menus import Charges, Dish, DishType, Menu, Promotion
+from nettworth.overrides import CORRECTABLE
+from nettworth.public_fields import FIELDS, Visibility, problems
+from nettworth.reviews import ReviewStore
+from nettworth.reviews_plus import Label
+from nettworth.spend import Source, Spend
+from tests.test_publish import Data
+from tests.test_store import row
+
+WEEK = {
+    day: ["9 am–5 pm"]
+    for day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+}
+
+
+@pytest.fixture
+def data(tmp_path: Path) -> Data:
+    return Data(tmp_path)
+
+
+def correct(data: Data, changes: str, place_id: str = "id-1") -> None:
+    """Write one entry. `changes` is what the owner types under "change:"."""
+    lines = "".join(f"    {line}\n" for line in changes.strip().splitlines())
+    data.overrides.write_text(
+        f"- place_id: {place_id}\n  date: 2026-12-24\n  change:\n{lines}", encoding="utf-8"
+    )
+
+
+def dish(name: str, printed: str, nett: str, estimated: bool = False) -> Dish:
+    without = Decimal(printed) if estimated else None
+    return Dish(name, DishType.MAIN, (), Decimal(printed), Decimal(nett), without)
+
+
+def three_mains(*promotions: Promotion) -> Menu:
+    """A menu that does not mention charges, so its nett prices are estimates."""
+    prices = {"Laksa": ("10", "11.99"), "Satay": ("20", "23.98"), "Rojak": ("30", "35.97")}
+    dishes = tuple(dish(name, *price, estimated=True) for name, price in prices.items())
+    return Menu(dishes, Charges.ESTIMATED, "2026-12-01", None, promotions)
+
+
+ESTIMATE = Spend("$20–30", Decimal("23.98"), Source.MENU, estimated=True, may_have_changed=False)
+
+
+def nett(place: dict[str, Any]) -> dict[str, float]:
+    return {one["name"]: one["nett_price"] for one in place["menu"]["dishes"]}
+
+
+def test_no_file_means_no_corrections(data: Data) -> None:
+    data.listings(row())
+    assert data.publish()[0]["name"] == "Test Noodles"
+
+
+@pytest.mark.parametrize(
+    ("typed", "field", "expected"),
+    [
+        ("name: Better Noodles", "name", "Better Noodles"),
+        ("place_type: Cafe", "place_type", "Cafe"),
+        ("categories: Coffee, Desserts", "categories", ["Coffee", "Desserts"]),
+        ("categories: none", "categories", []),
+        ("unit_number: none", "unit_number", None),
+        ("lat: 1.3", "lat", 1.3),
+        ("google_maps: https://maps.example/1", "google_maps", "https://maps.example/1"),
+        ("basics_updated: 2026-12-25", "basics_updated", "2026-12-25"),
+        ("cuisines: teochew", "cuisines", ["Teochew", "Chinese"]),
+        ("cuisines: none", "cuisines", None),
+    ],
+)
+def test_changes_a_basic_field(data: Data, typed: str, field: str, expected: Any) -> None:
+    data.listings(row(categories=["Thai restaurant"]))
+    correct(data, typed)
+    assert data.publish()[0][field] == expected
+    assert problems(data.output.parent) == []
+
+
+def test_a_corrected_address_gives_the_unit_number(data: Data) -> None:
+    data.listings(row())
+    correct(data, 'address: "8 Test Rd, #02-02, Singapore 069112"')
+    [place] = data.publish()
+    assert (place["address"][:9], place["unit_number"]) == ("8 Test Rd", "#02-02")
+
+
+def test_changes_the_hours_of_one_day(data: Data) -> None:
+    data.listings(row(open_hours=WEEK))
+    correct(data, "hours.monday: closed\nhours.friday: 11:00-14:30, 18:00-02:00")
+    hours = data.publish()[0]["hours"]
+    assert hours["monday"] == []
+    assert hours["friday"] == [["11:00", "14:30"], ["18:00", "02:00"]]
+    assert hours["sunday"] == [["09:00", "17:00"]]
+
+
+def test_unknown_hours_need_all_seven_days(data: Data, capsys: pytest.CaptureFixture[str]) -> None:
+    data.listings(row(open_hours=None))
+    correct(data, "hours.monday: closed")
+    assert data.publish()[0]["hours"] is None
+    assert "Test Noodles: hours.monday" in capsys.readouterr().out
+
+    correct(data, "\n".join(f"hours.{day.lower()}: 09:00-17:00" for day in WEEK))
+    assert data.publish()[0]["hours"]["sunday"] == [["09:00", "17:00"]]
+
+
+def test_changes_reviews_plus_and_spend(data: Data) -> None:
+    data.listings(row())
+    data.reviews(*[Label.COUNTED] * 20)
+    data.menu(three_mains(), ESTIMATE)
+    correct(data, 'reviews_plus.order_this: Laksa, Satay\nspend.band: "$40-50"')
+    [place] = data.publish()
+    assert place["reviews_plus"]["order_this"] == ["Laksa", "Satay"]
+    assert place["reviews_plus"]["rating"] == 5.0
+    assert place["spend"]["band"] == "$40–50"
+
+
+def test_corrected_charges_work_out_nett_prices_and_spend_again(data: Data) -> None:
+    data.listings(row(price_range=""))
+    data.menu(three_mains(), ESTIMATE)
+    correct(data, "menu.charges: Nett on menu\nplace_type: Restaurant")
+    [place] = data.publish()
+    assert nett(place) == {"Laksa": 10.0, "Satay": 20.0, "Rojak": 30.0}
+    assert place["menu"]["charges"] == "Nett on menu"
+    assert not any(one["estimated"] for one in place["menu"]["dishes"])
+    assert (place["spend"]["band"], place["spend"]["estimated"]) == ("$20–30", False)
+
+
+@pytest.mark.parametrize(
+    ("charges", "laksa"),
+    [("Charges added", 11.99), ("Service charge added", 11.0), ("GST added", 10.9)],
+)
+def test_each_rule_uses_its_own_charges(data: Data, charges: str, laksa: float) -> None:
+    data.listings(row())
+    data.menu(three_mains(), ESTIMATE)
+    correct(data, f"menu.charges: {charges}")
+    assert nett(data.publish()[0])["Laksa"] == laksa
+
+
+def test_only_promotions_priced_by_the_menus_rule_follow_its_new_charges(data: Data) -> None:
+    same_rule = Promotion(dish("Lunch Set", "20", "23.98", estimated=True), "2026-12-01")
+    own_note = Promotion(dish("Festive Set", "50", "50"), "2026-12-01")
+    data.listings(row())
+    data.menu(three_mains(same_rule, own_note), ESTIMATE)
+    correct(data, "menu.charges: Service charge added")
+    found = {one["name"]: one["nett_price"] for one in data.publish()[0]["menu"]["promotions"]}
+    assert found == {"Lunch Set": 22.0, "Festive Set": 50.0}
+
+
+def test_a_new_place_type_changes_what_unstated_charges_mean(data: Data) -> None:
+    data.listings(row())
+    data.menu(three_mains(), ESTIMATE)  # as a Restaurant
+    correct(data, "place_type: Hawker")
+    [place] = data.publish()
+    assert (place["menu"]["charges"], nett(place)["Laksa"]) == ("Assumed nett", 10.0)
+
+
+def test_changes_or_hides_one_dish_and_its_effect_on_spend(data: Data) -> None:
+    data.listings(row())
+    data.menu(three_mains(), ESTIMATE)
+    correct(
+        data,
+        "menu.dishes:\n"
+        "  laksa: {nett_price: 60, name: Laksa Special, description: Prawns}\n"
+        "  Satay: {type: Side}\n",
+    )
+    [place] = data.publish()
+    assert place["menu"]["dishes"][0] == {
+        "name": "Laksa Special", "description": "Prawns", "type": "Main",
+        "nett_price": 60.0, "estimated": False,
+    }  # fmt: skip
+    assert place["menu"]["dishes"][1]["type"] == "Side"
+    assert place["spend"]["band"] == "$30–40"  # (60 + 23.98 + 35.97) / 3 = 39.98
+
+    correct(data, "menu.dishes:\n  Rojak: {hide: true}")
+    assert nett(data.publish()[0]).keys() == {"Laksa", "Satay"}
+
+
+def test_changes_a_promotion(data: Data) -> None:
+    data.listings(row())
+    data.menu(three_mains(Promotion(dish("Lunch Set", "20", "20"), None)), ESTIMATE)
+    correct(data, "menu.promotions:\n  Lunch Set: {nett_price: 18.5, month: 2026-11}")
+    [found] = data.publish()[0]["menu"]["promotions"]
+    assert (found["nett_price"], found["month"]) == (18.5, "2026-11")
+
+
+def test_says_which_corrections_have_no_effect(
+    data: Data, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data.listings(row())
+    data.menu(three_mains(), ESTIMATE)
+    correct(data, "menu.dishes:\n  Lacksa: {nett_price: 5}\nreviews_plus.rating: 4.5")
+    data.publish()
+    printed = capsys.readouterr().out
+    assert "NEEDS ATTENTION" in printed
+    assert "Test Noodles: menu.dishes Lacksa" in printed
+    assert "Test Noodles: reviews_plus.rating" in printed
+
+
+def test_a_hidden_place_is_left_out(data: Data) -> None:
+    data.listings(row(), row(place_id="id-2"))
+    data.overrides.write_text("- {place_id: id-2, date: 2026-12-24, hide: true}\n")
+    places = data.publish({"id-1": None, "id-2": None})
+    assert [place["id"] for place in places] == ["id-1"]
+
+
+def test_an_unknown_place_stops_the_run_and_keeps_the_old_file(data: Data) -> None:
+    data.listings(row())
+    data.publish()
+    before = data.output.read_text()
+    correct(data, "name: New", place_id="id-9")
+    with pytest.raises(SystemExit, match="overrides.yaml.*\n.*id-9"):
+        data.publish()
+    assert data.output.read_text() == before
+
+
+def test_a_place_that_left_the_listings_is_still_known(
+    data: Data, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data.listings(row())
+    data.reviews(Label.COUNTED)  # of id-1
+    data.listings(row(place_id="id-2"))
+    correct(data, "name: New")
+    assert ReviewStore(data.database).reviews("id-1")
+    data.publish({"id-2": None})
+    assert "id-1 is not in the app" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("typed", "problem"),
+    [
+        ("adress: 1 Test Rd", "there is no field called adress"),
+        ("id: id-2", "there is no field called id"),
+        ("menu.dishes.printed_price: 5", "there is no field called menu.dishes.printed_price"),
+        ("menu.dishes: {Laksa: {price: 5}}", "there is no field called menu.dishes Laksa price"),
+        ("place_type: Hawkr", "place_type must be one of Hawker, Bar, Cafe, Restaurant"),
+        ("reviews_plus.rating: 11", "reviews_plus.rating must be"),
+        ("name:", "name must be"),
+        ("hours.monday: 9am to 5pm", "hours.monday must be"),
+        ("menu.dishes: {Laksa: {nett_price: cheap}}", "menu.dishes Laksa nett_price must be"),
+        ("reviews_plus.freebies_for_reviews: 1", "must be true or false"),
+    ],
+)
+def test_a_mistake_stops_the_run_with_a_clear_message(
+    data: Data, typed: str, problem: str
+) -> None:
+    data.listings(row())
+    correct(data, typed)
+    with pytest.raises(SystemExit) as stopped:
+        data.publish()
+    assert problem in str(stopped.value) and "id-1" in str(stopped.value)
+    assert not data.output.exists()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "- {place_id: id-1, change: {name: New}}",  # no date
+        "- {place_id: id-1, date: 2026-12-24}",  # changes nothing
+        "- {place_id: id-1, date: 2026-12-24, hide: maybe}",
+        "- {place_id: id-1, date: 2026-12-24, hidden: true}",
+        "place_id: id-1",
+        "- place_id: [",
+    ],
+)
+def test_an_entry_that_is_not_as_expected_stops_the_run(data: Data, text: str) -> None:
+    data.listings(row())
+    data.overrides.write_text(text)
+    with pytest.raises(SystemExit, match="overrides.yaml"):
+        data.publish()
+
+
+def test_a_place_can_have_several_entries_but_a_field_only_one(data: Data) -> None:
+    data.listings(row())
+    entry = "- {{place_id: id-1, date: 2026-12-24, change: {{{}}}}}\n"
+    data.overrides.write_text(entry.format("name: New") + entry.format("lat: 1.3"))
+    [place] = data.publish()
+    assert (place["name"], place["lat"]) == ("New", 1.3)
+    data.overrides.write_text(entry.format("name: New") + entry.format("name: Newer"))
+    with pytest.raises(SystemExit, match="name is corrected twice"):
+        data.publish()
+
+
+def test_a_cuisine_cannot_be_set_in_two_places(data: Data) -> None:
+    data.listings(row())
+    data.publish()
+    waiting = data.review_list.read_text()
+    data.review_list.write_text(waiting.replace("cuisines:\n", "cuisines: Thai\n"))
+    correct(data, "cuisines: Chinese")
+    with pytest.raises(SystemExit, match="cuisine_review.yaml"):
+        data.publish()
+
+
+def test_a_place_whose_cuisine_is_corrected_does_not_wait_for_one(data: Data) -> None:
+    data.listings(row())
+    correct(data, "cuisines: none")
+    data.publish()
+    assert "id-1" not in data.review_list.read_text()
+
+
+def test_every_field_the_app_shows_can_be_corrected() -> None:
+    """A later ticket that shows a new field must make it correctable too."""
+    not_yet = {"date_night", "nearest_stations", "aircon", "cdc_vouchers", "peak_times"}
+    shown = {
+        field
+        for field, visibility in FIELDS.items()
+        if visibility is Visibility.SHOWN and field.split(".")[0] not in not_yet
+    }
+    assert shown - {"id"} == set(CORRECTABLE)

@@ -14,7 +14,7 @@ from nettworth.dish_store import DishStore
 from nettworth.dishes import Opinion
 from nettworth.label_store import LabelStore
 from nettworth.menu_store import MenuStore, PlaceMenu
-from nettworth.menus import Charges, Dish, DishType, Kind, Menu, Promotion
+from nettworth.menus import Charges, Dish, DishType, Kind, Menu, Promotion, Rates
 from nettworth.place_type import PlaceType
 from nettworth.public_fields import problems
 from nettworth.publish import publish
@@ -27,6 +27,7 @@ from nettworth.store import ListingStore
 from tests.test_store import row, write
 
 RULES = CuisineRules({}, {"Teochew": "Chinese"}, frozenset({"Chinese"}), frozenset())
+RATES = Rates(Decimal("0.10"), Decimal("0.09"))
 TRIAL = {"id-1": "Test Food Centre"}  # place ID to hawker centre
 
 
@@ -37,6 +38,7 @@ class Data:
         self.folder, self.database = folder, folder / "test.sqlite"
         self.output = folder / "public" / "places.json"
         self.review_list = folder / "cuisine_review.yaml"
+        self.overrides = folder / "overrides.yaml"
 
     def listings(self, *rows: dict[str, Any]) -> None:
         file = write(self.folder / "raw.jsonl", *rows)
@@ -75,7 +77,9 @@ class Data:
             places or dict(TRIAL),
             self.database,
             RULES,
+            RATES,
             self.review_list,
+            self.overrides,
             self.output,
             date(2026, 12, 24),
         )

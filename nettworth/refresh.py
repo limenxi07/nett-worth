@@ -26,6 +26,7 @@ from nettworth.apify import Apify, ApifyError, download_photo
 from nettworth.areas import Areas, load_areas
 from nettworth.collect import collect_and_tidy
 from nettworth.collect_reviews import PHOTOS_PER_PLACE, OverBudget
+from nettworth.cuisine_review import CuisineReview
 from nettworth.cuisines import CuisineRules, load_cuisine_rules
 from nettworth.date_night_store import DateNightStore
 from nettworth.dish_store import DishStore
@@ -39,10 +40,11 @@ from nettworth.menu_cuisines import read_menu_cuisines, unread_menus
 from nettworth.menu_store import MenuStore
 from nettworth.menus import Rates, load_rates
 from nettworth.online_menu import Fetch, fetch_page
+from nettworth.overrides import Overrides
 from nettworth.place_type import PlaceType, place_type
 from nettworth.postal_codes import Locate, OneMapError, PostalCodeStore, why_hidden
 from nettworth.public_fields import problems
-from nettworth.publish import CUISINE_REVIEW, OUTPUT, publish, unit_in
+from nettworth.publish import CUISINE_REVIEW, OUTPUT, OVERRIDES, publish, unit_in
 from nettworth.rate import rate
 from nettworth.raw import load_reviews
 from nettworth.read_menus import menu_place, photos_to_read, read_menus, unchecked_photos
@@ -110,6 +112,7 @@ class Settings:
     areas: Areas
     cuisines: CuisineRules
     cuisine_review: Path  # where the owner fills in cuisines
+    overrides: Path  # where the owner corrects anything else
     rates: Rates
     apify_usd: float
     ai_calls: int
@@ -130,6 +133,7 @@ def main() -> None:
         areas=areas,
         cuisines=load_cuisine_rules(ROOT / "cuisines.yaml"),
         cuisine_review=CUISINE_REVIEW,
+        overrides=OVERRIDES,
         rates=load_rates(ROOT / "charges.yaml"),
         apify_usd=limits["apify_usd_per_month"],
         ai_calls=limits["ai_calls_per_refresh"],
@@ -188,6 +192,7 @@ def _build_app() -> None:
 
 def refresh(outside: Outside, settings: Settings, today: date) -> None:
     raw = settings.raw
+    corrections = Overrides(settings.overrides)  # first, so that a mistake in it costs nothing
     before = _published(settings.output)
     run = load_run(raw, today)
     stored = {one.place_id for one in ListingStore(settings.database).all()}
@@ -202,7 +207,13 @@ def refresh(outside: Outside, settings: Settings, today: date) -> None:
         save_run(raw, run)
 
     listings = {one.place_id: one for one in ListingStore(settings.database).all()}
-    hidden = _hidden(run.places, listings, outside.locate, settings)
+    reviews = ReviewStore(settings.database)
+    corrections.check(
+        lambda one: one in listings or bool(reviews.reviews(one)),
+        CuisineReview(settings.cuisine_review).answers.keys(),
+    )
+    failed_checks = _hidden(run.places, listings, outside.locate, settings)
+    hidden = corrections.hidden(run.places, failed_checks)
     shown = {place_id: centre for place_id, centre in run.places.items() if place_id not in hidden}
     if len(shown) * 100 < len(before) * (100 - MOST_LOST_PERCENT):
         delete_run(raw)  # its listings must be wrong, so collect them again next time
@@ -214,7 +225,6 @@ def refresh(outside: Outside, settings: Settings, today: date) -> None:
     _agree_cost(run, listings, outside.reviews, settings, today)
     save_run(raw, run)
     names = {place_id: listings[place_id].name for place_id in run.places}
-    reviews = ReviewStore(settings.database)
     collect_batches(
         run, names, outside.reviews, outside.download, reviews, raw, settings.apify_usd
     )
@@ -225,7 +235,7 @@ def refresh(outside: Outside, settings: Settings, today: date) -> None:
     save_dates(run, reviews)
 
     _publish(shown, outside.build, settings, today)
-    ListingStore(settings.database).save_published(shown)
+    ListingStore(settings.database).save_published(run.places, failed_checks)
     after = _published(settings.output)
     print(_summary(before, after, run, hidden, listings, reviews, today))
     delete_run(raw)  # only now, because everything in it is labelled and published
@@ -389,7 +399,10 @@ def _unfinished(
 def _publish(places: Places, build: Callable[[], None], settings: Settings, today: date) -> None:
     """Write the app's data file and build the app. Puts the old file back if anything fails."""
     staged = settings.raw / "public" / "places.json"
-    publish(places, settings.database, settings.cuisines, settings.cuisine_review, staged, today)
+    publish(
+        places, settings.database, settings.cuisines, settings.rates, settings.cuisine_review,
+        settings.overrides, staged, today,
+    )  # fmt: skip
     if found := problems(staged.parent):
         raise RefreshError("\n".join(["The data file has fields that must not be public:", *found]))
     old = settings.output.read_bytes() if settings.output.exists() else None

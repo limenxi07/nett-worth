@@ -305,6 +305,45 @@ def join_repeats(menu: Menu, use: Mapping[str, str]) -> Menu:
     return replace(menu, dishes=tuple(dishes.values()))
 
 
+def with_charges(menu: Menu, charges: Charges, rates: Rates) -> Menu:
+    """The menu with every nett price worked out again by another rule, at the usual rates.
+
+    A promotion follows only if the menu's rule gave its price. If not, it has its own note about
+    charges.
+    """
+    before, after = _multiplier(menu.charges, rates), _multiplier(charges, rates)
+
+    def again(dish: Dish) -> Dish:
+        return replace(
+            dish,
+            nett=to_cent(dish.printed * after),
+            nett_without_charges=dish.printed if charges is Charges.ESTIMATED else None,
+        )
+
+    return replace(
+        menu,
+        charges=charges,
+        dishes=tuple(again(dish) for dish in menu.dishes),
+        promotions=tuple(
+            replace(one, dish=again(one.dish))
+            if one.dish.nett == to_cent(one.dish.printed * before)
+            else one
+            for one in menu.promotions
+        ),
+    )
+
+
+def _multiplier(charges: Charges, rates: Rates) -> Decimal:
+    """What to multiply printed prices by under this rule."""
+    if charges in (Charges.NETT, Charges.ASSUMED_NETT):
+        return Decimal(1)
+    if charges is Charges.SERVICE_ADDED:
+        return 1 + rates.service_charge
+    if charges is Charges.GST_ADDED:
+        return 1 + rates.gst
+    return _with_charges(rates.service_charge, rates.gst)
+
+
 def to_cent(amount: Decimal) -> Decimal:
     """Round to the nearest cent, with halves rounded up: 11.445 gives 11.45."""
     return amount.quantize(Decimal("0.01"), ROUND_HALF_UP)

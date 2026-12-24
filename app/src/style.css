@@ -230,7 +230,8 @@ dd {
   margin: 0;
 }
 
-.maps {
+.maps,
+.report {
   display: block;
   padding: 0.4rem 0;
   font-weight: 600;
