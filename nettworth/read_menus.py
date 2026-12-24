@@ -6,7 +6,7 @@ photos. If one source gives no menu, the other is used.
 """
 
 import sys
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date
@@ -16,6 +16,7 @@ from pathlib import Path
 
 import yaml
 
+from nettworth import price_check
 from nettworth.ai import (
     AIError,
     Ask,
@@ -26,6 +27,7 @@ from nettworth.ai import (
     latest_version,
 )
 from nettworth.dish_names import MENU_INSTRUCTIONS, find_menu_repeats
+from nettworth.menu_cuisines import read_menu_cuisines
 from nettworth.menu_reading import PAGE_INSTRUCTIONS, PHOTO_INSTRUCTIONS, made_from_hash, read_file
 from nettworth.menu_store import MenuStore, PlaceMenu
 from nettworth.menus import (
@@ -79,18 +81,24 @@ def main() -> None:
     try:
         model = latest_version(models["menu_model"])
         names_model = latest_version(models["dish_name_model"])
+        checker = latest_version(models["review_model"])
+        places, store = _trial_places(database), MenuStore(database)
         read_menus(
-            _trial_places(database),
+            places,
+            connect_to_files(checker),
+            checker,
             connect_to_files(model),
             connect(names_model),
             fetch_page,
             model,
             names_model,
             rates,
-            MenuStore(database),
+            store,
             RAW,
             date.today(),
         )
+        ids = [place.place_id for place in places]
+        read_menu_cuisines(ids, connect(names_model), names_model, store)
     except AIError as error:
         sys.exit(f"{error}\nPhotos already read are saved. Run `make menus` again to carry on.")
 
@@ -111,6 +119,8 @@ def _trial_places(database: Path) -> list[TrialPlace]:
 
 def read_menus(
     places: Sequence[TrialPlace],
+    check: AskAboutFile,
+    check_model: str,
     ask: AskAboutFile,
     ask_names: Ask,
     fetch: Fetch,
@@ -122,7 +132,8 @@ def read_menus(
     today: date,
 ) -> None:
     """Read anything not read before, then work out, save and print each place's menu."""
-    _read_photos(places, ask, model, store, raw)
+    _check_photos(places, check, check_model, model, store, raw)
+    _read_photos(places, ask, check_model, model, store, raw)
     photos = {place.place_id: store.readings(place.place_id) for place in places}
     menus = {p.place_id: build_menu(photos[p.place_id], p.type, rates) for p in places}
 
@@ -205,25 +216,73 @@ def _prefer_website(website: Menu, photos: Menu | None, its_type: PlaceType) -> 
     return len(website.dishes) >= FAR_MORE * len(photos.dishes)
 
 
-def _read_photos(
-    places: Sequence[TrialPlace], ask: AskAboutFile, model: str, store: MenuStore, raw: Path
-) -> None:
-    # Changes with the instructions, schema or model, so any change means reading photos again.
-    made_from = made_from_hash(model, PHOTO_INSTRUCTIONS)
-    done = store.already_read(made_from)
+def unchecked_photos(
+    places: Iterable[str], check_model: str, model: str, store: MenuStore, raw: Path
+) -> list[Photo]:
+    """The places' photos that no model has looked at for prices yet."""
+    checked = store.price_checks(price_check.made_from(check_model))
+    unread = _unread_photos(places, model, store, raw)
+    return [photo for _, photo in unread if photo.photo_id not in checked]
+
+
+def photos_to_read(
+    places: Iterable[str], check_model: str, model: str, store: MenuStore, raw: Path
+) -> list[tuple[str, Photo]]:
+    """(place ID, photo) for each photo that shows a price and has not been read yet."""
+    checked = store.price_checks(price_check.made_from(check_model))
+    unread = _unread_photos(places, model, store, raw)
+    return [found for found in unread if checked.get(found[1].photo_id)]
+
+
+def _unread_photos(
+    places: Iterable[str], model: str, store: MenuStore, raw: Path
+) -> list[tuple[str, Photo]]:
+    done = store.already_read(_photo_hash(model))
     photos = {
-        photo.photo_id: (place.place_id, photo)
-        for place in places
-        for review in load_reviews(raw, place.place_id)
+        photo.photo_id: (place_id, photo)
+        for place_id in places
+        for review in load_reviews(raw, place_id)
         for photo in review.photos
         if _file(raw, photo).exists()
     }
-    todo = [found for photo_id, found in photos.items() if photo_id not in done]
-    print(
-        f"{len(todo)} AI calls to read {len(todo)} photos. "
-        f"{len(photos) - len(todo)} were already read.",
-        flush=True,
+    return [found for photo_id, found in photos.items() if photo_id not in done]
+
+
+def _photo_hash(model: str) -> str:
+    """Changes with the instructions, schema or model, so any change means reading photos again."""
+    return made_from_hash(model, PHOTO_INSTRUCTIONS)
+
+
+def _check_photos(
+    places: Sequence[TrialPlace],
+    check: AskAboutFile,
+    check_model: str,
+    model: str,
+    store: MenuStore,
+    raw: Path,
+) -> None:
+    """Find the photos that show a price, with a small model."""
+    todo = unchecked_photos([place.place_id for place in places], check_model, model, store, raw)
+    print(f"{len(todo)} AI calls to check {len(todo)} photos for prices.", flush=True)
+    made_from = price_check.made_from(check_model)
+    ask_all(
+        todo,
+        lambda photo: price_check.shows_a_price(_file(raw, photo), check),
+        lambda photo, shows: store.save_price_check(photo.photo_id, shows, made_from),
     )
+
+
+def _read_photos(
+    places: Sequence[TrialPlace],
+    ask: AskAboutFile,
+    check_model: str,
+    model: str,
+    store: MenuStore,
+    raw: Path,
+) -> None:
+    todo = photos_to_read([place.place_id for place in places], check_model, model, store, raw)
+    print(f"{len(todo)} AI calls to read the {len(todo)} photos with prices.", flush=True)
+    made_from = _photo_hash(model)
 
     def save(found: tuple[str, Photo], reading: PhotoReading) -> None:
         place_id, photo = found

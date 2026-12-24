@@ -4,6 +4,7 @@ Any cuisine in the world is allowed. `cuisines.yaml` merges spellings and adds p
 label it does not have is still used, and returned as new so that a person can check it.
 """
 
+import re
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -23,6 +24,7 @@ class CuisineRules:
     parents: Mapping[str, str]  # regional label to parent, e.g. Teochew to Chinese
     no_parent: frozenset[str]  # checked labels that stand alone
     not_cuisines: frozenset[str]  # words Google uses that are not a cuisine, in lower case
+    not_in_names: frozenset[str] = frozenset()  # "greek yogurt" in a name is a food, not a cuisine
 
     def label(self, written: str) -> str | None:
         """The label to use for this wording, or None if it is not a cuisine."""
@@ -52,14 +54,27 @@ def load_cuisine_rules(path: Path) -> CuisineRules:
         parents=data["parents"],
         no_parent=frozenset(data["no_parent"]),
         not_cuisines=frozenset(word.casefold() for word in data["not_cuisines"]),
+        not_in_names=frozenset(words.casefold() for words in data["not_in_names"]),
     )
 
 
 def find_cuisines(
-    google_categories: Sequence[str], reviews: Iterable[Iterable[str]], rules: CuisineRules
+    google_categories: Sequence[str],
+    reviews: Iterable[Iterable[str]],
+    rules: CuisineRules,
+    name: str = "",
+    menu: Iterable[str] = (),
 ) -> Cuisines:
-    """Google's categories first, then what reviewers say most. Each review is its cuisines."""
-    found = [*_from_google(google_categories, rules), *_from_reviews(reviews, rules)]
+    """Google's categories first, then the place's name, its menu and what reviewers say most.
+
+    `menu` is the cuisines the AI found in the dish names. Each review is its cuisines.
+    """
+    found = [
+        *_from_google(google_categories, rules),
+        *_from_name(name, rules),
+        *(label for written in menu if (label := rules.label(written))),
+        *_from_reviews(reviews, rules),
+    ]
     chosen: list[str] = []
     for label in found:
         # A regional label goes in with its parent or not at all, so both filters find the place.
@@ -77,6 +92,18 @@ def _from_google(categories: Sequence[str], rules: CuisineRules) -> list[str]:
         for category in categories
         if category.lower().endswith(RESTAURANT)
     ]
+    return [label for label in named if label]
+
+
+def _from_name(name: str, rules: CuisineRules) -> list[str]:
+    """Words of cuisines.yaml in the name, such as "Ah Ter Teochew Fishball Noodles"."""
+    text = name.casefold()
+    for words in rules.not_in_names:
+        text = text.replace(words, " ")
+    known = {*rules.same_as, *(label.casefold() for label in (*rules.no_parent, *rules.parents))}
+    # Longest first, so "South Indian" is not read as "Indian".
+    any_of = "|".join(re.escape(words) for words in sorted(known, key=len, reverse=True))
+    named = [rules.label(words) for words in re.findall(rf"\b(?:{any_of})\b", text)]
     return [label for label in named if label]
 
 

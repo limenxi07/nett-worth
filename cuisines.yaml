@@ -113,3 +113,6 @@ not_cuisines: # words Google puts before "restaurant" that name a dish, a diet o
   - Steamboat
   - Vegan
   - Vegetarian
+
+not_in_names: # words in a place's name that name a food, not a cuisine
+  - Greek yogurt

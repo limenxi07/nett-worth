@@ -5,7 +5,7 @@ The readings outlast the photos, so menus can be worked out again after photos a
 
 import json
 import sqlite3
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from decimal import Decimal
 from pathlib import Path
@@ -43,6 +43,10 @@ class MenuStore:
             "place_id TEXT NOT NULL, date TEXT, made_from TEXT NOT NULL, reading TEXT NOT NULL)"
         )
         self._db.execute(
+            "CREATE TABLE IF NOT EXISTS photo_prices (photo_id TEXT PRIMARY KEY, "
+            "shows_price INTEGER NOT NULL, made_from TEXT NOT NULL)"
+        )
+        self._db.execute(
             "CREATE TABLE IF NOT EXISTS menu_pages (place_id TEXT NOT NULL, url TEXT NOT NULL, "
             "position INTEGER NOT NULL, made_from TEXT NOT NULL, reading TEXT NOT NULL, "
             "updated TEXT, opened TEXT, PRIMARY KEY (place_id, url))"
@@ -56,6 +60,10 @@ class MenuStore:
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS menu_names "
             "(place_id TEXT PRIMARY KEY, made_from TEXT NOT NULL, names TEXT NOT NULL)"
+        )
+        self._db.execute(
+            "CREATE TABLE IF NOT EXISTS menu_cuisines "
+            "(place_id TEXT PRIMARY KEY, made_from TEXT NOT NULL, cuisines TEXT NOT NULL)"
         )
         if "opened" not in columns:  # a database made before this was kept
             self._db.execute("ALTER TABLE menu_pages ADD COLUMN opened TEXT")
@@ -89,6 +97,20 @@ class MenuStore:
             (place_id,),
         )
         return [(date, _reading(json.loads(reading))) for date, reading in rows]
+
+    def save_price_check(self, photo_id: str, shows_price: bool, made_from: str) -> None:
+        with self._db:
+            self._db.execute(
+                "INSERT OR REPLACE INTO photo_prices VALUES (?, ?, ?)",
+                (photo_id, shows_price, made_from),
+            )
+
+    def price_checks(self, made_from: str) -> dict[str, bool]:
+        """Whether each photo checked with these instructions and model shows a price."""
+        rows = self._db.execute(
+            "SELECT photo_id, shows_price FROM photo_prices WHERE made_from = ?", (made_from,)
+        )
+        return {photo_id: bool(shows) for photo_id, shows in rows}
 
     def save_page(
         self, place_id: str, url: str, position: int, made_from: str, reading: PhotoReading
@@ -158,6 +180,28 @@ class MenuStore:
             "SELECT made_from, names FROM menu_names WHERE place_id = ?", (place_id,)
         ).fetchone()
         return (row[0], json.loads(row[1])) if row else (None, {})
+
+    def save_cuisines(self, place_id: str, made_from: str, cuisines: Sequence[str]) -> None:
+        """Save the cuisines this place's menu shows. `made_from` is a hash of what was asked."""
+        with self._db:
+            self._db.execute(
+                "INSERT OR REPLACE INTO menu_cuisines VALUES (?, ?, ?)",
+                (place_id, made_from, json.dumps(cuisines, ensure_ascii=False)),
+            )
+
+    def cuisines(self, place_id: str) -> tuple[str, ...]:
+        """The cuisines the place's current menu shows, or none if it was never asked about."""
+        saved = self.menu(place_id)
+        row = self._db.execute(
+            "SELECT cuisines FROM menu_cuisines WHERE place_id = ?", (place_id,)
+        ).fetchone()
+        return tuple(json.loads(row[0])) if row and saved and saved.menu else ()
+
+    def cuisines_made_from(self, place_id: str) -> str | None:
+        row = self._db.execute(
+            "SELECT made_from FROM menu_cuisines WHERE place_id = ?", (place_id,)
+        ).fetchone()
+        return row[0] if row else None
 
     def save_menu(self, place_id: str, saved: PlaceMenu) -> None:
         with self._db:

@@ -78,7 +78,13 @@ def publish(
         counted = [topics[one] for one in reviews.counted(place_id) if one in topics]
         saved = menus.menu(place_id)
         menu_updated = _menu_updated(saved, reviews.collected(place_id)) if saved else ""
-        cuisines = find_cuisines(listing.categories, [one.cuisines for one in counted], rules)
+        cuisines = find_cuisines(
+            listing.categories,
+            [one.cuisines for one in counted],
+            rules,
+            listing.name,
+            menus.cuisines(place_id),
+        )
         new_cuisines += [f"{label} ({listing.name})" for label in cuisines.new]
         rows.append(
             {

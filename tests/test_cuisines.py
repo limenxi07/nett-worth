@@ -90,3 +90,25 @@ def test_the_real_file_only_points_to_checked_labels(name: str) -> None:
     rules = load_cuisine_rules(Path(__file__).parent.parent / "cuisines.yaml")
     targets: dict[str, str] = getattr(rules, name)
     assert set(targets.values()) <= rules.no_parent | set(rules.parents)
+
+
+def test_a_cuisine_in_the_name_comes_after_google_and_before_the_menu() -> None:
+    name = "Ah Ter Teochew Fishball Noodles"
+    assert find_cuisines([], NO_REVIEWS, RULES, name).labels == ("Teochew", "Chinese")
+    found = find_cuisines(["Thai restaurant"], NO_REVIEWS, RULES, "Swiss Corner", ["French"])
+    assert found.labels == ("Thai", "Swiss", "French")
+
+
+def test_part_of_a_word_or_a_food_in_the_name_is_not_a_cuisine() -> None:
+    rules = load_cuisine_rules(Path(__file__).parent.parent / "cuisines.yaml")
+    for name in ("Thailicious", "The Specialty Greek Yogurt Cafe", "Phoenix"):
+        assert find_cuisines([], NO_REVIEWS, rules, name).labels == ()
+    assert find_cuisines([], NO_REVIEWS, rules, "Best South Indian").labels == (
+        "South Indian", "Indian",
+    )  # fmt: skip
+
+
+def test_the_menu_comes_before_reviews_and_uses_the_same_spellings() -> None:
+    found = find_cuisines([], [("French",)] * 3, RULES, menu=["Switzerland"])
+    assert found.labels == ("Swiss", "French")
+    assert find_cuisines([], NO_REVIEWS, RULES, menu=["Basque"]).new == ("Basque",)

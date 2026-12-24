@@ -2,6 +2,7 @@
 
 import json
 import re
+import sqlite3
 from collections.abc import Mapping
 from datetime import date
 from decimal import Decimal
@@ -59,6 +60,18 @@ class FakeAI:
         return self.answers.get(photo.stem, NOTHING)
 
 
+class FakeChecker:
+    """Says every photo shows a price, except these."""
+
+    def __init__(self, *without: str) -> None:
+        self.without = without
+        self.checked: list[str] = []
+
+    def __call__(self, instructions: str, photo: Path, schema: Mapping[str, Any]) -> Any:
+        self.checked.append(photo.stem)
+        return {"prices": photo.stem not in self.without}
+
+
 class FakeMerger:
     """Finds these repeated names, each given as (name to use, the names that are the same)."""
 
@@ -101,6 +114,7 @@ def run(
     posted: str | None = "2026-12-01",
     today: date = date(2026, 12, 23),
     merger: FakeMerger | None = None,
+    checker: FakeChecker | None = None,
 ) -> MenuStore:
     """Read the photos of one place, a cafe unless given, plus a hawker place that has none."""
     raw = folder / "raw"
@@ -115,7 +129,11 @@ def run(
         TrialPlace("stall", "Test Stall", PlaceType.HAWKER, "", ""),
     ]
     names_ai = merger or FakeMerger()
-    read_menus(places, ai, names_ai, web or no_web, model, "names", RATES, store, raw, today)
+    check = checker or FakeChecker()
+    fetch = web or no_web
+    read_menus(
+        places, check, "tiny", ai, names_ai, fetch, model, "names", RATES, store, raw, today
+    )
     return store
 
 
@@ -159,6 +177,31 @@ def test_stopping_at_the_limit_keeps_readings_and_does_not_repeat_them(tmp_path:
     assert sorted(first.read + second.read) == sorted(photos)
 
 
+def test_only_photos_that_show_a_price_are_read(tmp_path: Path) -> None:
+    ai, checker = FakeAI({"menu": MENU}), FakeChecker("cake", "noodles")
+    saved = run(tmp_path, ai, "menu", "cake", "noodles", checker=checker).menu("cafe")
+    assert sorted(checker.checked) == ["cake", "menu", "noodles"]
+    assert ai.read == ["menu"]
+    assert saved and saved.menu
+
+
+def test_a_photo_is_checked_once_even_if_the_reading_stops(tmp_path: Path) -> None:
+    first, second = FakeChecker("cake"), FakeChecker()
+    with pytest.raises(AIError):
+        run(tmp_path, FakeAI({}, calls_left=0), "menu", "cake", checker=first)
+    run(tmp_path, ai := FakeAI({}), "menu", "cake", checker=second)
+    assert (second.checked, ai.read) == ([], ["menu"])
+
+
+def test_a_photo_already_read_is_not_checked(tmp_path: Path) -> None:
+    """The trial's photos were all read before there was a check."""
+    run(tmp_path, FakeAI({}), "menu")
+    with sqlite3.connect(tmp_path / "test.sqlite") as db:
+        db.execute("DELETE FROM photo_prices")
+    run(tmp_path, FakeAI({}), "menu", checker=(checker := FakeChecker()))
+    assert checker.checked == []
+
+
 def test_changing_the_model_reads_photos_again(tmp_path: Path) -> None:
     run(tmp_path, FakeAI({}), "menu")
     ai = FakeAI({"menu": MENU})
@@ -176,7 +219,10 @@ def test_menus_survive_after_the_photos_are_deleted(tmp_path: Path) -> None:
     store = MenuStore(tmp_path / "test.sqlite")
     cafe = TrialPlace("cafe", "Test Cafe", PlaceType.CAFE, "", "")
     raw, later = tmp_path / "raw", date(2027, 1, 5)
-    read_menus([cafe], ai, FakeMerger(), no_web, "small", "names", RATES, store, raw, later)
+    names, check = FakeMerger(), FakeChecker()
+    read_menus(
+        [cafe], check, "tiny", ai, names, no_web, "small", "names", RATES, store, raw, later
+    )
     saved = store.menu("cafe")
     assert ai.read == [] and saved and saved.menu and len(saved.menu.dishes) == 5
 
