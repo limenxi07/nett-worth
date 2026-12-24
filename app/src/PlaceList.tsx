@@ -1,15 +1,18 @@
 import { Categories } from "./Categories";
 import { OpenStatus } from "./OpenStatus";
 import { linkTo, type Place } from "./places";
+import type { Journey } from "./travel";
+import { Minutes } from "./TravelTime";
 
 interface Props {
   places: Place[];
+  journeys: Map<string, Journey>; // by place ID
   group: string[] | undefined; // the IDs to show, if a group pin was tapped
   onShowAll: () => void;
   now: Date;
 }
 
-export function PlaceList({ places, group, onShowAll, now }: Props) {
+export function PlaceList({ places, journeys, group, onShowAll, now }: Props) {
   const shown = group ? places.filter((place) => group.includes(place.id)) : places;
   return (
     <>
@@ -32,6 +35,9 @@ export function PlaceList({ places, group, onShowAll, now }: Props) {
                   place.place_type,
                   ...(place.cuisines ?? []),
                 ].join(" · ")}
+              </span>
+              <span className="travel">
+                <Minutes journey={journeys.get(place.id)!} /> · {journeys.get(place.id)!.route}
               </span>
               <Categories categories={place.categories} />
             </a>

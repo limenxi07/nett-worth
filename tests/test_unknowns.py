@@ -16,12 +16,18 @@ def run(
     folder: Path,
     monkeypatch: pytest.MonkeyPatch,
     no_menu: tuple[str, ...] = (),
+    no_walks: tuple[str, ...] = (),
     **places: dict[str, list[str] | None] | None,
 ) -> None:
-    """`no_menu` names the places whose menus were never read."""
+    """`no_menu` names the places whose menus were never read, and `no_walks` those with no stations."""
     file = folder / "places.json"
     rows: list[dict[str, Any]] = [
-        {"name": name, "reviews_plus": found, "menu": None if name in no_menu else {"dishes": []}}
+        {
+            "name": name,
+            "reviews_plus": found,
+            "menu": None if name in no_menu else {"dishes": []},
+            "nearest_stations": None if name in no_walks else [],
+        }
         for name, found in places.items()
     ]
     file.write_text(json.dumps({"places": rows}))
@@ -32,7 +38,7 @@ def run(
 def test_names_each_place_and_the_command_that_fixes_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    run(tmp_path, monkeypatch, ("Gamma",), Alpha=None, Beta=UNREAD, Gamma=READ, Delta=UNREAD)
+    run(tmp_path, monkeypatch, ("Gamma",), ("Beta",), Alpha=None, Beta=UNREAD, Gamma=READ, Delta=UNREAD)
     assert capsys.readouterr().out.splitlines() == [
         "NEEDS ATTENTION: the app shows Unknown for",
         "  Reviews+ at 1 place: Alpha. "
@@ -42,6 +48,8 @@ def test_names_each_place_and_the_command_that_fixes_it(
         "Run `make refresh`, or for a trial place `make dishes`, then `make places`.",
         "  Menus at 1 place: Gamma. "
         "Run `make refresh`, or for a trial place `make menus`, then `make places`.",
+        "  Nearest stations at 1 place: Beta. "
+        "Run `make refresh`, or for a trial place `make walks`, then `make places`.",
     ]
 
 
@@ -49,4 +57,4 @@ def test_finding_no_dish_or_menu_is_not_flagged(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     run(tmp_path, monkeypatch, Gamma=READ)
-    assert capsys.readouterr().out == "No place shows Unknown for Reviews+, dishes or menus.\n"
+    assert capsys.readouterr().out == "No place shows Unknown for Reviews+, dishes, menus or nearest stations.\n"

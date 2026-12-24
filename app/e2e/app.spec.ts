@@ -56,6 +56,10 @@ const place = (id: string, name: string, changes: Partial<Place>): Place => ({
   lat: 1.28,
   lon: 103.846,
   google_maps: `https://www.google.com/maps/search/?api=1&query=Test&query_place_id=${id}`,
+  nearest_stations: [
+    { name: "Telok Ayer", walking_minutes: 3 },
+    { name: "Raffles Place", walking_minutes: 6 },
+  ],
   hours: null,
   basics_updated: "2026-12-23",
   reviews_plus: null,
@@ -492,7 +496,7 @@ test("the map credits OneMap, as its terms require", async ({ page }) => {
 test("details from later slices are left out", async ({ page }) => {
   await openApp(page, "/#/places/late");
   await expect(page.getByRole("article")).toBeVisible();
-  await expect(page.locator("body")).not.toContainText(/aircon|voucher|MRT|date night/i);
+  await expect(page.locator("body")).not.toContainText(/aircon|voucher|date night/i);
 });
 
 test("says so if the places cannot be loaded", async ({ page }) => {
@@ -506,4 +510,162 @@ test("the list still works if the map's code cannot be loaded", async ({ page })
   await openApp(page);
   await expect(map(page)).toContainText("The map could not be loaded");
   await expect(list(page)).toHaveCount(3);
+});
+
+/** Answers this app's own server function, or fails if nothing is given, as when OneMap is down. */
+async function answerWith(page: Page, answers: { places?: object[]; stations?: object[] }): Promise<object[]> {
+  const asked: object[] = [];
+  await page.route("**/api/start", (route) => {
+    const question = route.request().postDataJSON();
+    asked.push(question);
+    const json = "search" in question ? answers.places && { places: answers.places } : answers.stations && { stations: answers.stations };
+    return json ? route.fulfill({ json }) : route.fulfill({ status: 502, json: { error: "OneMap did not answer." } });
+  });
+  return asked;
+}
+
+const BEDOK_HOME = { name: "1 Bedok Road Singapore 469000", lat: 1.33, lon: 103.92 };
+const TO_BEDOK = [{ name: "Bedok", minutes: 7, by: "public transport" }];
+// Late Bar is by Telok Ayer (3 minutes) or Raffles Place (6), and Far Cafe by Bedok.
+const FAR_CAFE = place("far", "Far Cafe", {
+  lat: 1.3245,
+  lon: 103.93,
+  nearest_stations: [{ name: "Bedok", walking_minutes: 2 }],
+});
+const travelOf = (page: Page, name: string) => list(page).filter({ hasText: name }).locator(".travel");
+const box = (page: Page) => page.getByRole("dialog");
+
+async function openBox(page: Page, typed?: string): Promise<void> {
+  await page.getByRole("button", { name: /^From/ }).tap();
+  if (typed) await box(page).getByLabel("Station, address or postal code").fill(typed);
+}
+
+test("opens with travel times from Raffles Place, the nearest place first", async ({ page }) => {
+  const asked = await answerWith(page, {});
+  await openApp(page, "/", [FAR_CAFE, LATE_BAR]);
+  await expect(page.getByRole("button", { name: "From Raffles Place" })).toBeVisible();
+  await expect(list(page).first()).toContainText("Late Bar");
+  await expect(travelOf(page, "Late Bar")).toHaveText("6 min · walk");
+  await expect(travelOf(page, "Far Cafe")).toHaveText(/^\d+ min · Raffles Place → Bedok, then 2 min walk$/);
+  expect(asked).toEqual([]); // so it opens even if OneMap is down
+});
+
+test("a station can be chosen while typing, with no question to OneMap", async ({ page }) => {
+  const asked = await answerWith(page, {});
+  await openApp(page, "/", [LATE_BAR, FAR_CAFE]);
+  await openBox(page, "bedok mrt");
+  await expect(box(page).getByRole("listitem")).toHaveText(["Bedok station", "Bedok North station", "Bedok Reservoir station"]);
+  await expectNoSidewaysScrolling(page);
+  await box(page).getByRole("button", { name: "Bedok station" }).tap();
+  await expect(box(page)).toBeHidden();
+  await expect(page.getByRole("button", { name: "From Bedok" })).toBeVisible();
+  await expect(list(page).first()).toContainText("Far Cafe");
+  await expect(travelOf(page, "Far Cafe")).toHaveText("2 min · walk");
+  await expect(travelOf(page, "Late Bar")).toHaveText(/^\d+ min · Bedok → (Telok Ayer|Raffles Place), then \d min walk$/);
+  expect(asked).toEqual([]);
+});
+
+test("an address or postal code can be typed, with the way to the first station shown", async ({ page }) => {
+  const asked = await answerWith(page, { places: [BEDOK_HOME], stations: TO_BEDOK });
+  await openApp(page, "/", [LATE_BAR]);
+  await openBox(page, "469000");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: `From ${BEDOK_HOME.name}` })).toBeVisible();
+  await expect(travelOf(page, "Late Bar")).toContainText("7 min by public transport to Bedok → ");
+  await expect(travelOf(page, "Late Bar")).not.toContainText("rough");
+  expect(asked).toEqual([{ search: "469000" }, { lat: 1.33, lon: 103.92 }]);
+  await expectNoSidewaysScrolling(page);
+});
+
+test("several addresses can be chosen from", async ({ page }) => {
+  const places = [{ ...BEDOK_HOME, name: "1 Other Road" }, BEDOK_HOME];
+  await answerWith(page, { places, stations: TO_BEDOK });
+  await openApp(page);
+  await openBox(page, "Bedok Road");
+  await box(page).getByRole("button", { name: "Search" }).tap();
+  await box(page).getByRole("button", { name: BEDOK_HOME.name }).tap();
+  await expect(page.getByRole("button", { name: `From ${BEDOK_HOME.name}` })).toBeVisible();
+});
+
+test("the device's location can be used", async ({ page, context }) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 1.33, longitude: 103.92 });
+  const asked = await answerWith(page, { stations: TO_BEDOK });
+  await openApp(page, "/", [LATE_BAR]);
+  await openBox(page);
+  await box(page).getByRole("button", { name: "Use my location" }).tap();
+  await expect(page.getByRole("button", { name: "From your location" })).toBeVisible();
+  await expect(travelOf(page, "Late Bar")).toContainText("to Bedok → ");
+  expect(asked).toEqual([{ lat: 1.33, lon: 103.92 }]);
+});
+
+test("a location that cannot be used says what to do instead", async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.geolocation.getCurrentPosition = (_, failed) => failed?.({} as GeolocationPositionError);
+  });
+  await openApp(page);
+  await openBox(page);
+  await box(page).getByRole("button", { name: "Use my location" }).tap();
+  await expect(box(page).getByRole("status")).toContainText("Your location is not available");
+});
+
+test("if OneMap cannot time the way to a station, times are marked as rough estimates", async ({ page }) => {
+  await answerWith(page, { places: [BEDOK_HOME] });
+  await openApp(page, "/", [LATE_BAR]);
+  await openBox(page, "1 Bedok Road");
+  await page.keyboard.press("Enter");
+  await expect(travelOf(page, "Late Bar")).toHaveText(/^\d+ min \(rough estimate\) · \d+ min walk to /);
+  await list(page).getByRole("link").first().tap();
+  await expect(page.getByRole("article")).toContainText("rough estimate");
+});
+
+test("if addresses cannot be searched, the box says so and stations still work", async ({ page }) => {
+  await answerWith(page, {});
+  await openApp(page);
+  await openBox(page, "1 Bedok Road");
+  await page.keyboard.press("Enter");
+  await expect(box(page).getByRole("status")).toContainText("Address search is not working");
+  await box(page).getByRole("searchbox").fill("bugis");
+  await box(page).getByRole("button", { name: "Bugis station" }).tap();
+  await expect(page.getByRole("button", { name: "From Bugis" })).toBeVisible();
+});
+
+test("a search that finds nothing says so", async ({ page }) => {
+  await answerWith(page, { places: [] });
+  await openApp(page);
+  await openBox(page, "zzzz");
+  await page.keyboard.press("Enter");
+  await expect(box(page).getByRole("status")).toContainText("No address found");
+});
+
+test("a start chosen after closing the box is not replaced by a slow answer", async ({ page }) => {
+  let release = () => {};
+  const slow = new Promise<void>((resolve) => (release = resolve));
+  await openApp(page);
+  await page.route("**/api/start", async (route) => {
+    await slow;
+    await route.fulfill({ json: { places: [BEDOK_HOME] } }).catch(() => {}); // it was cancelled
+  });
+  await openBox(page, "469000");
+  await page.keyboard.press("Enter");
+  await expect(box(page).getByRole("status")).toContainText("Searching");
+  await box(page).getByRole("button", { name: "Cancel" }).tap();
+  release();
+  await openBox(page, "bugis");
+  await box(page).getByRole("button", { name: "Bugis station" }).tap();
+  await expect(page.getByRole("button", { name: "From Bugis" })).toBeVisible();
+});
+
+test("a place shows its travel time, nearest station and directions", async ({ page }) => {
+  await openApp(page, "/#/places/far", [FAR_CAFE]);
+  const article = page.getByRole("article");
+  await expect(article).toContainText(/\d+ min from Raffles Place/);
+  await expect(article).toContainText("Raffles Place → Bedok, then 2 min walk");
+  await expect(article).toContainText(/Nearest MRT\s*Bedok, 2 min walk/);
+  const link = await article.getByRole("link", { name: "Directions in Google Maps" }).getAttribute("href");
+  const url = new URL(link!);
+  expect(url.origin + url.pathname).toBe("https://www.google.com/maps/dir/");
+  expect(Object.fromEntries(url.searchParams)).toMatchObject({
+    api: "1", origin: "1.28413,103.85146", destination_place_id: "far", travelmode: "transit",
+  });
 });

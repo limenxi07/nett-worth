@@ -74,6 +74,8 @@ export interface Place {
   lat: number;
   lon: number;
   google_maps: string;
+  // The 2 nearest, shortest walk first. null means nobody has asked OneMap yet
+  nearest_stations: { name: string; walking_minutes: number }[] | null;
   hours: Hours | null; // null means Unknown
   basics_updated: string; // a date, e.g. "2026-12-23"
   reviews_plus: ReviewsPlus | null; // null means Unknown

@@ -14,6 +14,7 @@ from collections.abc import Callable, Iterable, Iterator, Mapping
 from contextlib import contextmanager, redirect_stdout
 from dataclasses import dataclass, replace
 from datetime import date
+from functools import partial
 from io import TextIOBase
 from pathlib import Path
 from typing import Any, TextIO
@@ -38,7 +39,7 @@ from nettworth.listings import Listing
 from nettworth.menu_cuisines import read_menu_cuisines, unread_menus
 from nettworth.menu_store import MenuStore
 from nettworth.menus import Rates, load_rates
-from nettworth.onemap import OneMapError
+from nettworth.onemap import OneMapError, sign_in, walking_seconds
 from nettworth.online_menu import Fetch, fetch_page
 from nettworth.overrides import Overrides
 from nettworth.place_facts import unit_in
@@ -64,6 +65,13 @@ from nettworth.reviews_plus import calculate
 from nettworth.scraper import ScrapeError
 from nettworth.selection import find_candidates, is_closed, pick_places
 from nettworth.stall_numbers import StallNumberStore, read_stall_numbers, unread_signs
+from nettworth.station_walks import (
+    StationWalkStore,
+    Walk,
+    fetch_walks,
+    location,
+    station_platforms,
+)
 from nettworth.store import ListingStore
 from nettworth.tag_date_night import TaggedPlace, tag_places
 
@@ -103,6 +111,7 @@ class Outside:
     namer: Model  # finds dishes with two names, and cuisines
     fetch: Fetch
     locate: Locate
+    walk: Walk
     build: Callable[[], None]  # builds the app from the data file, or raises
 
 
@@ -155,6 +164,10 @@ def main() -> None:
             fetch=fetch_page,
             locate=postal_codes.connect(
                 os.environ["ONEMAP_EMAIL"], os.environ["ONEMAP_PASSWORD"]
+            ),
+            walk=partial(
+                walking_seconds,
+                sign_in(os.environ["ONEMAP_EMAIL"], os.environ["ONEMAP_PASSWORD"]),
             ),
             build=_build_app,
         )
@@ -221,6 +234,10 @@ def refresh(outside: Outside, settings: Settings, today: date) -> None:
             f"Only {len(shown)} places were found, and the app has {len(before)}. "
             f"That is over {MOST_LOST_PERCENT}% fewer, so something is wrong."
         )
+
+    print("Finding the walk to each place from its nearest stations.", flush=True)
+    points = [location(listings[one], corrections.changes(one)) for one in run.places]
+    fetch_walks(points, station_platforms(), outside.walk, StationWalkStore(settings.database))
 
     _agree_cost(run, listings, outside.reviews, corrections, settings, today)
     save_run(raw, run)

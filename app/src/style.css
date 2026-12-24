@@ -49,10 +49,9 @@ h2 {
 header {
   grid-area: header;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.75rem;
-  padding: 0.6rem 1rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 1rem;
   background: var(--ink);
   color: #fff;
 }
@@ -62,11 +61,107 @@ header a {
   font-weight: 750;
   letter-spacing: -0.02em;
   text-decoration: none;
+  white-space: nowrap;
 }
 
-header span {
-  font-size: 0.875rem;
+/* Where journeys start */
+.from {
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
   color: #c9d1e2;
+  font: 0.875rem system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.from span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.change {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+dialog {
+  width: min(26rem, 100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  margin: 1rem auto; /* at the top, clear of a phone's keyboard */
+  padding: 1rem;
+  border: 0;
+  border-radius: 0.6rem;
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgb(20 33 61 / 55%);
+}
+
+dialog h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+dialog form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 0.5rem;
+}
+
+dialog label {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+
+dialog input,
+dialog button {
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--soft);
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit; /* 16 pixels, or iPhones zoom in on the input */
+}
+
+dialog button {
+  cursor: pointer;
+}
+
+dialog > button {
+  margin-top: 0.5rem;
+}
+
+dialog p {
+  margin: 0.5rem 0;
+}
+
+dialog p:empty {
+  margin: 0;
+}
+
+dialog ul {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+dialog li button {
+  width: 100%;
+  border-width: 0 0 1px;
+  border-color: var(--line);
+  border-radius: 0;
+  text-align: left;
 }
 
 .map {
@@ -157,6 +252,11 @@ main {
   grid-column: 1 / -1;
   font-size: 0.9rem;
   color: var(--soft);
+}
+
+.travel {
+  grid-column: 1 / -1;
+  font-size: 0.9rem;
 }
 
 .status {
@@ -320,6 +420,10 @@ article summary {
 .price {
   color: var(--ink);
   white-space: nowrap;
+}
+
+.route {
+  display: block;
 }
 
 .note {

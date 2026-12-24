@@ -21,6 +21,7 @@ from nettworth.place_type import PlaceType
 from nettworth.review_topics import Category
 from nettworth.reviews import ReviewStore
 from nettworth.spend import Source, band
+from nettworth.station_walks import STATIONS_EACH, station_platforms
 
 HIDDEN = "hidden in overrides.yaml"
 ENTRY_KEYS = {"place_id", "name", "date", "hide", "change", "item"}
@@ -120,6 +121,19 @@ def _opening(typed: Any) -> list[tuple[str, str]]:
     return [(f"{one[1]}:{one[2]}", one[3]) for one in found if one]
 
 
+def _stations(typed: Any) -> list[dict[str, Any]]:
+    """{Maxwell: 4, Telok Ayer: 6}, the minutes on foot from each. Shortest walk first."""
+    if not isinstance(typed, dict) or not 1 <= len(typed) <= STATIONS_EACH:
+        raise ValueError
+    if not typed.keys() <= station_platforms().keys():
+        raise ValueError
+    minutes = {name: _number(0, 60, int)(walk) for name, walk in typed.items()}
+    return [
+        {"name": name, "walking_minutes": minutes[name]}
+        for name in sorted(minutes, key=lambda name: minutes[name])
+    ]
+
+
 def _number(lowest: float, highest: float, kind: type = float) -> Read:
     def read(typed: Any) -> Any:
         whole = isinstance(typed, int) and not isinstance(typed, bool)
@@ -166,6 +180,10 @@ CORRECTABLE: dict[str, tuple[str, Read]] = {
     "lat": ("a latitude in Singapore, such as 1.2804", _number(1.1, 1.5)),
     "lon": ("a longitude in Singapore, such as 103.8462", _number(103.5, 104.5)),
     "google_maps": LINK,
+    "nearest_stations": (
+        "1 or 2 stations with the minutes on foot from each, such as {Maxwell: 4, Telok Ayer: 6}",
+        _stations,
+    ),
     **{f"hours.{day.lower()}": HOURS for day in DAYS},
     "basics_updated": DATE,
     "reviews_plus.rating": ('a number from 1 to 5, or "none"', _or_none(_number(1, 5))),

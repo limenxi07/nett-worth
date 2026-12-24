@@ -233,7 +233,10 @@ Total = starting point to station A + station A to station B + station B to the 
 - **Start to A:** fetched live from OneMap. Uses the faster of walking and public transport, so feeder buses count.
 - **A to B:** looked up in a table made by the project's own MRT router (section 6.11). If A and B are the same, the time is 0.
 - **B to place:** walking time, precomputed with OneMap.
-- **Fallback:** straight-line distance × 1.3 at 80 m per minute.
+- **Starting at a station** needs no live request: A is that station, at 0 minutes. The table already allows for walking to another station nearby.
+- **Time of day:** public transport is for leaving at 12:00 next Wednesday, like the table, and includes the wait for the first bus.
+- **Direct walk:** estimated from the distance, as below, and labelled "time estimated". If the start is one of the place's 2 nearest stations, OneMap's own walking time is used instead.
+- **Fallback:** straight-line distance × 1.3 at 80 m per minute. It replaces only the part OneMap did not give, start to A or B to place, and the total is labelled "rough estimate". The train part still comes from the table.
 
 Reason: this follows the owner's idea of storing station-to-station times, so 200 places can be sorted with a handful of live requests. Checking two stations avoids poor matches where the nearest station is on the wrong line. Known limit: it can miss a faster direct bus.
 

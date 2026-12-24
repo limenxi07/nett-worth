@@ -34,6 +34,9 @@ The words this project uses, in code, tests and the app. Rules are in `.scratch/
 - **Interchange**: a station where two or more lines meet.
 - **Transfer**: walking from one line's platform to another's at an interchange. The wait for the next train is counted separately. The two directions can take different times.
 - **Travel time table**: the minutes by train between every two MRT or LRT stations, worked out by the MRT router and looked up by the app. It includes one wait for each train, and a walk to or from another station nearby where that is faster, but no walking to or from a station's own entrance.
-- **Starting point**: where the user is travelling from. The default is Raffles Place MRT.
+- **Starting point**: where the user is travelling from: a station, an address, a postal code or the device's location. The default is Raffles Place MRT.
+- **Journey**: the fastest way from the starting point to a place, with its total minutes and route. It goes by one of the 2 stations nearest each end, or is a direct walk.
+- **Direct walk**: a journey on foot with no station, for a place within 1.5 km in a straight line. Its time is estimated from the distance, unless OneMap has timed that walk.
+- **Rough estimate**: the label on a journey when OneMap gave no time for getting to the first station, or from the last one, so that part is estimated from the distance.
 - **Tuning examples**: the 80% of an evaluation's test set that may be looked at while improving a prompt.
 - **Kept aside**: the other 20%, used only for the final score. Nobody improves a prompt to suit them. For dish opinions, each dataset's official test sentences are kept aside. Tuning examples are 400 of SemEval-2014's training sentences, and DimABSA's practice sentences.

@@ -23,6 +23,7 @@ from nettworth.reviews import Review, ReviewStore
 from nettworth.reviews_plus import Label
 from nettworth.spend import Source, Spend
 from nettworth.stall_numbers import StallNumberStore
+from nettworth.station_walks import StationWalkStore
 from nettworth.store import ListingStore
 from tests.test_store import row, write
 
@@ -107,6 +108,7 @@ def test_publishes_the_basics_of_a_place(data: Data) -> None:
         "lon": 103.8467,
         "google_maps": "https://www.google.com/maps/search/?api=1&query=Test+Noodles"
         "&query_place_id=id-1",
+        "nearest_stations": None,
         "hours": {
             "monday": [["09:00", "14:30"]],
             "tuesday": [],
@@ -121,6 +123,19 @@ def test_publishes_the_basics_of_a_place(data: Data) -> None:
         "menu": None,
         "spend": None,
     }
+
+
+def test_publishes_the_nearest_stations_of_where_the_place_is_shown(data: Data) -> None:
+    data.listings(row())
+    here, there = ([{"name": name, "walking_minutes": 3}] for name in ("Telok Ayer", "Maxwell"))
+    store = StationWalkStore(data.database)
+    store.save((1.2793, 103.8467), here)
+    store.save((1.28, 103.8467), there)
+    assert data.publish()[0]["nearest_stations"] == here
+    data.overrides.write_text(
+        "- {place_id: id-1, date: 2026-12-24, change: {lat: 1.28}}\n", encoding="utf-8"
+    )
+    assert data.publish()[0]["nearest_stations"] == there
 
 
 def test_a_stall_number_comes_from_its_sign_only_if_the_address_has_none(data: Data) -> None:

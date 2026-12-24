@@ -6,9 +6,18 @@ import { NettMenu } from "./NettMenu";
 import { OpenStatus } from "./OpenStatus";
 import { DAYS, type Hours, type Place } from "./places";
 import { Ratings } from "./Ratings";
+import type { Journey, Start } from "./travel";
+import { TravelTime } from "./TravelTime";
 import { TypicalSpend } from "./TypicalSpend";
 
-export function PlaceDetails({ place, now }: { place: Place; now: Date }) {
+interface Props {
+  place: Place;
+  journey: Journey;
+  start: Start;
+  now: Date;
+}
+
+export function PlaceDetails({ place, journey, start, now }: Props) {
   // So that a screen reader, or a tap on the map, moves on to the place just opened.
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
@@ -36,6 +45,7 @@ export function PlaceDetails({ place, now }: { place: Place; now: Date }) {
             Open in Google Maps
           </a>
         </dd>
+        <TravelTime place={place} journey={journey} start={start} />
       </dl>
       <TypicalSpend spend={place.spend} />
       <Ratings reviewsPlus={place.reviews_plus} />

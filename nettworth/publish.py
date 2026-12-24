@@ -33,6 +33,7 @@ from nettworth.reviews import ReviewStore
 from nettworth.reviews_plus import calculate
 from nettworth.spend import Source, Spend
 from nettworth.stall_numbers import StallNumberStore
+from nettworth.station_walks import StationWalkStore, location
 from nettworth.store import ListingStore
 from nettworth.unknowns import unknowns
 
@@ -94,6 +95,7 @@ def publish(
 
     reviews, labels, menus = ReviewStore(database), LabelStore(database), MenuStore(database)
     dishes, signs = DishStore(database), StallNumberStore(database)
+    walks = StationWalkStore(database)
     rows: list[dict[str, Any]] = []
     new_cuisines: list[str] = []
     corrections = Overrides(overrides)
@@ -133,6 +135,8 @@ def publish(
                 "lat": round(listing.lat, 6),
                 "lon": round(listing.lon, 6),
                 "google_maps": maps_link(listing),
+                # None means nobody has asked OneMap yet, so the app shows a rough estimate.
+                "nearest_stations": walks.nearest(location(listing, changes)),
                 "hours": opening_hours(listing.hours),  # None means "Unknown"
                 # The oldest source of this group. Labels from reviews and menus are newer.
                 "basics_updated": listing.collected,

@@ -1,4 +1,4 @@
-.PHONY: stations stations-check stations-tuning refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
+.PHONY: walks stations stations-check stations-tuning refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
 
 install:
 	uv sync
@@ -16,7 +16,7 @@ typecheck:
 	uv run mypy
 	cd app && npm run typecheck
 
-# Run the app on this computer while working on it.
+# Run the app on this computer while working on it. Travel times from an address need the OneMap login in .env.
 app: tidy-raw
 	cd app && npm run dev
 
@@ -25,8 +25,9 @@ build: tidy-raw
 	cd app && npm run build
 
 # Put the app online, for anyone to see. Needs `npx wrangler login` once. Run it at the end of each ticket, once its tests pass.
+# It runs in app/, because Cloudflare looks for the server function in the functions folder there.
 deploy: build
-	npx -y wrangler@4 pages deploy app/dist --project-name nett-worth --branch main
+	cd app && npx -y wrangler@4 pages deploy dist --project-name nett-worth --branch main
 
 # Collect, label, check and build all 200 places, then print what changed. Needs Docker running, and APIFY_TOKEN,
 # ONEMAP_EMAIL and ONEMAP_PASSWORD in .env. If it stops, run it again to carry on. It does not put the app online.
@@ -84,6 +85,11 @@ menus:
 # Write the file the app reads from what is stored in SQLite. Uses no AI.
 places: tidy-raw
 	uv run python -m nettworth.publish
+
+# Ask OneMap for the walk to each place from its 2 nearest stations (needs ONEMAP_EMAIL and ONEMAP_PASSWORD
+# in .env). `make refresh` does this too. Run it after correcting a place's location, then `make places`.
+walks:
+	uv run --env-file .env python -m nettworth.find_walks
 
 # Work out the minutes between all MRT and LRT stations, for the app. Run it after changing mrt.yaml,
 # or mrt_by_hand.yaml or mrt_transfers.yaml by hand. It asks OneMap

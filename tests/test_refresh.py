@@ -22,6 +22,7 @@ from nettworth.collect_reviews import OverBudget
 from nettworth.cuisines import CuisineRules
 from nettworth.label_store import LabelStore
 from nettworth.menus import Rates
+from nettworth.onemap import OneMapError, Point
 from nettworth.online_menu import Fetched as FetchedPage
 from nettworth.public_fields import problems
 from nettworth.refresh import Outside, RefreshError, Settings, check_tested, refresh
@@ -91,6 +92,8 @@ class World:
         self.builds = 0
         self.build_error: Exception | None = None
         self.points = [HERE]
+        self.walks = 0
+        self.walk_error: Exception | None = None
 
     @staticmethod
     def make_reviews(place_id: str, count: int, newest: date, name: str = "r") -> list[Review]:
@@ -186,6 +189,12 @@ class World:
     def fetch(self, url: str) -> FetchedPage | None:
         raise AssertionError("no place here has a website")
 
+    def walk(self, start: Point, end: Point) -> int:
+        if self.walk_error:
+            raise self.walk_error
+        self.walks += 1
+        return 240
+
     def build(self) -> None:
         self.builds += 1
         assert self.settings.output.exists()
@@ -196,7 +205,7 @@ class World:
         model = Model(self.ask, self.ask_about_file, "model-1")
         outside = Outside(
             self.collect_listings, self, lambda link: b"photo", model, model, model, self.fetch,
-            lambda postal_code: list(self.points), self.build,
+            lambda postal_code: list(self.points), self.walk, self.build,
         )  # fmt: skip
         refresh(outside, self.settings, today)
         return self.published()
@@ -232,6 +241,20 @@ def test_publishes_every_place_with_everything_found(
     assert "0 changed" in printed and "0 closed" in printed and "0 failed" in printed
     assert "Reviews left out of Reviews+: none" in printed
     assert "New cuisine labels" in printed and "Basque" in printed
+
+
+def test_every_place_gets_its_nearest_stations_once(world: World) -> None:
+    places = world.refresh()
+    assert [one["walking_minutes"] for one in places[CAFE]["nearest_stations"]] == [4, 4]
+    world.refresh()
+    assert world.walks == 2  # all 3 places are at one spot
+
+
+def test_onemap_failing_stops_before_spending(world: World) -> None:
+    world.walk_error = OneMapError("OneMap is down")
+    with pytest.raises(OneMapError):
+        world.refresh()
+    assert (world.started, world.asked, world.published()) == ([], [], {})
 
 
 def test_prints_the_cost_before_spending(world: World, capsys: pytest.CaptureFixture[str]) -> None:

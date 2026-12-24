@@ -348,11 +348,32 @@ def test_a_menu_link_is_not_shown_as_the_source_of_a_menu_from_photos(
     assert "Test Noodles: menu.website" in capsys.readouterr().out
 
 
+def test_the_nearest_stations_are_corrected_together(data: Data) -> None:
+    data.listings(row())
+    correct(data, "nearest_stations: {Telok Ayer: 6, Maxwell: 4}")
+    assert data.publish()[0]["nearest_stations"] == [
+        {"name": "Maxwell", "walking_minutes": 4},
+        {"name": "Telok Ayer", "walking_minutes": 6},
+    ]
+
+
+@pytest.mark.parametrize(
+    "typed", ["{Telok Air: 6}", "{Maxwell: -1}", "{Maxwell: soon}", "Maxwell", "{}",
+              "{Maxwell: 1, Telok Ayer: 2, Chinatown: 3}"],
+)  # fmt: skip
+def test_nearest_stations_must_be_1_or_2_real_ones_with_minutes(data: Data, typed: str) -> None:
+    data.listings(row())
+    correct(data, f"nearest_stations: {typed}")
+    with pytest.raises(SystemExit, match="nearest_stations must be"):
+        data.publish()
+
+
 def test_every_field_the_app_shows_can_be_corrected() -> None:
     """A later ticket that shows a new field must make it correctable too."""
-    not_yet = {"date_night", "nearest_stations", "aircon", "cdc_vouchers", "peak_times"}
+    not_yet = {"date_night", "aircon", "cdc_vouchers", "peak_times"}
     shown = {
-        field
+        # Stations are corrected together, because a walk means nothing without its station.
+        "nearest_stations" if field.startswith("nearest_stations.") else field
         for field, visibility in FIELDS.items()
         if visibility is Visibility.SHOWN and field.split(".")[0] not in not_yet
     }
