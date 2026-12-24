@@ -12,43 +12,45 @@ from typing import Any
 
 import pytest
 
-from nettworth.mrt_by_hand import HandRide, load_hand_rides, save_hand_rides, seconds_by_hand
+from nettworth.mrt_by_hand import SetTime, load_set_times, rides_by_hand, save_set_times
 from nettworth.mrt_times import Times, save_times
 from nettworth.menu_store import MenuStore, PlaceMenu
 from nettworth.menus import Charges, DishType, Menu, PhotoReading, PricedItem, Stated
 from nettworth.place_type import PlaceType
 from nettworth.raw import photo_file
-from nettworth.review_rides import RideReview
 from nettworth.review_screen import HOST, Refused, Screen, Settings, make_server
+from nettworth.review_trains import TrainReview
 from nettworth.reviews import ReviewStore
 from nettworth.store import ListingStore
 from tests.test_overrides import ESTIMATE, dish, three_mains
 from tests.test_publish import RATES, RULES, Data
 from tests.test_store import row
 
-HAND_RIDE = HandRide("R1-R2", 133, "OneMap finds no route.", "2026-12-20")
+HAND_RIDE = SetTime(("R1", "R2"), 133, 133, "OneMap finds no route.", "2026-12-20")
+WALK = SetTime(("R2", "B1"), 60, 90, "Someone timed it, but OneMap says 400.", "2026-12-20")
 MRT = """
 wait_minutes: 3
 wait_minutes_on: {}
 longest_walk_minutes: 12
-transfer_minutes: 4
-transfer_minutes_at: {}
-transfer_minutes_between: []
 stop_seconds: 30
 lines:
   Red Line: [R1 Joo Koon, R2 Gul Circle]
+  Blue Line: [B1 Gul Circle, B2 Tuas Link]
 """
 
 
-def rides_in(folder: Path) -> RideReview:
-    """One ride set by hand, on a line of two stations."""
-    rides = RideReview(
-        folder / "by_hand.yaml", folder / "mrt.yaml", folder / "times.json", folder / "stations.json"
-    )
-    rides.network.write_text(MRT)
-    save_hand_rides(rides.by_hand, [HAND_RIDE])
-    save_times(Times({"R1": (1.33, 103.68), "R2": (1.32, 103.66)}, {}, {}), rides.times)
-    return rides
+def trains_in(folder: Path) -> TrainReview:
+    """Two lines of two stations, with one ride and the walk between the lines to check."""
+    trains = TrainReview(
+        by_hand=folder / "by_hand.yaml", transfers=folder / "transfers.yaml",
+        network=folder / "mrt.yaml", times=folder / "times.json", output=folder / "stations.json",
+    )  # fmt: skip
+    trains.network.write_text(MRT)
+    save_set_times(trains.by_hand, [HAND_RIDE])
+    save_set_times(trains.transfers, [WALK])
+    where = dict.fromkeys(["R1", "R2", "B1", "B2"], (1.33, 103.68))
+    save_times(Times(where, {"B1-B2": 120, "B2-B1": 120}, {}), trains.times)
+    return trains
 
 
 THAI = ["Thai restaurant"]  # a cuisine, so that the place is not asked about it
@@ -66,7 +68,7 @@ class Review(Data):
             database=self.database, trial={"id-1": None},
             centres={"Test Centre": "069184"}, rules=RULES, rates=RATES,
             overrides=self.overrides, output=self.output, kept=self.kept, photos=(self.raw,),
-            run=self.run, rides=rides_in(folder),
+            run=self.run, trains=trains_in(folder),
         )  # fmt: skip
         self.screen = Screen(settings, lambda: self.today)
 
@@ -74,16 +76,18 @@ class Review(Data):
         """Items about places in these states, or the ones listed for the owner."""
         states = states or ("waiting", "changed")
         found = self.screen.state()["items"]
-        return [one for one in found if one["state"] in states and one["kind"] != "ride time"]
+        return [one for one in found if one["state"] in states and one["place_id"]]
 
-    def ride(self) -> dict[str, Any]:
-        [one] = [one for one in self.screen.state()["items"] if one["kind"] == "ride time"]
+    def train(self, kind: str) -> dict[str, Any]:
+        [one] = [one for one in self.screen.state()["items"] if one["kind"] == kind]
         assert isinstance(one, dict)
         return one
 
-    def ride_minutes(self) -> int:
-        """From one station to the other in the app's travel time table."""
-        minutes = json.loads(self.screen.rides.output.read_text())["minutes"][0][1]
+    def train_minutes(self, start: str, end: str) -> int:
+        """From one station to another in the app's travel time table."""
+        data = json.loads(self.screen.trains.output.read_text())
+        names = [station["name"] for station in data["stations"]]
+        minutes = data["minutes"][names.index(start)][names.index(end)]
         assert isinstance(minutes, int)
         return minutes
 
@@ -152,83 +156,143 @@ def places(review: Review) -> dict[str, Any]:
     return {one["id"]: one for one in json.loads(review.output.read_text())["places"]}
 
 
-# Ride times set by hand
+# Train times in doubt
+
+RIDE_ENDS = ("Joo Koon", "Gul Circle")
+ACROSS = ("Joo Koon", "Tuas Link")  # needs a change at Gul Circle
 
 
 def test_a_ride_time_set_by_hand_is_listed_with_why_until_the_owner_confirms_it(
     review: Review,
 ) -> None:
-    ride = review.ride()
+    ride = review.train("ride time")
     assert (ride["place"], ride["state"]) == ("Joo Koon to Gul Circle", "waiting")
     facts = dict(ride["evidence"][0]["facts"])
     assert facts["Line"] == "Red Line"
-    assert facts["Time worked out"] == "2 min 13 s (133 seconds)"
+    assert facts["Our time"] == "133 seconds (2 min 13 s)"
     assert facts["Why"] == "OneMap finds no route."
     review.screen.answer(ride["key"], "right")
-    assert review.ride()["state"] == "answered"
-    assert review.ride_minutes() == 5  # a wait of 3 minutes and the ride
+    assert review.train("ride time")["state"] == "answered"
+    assert review.train_minutes(*RIDE_ENDS) == 5  # a wait of 3 minutes and the ride
 
 
 def test_the_owners_ride_time_wins_and_goes_into_the_apps_table(review: Review) -> None:
-    review.screen.answer(review.ride()["key"], "seconds", " 300 ")
-    assert review.ride_minutes() == 3 + 5
+    review.screen.answer(review.train("ride time")["key"], "seconds", " 300 ")
+    assert review.train_minutes(*RIDE_ENDS) == 3 + 5
     [entry] = review.screen.state()["entries"]
-    assert (entry["place"], entry["says"]) == ("Joo Koon to Gul Circle", ["300 seconds"])
-    assert entry["item"] == review.ride()["key"]
-    [saved] = load_hand_rides(review.screen.rides.by_hand)
-    assert (saved.used, saved.seconds) == (300, 133)
+    assert (entry["place"], entry["says"]) == ("Joo Koon to Gul Circle", ["300 seconds (5 min 0 s)"])
+    assert entry["item"] == review.train("ride time")["key"]
+    [saved] = load_set_times(review.screen.trains.by_hand)
+    assert (saved.used, saved.seconds) == ((300, 300), 133)
 
     review.screen.undo(entry["id"])
-    assert review.ride()["state"] == "waiting"
-    assert review.ride_minutes() == 5
+    assert review.train("ride time")["state"] == "waiting"
+    assert review.train_minutes(*RIDE_ENDS) == 5
     with pytest.raises(Refused, match="Reload"):
         review.screen.undo(entry["id"])
 
 
+def test_a_walk_between_trains_is_listed_and_confirming_it_keeps_both_directions(
+    review: Review,
+) -> None:
+    walk = review.train("walk between trains")
+    assert (walk["place"], walk["state"]) == ("Gul Circle", "waiting")
+    facts = dict(walk["evidence"][0]["facts"])
+    assert facts["Lines"] == "Red Line to Blue Line"
+    assert facts["Our time"] == "60 seconds (1 min 0 s), and 90 back"
+    assert facts["Why"] == "Someone timed it, but OneMap says 400."
+    review.screen.answer(walk["key"], "right")
+    assert review.train("walk between trains")["state"] == "answered"
+    [saved] = load_set_times(review.screen.trains.transfers)
+    assert saved.used == (60, 90)
+
+
+def test_the_owners_walk_is_used_both_ways_and_can_be_undone(review: Review) -> None:
+    review.screen.answer(review.train("walk between trains")["key"], "seconds", "600")
+    # 3 minutes of waiting and 2:13 on Red, 10 on foot, 3 of waiting and 2 on Blue
+    assert review.train_minutes(*ACROSS) == review.train_minutes(*reversed(ACROSS)) == 20
+    [entry] = review.screen.state()["entries"]
+    review.screen.undo(entry["id"])
+    assert review.train_minutes(*ACROSS) == 11
+    assert load_set_times(review.screen.trains.transfers) == [WALK]
+
+
+def test_a_walk_between_lines_that_share_platforms_is_listed_by_their_names(
+    review: Review,
+) -> None:
+    trains = review.screen.trains
+    trains.network.write_text(MRT.replace("B1 Gul", "R2 Gul"))
+    save_set_times(trains.transfers, [replace(WALK, between=("Red Line", "Blue Line"))])
+    assert review.train("walk between trains")["place"] == "Red Line to Blue Line"
+
+
+def test_only_times_in_doubt_and_on_the_network_are_listed(review: Review) -> None:
+    trains = review.screen.trains
+    sure, gone = replace(WALK, why="", date=""), replace(WALK, between=("X1", "X2"))
+    save_set_times(trains.transfers, [sure, gone])
+    save_set_times(trains.by_hand, [replace(HAND_RIDE, between=("X1", "X2"))])
+    assert [one for one in review.screen.state()["items"] if not one["place_id"]] == []
+
+
 @pytest.mark.parametrize("typed", ["", "0", "-5", "2.5", "two", "9999"])
-def test_a_ride_time_must_be_whole_seconds(review: Review, typed: str) -> None:
+@pytest.mark.parametrize("kind", ["ride time", "walk between trains"])
+def test_a_train_time_must_be_whole_seconds(review: Review, kind: str, typed: str) -> None:
     with pytest.raises(Refused, match="seconds"):
-        review.screen.answer(review.ride()["key"], "seconds", typed)
-    assert load_hand_rides(review.screen.rides.by_hand) == [HAND_RIDE]
+        review.screen.answer(review.train(kind)["key"], "seconds", typed)
+    assert load_set_times(review.screen.trains.by_hand) == [HAND_RIDE]
+    assert load_set_times(review.screen.trains.transfers) == [WALK]
 
 
 def test_a_ride_time_worked_out_again_is_listed_again_but_the_answer_still_wins(
     review: Review,
 ) -> None:
-    review.screen.answer(review.ride()["key"], "seconds", "300")
-    [saved] = load_hand_rides(review.screen.rides.by_hand)
-    newer = replace(saved, seconds=150, date="2027-01-05")
-    save_hand_rides(review.screen.rides.by_hand, [newer])
-    assert review.ride()["state"] == "changed"
-    [again] = load_hand_rides(review.screen.rides.by_hand)
-    assert seconds_by_hand([again]) == {"R1-R2": 300}
+    review.screen.answer(review.train("ride time")["key"], "seconds", "300")
+    file = review.screen.trains.by_hand
+    [saved] = load_set_times(file)
+    save_set_times(file, [replace(saved, seconds=150, back=150, date="2027-01-05")])
+    assert review.train("ride time")["state"] == "changed"
+    assert rides_by_hand(load_set_times(file)) == {"R1-R2": 300, "R2-R1": 300}
 
 
-def test_a_ride_answer_is_not_half_saved_if_the_table_cannot_be_written(review: Review) -> None:
-    rides = review.screen.rides
-    rides.output.mkdir()  # so it cannot be replaced by a file
+@pytest.mark.parametrize("kind", ["ride time", "walk between trains"])
+def test_a_train_answer_is_not_half_saved_if_the_table_cannot_be_written(
+    review: Review, kind: str
+) -> None:
+    trains = review.screen.trains
+    trains.output.mkdir()  # so it cannot be replaced by a file
     with pytest.raises(OSError):
-        review.screen.answer(review.ride()["key"], "seconds", "300")
-    assert load_hand_rides(rides.by_hand) == [HAND_RIDE]
+        review.screen.answer(review.train(kind)["key"], "seconds", "300")
+    assert load_set_times(trains.by_hand) == [HAND_RIDE]
+    assert load_set_times(trains.transfers) == [WALK]
 
 
-def test_a_ride_named_the_other_way_round_is_listed_and_one_on_no_line_is_not(
+def test_a_ride_named_the_other_way_round_is_listed(review: Review) -> None:
+    save_set_times(review.screen.trains.by_hand, [replace(HAND_RIDE, between=("R2", "R1"))])
+    assert review.train("ride time")["place"] == "Gul Circle to Joo Koon"
+
+
+def test_saving_an_answer_keeps_the_comments_at_the_top_of_the_file(review: Review) -> None:
+    file = review.screen.trains.transfers
+    file.write_text("# Where these are from\n#\n# Two\n" + file.read_text())
+    review.screen.answer(review.train("walk between trains")["key"], "right")
+    assert file.read_text().startswith("# Where these are from\n#\n# Two\n- between: [R2, B1]\n")
+
+
+def test_a_train_answer_is_refused_in_words_if_the_network_has_no_times_yet(
     review: Review,
 ) -> None:
-    file = review.screen.rides.by_hand
-    save_hand_rides(file, [replace(HAND_RIDE, ride="R2-R1"), replace(HAND_RIDE, ride="X1-X2")])
-    assert review.ride()["place"] == "Gul Circle to Joo Koon"
-
-
-def test_a_ride_answer_is_refused_in_words_if_the_network_has_no_times_yet(review: Review) -> None:
-    review.screen.answer(review.ride()["key"], "right")
-    [entry] = review.screen.state()["entries"]
-    review.screen.rides.network.write_text(MRT.replace("Gul Circle]", "Gul Circle, R3 New]"))
+    review.screen.answer(review.train("ride time")["key"], "right")
+    review.screen.trains.network.write_text(MRT.replace("Joo Koon,", "Joo Koon, R3 New,"))
+    review.screen.trains.by_hand.write_text(
+        review.screen.trains.by_hand.read_text().replace("[R1, R2]", "[R3, R2]")
+    )
+    key = review.train("ride time")["key"]
     with pytest.raises(Refused, match="make stations"):
-        review.screen.answer(review.ride()["key"], "seconds", "300")
+        review.screen.answer(key, "seconds", "300")
+    [entry] = review.screen.state()["entries"]
     with pytest.raises(Refused, match="make stations"):
         review.screen.undo(entry["id"])
-    assert load_hand_rides(review.screen.rides.by_hand)[0].used == 133
+    assert load_set_times(review.screen.trains.by_hand)[0].used == (133, 133)
 
 
 # Reviewing
@@ -657,7 +721,7 @@ def ask(
 
 def test_the_page_needs_no_login_and_saves_answers(port: int, unclear: Review) -> None:
     assert ask(port, "/")[0] == 200
-    item, _ = json.loads(ask(port, "/review-api/state")[1])["items"]
+    item, *_ = json.loads(ask(port, "/review-api/state")[1])["items"]
     assert ask(port, f"/review-api/photo/{item['evidence'][0]['photos'][0]}") == (200, b"menu")
     status, body = ask(port, "/review-api/answer", {"key": item["key"], "answer": "nett"})
     assert (status, json.loads(body)["items"][0]["state"]) == (200, "answered")

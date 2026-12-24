@@ -4,33 +4,39 @@ Each expected time is worked out by hand in the test. Unless a test says otherwi
 3 minutes, a transfer walk is 4 minutes, and trains do not pause at stations.
 """
 
+from collections.abc import Mapping
 from dataclasses import replace
 
 import pytest
 
-from nettworth.mrt_router import END, START, Network, Stop, back, fastest_route, travel_minutes
+from nettworth.mrt_router import END, START, Network, Stop, fastest_route, travel_minutes
 
 
 def network(
-    lines: dict[str, str], stop_seconds: int = 0, transfers: dict[str, int] | None = None
+    lines: dict[str, str],
+    stop_seconds: int = 0,
+    transfers: Mapping[tuple[str, str], int] | None = None,
 ) -> Network:
-    """Lines written as "A B C". A station's code is its line and name, such as RedA."""
-    return Network(
+    """Lines written as "A B C". A station's code is its line and name, such as RedA.
+
+    Transfers are those that do not take 4 minutes.
+    """
+    made = Network(
         lines={
             line: tuple(Stop(f"{line}{name}", name) for name in names.split())
             for line, names in lines.items()
         },
         stop_seconds=stop_seconds,
         wait_seconds=180,
-        transfer_seconds=240,
-        transfer_seconds_at=transfers or {},
         longest_walk_seconds=720,
     )
+    usual = {name: 240 for *_, name in made.transfers}
+    return replace(made, transfer_seconds={**usual, **(transfers or {})})
 
 
 def both_ways(rides: dict[str, int]) -> dict[str, int]:
     """These rides, taking as long the other way unless that is given too."""
-    return {back(ride): seconds for ride, seconds in rides.items()} | rides
+    return {"-".join(reversed(ride.split("-"))): one for ride, one in rides.items()} | rides
 
 
 def minutes(
@@ -76,9 +82,10 @@ def test_changing_lines_adds_a_transfer_and_a_second_wait() -> None:
     assert minutes(network(CROSS), CROSS_RIDES, "A", "D") == (3 + 2) + (4 + 3 + 1)
 
 
-def test_an_interchange_can_have_its_own_transfer_time() -> None:
-    quick = network(CROSS, transfers={"X": 60})
-    assert minutes(quick, CROSS_RIDES, "A", "D") == (3 + 2) + (1 + 3 + 1)
+def test_a_transfer_can_take_longer_one_way_than_the_other() -> None:
+    uneven = network(CROSS, transfers={("RedX", "BlueX"): 60, ("BlueX", "RedX"): 360})
+    assert minutes(uneven, CROSS_RIDES, "A", "D") == (3 + 2) + (1 + 3 + 1)
+    assert minutes(uneven, CROSS_RIDES, "D", "A") == (3 + 1) + (6 + 3 + 2)
 
 
 def test_changing_lines_does_not_count_a_pause_at_the_interchange() -> None:
@@ -148,12 +155,12 @@ def test_the_fastest_route_is_every_platform_on_the_way() -> None:
 
 
 def test_two_lines_at_an_interchange_can_have_their_own_transfer_time() -> None:
-    three = replace(
-        network({**CROSS, "Green": "E X"}, transfers={"X": 540}),
-        transfer_seconds_between={("X", frozenset({"Red", "Blue"})): 60},
+    three = network(
+        {**CROSS, "Green": "E X"},
+        transfers={("RedX", "BlueX"): 60, ("RedX", "GreenX"): 540, ("BlueX", "GreenX"): 540},
     )
     rides = {**CROSS_RIDES, "GreenE-GreenX": 120}
-    assert minutes(three, rides, "A", "D") == minutes(three, rides, "D", "A") == 5 + (1 + 3 + 1)
+    assert minutes(three, rides, "A", "D") == 5 + (1 + 3 + 1)
     assert minutes(three, rides, "A", "E") == 5 + (9 + 3 + 2)
 
 
@@ -161,7 +168,13 @@ def test_two_lines_at_an_interchange_can_have_their_own_transfer_time() -> None:
 # across X from C to A. Bukit Panjang's do this. T-X is ridden in both lists, A-B-C in opposite ways.
 def test_a_line_can_be_listed_twice_for_trains_that_go_different_ways() -> None:
     t, x, a, b, c = (Stop(name, name) for name in "TXABC")
-    loop = Network({"One way": (t, x, a, b, c), "Other way": (t, x, c, b, a)}, 0, 180, 240, 0)
+    loop = Network({"One way": (t, x, a, b, c), "Other way": (t, x, c, b, a)}, 0, 180, 0)
+    # The platforms are shared, so the two ways go by their names.
+    assert {name for *_, name in loop.transfers} == {
+        ("One way", "Other way"),
+        ("Other way", "One way"),
+    }
+    loop = replace(loop, transfer_seconds={name: 240 for *_, name in loop.transfers})
     rides = {"T-X": 60, "X-A": 60, "A-B": 60, "B-C": 60, "X-C": 60}
     assert len(loop.rides) == 5 * 2
     assert minutes(loop, rides, "T", "A") == minutes(loop, rides, "T", "C") == 3 + 1 + 1

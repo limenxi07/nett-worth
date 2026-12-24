@@ -118,8 +118,7 @@ def test_the_routers_route_is_timed_only_if_it_is_much_faster(
     assert one.fastest == fastest
 
 
-# Red runs A-V-W-X and Blue runs X-Y-D. Its own transfer time is set to something silly, to show
-# that only OneMap's is used.
+# Red runs A-V-W-X and Blue runs X-Y-D. It has no transfer times, because only OneMap's are used.
 ROUTE = Network(
     {
         "Red": (Stop("R1", "A"), Stop("R2", "V"), Stop("R3", "W"), Stop("R4", "X")),
@@ -129,7 +128,6 @@ ROUTE = Network(
     stop_seconds=0,
     wait_seconds=600,
     wait_seconds_on={"Red": 180},
-    transfer_seconds=6000,
     longest_walk_seconds=720,
 )
 CODES = ["R1", "R2", "R3", "R4", "B1", "B2", "B3", "H1", "E1"]
@@ -166,7 +164,7 @@ def onemap(**legs: list[dict[str, Any]]) -> Any:
 def test_the_wait_is_for_the_line_the_train_is_on_where_two_share_a_platform() -> None:
     shared = Stop("EW4", "Tanah Merah")
     lines = {"Main": (Stop("EW5", "Bedok"), shared), "Branch": (shared, Stop("CG1", "Expo"))}
-    network = Network(lines, 30, 210, 240, 720, wait_seconds_on={"Branch": 180})
+    network = Network(lines, 30, 210, 720, wait_seconds_on={"Branch": 180})
     assert wait_minutes(network, "EW4", "EW5") == 3.5
     assert wait_minutes(network, "EW4", "CG1") == 3
 

@@ -85,7 +85,8 @@ menus:
 places: tidy-raw
 	uv run python -m nettworth.publish
 
-# Work out the minutes between all MRT and LRT stations, for the app. Run it after changing mrt.yaml. It asks OneMap
+# Work out the minutes between all MRT and LRT stations, for the app. Run it after changing mrt.yaml,
+# or mrt_by_hand.yaml or mrt_transfers.yaml by hand. It asks OneMap
 # only for ride times it has not saved (needs ONEMAP_EMAIL and ONEMAP_PASSWORD in .env).
 stations:
 	uv run --env-file .env python -m nettworth.mrt_table

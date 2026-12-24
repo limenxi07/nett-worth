@@ -20,7 +20,7 @@ from itertools import groupby, pairwise, permutations
 from statistics import median
 from typing import Any
 
-from nettworth.mrt_by_hand import load_hand_rides, seconds_by_hand
+from nettworth.mrt_by_hand import load_set_times, rides_by_hand
 from nettworth.mrt_router import Network, Platform, Stop, fastest_route
 from nettworth.mrt_table import (
     BY_HAND,
@@ -28,6 +28,7 @@ from nettworth.mrt_table import (
     OUTPUT,
     ROOT,
     TIMES,
+    TRANSFERS,
     all_rides,
     load_network,
     next_wednesday,
@@ -49,7 +50,7 @@ PASS_PERCENT = 98
 # OneMap's trains pass Teck Lee without stopping, so it walks people there from the next station.
 NOT_IN_ONEMAP = {"Teck Lee"}
 MOST_STOPS_APART = 8  # either side of a change, when asking OneMap about it
-FINAL_SEED, TUNING_SEED = 2027, 1
+FINAL_SEED, TUNING_SEED = 2028, 1
 
 
 @dataclass(frozen=True)
@@ -76,8 +77,8 @@ def main() -> None:
     day = next_wednesday(date.today())
     ask = sign_in(os.environ.get("ONEMAP_EMAIL", ""), os.environ.get("ONEMAP_PASSWORD", ""))
     seed = TUNING_SEED if tuning else FINAL_SEED
-    network, times = load_network(NETWORK), load_times(TIMES)
-    by_hand = seconds_by_hand(load_hand_rides(BY_HAND))
+    network, times = load_network(NETWORK, TRANSFERS), load_times(TIMES)
+    by_hand = rides_by_hand(load_set_times(BY_HAND))
     rides = all_rides(network, times, by_hand)
 
     def time_route(start: str, end: str) -> float | None:
@@ -265,7 +266,12 @@ def report(found: list[Comparison], replaced: int, day: date) -> str:
             "fastest, and it got 95 of 100. The owner asked for 98%, so the router was improved "
             "using other pairs: ride times for each direction, a wait for each line, and walks to "
             "and from stations nearby. The two rules about Teck Lee and changes of trains were "
-            "added then too. The pairs of this score were first drawn after all of that.",
+            "added then too. On 200 new pairs it got 197.",
+            "",
+            "**Walks between trains.** Since then, they are ones people have timed on foot, from "
+            "`mrt_transfers.yaml`, instead of OneMap's. At Caldecott, Chinatown, Expo, Marina Bay and "
+            "Outram Park the two differ by over 2 minutes, so some of the differences below may be "
+            "OneMap's mistake. The pairs of this score were first drawn after that change.",
             "",
             f"Half are within {median(map(abs, differences)):.1f} minutes. In the middle, the "
             f"router is {median(differences):+.1f} minutes from OneMap (plus means slower).",

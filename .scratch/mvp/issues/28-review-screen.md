@@ -98,4 +98,6 @@ One command, such as `make review`, opens a screen that lists what the app could
 
 **24 December 2026: a file to double-click.** The owner asked for this instead of a terminal command. `Open review screen.command`, in the project folder, runs `make review`, or opens the page if it is already running. The Terminal window it opens must stay open while the screen is used.
 
+**24 December 2026: note from ticket 30.** Walks between trains that are in doubt are listed too, after the ride times. `nettworth/review_trains.py` (it was `review_rides.py`) handles both.
+
 **24 December 2026: note from ticket 16.** The screen also lists train ride times set by hand, last, because the owner asked for it. They are not about a place, so `nettworth/review_rides.py` handles them, and answers go in `mrt_by_hand.yaml`. Saving one writes `app/public/data/stations.json` again. The owner has answered none yet.

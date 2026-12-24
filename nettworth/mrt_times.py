@@ -12,7 +12,7 @@ from itertools import chain, combinations, product
 from pathlib import Path
 
 from nettworth.areas import distance_m
-from nettworth.mrt_router import Network, Stop, back, ride_name
+from nettworth.mrt_router import Network, Stop, ride_name
 from nettworth.onemap import Ask, NoAnswer, Point, search, train_journeys, walking_seconds
 
 AT_ONCE = 4  # questions to OneMap at the same time
@@ -48,7 +48,7 @@ def fetch_missing(
     """
     stops = {stop.code: stop for stop in chain(*network.lines.values())}
     new_stops = [stop for code, stop in stops.items() if code not in times.stations]
-    known = {*times.rides, *by_hand, *map(back, by_hand)}
+    known = {*times.rides, *by_hand}
     new_rides = [ride for ride in network.rides if ride_name(*ride) not in known]
 
     # Each answer is saved as it arrives, so if OneMap fails, the next run carries on from there.

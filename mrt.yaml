@@ -22,43 +22,7 @@ wait_minutes_on:
 # longest such walk, about 1 km. OneMap's walking times are in mrt_times.json.
 longest_walk_minutes: 12
 
-transfer_minutes: 4 # the walk between two lines at an interchange
-
-# Interchanges where that walk is different: what OneMap gave on 24 December 2026, to the nearest
-# minute. At those with 0, the trains share a platform.
-# OneMap has no walk between the lines at HarbourFront and Sengkang. Theirs is the middle of the other
-# interchanges that have a walk. It has not been measured.
-transfer_minutes_at:
-  Bayfront: 0
-  Botanic Gardens: 3
-  Buona Vista: 2
-  Caldecott: 1
-  Chinatown: 6
-  Choa Chu Kang: 1
-  City Hall: 0
-  Dhoby Ghaut: 3
-  Expo: 7
-  HarbourFront: 3
-  Jurong East: 0
-  Little India: 3
-  MacPherson: 2
-  Marina Bay: 9
-  Newton: 2
-  Outram Park: 6
-  Paya Lebar: 2
-  Promenade: 1
-  Punggol: 3
-  Raffles Place: 0
-  Sengkang: 3
-  Serangoon: 2
-  Stevens: 2
-  Tampines: 8
-  Tanah Merah: 0
-  Woodlands: 5
-# Where two of the lines at an interchange are much closer to each other than to the rest.
-transfer_minutes_between:
-  - [Marina Bay, North South Line, Circle Line, 1]
-  - [Outram Park, East West Line, Thomson-East Coast Line, 1]
+# Walks between trains at an interchange are in mrt_transfers.yaml.
 
 stop_seconds: 30 # how long a train pauses at a station, in OneMap's timetable for every line
 

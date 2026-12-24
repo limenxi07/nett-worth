@@ -1,0 +1,147 @@
+# The walk from one train to another at each interchange, in seconds, without the wait. `back` is the
+# other way, if it differs. Two lines that share a platform code go by their names.
+#
+# Timed by people on foot. From a public spreadsheet, first shared on Reddit:
+#   https://docs.google.com/spreadsheets/d/1e-Tuf6rHBFsgsuFN7XqbFL8ec_vdRjQw
+#   https://www.reddit.com/r/singapore/comments/10wkygf/mrt_map_with_transfer_timing/
+# Copied on 24 December 2026 from https://github.com/Vorld/singapore-gtfs (commit 5b9ed16, file
+# data/raw/transfers/timing.csv), which gives them today's station codes. The spreadsheet states no
+# licence. Tanah Merah's 10 seconds is from that project's notes on the same spreadsheet.
+#
+# A walk with a `why` is in doubt, and `make review` asks the owner about it. Their `answer` wins.
+# That page writes this file again and keeps only the comments at the top.
+- between: [NS1, EW24]
+  seconds: 10
+- between: [NS4, BP1]
+  seconds: 110
+  back: 100
+- between: [NS9, TE2]
+  seconds: 260
+  back: 230
+- between: [NS17, CC15]
+  seconds: 150
+- between: [NS21, DT11]
+  seconds: 220
+  back: 200
+- between: [NS22, TE14]
+  seconds: 190
+- between: [NS24, NE6]
+  seconds: 200
+  back: 190
+- between: [NS24, CC1]
+  seconds: 100
+  back: 110
+- between: [NE6, CC1]
+  seconds: 110
+  back: 120
+- between: [NS25, EW13]
+  seconds: 30
+- between: [NS26, EW14]
+  seconds: 30
+- between: [NS27, CC33]
+  seconds: 190
+  back: 200
+  why: The timed walk and OneMap differ by over 2 minutes. Someone timed it at 190 seconds, and 200 back.
+    OneMap says about 64. The app uses the timed walk.
+  date: '2026-12-24'
+- between: [NS27, TE20]
+  seconds: 310
+- between: [CC33, TE20]
+  seconds: 220
+  why: The timed walk and OneMap differ by over 2 minutes. Someone timed it at 220 seconds. OneMap says
+    about 521. The app uses the timed walk.
+  date: '2026-12-24'
+- between: [EW2, DT32]
+  seconds: 380
+  back: 360
+- between: [EW8, CC9]
+  seconds: 160
+- between: [EW12, DT14]
+  seconds: 240
+  back: 230
+- between: [EW16, NE3]
+  seconds: 170
+  back: 150
+  why: The timed walk and OneMap differ by over 2 minutes. Someone timed it at 170 seconds, and 150 back.
+    OneMap says about 342. The app uses the timed walk.
+  date: '2026-12-24'
+- between: [EW16, TE17]
+  seconds: 110
+  back: 120
+- between: [NE3, TE17]
+  seconds: 210
+  why: The timed walk and OneMap differ by over 2 minutes. Someone timed it at 210 seconds. OneMap says
+    about 369. The app uses the timed walk.
+  date: '2026-12-24'
+- between: [EW21, CC22]
+  seconds: 170
+  back: 190
+- between: [CG1, DT35]
+  seconds: 170
+  back: 180
+  why: The timed walk and OneMap differ by over 2 minutes. Someone timed it at 170 seconds, and 180 back.
+    OneMap says about 430. The app uses the timed walk.
+  date: '2026-12-24'
+- between: [NE1, CC29]
+  seconds: 110
+  back: 120
+- between: [NE4, DT19]
+  seconds: 100
+  back: 50
+  why: The timed walk and OneMap differ by over 2 minutes. Someone timed it at 100 seconds, and 50 back.
+    OneMap says about 340. The app uses the timed walk.
+  date: '2026-12-24'
+- between: [NE7, DT12]
+  seconds: 190
+  back: 180
+- between: [NE12, CC13]
+  seconds: 160
+  back: 190
+- between: [NE16, STC]
+  seconds: 110
+  back: 100
+- between: [NE17, PTC]
+  seconds: 90
+  back: 100
+- between: [CC4, DT15]
+  seconds: 90
+- between: [CC10, DT26]
+  seconds: 70
+  back: 50
+- between: [CC17, TE9]
+  seconds: 190
+  back: 210
+  why: The timed walk and OneMap differ by over 2 minutes. Someone timed it at 190 seconds, and 210 back.
+    OneMap says about 77. The app uses the timed walk.
+  date: '2026-12-24'
+- between: [CC19, DT9]
+  seconds: 190
+- between: [CC34, DT16]
+  seconds: 30
+- between: [DT1, BP6]
+  seconds: 270
+- between: [DT10, TE11]
+  seconds: 110
+  back: 100
+- between: [East West Line, Changi Airport branch]
+  seconds: 10
+- between: [Circle Line, Circle Line from Dhoby Ghaut]
+  seconds: 60
+  why: Nobody has published a time for this. It is for changing between the trains that go round the loop
+    and those from Dhoby Ghaut, at any station both stop at. 60 is a guess at crossing to the other platform.
+  date: '2026-12-24'
+- between: [Bukit Panjang LRT by Petir, Bukit Panjang LRT by Senja]
+  seconds: 60
+  why: Nobody has published a time for this. It is for changing to a train that goes round the loop the
+    other way, at any station. 60 is another route planner's estimate (railrailrail), less its wait.
+  date: '2026-12-24'
+- between: [Sengkang LRT east loop, Sengkang LRT west loop]
+  seconds: 30
+  why: Nobody has published a time for this. Both loops use the platforms at Sengkang. 30 is a guess,
+    from stations such as City Hall where some changes are across one platform.
+  date: '2026-12-24'
+- between: [Punggol LRT east loop, Punggol LRT west loop]
+  seconds: 30
+  why: Nobody has published a time for this. Both loops use the platforms at Punggol. 30 is a guess, from
+    stations such as City Hall where some changes are across one platform.
+  date: '2026-12-24'

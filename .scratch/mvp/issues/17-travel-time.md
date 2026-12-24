@@ -35,6 +35,6 @@ Add travel time to every place, using one live server function for the start of 
 - A time can include a walk of up to 12 minutes at the start or end to a station nearby, or be only that walk (69 of 33,672 journeys). Raffles Place to Telok Ayer is such a walk. The table does not say which, so do not call every time a train ride.
 - `minutes[a][b]` and `minutes[b][a]` can differ, because OneMap's trains take longer one way on some lines.
 - A station is 0 minutes from itself. `null` would mean there is no way there, but every pair has a time today.
-- An interchange has one location, of its first line in `mrt.yaml`. Platforms can be far apart: Tampines's two are an 8-minute walk.
+- An interchange has one location, of its first line in `mrt.yaml`. Platforms can be far apart: Tampines's two are a 6-minute walk.
 - `nettworth/onemap.py` has the sign-in, search and train journeys. OneMap refuses more than about 4 questions a second, which limits the live server function too.
 - OneMap's own answer is not always its fastest, so expect the same in the 100 whole journeys of spec section 8.2.

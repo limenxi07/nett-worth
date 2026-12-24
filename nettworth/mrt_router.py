@@ -42,12 +42,10 @@ class Network:
     lines: Mapping[str, tuple[Stop, ...]]
     stop_seconds: int  # how long a train pauses at each station
     wait_seconds: int  # for each train boarded, including the first
-    transfer_seconds: int  # the walk between two lines at an interchange
     longest_walk_seconds: int  # between two stations
+    # The walk from one train to another at an interchange, each way, by `transfer_name`.
+    transfer_seconds: Mapping[tuple[str, str], int] = field(default_factory=dict)
     wait_seconds_on: Mapping[str, int] = field(default_factory=dict)  # lines where it differs
-    transfer_seconds_at: Mapping[str, int] = field(default_factory=dict)  # where it differs
-    # Where it differs again for two of the lines there: the station and those lines.
-    transfer_seconds_between: Mapping[tuple[str, frozenset[str]], int] = field(default_factory=dict)
 
     @property
     def rides(self) -> list[tuple[Stop, Stop]]:
@@ -58,9 +56,18 @@ class Network:
         pairs = [pair for stops in self.lines.values() for pair in pairwise(stops)]
         return list(dict.fromkeys(ride for a, b in pairs for ride in ((a, b), (b, a))))
 
-    def transfer_walk(self, station: str, line: str, other: str) -> int:
-        usual = self.transfer_seconds_at.get(station, self.transfer_seconds)
-        return self.transfer_seconds_between.get((station, frozenset({line, other})), usual)
+    @property
+    def transfers(self) -> list[tuple[Platform, Platform, tuple[str, str]]]:
+        """Every change from a platform to another at the same station, and its `transfer_name`."""
+        at: dict[str, dict[str, Stop]] = {}  # the lines at each station
+        for line, stops in self.lines.items():
+            for stop in stops:
+                at.setdefault(stop.name, {})[line] = stop
+        return [
+            ((line, station), (other, station), transfer_name(line, stop, other, other_stop))
+            for station, lines in at.items()
+            for (line, stop), (other, other_stop) in permutations(lines.items(), 2)
+        ]
 
     def wait(self, line: str) -> int:
         return self.wait_seconds_on.get(line, self.wait_seconds)
@@ -78,10 +85,9 @@ def ride_name(start: Stop, end: Stop) -> str:
     return f"{start.code}-{end.code}"
 
 
-def back(ride: str) -> str:
-    """The same ride the other way."""
-    start, end = ride.split("-")
-    return f"{end}-{start}"
+def transfer_name(line: str, stop: Stop, other: str, other_stop: Stop) -> tuple[str, str]:
+    """The two platform codes, such as NS17 and CC15. Lines that share a code go by their names."""
+    return (line, other) if stop.code == other_stop.code else (stop.code, other_stop.code)
 
 
 def travel_minutes(
@@ -131,10 +137,8 @@ def build_graph(network: Network, ride_seconds: Mapping[str, int], walk_seconds:
                 graph[line, start.name].append(((line, end.name), seconds))
 
     # Transfers: walk to the other line, then wait for its train.
-    for station, lines in at.items():
-        for line, new in permutations(lines, 2):
-            walk = network.transfer_walk(station, line, new)
-            graph[line, station].append(((new, station), walk + network.boarding(new)))
+    for old, new, name in network.transfers:
+        graph[old].append((new, network.transfer_seconds[name] + network.boarding(new[0])))
 
     # Boarding and leaving: here with no walk, or at a station nearby, in both directions.
     walks = [(station, station, 0) for station in at]
