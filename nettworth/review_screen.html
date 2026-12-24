@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Review – Nett Worth</title>
+<link rel="icon" href="data:,">
+<!-- Served by review_screen.py on the owner's own computer. Never part of the app. -->
+<style>
+  :root {
+    --ink: #14213d; --soft: #5b6478; --line: #dfe3ea; --tint: #f2f4f8; --warn: #a12c2c;
+    color: var(--ink); background: #fff; font: 16px/1.45 system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; overflow-wrap: anywhere; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid #3b6fd4; outline-offset: 2px; }
+  header { padding: 1rem max(1rem, 50vw - 30rem); background: var(--ink); color: #fff; }
+  header h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; }
+  header p { margin: 0.15rem 0 0; font-size: 0.875rem; color: #c9d1e2; }
+  nav { position: sticky; top: 0; z-index: 1; display: flex; gap: 1.5rem; background: #fff;
+    padding: 0 max(1rem, 50vw - 30rem); border-bottom: 1px solid var(--line); }
+  nav button { padding: 0.8rem 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0;
+    background: none; color: var(--soft); }
+  nav button[aria-current] { border-color: var(--ink); color: var(--ink); }
+  main { max-width: 62rem; margin: 0 auto; padding: 0 1rem 6rem; }
+  h2 { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline;
+    margin: 2rem 0 0.25rem; font-size: 1.15rem; }
+  h2 span, .soft { font-size: 0.875rem; font-weight: 400; color: var(--soft); }
+  h3 { margin: 0; font-size: 1.05rem; }
+  h4 { margin: 0; font-size: 0.95rem; }
+  p { margin: 0.25rem 0; }
+  button { padding: 0.5rem 0.9rem; border: 1px solid var(--ink); border-radius: 0.4rem;
+    background: #fff; color: var(--ink); font: 600 0.9rem system-ui, sans-serif; cursor: pointer; }
+  button:hover { background: var(--tint); }
+  button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button.plain { padding: 0.5rem 0; border-color: transparent; background: none;
+    text-decoration: underline; }
+  input, select { min-width: 0; padding: 0.45rem 0.6rem; border: 1px solid #98a1b3;
+    border-radius: 0.4rem; background: #fff; color: inherit; font: inherit; }
+  .card { margin: 0.75rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: 0.6rem; }
+  .changed { margin: 0.5rem 0; padding: 0.5rem 0.75rem; border-left: 4px solid var(--warn);
+    background: #fbf1f1; }
+  .evidence { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1rem; margin: 0.75rem 0; }
+  dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.2rem 1rem; margin: 0.35rem 0;
+    font-size: 0.95rem; }
+  dt { color: var(--soft); }
+  dd { margin: 0; }
+  .links, .answers, .field { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .links { gap: 0.25rem 1rem; font-size: 0.95rem; font-weight: 600; }
+  .answers form { display: flex; gap: 0.5rem; }
+  .photos { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+  .photos button { padding: 0; border-color: var(--line); overflow: hidden; }
+  .photos img { display: block; height: 11rem; max-width: 100%; object-fit: cover; }
+  .rows > * { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; gap: 0.25rem 1rem;
+    padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+  .rows .card { grid-column: 1 / -1; }
+  .field { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+  .field label { flex: 0 0 9rem; color: var(--soft); }
+  .field input, .field select { flex: 1 1 14rem; }
+  .field input.price { flex: 0 0 6rem; }
+  .found { display: flex; flex-direction: column; align-items: start; }
+  dialog { max-width: 96vw; max-height: 96vh; padding: 0; border: 0; border-radius: 0.6rem; }
+  dialog img { display: block; max-width: 96vw; max-height: 92vh; }
+  dialog::backdrop { background: rgb(20 33 61 / 75%); }
+  #said { position: fixed; inset: auto 1rem 1rem; max-width: 40rem; margin: 0 auto; padding: 0.7rem 1rem;
+    border-radius: 0.5rem; background: var(--ink); color: #fff; white-space: pre-line; }
+  #said.wrong { background: var(--warn); }
+  @media (max-width: 40rem) { .rows > * { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<header>
+  <h1>Review</h1>
+  <p id="updated">Loading…</p>
+  <p id="refreshing" hidden>A refresh is unfinished. Your answers are saved, and it will use them when it ends.</p>
+</header>
+<nav aria-label="Sections">
+  <button data-tab="review">To review</button>
+  <button data-tab="answers">Answers</button>
+  <button data-tab="any">Any place</button>
+</nav>
+<main>
+  <section id="review"></section>
+  <section id="answers" hidden></section>
+  <section id="any" hidden></section>
+</main>
+<dialog aria-label="Photo"><img alt=""></dialog>
+<div id="said" role="status" hidden></div>
+
+<script>
+  "use strict";
+  const API = "/review-api/";
+  const KINDS = {
+    "charges": ["Menus that do not mention charges", "What does the menu say about service charge and GST?"],
+    "hidden": ["Hidden places", "Is the postal code wrong, or should this stay hidden?"],
+    "two names": ["Similar dishes with different prices", "Are these the same dish? If so, which price is right?"],
+    "no menu": ["No menu found", "Is there a menu online?"],
+    "no cuisine": ["No cuisine", "What cuisine is this?"],
+  };
+  const DATE = new Intl.DateTimeFormat("en-SG", { dateStyle: "long", timeZone: "UTC" });
+  const day = (date) => (date ? DATE.format(new Date(date)) : "date unknown");
+  const $ = (selector) => document.querySelector(selector);
+
+  let state;
+  const skipped = new Set();
+  const showSkipped = new Set(); // kinds whose skipped items are shown
+  let changing = null; // the entry whose item is open under Answers
+  let chosen = null; // the place open under Any place
+  let search = "", dishSearch = "";
+
+  /** Makes an element. Words are only ever added as text, never as HTML. */
+  function el(tag, props = {}, ...children) {
+    const node = Object.assign(document.createElement(tag), props);
+    for (const [name, value] of Object.entries(props.aria ?? {})) node.setAttribute(`aria-${name}`, value);
+    node.append(...children.flat().filter((child) => child !== null && child !== undefined));
+    return node;
+  }
+  const button = (text, onclick, props = {}) => el("button", { type: "button", onclick, ...props }, text);
+  const link = (text, href) =>
+    /^https?:/.test(href) ? el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text) : null;
+
+  // Talking to review_screen.py
+
+  async function ask(path, body) {
+    const answer = await fetch(API + path, body && { method: "POST", body: JSON.stringify(body) });
+    const data = await answer.json();
+    if (!answer.ok) throw new Error(data.error);
+    return data;
+  }
+
+  let quiet;
+  function say(text, wrong = false) {
+    clearTimeout(quiet);
+    const said = $("#said");
+    said.textContent = text;
+    said.classList.toggle("wrong", wrong);
+    said.hidden = false;
+    quiet = setTimeout(() => (said.hidden = true), wrong ? 12000 : 4000);
+  }
+
+  let saving = false;
+  async function send(action, body) {
+    if (saving) return;
+    saving = true;
+    try {
+      state = await ask(action, body);
+      changing = null;
+      if (chosen) chosen = await ask(`place?id=${encodeURIComponent(chosen.id)}`);
+      say(state.refreshing ? "Saved. The refresh will use it." : "Saved. It goes online at the next make deploy.");
+      render();
+    } catch (error) {
+      say(error instanceof TypeError ? "Not saved. Is make review still running?" : error.message, true);
+    } finally {
+      saving = false;
+    }
+  }
+
+  // One item
+
+  function typed(item, answer, label, words, placeholder) {
+    const input = el("input", { required: true, placeholder, aria: { label } });
+    const onsubmit = (event) => {
+      event.preventDefault();
+      send("answer", { key: item.key, answer, typed: input.value });
+    };
+    return el("form", { onsubmit }, input, el("button", {}, words));
+  }
+
+  function answers(item) {
+    const pick = (answer, words) => button(words, () => send("answer", { key: item.key, answer }));
+    switch (item.kind) {
+      case "charges":
+        return [pick("nett", "Already nett"), pick("both", "Both added"),
+          pick("service", "Service charge added"), pick("gst", "GST added")];
+      case "hidden":
+        return [typed(item, "postal code", "Right postal code", "Correct and show", "6 digits"),
+          pick("show", "Show anyway"), pick("hide", "Keep hidden")];
+      case "two names":
+        return [...["first", "second"].map((which, number) =>
+          pick(which, `Same dish, ${item.evidence[number].facts[0][1]} is right`)), pick("two", "Two dishes")];
+      case "no menu":
+        return [typed(item, "link", "Link to the menu", "Use this link", "https://"), pick("none", "There is none")];
+      case "no cuisine":
+        return [typed(item, "cuisines", "Cuisines", "Save", "Such as French, Japanese"), pick("none", "None fits")];
+    }
+  }
+
+  function photos(item, evidence) {
+    const open = (src) => {
+      $("dialog img").src = src;
+      $("dialog").showModal();
+    };
+    const gone = evidence.deleted;
+    return [
+      el("div", { className: "photos" }, evidence.photos.map((id) => {
+        const src = `${API}photo/${id}`;
+        const alt = `Photo from a review of ${item.place}`;
+        return button(el("img", { src, alt, loading: "lazy" }), () => open(src));
+      })),
+      gone ? el("p", { className: "soft" }, `${gone} photo${gone > 1 ? "s were" : " was"} deleted once this was answered, or after a refresh.`) : null,
+    ];
+  }
+
+  function card(item, canSkip) {
+    const now = item.answered;
+    return el("article", { className: "card" },
+      el("h3", {}, item.place),
+      el("p", { className: "soft" }, `Data collected ${day(item.collected)}`,
+        now ? `. You answered on ${day(now.date)}: ${now.says.join(", ")}` : ""),
+      item.state === "changed" ? el("p", { className: "changed" }, el("strong", {}, "Changed since you checked. "),
+        `You saw data from ${day(now.data)}. This is from ${day(item.collected)}. Your answer still applies until you change it. To keep it, choose it again.`) : null,
+      el("div", { className: "evidence" }, item.evidence.map((one) => el("div", {},
+        one.title ? el("h4", {}, one.title) : null,
+        el("dl", {}, one.facts.map(([name, value]) => [el("dt", {}, name), el("dd", {}, value)])),
+        el("div", { className: "links" }, one.links.map(([words, href]) => link(words, href))),
+        photos(item, one)))),
+      el("div", { className: "answers" }, answers(item),
+        canSkip && !skipped.has(item.key) ? button("Skip", () => { skipped.add(item.key); renderReview(); }, { className: "plain" }) : null));
+  }
+
+  // To review. A card stays as it is until its item changes, so nothing half typed is lost.
+
+  const cards = new Map();
+  function cardOf(item) {
+    const made = JSON.stringify([item, skipped.has(item.key)]);
+    if (cards.get(item.key)?.made !== made) cards.set(item.key, { made, node: card(item, true) });
+    return cards.get(item.key).node;
+  }
+
+  function renderReview() {
+    const listed = state.items.filter((item) => item.state !== "answered");
+    $('[data-tab="review"]').textContent = `To review (${listed.length})`;
+    $("#review").replaceChildren(...state.kinds.flatMap((kind) => {
+      const [title, question] = KINDS[kind];
+      const items = listed.filter((item) => item.kind === kind);
+      const later = items.filter((item) => skipped.has(item.key));
+      const show = showSkipped.has(kind);
+      return [
+        el("h2", {}, title, el("span", {}, `${items.length} left`)),
+        items.length ? el("p", { className: "soft" }, question) : null,
+        ...items.filter((item) => !later.includes(item)).map(cardOf),
+        later.length ? button(show ? "Hide skipped" : `Show ${later.length} skipped`, () => {
+          show ? showSkipped.delete(kind) : showSkipped.add(kind);
+          renderReview();
+        }, { className: "plain" }) : null,
+        ...(show ? later.map(cardOf) : []),
+      ].filter(Boolean);
+    }));
+  }
+
+  // Answers
+
+  function renderAnswers() {
+    $('[data-tab="answers"]').textContent = `Answers (${state.entries.length})`;
+    const change = (entry) => {
+      if (!entry.item) return openPlace(entry.place_id);
+      changing = changing === entry.id ? null : entry.id;
+      renderAnswers();
+    };
+    $("#answers").replaceChildren(
+      el("h2", {}, "Your answers and corrections"),
+      state.entries.length ? el("p", { className: "soft" }, "Newest first. Undo goes back to what the app finds by itself.")
+        : el("p", {}, "None yet."),
+      el("div", { className: "rows" }, state.entries.map((entry) => el("div", {},
+        el("span", { className: "soft" }, day(entry.date)),
+        el("div", {}, el("strong", {}, entry.place), entry.says.map((words) => el("p", {}, words))),
+        el("div", { className: "answers" },
+          button("Change", () => change(entry), { aria: { label: `Change ${entry.place}` } }),
+          button("Undo", () => send("undo", { entry: entry.id }), { aria: { label: `Undo ${entry.place}` } })),
+        changing === entry.id ? card(state.items.find((item) => item.key === entry.item), false) : null))));
+  }
+
+  // Any place
+
+  async function openPlace(id) {
+    try {
+      chosen = await ask(`place?id=${encodeURIComponent(id)}`);
+      dishSearch = "";
+      show("any");
+    } catch (error) {
+      say(error.message, true);
+    }
+  }
+
+  function field(words, name, control, dish = "") {
+    const corrected = (dish ? dish.corrected : chosen.corrected).includes(name);
+    const about = { place_id: chosen.id, field: name, dish: dish ? dish.dish : "" };
+    control.setAttribute("aria-label", dish ? `${words} of ${dish.dish}` : words);
+    return [control,
+      button("Save", () => send("correct", { ...about, value: control.value.trim() })),
+      corrected ? button("Undo", () => send("correct", { ...about, value: null }), { className: "plain" }) : null];
+  }
+  const text = (value, props = {}) => el("input", { value: value ?? "", ...props });
+  const choice = (value, options) =>
+    el("select", {}, [...new Set([value, ...options])].map((one) => el("option", { selected: one === value }, one)));
+
+  function dishRow(dish) {
+    const hide = { place_id: chosen.id, field: "hide", dish: dish.dish, value: dish.hide ? null : true };
+    return el("div", { className: "field" },
+      field("Name", "name", text(dish.name), dish),
+      field("Nett price", "nett_price", text(dish.nett_price, { className: "price", inputMode: "decimal" }), dish),
+      button(dish.hide ? "Show again" : "Hide", () => send("correct", hide), { aria: { label: `${dish.hide ? "Show" : "Hide"} ${dish.dish}` } }));
+  }
+
+  function placeForm() {
+    const { fields } = chosen;
+    const row = (words, name, control) =>
+      el("div", { className: "field" }, el("label", {}, words), field(words, name, control));
+    const dishes = el("div");
+    const list = () => dishes.replaceChildren(...chosen.dishes
+      .filter((dish) => `${dish.dish} ${dish.name}`.toLowerCase().includes(dishSearch.toLowerCase())).map(dishRow));
+    list();
+    return [
+      el("h2", {}, fields.name, chosen.hidden ? el("span", {}, "Hidden") : null),
+      row("Name", "name", text(fields.name)),
+      row("Address", "address", text(fields.address)),
+      el("p", { className: "soft" }, "Correcting the address does not move the pin on the map."),
+      row("Place type", "place_type", choice(fields.place_type, chosen.place_types)),
+      row("Cuisines", "cuisines", text(fields.cuisines, { placeholder: "Such as French, Japanese, or none" })),
+      fields["menu.charges"] ? row("Charges", "menu.charges", choice(fields["menu.charges"], chosen.charges)) : null,
+      el("div", { className: "field" }, el("label", {}, "In the app"),
+        button(chosen.hidden ? "Show this place" : "Hide this place",
+          () => send("correct", { place_id: chosen.id, field: "hide", value: !chosen.hidden }))),
+      chosen.dishes.length ? el("h2", {}, "Dishes", el("span", {}, `${chosen.dishes.length}`)) : el("p", {}, "No menu found."),
+      chosen.dishes.length > 10 ? text(dishSearch, {
+        type: "search", placeholder: "Find a dish", aria: { label: "Find a dish" },
+        oninput: (event) => { dishSearch = event.target.value; list(); },
+      }) : null,
+      dishes,
+    ];
+  }
+
+  function renderAny() {
+    const found = el("div", { className: "found" });
+    const list = () => {
+      const words = search.trim().toLowerCase();
+      const places = words ? state.places.filter((one) => one.name.toLowerCase().includes(words)) : [];
+      found.replaceChildren(...places.slice(0, 12).map((one) =>
+        button(one.name, () => { search = ""; openPlace(one.id); }, { className: "plain" })),
+        words && !places.length ? "No place has this name." : "");
+    };
+    const input = text(search, {
+      type: "search", placeholder: "Type part of its name", aria: { label: "Find a place" },
+      oninput: (event) => { search = event.target.value; list(); },
+    });
+    list();
+    $("#any").replaceChildren(...[
+      el("h2", {}, "Correct any place"), input, found, ...(chosen ? placeForm() : []),
+    ].filter(Boolean));
+  }
+
+  // The page
+
+  function show(tab) {
+    for (const one of document.querySelectorAll("nav button")) {
+      const current = one.dataset.tab === tab;
+      current ? one.setAttribute("aria-current", "page") : one.removeAttribute("aria-current");
+      $(`#${one.dataset.tab}`).hidden = !current;
+    }
+    render();
+    scrollTo(0, 0);
+  }
+
+  function render() {
+    $("#updated").textContent = `List last updated ${day(state.updated)}, when data was last collected`;
+    $("#refreshing").hidden = !state.refreshing;
+    renderReview();
+    renderAnswers();
+    renderAny();
+  }
+
+  for (const one of document.querySelectorAll("nav button")) one.onclick = () => show(one.dataset.tab);
+  $("dialog").onclick = () => $("dialog").close();
+  ask("state").then((found) => { state = found; show("review"); }, (error) => {
+    $("#updated").textContent = "The list could not be made.";
+    say(error.message, true);
+  });
+</script>

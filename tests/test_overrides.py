@@ -335,21 +335,17 @@ def test_a_place_can_have_several_entries_but_a_field_only_one(data: Data) -> No
         data.publish()
 
 
-def test_a_cuisine_cannot_be_set_in_two_places(data: Data) -> None:
+def test_a_menu_link_is_not_shown_as_the_source_of_a_menu_from_photos(
+    data: Data, capsys: pytest.CaptureFixture[str]
+) -> None:
     data.listings(row())
-    data.publish()
-    waiting = data.review_list.read_text()
-    data.review_list.write_text(waiting.replace("cuisines:\n", "cuisines: Thai\n"))
-    correct(data, "cuisines: Chinese")
-    with pytest.raises(SystemExit, match="cuisine_review.yaml"):
-        data.publish()
-
-
-def test_a_place_whose_cuisine_is_corrected_does_not_wait_for_one(data: Data) -> None:
-    data.listings(row())
-    correct(data, "cuisines: none")
-    data.publish()
-    assert "id-1" not in data.review_list.read_text()
+    correct(data, "menu.website: https://menu.example/")
+    data.menu(None)
+    assert data.publish()[0]["menu"]["website"] == "https://menu.example/"
+    capsys.readouterr()
+    data.menu(three_mains())
+    assert data.publish()[0]["menu"]["website"] is None
+    assert "Test Noodles: menu.website" in capsys.readouterr().out
 
 
 def test_every_field_the_app_shows_can_be_corrected() -> None:

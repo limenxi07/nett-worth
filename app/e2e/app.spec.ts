@@ -442,6 +442,16 @@ test("no menu says so and links to Google Maps", async ({ page }) => {
   await expect(menuOf(page)).not.toContainText(/photo|charges|unknown/i);
 });
 
+test("a menu that could not be read is linked instead", async ({ page }) => {
+  const website = "https://menu.example/";
+  await openBar(page, { menu: menu({ dishes: [], charges: null, photo_posted: null, website }) });
+  await expect(menuOf(page)).toContainText("No prices to show");
+  await expect(menuOf(page).getByRole("link", { name: "See the menu online" })).toHaveAttribute(
+    "href",
+    website,
+  );
+});
+
 test("typical spend shows one band, with its source and last update", async ({ page }) => {
   await openBar(page, {});
   await expect(spendOf(page)).toContainText("$10–20 for one person");

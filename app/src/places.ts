@@ -48,7 +48,9 @@ export interface Menu {
   dishes: (Priced & { type: DishType })[]; // an empty list means No menu found
   charges: Charges | null; // null if no menu was found
   photo_posted: string | null; // a date. null means Photo date unknown, unless there is a website
-  website: string | null; // set if the menu came from the place's website, not from photos
+  // Set if the menu came from the place's website, not from photos. With no dishes, it links to a
+  // menu that could not be read.
+  website: string | null;
   promotions: (Priced & { month: string | null })[]; // e.g. "2026-11". null means unknown
   updated: string; // the date its photos were collected, or its website was read
 }

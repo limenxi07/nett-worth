@@ -34,6 +34,7 @@ from nettworth.menus import (
     load_rates,
 )
 from nettworth.online_menu import Fetch, Fetched, MenuPage, fetch_page, find_menu_pages
+from nettworth.overrides import Overrides
 from nettworth.place_type import PlaceType, place_type
 from nettworth.raw import RAW, photo_file, stored_photos
 from nettworth.reviews import Photo
@@ -52,6 +53,7 @@ class MenuPlace:
     type: PlaceType
     google_range: str  # such as "$10–20", or empty if Google gave none
     website: str  # empty if Google lists none
+    menu_link: str = ""  # the owner's link to the menu, used instead of the website
 
 
 @dataclass(frozen=True)
@@ -90,16 +92,22 @@ def main() -> None:
 def _trial_places(database: Path) -> list[MenuPlace]:
     listings = {listing.place_id: listing for listing in ListingStore(database).all()}
     trial = yaml.safe_load((ROOT / "trial_places.yaml").read_text())
-    return [menu_place(listings[one["place_id"]], one["hawker_centre"]) for one in trial]
+    corrections = Overrides(ROOT / "overrides.yaml")
+    return [
+        menu_place(listings[one["place_id"]], one["hawker_centre"], corrections) for one in trial
+    ]
 
 
-def menu_place(listing: Listing, hawker_centre: str | None) -> MenuPlace:
+def menu_place(
+    listing: Listing, hawker_centre: str | None, corrections: Overrides
+) -> MenuPlace:
     return MenuPlace(
         listing.place_id,
         listing.name,
         place_type(listing, hawker_centre),
         listing.price_level,
         listing.website,
+        corrections.changes(listing.place_id).get("menu.website") or "",
     )
 
 
@@ -124,12 +132,16 @@ def read_menus(
     photos = {place.place_id: store.readings(place.place_id) for place in places}
     menus = {p.place_id: build_menu(photos[p.place_id], p.type, rates) for p in places}
 
-    online = [p for p in places if p.type is not PlaceType.HAWKER or not menus[p.place_id]]
+    online = [
+        p
+        for p in places
+        if p.type is not PlaceType.HAWKER or not menus[p.place_id] or p.menu_link
+    ]
     _read_websites(online, reader, fetch, store, raw, today)
     for place in online:
         pages = store.page_readings(place.place_id)
-        menu = build_online_menu(pages, place.website, place.type, rates)
-        if menu and _prefer_website(menu, menus[place.place_id], place.type):
+        menu = build_online_menu(pages, place.menu_link or place.website, place.type, rates)
+        if menu and _prefer_website(menu, menus[place.place_id], place):
             menus[place.place_id] = add_promotions(
                 menu, pages, photos[place.place_id], place.type, rates, today
             )
@@ -195,9 +207,9 @@ def _join_repeats(
     return lines
 
 
-def _prefer_website(website: Menu, photos: Menu | None, its_type: PlaceType) -> bool:
+def _prefer_website(website: Menu, photos: Menu | None, place: MenuPlace) -> bool:
     """A cafe's or bar's website may list only part of the menu, such as what it delivers."""
-    if its_type is PlaceType.RESTAURANT or not photos:
+    if place.type is PlaceType.RESTAURANT or place.menu_link or not photos:
         return True
     return len(website.dishes) >= FAR_MORE * len(photos.dishes)
 
@@ -291,7 +303,7 @@ def _read_websites(
 ) -> None:
     """Find the menu pages on these places' websites, and read any that are new or changed."""
     with ThreadPoolExecutor(max_workers=WEBSITES_AT_ONCE) as pool:
-        found = list(pool.map(lambda place: _find_pages(place.website, fetch), places))
+        found = list(pool.map(lambda place: _find_pages(place, fetch), places))
 
     folder = raw / "pages"
     folder.mkdir(parents=True, exist_ok=True)
@@ -323,8 +335,9 @@ def _read_websites(
             store.date_page(place.place_id, page.url, page.updated, today.isoformat())
 
 
-def _find_pages(website: str, fetch: Fetch) -> tuple[list[MenuPage], bool]:
-    """The website's menu pages, and whether every address tried could be opened."""
+def _find_pages(place: MenuPlace, fetch: Fetch) -> tuple[list[MenuPage], bool]:
+    """The menu pages on the place's website or at the owner's link, and whether every address
+    tried could be opened."""
     all_opened = True
 
     def watch(url: str) -> Fetched | None:
@@ -334,7 +347,8 @@ def _find_pages(website: str, fetch: Fetch) -> tuple[list[MenuPage], bool]:
         return fetched
 
     try:
-        return find_menu_pages(website, watch), all_opened
+        address = place.menu_link or place.website
+        return find_menu_pages(address, watch, is_menu=bool(place.menu_link)), all_opened
     except ValueError:  # an address that is not one, such as "http://[menu]"
         return [], False
 

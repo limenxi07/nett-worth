@@ -52,6 +52,13 @@ def test_finds_menu_pages_and_pdfs_by_their_address_or_their_words() -> None:
     assert SITE + "/about" not in web.opened
 
 
+def test_a_link_to_the_menu_itself_is_read() -> None:
+    web = FakeWeb({"/eat": PRICES})
+    assert found(web, SITE + "/eat") == []
+    [page] = find_menu_pages(SITE + "/eat", web, is_menu=True)
+    assert page.url == SITE + "/eat"
+
+
 def test_gives_the_words_of_a_web_page_without_its_code() -> None:
     web = FakeWeb({"/": link("/menu", "Menu"), "/menu": PRICES})
     (page,) = find_menu_pages(SITE + "/", web)

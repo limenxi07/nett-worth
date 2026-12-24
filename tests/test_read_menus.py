@@ -126,6 +126,7 @@ def run(
     today: date = date(2026, 12, 23),
     merger: FakeMerger | None = None,
     checker: FakeChecker | None = None,
+    menu_link: str = "",
 ) -> MenuStore:
     """Read the photos of one place, a cafe unless given, plus a hawker place that has none."""
     raw = folder / "raw"
@@ -136,7 +137,7 @@ def run(
     save_reviews([Review("r", "cafe", "2026-12-01", 4, "", "", None, photos)], raw, "cafe")
     store = MenuStore(folder / "test.sqlite")
     places = [
-        MenuPlace("cafe", "Test Cafe", its_type, "", SITE if web else ""),
+        MenuPlace("cafe", "Test Cafe", its_type, "", SITE if web else "", menu_link),
         MenuPlace("stall", "Test Stall", PlaceType.HAWKER, "", ""),
     ]
     names_ai = merger or FakeMerger()
@@ -251,6 +252,24 @@ def test_a_place_with_no_menu_photo_uses_its_website(
     printed = capsys.readouterr().out
     assert f"From {SITE}" in printed
     assert "1 of 2 places have a readable menu (0 from photos, 1 from websites)" in printed
+
+
+@pytest.mark.parametrize("its_type", [PlaceType.HAWKER, PlaceType.CAFE])
+def test_the_owners_link_to_a_menu_is_read_instead_of_the_website_or_photos(
+    tmp_path: Path, its_type: PlaceType
+) -> None:
+    menu_link = "https://menus.example/eat.pdf"
+    opened = []
+
+    def fetch(url: str) -> Fetched | None:
+        opened.append(url)
+        return Fetched(url, "application/pdf", b"%PDF menu")
+
+    ai = FakeAI({"menu": board(5), "%PDF menu": MENU})
+    store = run(tmp_path, ai, "menu", web=fetch, its_type=its_type, menu_link=menu_link)
+    saved = store.menu("cafe")
+    assert saved and saved.menu and saved.menu.website == menu_link
+    assert opened == [menu_link]
 
 
 def board(dishes: int) -> dict[str, Any]:

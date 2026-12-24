@@ -119,7 +119,12 @@ def correct_row(row: dict[str, Any], changes: Mapping[str, Any]) -> list[str]:
             whole = {one for one in CORRECTABLE if one.startswith(f"{group}.")}
             row[group] = {} if whole <= changes.keys() else None
         inside = row[group] if group else row
-        if inside is None or (group == "menu" and not inside["dishes"]):
+        if field == "menu.website" and inside is not None:
+            # A link is shown if there is no menu, but never as the source of one from photos.
+            no_effect = bool(inside["dishes"]) and inside["website"] is None
+        else:
+            no_effect = inside is None or (group == "menu" and not inside["dishes"])
+        if no_effect:
             ignored.append(field)
         else:
             inside[name] = value
