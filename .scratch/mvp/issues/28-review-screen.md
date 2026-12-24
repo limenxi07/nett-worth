@@ -46,7 +46,7 @@ One command, such as `make review`, opens a screen that lists what the app could
 - **Where:** only on their Mac. Menu photos must never be on the public site, and this needs no login or online storage. It cannot be used on a phone.
 - **"Track last update":** read as the dates under "Dates" above. The dates the public app shows do not change.
 - **Not included:** Reviews+ ratings and dish opinions, because editing them would undermine the claim that they follow fixed rules. Opening hours, because they change at every refresh.
-- **For later:** aircon answers that are Unknown, once ticket 19 shows aircon (3 of the 20 trial places). Visitors' error reports, once ticket 14 settles where they go.
+- **For later:** aircon answers that are Unknown, once ticket 19 shows aircon (3 of the 20 trial places). Visitors' error reports (ticket 29).
 - **Known now:** 3 trial menus do not mention charges, 5 pairs of dishes have different prices, 3 places have no menu and 5 have no cuisine. Of the 200 picked places, 1 would be hidden: Sisaket Thai Food, whose postal code on Google (069148) is probably 069184 with two digits swapped.
 - **Before the first full run,** decide how photos are kept, because `make refresh` deletes `data/raw/refresh` when it succeeds (`delete_run` in `nettworth/refresh.py`). Without this, the photos behind its items are gone.
 
@@ -56,4 +56,5 @@ One command, such as `make review`, opens a screen that lists what the app could
 - `Overrides` checks an entry's date but does not keep it, because nothing used it yet.
 - Charges: `menu.charges`. A wrong price: `nett_price` of the dish, or hide one of the two. Show anyway: `hide: false`, which is also needed after correcting an address. The `published` table keeps why each place was hidden.
 - **Not covered yet:** a link to a menu for a place with none. `menu.website` has no effect without a menu.
-- The owner's Google Form collects visitors' reports. They are not read automatically.
+
+**24 December 2026: the owner will make corrections on this screen,** not by typing in `overrides.yaml`. The five kinds of item cover only what the app could not settle. Before building, ask whether the owner also needs to look up any place and correct a mistake that the app did not notice, such as a wrong address.

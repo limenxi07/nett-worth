@@ -472,22 +472,6 @@ test("a menu nobody has looked for is Unknown, not missing", async ({ page }) =>
   await expect(menuOf(page)).not.toContainText(/No menu found|last updated/);
 });
 
-for (const one of PLACES) {
-  test(`"Report an error" opens the form with the place filled in: ${one.id}`, async ({ page }) => {
-    await openApp(page, `/#/places/${one.id}`);
-    const link = page.getByRole("link", { name: "Report an error" });
-    await expect(link).toBeVisible();
-    const form = new URL((await link.getAttribute("href")) ?? "");
-    // The form's own ID, so that this fails if the link is not a real form's.
-    expect(form.origin + form.pathname).toMatch(
-      /^https:\/\/docs\.google\.com\/forms\/d\/e\/1FAIpQL[\w-]{30,}\/viewform$/,
-    );
-    const filledIn = [...form.searchParams].filter(([name]) => /^entry\.\d+$/.test(name));
-    expect(filledIn.map(([, value]) => value)).toEqual([`${one.name} (${one.id})`]);
-    await expectNoSidewaysScrolling(page);
-  });
-}
-
 test("the map credits OneMap, as its terms require", async ({ page }) => {
   await openApp(page);
   await expect(map(page).getByRole("link", { name: "OneMap" })).toBeVisible();

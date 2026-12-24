@@ -137,7 +137,7 @@ Data is collected automatically. Anything the system cannot establish is shown a
 - An entry in `overrides.yaml` can change any field of a place or hide the place, and survives later refreshes. It can also show a place that a refresh hid. It has the date it was made.
 - Corrected charges, dishes and place types are used before nett prices and typical spend are worked out. Any other field replaces what was found.
 - An unknown place or field, or a value a field cannot have, stops the command with a message. A correction that no longer has anything to change, such as a dish that left the menu, is only listed.
-- Every place page has a "Report an error" link. It opens the owner's Google Form with the place's name and ID filled in.
+- Every place page has a "Report an error" link that identifies the place, once the repository is public (ticket 29).
 - On their own Mac only, the owner can review what the app could not settle, with the evidence, and answer it (ticket 28). Until an item is answered, its photo is kept after a refresh, never in the repository or on the site.
 
 ### 15. Find a place for date night

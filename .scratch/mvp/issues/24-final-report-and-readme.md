@@ -20,4 +20,4 @@ Check whole journeys, finish the report and present the project.
 
 ## Comments
 
-**24 December 2026: note from ticket 15.** The GitHub repository is private, so no new reader can clone it yet. Ask the owner before making it public. Its whole history becomes public too, and `nettworth/private_fields.py` checks only the current files, so check the history first.
+**24 December 2026: note from ticket 15.** The GitHub repository is private, so no new reader can clone it yet. Ask the owner before making it public. Its whole history becomes public too, and `nettworth/private_fields.py` checks only the current files, so check the history first. Some commits have the owner's own email address, so ask whether that is acceptable. There is no licence file yet. Then ticket 29 can start.
