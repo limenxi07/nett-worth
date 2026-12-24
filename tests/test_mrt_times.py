@@ -2,6 +2,7 @@
 
 from datetime import date
 from pathlib import Path
+from threading import Event
 from typing import Any
 
 import pytest
@@ -99,11 +100,14 @@ def test_a_station_onemap_lists_under_another_code_is_found_by_name() -> None:
 
 
 def test_whatever_was_answered_before_onemap_failed_is_kept() -> None:
-    onemap = FakeOneMap(**GOOD)
+    onemap, second_asked = FakeOneMap(**GOOD), Event()
 
     def failing(service: str, question: dict[str, object]) -> Any:
         if question.get("start") == "1.343,103.953":  # the first ride, from Simei
+            assert second_asked.wait(timeout=10)
             raise OneMapError("too busy")
+        if "start" in question:
+            second_asked.set()
         return onemap(service, question)
 
     times = Times({}, {})
