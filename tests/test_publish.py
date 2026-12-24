@@ -36,6 +36,7 @@ class Data:
     def __init__(self, folder: Path) -> None:
         self.folder, self.database = folder, folder / "test.sqlite"
         self.output = folder / "public" / "places.json"
+        self.review_list = folder / "cuisine_review.yaml"
 
     def listings(self, *rows: dict[str, Any]) -> None:
         file = write(self.folder / "raw.jsonl", *rows)
@@ -70,7 +71,14 @@ class Data:
         MenuStore(self.database).save_menu("id-1", saved)
 
     def publish(self, places: dict[str, str | None] | None = None) -> list[dict[str, Any]]:
-        publish(places or dict(TRIAL), self.database, RULES, self.output, date(2026, 12, 24))
+        publish(
+            places or dict(TRIAL),
+            self.database,
+            RULES,
+            self.review_list,
+            self.output,
+            date(2026, 12, 24),
+        )
         found: list[dict[str, Any]] = json.loads(self.output.read_text())["places"]
         return found
 
@@ -127,6 +135,34 @@ def test_the_name_and_menu_can_give_a_cuisine(data: Data) -> None:
     MenuStore(data.database).save_cuisines("id-1", "", ["Thai"])
     data.listings(row(title="Teochew Noodles"))
     assert data.publish()[0]["cuisines"] == ["Teochew", "Chinese", "Thai"]
+
+
+def test_a_place_with_no_cuisine_waits_for_the_owner_whose_answer_wins(
+    data: Data, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data.listings(row())
+    assert data.publish()[0]["cuisines"] is None
+    assert "1 place has no cuisine: Test Noodles. Add it in cuisine_review.yaml" in (
+        capsys.readouterr().out
+    )
+    waiting = data.review_list.read_text()
+    data.review_list.write_text(waiting.replace("cuisines:\n", "cuisines: teochew\n"))
+    assert data.publish()[0]["cuisines"] == ["Teochew", "Chinese"]
+    data.listings(row(title="Thai Noodles", categories=["Thai restaurant"]))
+    assert data.publish()[0]["cuisines"] == ["Teochew", "Chinese"]
+    assert "no cuisine" not in capsys.readouterr().out
+
+
+def test_a_place_the_owner_says_has_no_cuisine_stops_waiting(
+    data: Data, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data.listings(row())
+    data.publish()
+    waiting = data.review_list.read_text()
+    data.review_list.write_text(waiting.replace("cuisines:\n", "cuisines: none\n"))
+    capsys.readouterr()
+    assert data.publish()[0]["cuisines"] is None
+    assert "no cuisine" not in capsys.readouterr().out
 
 
 def test_missing_hours_are_unknown(data: Data) -> None:

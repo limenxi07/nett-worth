@@ -20,3 +20,5 @@ Let the owner override any field, and let visitors report errors.
 ## Comments
 
 **24 December 2026: notes from ticket 13.** `make refresh` publishes the places in `ListingStore.published`, or the trial places before the first refresh. Places it hides are printed with the reason and still have all their labels, so a correction that fixes one needs no new reviews. `why_hidden` in `nettworth/postal_codes.py` decides.
+
+**24 December 2026: cuisines can already be corrected (ticket 13).** `cuisine_review.yaml` holds the owner's cuisines, but lists only places with none. Decide whether `overrides.yaml` should take over its answers, so that a cuisine is never set in two places.

@@ -68,6 +68,7 @@ class World:
             output=folder / "public" / "places.json",
             log=folder / "log.txt",
             areas=AREAS,
+            cuisine_review=folder / "cuisine_review.yaml",
             cuisines=CuisineRules({}, {}, frozenset({"Thai"}), frozenset()),
             rates=Rates(Decimal("0.10"), Decimal("0.09")),
             apify_usd=5,

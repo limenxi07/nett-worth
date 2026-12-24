@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 import yaml
 
 from nettworth.categories import find_categories
+from nettworth.cuisine_review import CuisineReview
 from nettworth.cuisines import CuisineRules, find_cuisines, load_cuisine_rules
 from nettworth.dish_store import DishStore
 from nettworth.find_dishes import place_dishes
@@ -29,6 +30,7 @@ from nettworth.store import ListingStore
 from nettworth.unknowns import unknowns
 
 ROOT = Path(__file__).parent.parent
+CUISINE_REVIEW = ROOT / "cuisine_review.yaml"
 OUTPUT = ROOT / "app" / "public" / "data" / "places.json"
 UNIT_NUMBER = re.compile(
     r"\bstall #?\d+( & \d+)*"  # "Stall 5 & 6"
@@ -48,6 +50,7 @@ def main() -> None:
         or {place["place_id"]: place["hawker_centre"] for place in trial},
         database,
         load_cuisine_rules(ROOT / "cuisines.yaml"),
+        CUISINE_REVIEW,
         OUTPUT,
         date.today(),
     )
@@ -57,6 +60,7 @@ def publish(
     places: Mapping[str, str | None],
     database: Path,
     rules: CuisineRules,
+    cuisine_review: Path,
     output: Path,
     today: date,
 ) -> None:
@@ -73,6 +77,8 @@ def publish(
     dishes, signs = DishStore(database), StallNumberStore(database)
     rows: list[dict[str, Any]] = []
     new_cuisines: list[str] = []
+    by_owner = CuisineReview(cuisine_review)
+    waiting = []  # places whose cuisine the owner is asked for
     for place_id, hawker_centre in places.items():
         listing = listings[place_id]
         if listing.closed:
@@ -88,6 +94,11 @@ def publish(
             listing.name,
             menus.cuisines(place_id),
         )
+        if place_id in by_owner.answers:
+            typed = by_owner.answers[place_id]
+            cuisines = find_cuisines((), (), rules, menu=typed)  # to merge spellings, add parents
+        elif not cuisines.labels:
+            waiting.append((place_id, listing.name, _maps_link(listing)))
         new_cuisines += [f"{label} ({listing.name})" for label in cuisines.new]
         rows.append(
             {
@@ -119,7 +130,11 @@ def publish(
     lines = ",\n".join(json.dumps(row, ensure_ascii=False) for row in rows)  # one place a line
     output.write_text(f'{{"places": [\n{lines}\n]}}\n', encoding="utf-8")
     print(f"{len(rows)} places written to {output}")
-    print(f"Cuisine unknown: {sum(row['cuisines'] is None for row in rows)}")
+    by_owner.save(waiting)
+    if waiting:
+        count = "1 place has" if len(waiting) == 1 else f"{len(waiting)} places have"
+        names = ", ".join(name for _, name, _ in waiting)
+        print(f"{count} no cuisine: {names}. Add it in {cuisine_review.name}.")
     print(f"Hours unknown: {sum(row['hours'] is None for row in rows)}")
     # If either is not 0, some results are older than the date shown with them.
     ids = [(row["id"], row["name"]) for row in rows]

@@ -30,7 +30,7 @@ export function PlaceList({ places, group, onShowAll, now }: Props) {
                   // Tells apart stalls that share a pin.
                   ...(group && place.unit_number ? [place.unit_number] : []),
                   place.place_type,
-                  ...(place.cuisines ?? ["Cuisine unknown"]),
+                  ...(place.cuisines ?? []),
                 ].join(" · ")}
               </span>
               <Categories categories={place.categories} />

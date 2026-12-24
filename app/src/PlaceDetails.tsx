@@ -23,8 +23,12 @@ export function PlaceDetails({ place, now }: { place: Place; now: Date }) {
       <dl>
         <dt>Type</dt>
         <dd>{place.place_type}</dd>
-        <dt>Cuisine</dt>
-        <dd>{place.cuisines?.join(", ") ?? "Unknown"}</dd>
+        {place.cuisines ? (
+          <>
+            <dt>Cuisine</dt>
+            <dd>{place.cuisines.join(", ")}</dd>
+          </>
+        ) : null}
         <dt>Address</dt>
         <dd>
           {place.address}

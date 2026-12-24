@@ -4,7 +4,7 @@ Status: ready-for-agent
 Blocked by: 09
 Slice: 1
 Spec: `.scratch/mvp/spec.md`, story 13, 6.2, 6.4, 8.2
-Needs from owner: Agree the estimate for the first full run, and create a free OneMap account (see the last comment)
+Needs from owner: Add the OneMap login to `.env`, then start the first full run
 
 ## What to build
 
@@ -177,3 +177,10 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - **Upward Taproom** (beer) and **The Wired Monkey** (coffee): the menu was read and shows none, as expected.
 - **Petite Krumbs:** its 25 dishes mix French pastries with kueh lapis and mochi tarts, so the AI gave none. 1 of 60 reviewers says French.
 - **nesuto** and **Ri Ri Cha:** no menu was found on a website or in photos. 1 of 60 reviewers says nesuto is Japanese, and none names a cuisine for Ri Ri Cha.
+
+**24 December 2026: places with no cuisine, and the first full run.** Decided by the owner.
+
+- **The app no longer says "Cuisine unknown".** It shows nothing instead, in the list and on the place's page.
+- **`cuisine_review.yaml` is a list for the owner to fill in.** `make places` and `make refresh` add each place with no cuisine. An answer replaces what was found, goes through `cuisines.yaml` like any other, and is kept at every refresh. "none" stops the place being listed. If the file has a typing mistake, the run stops and leaves it as it is. 5 trial places are waiting.
+- **The Apify cost of the first full run is agreed,** about US$1.27. The owner will start `make refresh` at a time that suits them, so do not start it.
+- **OneMap:** the account exists. Its access tokens last 3 days, so `make refresh` gets its own with the email and password. Still to do: add those to `.env`, then try the postal code check for real.

@@ -348,7 +348,8 @@ Accuracy target: on 100 random station pairs, at least 90% are within 5 minutes 
 
 The 60-stall limit in section 4 still counts only stalls in the three named hawker centres.
 
-**Cuisine:** 1 to 3 labels, or Unknown.
+**Cuisine:** 1 to 3 labels, or Unknown. The app shows nothing if it is Unknown.
+- The owner can fill in a missing cuisine in `cuisine_review.yaml`. `make places` and `make refresh` list the places there. An answer replaces what was found and is kept at every refresh.
 - Any national, regional or cultural cuisine is allowed, e.g. Swiss, Peranakan, Teochew. There is no fixed list.
 - Taken from Google's categories, then the place's name, then the menu, then counted reviews if at least 3 reviewers name it. For the menu, an AI is given the dish names as text and answers with none if they do not show a cuisine (ticket 13).
 - A regional label also gets its parent, e.g. Teochew and Chinese, so both filters find it.
@@ -371,7 +372,7 @@ The 60-stall limit in section 4 still counts only stalls in the three named hawk
 |---|---|---|---|
 | Basics | Name | Text | Shown |
 | Basics | Place type | Hawker, Restaurant, Bar, Cafe | Shown |
-| Basics | Cuisine | 1 to 3 labels, or Unknown | Shown |
+| Basics | Cuisine | 1 to 3 labels, or nothing if Unknown | Shown |
 | Basics | Categories | Any of Coffee, Matcha, Desserts, Drinks; or none | Shown |
 | Basics | Date night | Tag, or nothing | Shown |
 | Basics | Reviews that suggest a date night | Count | Internal |

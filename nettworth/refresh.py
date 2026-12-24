@@ -43,7 +43,7 @@ from nettworth.online_menu import Fetch, fetch_page
 from nettworth.place_type import PlaceType, place_type
 from nettworth.postal_codes import Locate, OneMapError, PostalCodeStore, why_hidden
 from nettworth.public_fields import problems
-from nettworth.publish import OUTPUT, publish, unit_in
+from nettworth.publish import CUISINE_REVIEW, OUTPUT, publish, unit_in
 from nettworth.rate import rate
 from nettworth.raw import load_reviews
 from nettworth.read_menus import menu_place, photos_to_read, read_menus, unchecked_photos
@@ -110,6 +110,7 @@ class Settings:
     log: Path
     areas: Areas
     cuisines: CuisineRules
+    cuisine_review: Path  # where the owner fills in cuisines
     rates: Rates
     apify_usd: float
     ai_calls: int
@@ -130,6 +131,7 @@ def main() -> None:
         log=LOG,
         areas=areas,
         cuisines=load_cuisine_rules(ROOT / "cuisines.yaml"),
+        cuisine_review=CUISINE_REVIEW,
         rates=Rates(
             service_charge=Decimal(charges["service_charge_percent"]) / 100,
             gst=Decimal(charges["gst_percent"]) / 100,
@@ -392,7 +394,7 @@ def _unfinished(
 def _publish(places: Places, build: Callable[[], None], settings: Settings, today: date) -> None:
     """Write the app's data file and build the app. Puts the old file back if anything fails."""
     staged = settings.raw / "public" / "places.json"
-    publish(places, settings.database, settings.cuisines, staged, today)
+    publish(places, settings.database, settings.cuisines, settings.cuisine_review, staged, today)
     if found := problems(staged.parent):
         raise RefreshError("\n".join(["The data file has fields that must not be public:", *found]))
     old = settings.output.read_bytes() if settings.output.exists() else None

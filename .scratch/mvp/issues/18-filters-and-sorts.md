@@ -31,3 +31,5 @@ Build one shared filtering, sorting and travel-time module and its interface. Th
 **24 December 2026: notes from ticket 12.** The spend band is `spend.band`, such as "Under $10", "$10–20" or "$100+". It is null for Unknown, and `spend` itself is null if nobody looked for a menu. Bands do not sort correctly as text. All dish names are in `menu.dishes`.
 
 **24 December 2026: notes from ticket 13.** Menus are still in `places.json`, because searching by dish needs them. It is over 200 KB for 20 places. Measure it after the first full run before deciding whether to split it.
+
+**24 December 2026: an unknown cuisine is not shown (ticket 13).** The cuisine filter still hides those places and says how many.

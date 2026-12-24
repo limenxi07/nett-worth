@@ -10,8 +10,8 @@
 - Type-check: `make typecheck`
 - Run the app: `make app`. Build it: `make build`, which fails if a public file has an Internal field, or one not listed in `nettworth/public_fields.py`, or if the repository would hold review text, reviewer names or photos (`nettworth/private_fields.py`)
 - Put the app online: `make deploy` (Cloudflare Pages, public; done at the end of every ticket, see "Git and GitHub")
-- Refresh all 200 places: `make refresh` (needs Docker running, and `APIFY_TOKEN`, `ONEMAP_EMAIL` and `ONEMAP_PASSWORD` in `.env`). Collects, labels, checks and builds, then prints what changed. Prints its cost first and stops if it is over `limits.yaml`. If it stops, run it again to carry on. It does not deploy. The first run needs about 10,000 AI calls: agree that with the owner first, and collect in a week with no public holiday, because Google shows that week's hours
-- Write the app's data file, `app/public/data/places.json`, from SQLite, for the places of the last refresh, or the trial places if there has been none: `make places` (no AI; lists new cuisines to add to `cuisines.yaml`). If it, `make build` or `make deploy` prints "NEEDS ATTENTION", some places show "Unknown" because a step was not run: always tell the owner which
+- Refresh all 200 places: `make refresh` (needs Docker running, and `APIFY_TOKEN`, `ONEMAP_EMAIL` and `ONEMAP_PASSWORD` in `.env`). Collects, labels, checks and builds, then prints what changed. Prints its cost first and stops if it is over `limits.yaml`. If it stops, run it again to carry on. It does not deploy. The first run needs about 10,000 AI calls, and the owner will start it. Collect in a week with no public holiday, because Google shows that week's hours
+- Write the app's data file, `app/public/data/places.json`, from SQLite, for the places of the last refresh, or the trial places if there has been none: `make places` (no AI; lists new cuisines to add to `cuisines.yaml`, and puts places with no cuisine in `cuisine_review.yaml` for the owner to fill in. Never fill it in for them). If it, `make build` or `make deploy` prints "NEEDS ATTENTION", some places show "Unknown" because a step was not run: always tell the owner which
 - Collect listings and pick the trial places: `make listings` (needs Docker running; scrapes Google Maps)
 - Pick places again from stored listings, without scraping: `make trial`
 - Collect the trial places' newest reviews and photos: `make reviews` (needs `APIFY_TOKEN` in `.env`; spends Apify credit, limited by `limits.yaml`)
@@ -31,7 +31,7 @@
 
 - Portfolio project for an undergraduate CS student, and for the owner's own use. No deadline set.
 - Monthly limits: US$5 Apify (free credit) and US$10 AI. Free hosting only.
-- AI runs through `claude -p` on the owner's Pro plan, with no API key, for up to 200 places. Paid prices would go over the US$10 limit (`eval/slice-0.md`). Agree the estimate with the owner before the first full run. Ask before using another provider or model company, or a paid key.
+- AI runs through `claude -p` on the owner's Pro plan, with no API key, for up to 200 places. Paid prices would go over the US$10 limit (`eval/slice-0.md`). The owner agreed to about US$1.27 of Apify credit for the first full run on 24 December 2026, and will start it themself: never start it for them. Ask before using another provider or model company, or a paid key.
 - Name models in `ai.yaml` as `haiku`, `sonnet` or `opus`, never by version, so the latest is always used. When a new version comes out, tell the owner, and run `make eval` before any other command: each then reads everything still stored again. That is about 800 AI calls for the trial places, and up to 700 for `make eval`.
 - Never set `ANTHROPIC_API_KEY` in `.env`: Claude Code would bill it instead of the plan.
 - The app is live at https://nett-worth.pages.dev.
@@ -40,7 +40,7 @@
 - Never commit raw review text, reviewer names, scraped photos, SQLite files or secrets. Derived data is committed.
 - Never delete the trial's and test places' raw data in `data/raw`: the owner chose to keep it, so never run `make clean-raw`. `make refresh` keeps its own raw data apart, in `data/raw/refresh`. It deletes that when it succeeds. If it does not, `make test`, `make app`, `make build` and `make places` delete it once it is 7 days old.
 - Never scrape while signed in to a Google account, and never try to evade a block.
-- Show "Unknown" rather than guess. The one exception is a nett price where the menu does not mention charges: show the higher price, marked "est.".
+- Show "Unknown" rather than guess, except that an unknown cuisine is left out. The one exception to not guessing is a nett price where the menu does not mention charges: show the higher price, marked "est.".
 - First version is the CBD only, up to 200 places. Do not build for island-wide coverage.
 - The owner must be able to explain the rating rules, MRT router and evaluation, so keep that code clear and explain it as it is written.
 
