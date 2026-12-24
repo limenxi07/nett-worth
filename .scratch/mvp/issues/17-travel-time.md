@@ -25,4 +25,4 @@ Add travel time to every place, using one live server function for the start of 
 
 ## Comments
 
-**24 December 2026: notes from ticket 13.** OneMap's search now needs a login, so the server function needs `ONEMAP_EMAIL` and `ONEMAP_PASSWORD` as Cloudflare secrets. See `connect` in `nettworth/postal_codes.py`, which was never tried with a real account.
+**24 December 2026: notes from ticket 13.** OneMap's search now needs a login, so the server function needs `ONEMAP_EMAIL` and `ONEMAP_PASSWORD` as Cloudflare secrets. See `connect` in `nettworth/postal_codes.py`, which works with the owner's account (24 December 2026).

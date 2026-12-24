@@ -189,3 +189,5 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 
 - 199 of 200 are within 150 m of their postal code.
 - One would be hidden: Sisaket Thai Food at Maxwell Food Centre. Google gives it the postal code 069148, which OneMap does not know. The centre's is 069184, so two digits are probably swapped.
+
+**24 December 2026: only the first full run is left.** The owner plans to start it on 5 January 2027. The code is finished, so tickets that wait for this one can be built and tested on the 20 trial places first. Check them again once all 200 are published. If ticket 28 is built before the run, the photos it needs are kept.

@@ -136,6 +136,7 @@ Data is collected automatically. Anything the system cannot establish is shown a
 ### 14. Correct a mistake
 - An entry in `overrides.yaml` can change any field of a place or hide the place, and survives later refreshes.
 - Every place page has a "Report an error" link.
+- On their own Mac only, the owner can review what the app could not settle, with the evidence, and answer it (ticket 28). Until an item is answered, its photo is kept after a refresh, never in the repository or on the site.
 
 ### 15. Find a place for date night
 - A "Date night" tag appears on places whose reviews pass the rule in section 6.13.

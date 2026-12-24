@@ -24,4 +24,4 @@ Write the station graph and Dijkstra search, and produce the station-to-station 
 
 **24 December 2026: note from ticket 09.** Whether OneMap returns usable ride times for neighbouring stations is still unverified. Check it before building the rest.
 
-**24 December 2026: notes from ticket 13.** OneMap's search now needs a login. `connect` in `nettworth/postal_codes.py` gets a token from `ONEMAP_EMAIL` and `ONEMAP_PASSWORD` in `.env`. It was never tried with a real account.
+**24 December 2026: notes from ticket 13.** OneMap's search now needs a login. `connect` in `nettworth/postal_codes.py` gets a token from `ONEMAP_EMAIL` and `ONEMAP_PASSWORD` in `.env`. It works with the owner's account (24 December 2026).
