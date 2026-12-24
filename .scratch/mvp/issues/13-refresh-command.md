@@ -24,7 +24,7 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - [x] The build fails if public files or the repository contain a review-text, reviewer-name or photo field
 - [x] The build also fails if public files contain an Internal field (the check from ticket 10)
 - [ ] Places more than 150 m from their postal code's location, or with a malformed Google Maps link, are hidden
-- [ ] Raw data is deleted after a successful run, and after 7 days at most if a run fails. Tested
+- [x] Raw data is deleted after a successful run, and about 7 days after a failed one, by the next command run. Tested
 - [x] The pipeline test runs on invented data without internet access
 - [x] Cuisine is also worked out from each place's stored menu, by Sonnet from the text of its dish names (see the comment of 24 December 2026 below)
 - [x] Tapping a group pin filters the list to the places in that group, instead of zooming in. Browser tested at 375 px, including places at exactly the same spot
@@ -136,7 +136,6 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 
 - **Collects, analyses, validates and builds; and fetches only newer reviews:** a real run. No listing was scraped and no Apify credit was spent.
 - **Places over 150 m from their postal code:** a OneMap account, which the owner must create. OneMap's search now answers "Unauthorized" without one, so its answers were never seen.
-- **Raw data deleted after 7 days at most:** nothing runs by itself. A failed run's data goes the next time `make refresh`, `test`, `app`, `build`, `deploy` or `places` runs, which could be later than 7 days. A timer on the owner's Mac would close the gap.
 - **The live site shows every place:** the first full run.
 
 *Before the first full run*
@@ -167,3 +166,14 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - **Known gap:** if the connection drops exactly as Apify starts a run, its ID is lost and it is paid for twice. That costs under about US$1, and the monthly limit still holds.
 
 *Changed on the owner's computer:* `data/nettworth.sqlite` and `data/second_dishes.sqlite` have a new `made_from` column in `dishes_read`, filled in for 878 reviews each, so none is read again. The first also has the 17 menu cuisines.
+
+**24 December 2026: the owner's decisions.**
+
+- **The 7-day limit on a failed run's raw data is not strict,** so there is no timer. The next command applies it, as built. The criterion and the spec now say so.
+- **The trial's raw data stays.** Ticket 09 is closed.
+
+**24 December 2026: why 5 trial places still have no cuisine.** Asked by the owner. All 5 were looked up everywhere the rules allow:
+
+- **Upward Taproom** (beer) and **The Wired Monkey** (coffee): the menu was read and shows none, as expected.
+- **Petite Krumbs:** its 25 dishes mix French pastries with kueh lapis and mochi tarts, so the AI gave none. 1 of 60 reviewers says French.
+- **nesuto** and **Ri Ri Cha:** no menu was found on a website or in photos. 1 of 60 reviewers says nesuto is Japanese, and none names a cuisine for Ri Ri Cha.

@@ -38,7 +38,7 @@
 - Build in slices, in order. Slice 0 (the 20-place trial) passed on 24 December 2026.
 - Never commit or quote the SemEval-2014 or DimABSA datasets. SemEval-2014's licence forbids sharing it and allows only academic, non-commercial use. DimABSA forbids commercial use and has no licence for sharing.
 - Never commit raw review text, reviewer names, scraped photos, SQLite files or secrets. Derived data is committed.
-- Never delete the trial's and test places' raw data in `data/raw` without asking the owner. The photo check they were kept for is built and tested, so ask, then close ticket 09. `make refresh` keeps its own raw data apart, in `data/raw/refresh`. It deletes that when it succeeds. If it does not, `make test`, `make app`, `make build` and `make places` delete it once it is 7 days old.
+- Never delete the trial's and test places' raw data in `data/raw`: the owner chose to keep it, so never run `make clean-raw`. `make refresh` keeps its own raw data apart, in `data/raw/refresh`. It deletes that when it succeeds. If it does not, `make test`, `make app`, `make build` and `make places` delete it once it is 7 days old.
 - Never scrape while signed in to a Google account, and never try to evade a block.
 - Show "Unknown" rather than guess. The one exception is a nett price where the menu does not mention charges: show the higher price, marked "est.".
 - First version is the CBD only, up to 200 places. Do not build for island-wide coverage.

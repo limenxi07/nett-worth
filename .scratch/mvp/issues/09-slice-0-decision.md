@@ -1,6 +1,6 @@
 # 09. Slice 0 report and go/no-go decision
 
-Status: ready-for-human
+Status: done
 Blocked by: 03, 04, 05, 06, 07, 08, 25
 Slice: 0
 Spec: `.scratch/mvp/spec.md`, section 4 (slice 0), 6.2, 9
@@ -20,7 +20,7 @@ Bring the trial results into one report so the owner can decide whether to start
 - [x] Marks each "Unverified" item in section 9 as confirmed, false or still open
 - [x] For any failed check, applies or proposes the fallback in the table
 - [x] Every label in section 6.4 is stored for the trial places before raw data is deleted
-- [ ] Once the trial is complete, the owner is asked to confirm, and only then are raw trial text and photos deleted with `make clean-raw`
+- [x] Once the trial is complete, the owner is asked whether to delete raw trial text and photos. They chose to keep them
 - [x] The owner's decision is written under `## Comments`
 
 ## Comments
@@ -114,3 +114,5 @@ Bring the trial results into one report so the owner can decide whether to start
 - **Still unverified:** the exact share of the Pro plan that 200 places use, and how many website pages they have. The GoWhere list (ticket 20) and OneMap ride times (ticket 16) are open.
 
 **24 December 2026: notes from ticket 13.** The Haiku price check is built and tested (ticket 13): it kept all 53 photos that show a price. **Ask the owner whether to delete the trial's and test places' raw data,** then close this ticket. Deleting it means a new prompt or model can no longer be tried on those photos.
+
+**24 December 2026: the owner chose to keep the trial's and test places' raw data for good.** So this ticket is done. Do not run `make clean-raw`.
