@@ -34,6 +34,8 @@ The words this project uses, in code, tests and the app. Rules are in `.scratch/
 - **Interchange**: a station where two or more lines meet.
 - **Transfer**: walking from one line's platform to another's at an interchange. The wait for the next train is counted separately. The two directions can take different times.
 - **Travel time table**: the minutes by train between every two MRT or LRT stations, worked out by the MRT router and looked up by the app. It includes one wait for each train, and a walk to or from another station nearby where that is faster, but no walking to or from a station's own entrance.
+- **Filter**: a condition a place must meet to be shown, such as "Open now". A place must meet every filter that is on. The cuisine filter offers categories too.
+- **Hidden as unknown**: left out only because something a filter asks about is Unknown. The app says how many there are. A place that another filter or the search rules out is not counted. Not the same as a **hidden place**.
 - **Starting point**: where the user is travelling from: a station, an address, a postal code or the device's location. The default is Raffles Place MRT.
 - **Journey**: the fastest way from the starting point to a place, with its total minutes and route. It goes by one of the 2 stations nearest each end, or is a direct walk. A journey that starts at a station uses only that station.
 - **Direct walk**: a journey on foot only. From the place's own station, OneMap timed it. From anywhere else within 1.5 km in a straight line, its time is estimated from the distance.

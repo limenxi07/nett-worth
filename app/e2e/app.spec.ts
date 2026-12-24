@@ -855,6 +855,30 @@ test("the search, sort and filters are big enough for a thumb", async ({ page })
   expect(await tooSmall()).toEqual([]);
 });
 
+test("going back to a place while the filters are open closes them", async ({ page }) => {
+  await openApp(page, "/", SAMPLES);
+  await list(page).getByRole("link", { name: "Late Bar" }).tap();
+  await page.getByRole("link", { name: "Back" }).tap();
+  await openFilters(page);
+  await page.goBack();
+  await expect(page.getByRole("article")).toBeVisible();
+  await page.getByRole("link", { name: "Back" }).tap(); // an open box would block this
+  await expect(list(page)).toHaveCount(3);
+});
+
+test("a tapped group stays when a place elsewhere closes", async ({ page }) => {
+  const always = Object.fromEntries(DAYS.map((day) => [day, [["00:00", "24:00"]]])) as unknown as Hours;
+  await openApp(page, "/", [LATE_BAR, { ...NOODLES, hours: always }, { ...MYSTERY, hours: always }]);
+  await openFilters(page);
+  await filters(page).getByRole("checkbox", { name: "Open now" }).tap();
+  await filters(page).getByRole("button", { name: "Done" }).tap();
+  await map(page).getByRole("button", { name: "2 places here" }).tap();
+  await expect(map(page).getByRole("link", { name: "Late Bar" })).toBeVisible();
+  await page.clock.fastForward("01:01:00");
+  await expect(map(page).getByRole("link", { name: "Late Bar" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "2 places here" })).toBeVisible();
+});
+
 test("filters that need later slices are not offered", async ({ page }) => {
   await openApp(page);
   await openFilters(page);

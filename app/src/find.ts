@@ -84,8 +84,19 @@ function names({ name, menu, reviews_plus }: Place): string[] {
 /** Whether a name has every word. A word can be the start of one, so "tea" finds "Teas" but not
  * "Steak". Chinese does not put spaces between words, so it is found anywhere. */
 function hasWords(name: string, words: string[]): boolean {
-  const spaced = ` ${plain(name)}`;
-  return words.every((word) => spaced.includes(/\p{Script=Han}/u.test(word) ? word : ` ${word}`));
+  const apart = name.replace(/['’‘](\p{L}+)/gu, "$1 $1"); // so "asti" finds "d'Asti" too
+  const spaced = ` ${plain(apart)} `;
+  return words.every(
+    (word) =>
+      spaced.includes(/\p{Script=Han}/u.test(word) ? word : ` ${word}`) ||
+      singulars(word).some((singular) => spaced.includes(` ${singular} `)),
+  );
+}
+
+/** What a plural might be one of: "burritos", "sandwiches" and "curries" need different endings. */
+function singulars(word: string): string[] {
+  if (!word.endsWith("s")) return [];
+  return [word.replace(/s$/, ""), word.replace(/es$/, ""), word.replace(/ies$/, "y")];
 }
 
 /** "cafe tonys" from "Café, Tony’s": no accents, apostrophes or other marks, in lower case. */

@@ -22,3 +22,5 @@ Add a public, read-only connector that uses the shared module from ticket 18.
 ## Comments
 
 **24 December 2026: notes from ticket 17.** `connect` in `app/server/start.ts` finds addresses and the ways to stations, and `travel.ts` does the rest. The connector can call both. Cloudflare functions go in `app/functions`. Keep only finished values between requests there, never a promise, because one request cannot wait for another's. `/api/start` has no request limit: consider giving it the same one as the connector.
+
+**24 December 2026: notes from ticket 18.** `findPlaces` in `app/src/find.ts` has every filter, sort and search, and uses nothing from the browser. Give it the places in the order of `places.json`, because that settles exact ties, and a journey for each from `travel.ts`. `spendUnder: 20` finds the bands up to "$10–20"; check that it is a multiple of 10. It has "open now" for a given time, but not "open on Saturday", which the assistant must read from the hours or needs a filter of its own.

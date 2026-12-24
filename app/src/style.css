@@ -213,6 +213,10 @@ dialog li button {
     no-repeat right 0.75rem center / 0.75rem;
 }
 
+.count select {
+  font-size: 1rem; /* larger than its label, for the same reason as above */
+}
+
 .find .note,
 .count ~ .note {
   margin: 0;

@@ -29,3 +29,5 @@ Give the app a considered look of its own, once every detail and filter is on sc
 
 - **Why this late:** ratings, menus, travel time, filters, aircon, vouchers and peak times all need room, so designing earlier would mean doing it twice. It comes before ticket 24, so the README and demo video show the finished look.
 - The current style is in `app/src/style.css`: navy header, red pins and system fonts. It is a starting point, not a decision.
+
+**24 December 2026: notes from ticket 18.** The list now shows Reviews+, spend, travel time and open now for each place, in plain text. The search box, sort and filters are plain too. With 200 places there will be many more cuisines to choose from, so the filter box will be long. "Unknown" spend and "not enough data" take as much room as real values. The list does not say if spend came from Google or has no drink prices.

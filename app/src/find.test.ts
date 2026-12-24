@@ -202,6 +202,12 @@ test.each([
   ["tonys", "Tony’s Pizza"],
   ["pizza tony", "Tony’s Pizza"], // in any order
   ["ice time", "ICE&TIME"],
+  ["burritos", "Beef Burrito"],
+  ["sandwiches", "Club Sandwich"],
+  ["curries", "Fish Curry"],
+  ["fries", "Truffle Fries"],
+  ["asti", "Moscato d'Asti"],
+  ["d’asti", "Moscato d'Asti"],
   ["日茶", "日日茶 Ri Ri Cha"], // Chinese has no spaces between words
 ])("searching %s finds %s", (search, name) => {
   expect(find({ [name]: {} }, { search }).names).toEqual([name]);
@@ -212,6 +218,7 @@ test("search matches the start of words, and all of them in one name", () => {
   expect(find(samples, { search: "tea" }).names).toEqual(["grill"]);
   expect(find({ grill: serves(["Steak"]) }, { search: "tea" }).names).toEqual([]);
   expect(find(samples, { search: "chicken rice" }).names).toEqual([]);
+  expect(find({ fruit: serves(["Peach Tart"]) }, { search: "peas" }).names).toEqual([]);
 });
 
 test("a search with no letters or numbers finds everything", () => {

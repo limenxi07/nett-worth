@@ -12,7 +12,7 @@ import { journey, type Start, startAtStation, type TravelTable } from "./travel"
 const PlaceMap = lazy(() => import("./PlaceMap").catch(() => ({ default: MapFailed })));
 
 function MapFailed() {
-  return <p className="message">The map could not be loaded. The list has every place.</p>;
+  return <p className="message">The map could not be loaded. The list still works.</p>;
 }
 
 interface Data {
@@ -64,11 +64,15 @@ function Loaded({ places, table }: Data) {
   // The IDs of the places in the group pin last tapped. The list shows only those.
   const [group, setGroup] = useState<string[]>();
   const listScroll = useRef<HTMLDivElement>(null);
-  useEffect(() => setGroup(undefined), [onMap]); // its pin may now stand for other places
 
   function showGroup(ids: string[] | undefined) {
     setGroup(ids);
     listScroll.current?.scrollTo(0, 0);
+  }
+
+  function changeFilters(query: Query) {
+    setQuery(query);
+    setGroup(undefined); // its pin may now stand for other places
   }
 
   function changeStart(start: Start) {
@@ -89,19 +93,19 @@ function Loaded({ places, table }: Data) {
       </header>
       <div className="map">
         <Suspense fallback={<p className="message">Loading map…</p>}>
-          <PlaceMap places={places} found={onMap} open={open} group={group} onGroup={showGroup} />
+          <PlaceMap places={places} shown={onMap} open={open} group={group} onGroup={showGroup} />
         </Suspense>
       </div>
       <main>
         {/* Hidden rather than removed, so that going back keeps its scroll position. */}
         <div className="scroll" ref={listScroll} hidden={openId !== undefined}>
-          <Filters query={query} cuisines={cuisines} found={found} onChange={setQuery} />
+          <Filters query={query} cuisines={cuisines} found={found} onChange={changeFilters} />
           <PlaceList
             found={found}
             journeys={journeys}
             sort={query.sort}
             onSort={(sort) => setQuery({ ...query, sort })}
-            onClear={() => setQuery({ ...EVERYTHING, sort: query.sort })}
+            onClear={() => changeFilters({ ...EVERYTHING, sort: query.sort })}
             group={group}
             onShowAll={() => showGroup(undefined)}
             now={now}

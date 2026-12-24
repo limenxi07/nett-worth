@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { categoryLabel } from "./Categories";
 import { EVERYTHING, type Found, type Query } from "./find";
 import type { Place } from "./places";
@@ -19,14 +19,14 @@ const RATINGS = [3, 3.5, 4, 4.5];
 export function Filters({ query, cuisines, found, onChange }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const change = (changes: Partial<Query>) => onChange({ ...query, ...changes });
-  const on = [
-    query.openNow,
-    query.placeTypes.length,
-    query.spendUnder,
-    query.maxMinutes,
-    query.minRating,
-    query.cuisines.length,
-  ].filter(Boolean).length;
+  const { search, sort, ...filters } = query;
+  const on = Object.values(filters).filter((value) => (Array.isArray(value) ? value.length : value)).length;
+  // Going back to a place hides the list and this box with it. If still open, it would block the page.
+  useEffect(() => {
+    const close = () => dialog.current?.close();
+    window.addEventListener("hashchange", close);
+    return () => window.removeEventListener("hashchange", close);
+  }, []);
   return (
     <div className="find">
       <input
@@ -35,7 +35,7 @@ export function Filters({ query, cuisines, found, onChange }: Props) {
         placeholder="Place or dish"
         autoComplete="off"
         maxLength={100}
-        value={query.search}
+        value={search}
         onChange={(event) => change({ search: event.target.value })}
       />
       <button onClick={() => dialog.current?.showModal()}>Filters{on ? ` (${on})` : ""}</button>
@@ -82,7 +82,7 @@ export function Filters({ query, cuisines, found, onChange }: Props) {
             <strong>{countOf(found.places.length)}</strong>
             <Unknown count={found.unknown} />
           </div>
-          <button onClick={() => onChange({ ...EVERYTHING, search: query.search, sort: query.sort })}>
+          <button onClick={() => onChange({ ...EVERYTHING, search, sort })}>
             Clear filters
           </button>
           <button onClick={() => dialog.current?.close()}>Done</button>
