@@ -13,7 +13,8 @@ const HEADINGS: [DishType, string][] = [
 const EXPLAINED: Record<Charges, string> = {
   "Nett on menu": "The menu’s own prices already include any charges.",
   "Charges added": "Service charge and GST have been added to the menu’s prices.",
-  "Assumed nett": "The menu does not mention charges. Hawker stalls rarely have any.",
+  "Assumed nett":
+    "The menu does not mention charges. For a hawker place, that is taken to mean there are none.",
   "Charges estimated":
     "The menu does not say if service charge and GST are extra, so these prices include both.",
 };
@@ -87,36 +88,41 @@ function isOverAYearOld(date: string, now: Date): boolean {
   return date < yearAgo.toISOString().slice(0, 10);
 }
 
-/** Each type opens by itself, because a menu can have over 200 prices. The first starts open. */
+/** Each type opens by itself, because a menu can have over 200 prices. */
 function Dishes({ dishes }: { dishes: Menu["dishes"] }) {
-  return HEADINGS.map(([type, heading]) => ({
+  const sections = HEADINGS.map(([type, heading]) => ({
+    type,
     heading,
-    groups: groupSizes(dishes.filter((dish) => dish.type === type)),
-  }))
-    .filter(({ groups }) => groups.length > 0)
-    .map(({ heading, groups }, index) => (
-      <details key={heading} open={index === 0}>
-        <summary>
-          {heading} ({groups.length})
-        </summary>
-        <ul className="prices" aria-label={heading}>
-          {groups.map((group) => (
-            <DishGroup key={group.key} group={group} />
-          ))}
-        </ul>
-      </details>
-    ));
+    groups: groupVersions(dishes.filter((dish) => dish.type === type)),
+  })).filter(({ groups }) => groups.length > 0);
+  const longest = Math.max(...sections.map(({ groups }) => groups.length));
+  // Mains start open or, with none, the longest section, such as a bakery's desserts.
+  const first =
+    sections.find(({ type }) => type === "Main") ??
+    sections.find(({ groups }) => groups.length === longest);
+  return sections.map((section) => (
+    <details key={section.type} open={section === first}>
+      <summary>
+        {section.heading} ({section.groups.length})
+      </summary>
+      <ul className="prices" aria-label={section.heading}>
+        {section.groups.map((group) => (
+          <DishGroup key={group.key} group={group} />
+        ))}
+      </ul>
+    </details>
+  ));
 }
 
-function DishGroup({ group: { name, sizes } }: { group: Group }) {
-  const [first] = sizes;
-  if (first && sizes.length === 1) return <DishRow name={first.dish.name} dish={first.dish} />;
+function DishGroup({ group: { name, versions } }: { group: Group }) {
+  const [first] = versions;
+  if (first && versions.length === 1) return <DishRow name={first.dish.name} dish={first.dish} />;
   return (
     <li>
       {name}
       <ul>
-        {sizes.map(({ size, dish }) => (
-          <DishRow key={dish.name} name={size} dish={dish} />
+        {versions.map(({ version, dish }) => (
+          <DishRow key={dish.name} name={version} dish={dish} />
         ))}
       </ul>
     </li>
@@ -143,18 +149,19 @@ function Price({ dish }: { dish: Priced }) {
 interface Group {
   key: string;
   name: string;
-  sizes: { size: string; dish: Priced }[];
+  versions: { version: string; dish: Priced }[];
 }
 
-/** Puts "Laksa (Small)" and "Laksa (Large)" together. The AI writes sizes in brackets at the end. */
-function groupSizes(dishes: Priced[]): Group[] {
+/** Puts "Laksa (Small)" and "Laksa (Large)" together. The AI is told to write a dish's size or
+ * version in brackets at the end. */
+function groupVersions(dishes: Priced[]): Group[] {
   const groups = new Map<string, Group>();
   for (const dish of dishes) {
-    const [, name, size] = /^(.*\S)\s*\(([^()]+)\)$/.exec(dish.name) ?? [];
-    // A dish with no size stays apart from its sizes, because which size it is is not known.
+    const [, name, version] = /^(.*\S)\s*\(([^()]+)\)$/.exec(dish.name) ?? [];
+    // A dish with nothing in brackets stays apart, because which version it is is not known.
     const key = name ? `${name} (` : dish.name;
-    const group = groups.get(key) ?? { key, name: name ?? dish.name, sizes: [] };
-    group.sizes.push({ size: size ?? dish.name, dish });
+    const group = groups.get(key) ?? { key, name: name ?? dish.name, versions: [] };
+    group.versions.push({ version: version ?? dish.name, dish });
     groups.set(key, group);
   }
   return [...groups.values()];
@@ -165,7 +172,7 @@ function Promotions({ promotions }: { promotions: Menu["promotions"] }) {
   return (
     <>
       <h3 id="promotions">Promotions</h3>
-      <p>These may have ended. The month is when each was posted.</p>
+      <p>These may have ended. The month is when each was posted, or its web page last changed.</p>
       <ul className="prices" aria-labelledby="promotions">
         {promotions.map((one) => (
           <li className="row" key={one.name}>

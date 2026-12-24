@@ -1,6 +1,6 @@
 # 12. Show the nett menu and typical spend
 
-Status: ready-for-agent
+Status: done
 Blocked by: 10
 Slice: 1
 Spec: `.scratch/mvp/spec.md`, stories 4 and 5, 6.5, 6.6
@@ -12,14 +12,14 @@ Add nett prices and typical spend to each place.
 
 ## Acceptance criteria
 
-- [ ] Shows one nett price per dish and the charge rule used
-- [ ] Unclear charges show only the higher price, e.g. "$11.99 est."
-- [ ] The printed price, the price without charges and the exact spend figure appear nowhere in the app or its data
-- [ ] Shows "Menu photo posted: [month year]" or "Photo date unknown", with a warning after 12 months
-- [ ] No menu shows "No menu found" and a Google Maps link
-- [ ] Typical spend shows one $10 band, e.g. "$10–20", marked "est." where it applies, with its source label, "Prices may have changed" where it applies, or "Unknown"
-- [ ] Shows when the menu and spend were last updated
-- [ ] Browser tests cover these at 375 px
+- [x] Shows one nett price per dish and the charge rule used
+- [x] Unclear charges show only the higher price, e.g. "$11.99 est."
+- [x] The printed price, the price without charges and the exact spend figure appear nowhere in the app or its data
+- [x] Shows "Menu photo posted: [month year]" or "Photo date unknown", with a warning after 12 months
+- [x] No menu shows "No menu found" and a Google Maps link
+- [x] Typical spend shows one $10 band, e.g. "$10–20", marked "est." where it applies, with its source label, "Prices may have changed" where it applies, or "Unknown"
+- [x] Shows when the menu and spend were last updated
+- [x] Browser tests cover these at 375 px
 
 ## Comments
 
@@ -44,3 +44,15 @@ Add nett prices and typical spend to each place.
 
 - `Ratings.tsx` shows how to add a section to the place page. `LONG_DATE` and `SHORT_DATE` for dates are in `app/src/dates.ts`.
 - Limit CSS for plain tags such as `summary` to `article`. The map's own controls use them too.
+
+**24 December 2026: built and tested.** No AI calls or Apify credit were needed.
+
+- **Results:** 17 of the 20 trial places show a menu and a typical spend. nesuto, ICE&TIME and Ri Ri Cha show "No menu found" and "Unknown". Bar-Roque Grill, Upward Taproom and The Wired Monkey are marked "est.".
+- **Where it is:** typical spend is near the top of the place page. The menu is last, because it can have over 200 prices. Each kind of dish opens by itself: mains start open or, with none, the longest kind. The list of places does not show spend yet; that is left to tickets 18 and 27.
+- **Sizes are grouped:** "Laksa (Small)" and "Laksa (Large)" are shown together. This is only how they are displayed. The data file has one entry a price.
+- **"No menu found" is different from "Unknown".** Unknown means `make menus` was never run for the place. `make places`, `make build` and `make deploy` then name it under "NEEDS ATTENTION".
+- **"Last updated" is how old the source is, not when the command ran.** A menu from photos has the date the photos were collected, 23 December. A menu from a website has the date its pages were last opened, 24 December. Spend from Google's range would have the listing's date.
+- **Review found a date bug, now fixed.** If a website stopped answering, `make menus` kept its old menu but dated it that day, so the app would have said "read on" a day it was not read. Each page now stores when it was last opened (`opened` in the `menu_pages` table), and a menu is as old as its oldest page. Stored pages were given 24 December, the date of their saved menus.
+- **Checked with the real data** in both engines at 375 px: every stored price is shown, and no place scrolls sideways.
+- **Seen only with invented places:** the 12-month warning, "Photo date unknown", "Prices may have changed" and spend from Google. No trial place has any of them.
+- **Not solved: some prices are listed twice.** Photos of one menu word a size differently, such as "Ala Carte" and "A La Carte" for 22 dishes at James' Quesadillas, or "Medium" and "Middle" at Uncle Louis. The prices match in every pair found, so this is clutter and not a wrong price. Joining them would change `same_dish` in `nettworth/menus.py`, which also decides typical spend, so it is left for the owner to decide.

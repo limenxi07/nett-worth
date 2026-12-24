@@ -112,7 +112,7 @@ def read_menus(
     menus = {p.place_id: build_menu(photos[p.place_id], p.type, rates) for p in places}
 
     online = [p for p in places if p.type is not PlaceType.HAWKER or not menus[p.place_id]]
-    _read_websites(online, ask, fetch, model, store, raw)
+    _read_websites(online, ask, fetch, model, store, raw, today)
     for place in online:
         pages = store.page_readings(place.place_id)
         menu = build_online_menu(pages, place.website, place.type, rates)
@@ -124,7 +124,9 @@ def read_menus(
     for place in places:
         menu = menus[place.place_id]
         spend = typical_spend(menu, place.google_range, place.type)
-        store.save_menu(place.place_id, PlaceMenu(place.type, menu, spend, today.isoformat()))
+        opened = store.pages_opened(place.place_id) if menu and menu.website else None
+        updated = opened or today.isoformat()
+        store.save_menu(place.place_id, PlaceMenu(place.type, menu, spend, updated))
         print("\n" + _describe(place, menu, spend))
     readable = [menu for menu in menus.values() if menu]
     from_websites = sum(menu.website is not None for menu in readable)
@@ -175,6 +177,7 @@ def _read_websites(
     model: str,
     store: MenuStore,
     raw: Path,
+    today: date,
 ) -> None:
     """Find the menu pages on these places' websites, and read any that are new or changed."""
     with ThreadPoolExecutor(max_workers=WEBSITES_AT_ONCE) as pool:
@@ -203,7 +206,7 @@ def _read_websites(
     ask_all(todo, lambda found: read_file(found.file, PAGE_INSTRUCTIONS, ask), save)
     for place, (pages, _) in zip(places, found, strict=True):
         for page in pages:
-            store.date_page(place.place_id, page.url, page.updated)
+            store.date_page(place.place_id, page.url, page.updated, today.isoformat())
 
 
 def _find_pages(website: str, fetch: Fetch) -> tuple[list[MenuPage], bool]:

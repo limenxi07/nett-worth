@@ -19,11 +19,11 @@ from nettworth.hours import opening_hours
 from nettworth.label_store import LabelStore
 from nettworth.listings import Listing
 from nettworth.menu_store import MenuStore, PlaceMenu
-from nettworth.menus import Dish
+from nettworth.menus import Dish, Menu
 from nettworth.place_type import place_type
 from nettworth.reviews import ReviewStore
 from nettworth.reviews_plus import calculate
-from nettworth.spend import Source
+from nettworth.spend import Source, Spend
 from nettworth.store import ListingStore
 from nettworth.unknowns import unknowns
 
@@ -77,6 +77,7 @@ def publish(
         topics = labels.topics(place_id)
         counted = [topics[one] for one in reviews.counted(place_id) if one in topics]
         saved = menus.menu(place_id)
+        menu_updated = _menu_updated(saved, reviews.collected(place_id)) if saved else ""
         cuisines = find_cuisines(listing.categories, [one.cuisines for one in counted], rules)
         new_cuisines += [f"{label} ({listing.name})" for label in cuisines.new]
         rows.append(
@@ -100,8 +101,8 @@ def publish(
                 "basics_updated": listing.collected,
                 "reviews_plus": _reviews_plus(place_id, reviews, dishes, today),
                 # None means the menu was never looked for ("Unknown"), not "No menu found".
-                "menu": _menu(saved, reviews.collected(place_id)) if saved else None,
-                "spend": _spend(saved, reviews.collected(place_id), listing) if saved else None,
+                "menu": _menu(saved.menu, menu_updated) if saved else None,
+                "spend": _spend(saved.spend, menu_updated, listing) if saved else None,
             }
         )
 
@@ -153,35 +154,38 @@ def _reviews_plus(
     }
 
 
-def _menu(saved: PlaceMenu, collected: str | None) -> dict[str, Any]:
+def _menu(menu: Menu | None, updated: str) -> dict[str, Any]:
     """The nett menu. No dishes means "No menu found".
 
     Printed prices, and prices without charges, are Internal: never add them.
     """
-    menu = saved.menu
+    if not menu:
+        nothing = dict.fromkeys(("charges", "photo_posted", "website"))
+        return {"dishes": [], **nothing, "promotions": [], "updated": updated}
     return {
-        "dishes": [{**_priced(dish), "type": dish.type} for dish in menu.dishes] if menu else [],
-        "charges": menu.charges if menu else None,
-        "photo_posted": menu.photo_posted if menu else None,
-        "website": menu.website if menu else None,
+        "dishes": [{**_priced(dish), "type": dish.type} for dish in menu.dishes],
+        "charges": menu.charges,
+        "photo_posted": menu.photo_posted,
+        "website": menu.website,
         "promotions": [
             {**_priced(one.dish), "month": one.posted[:7] if one.posted else None}  # "2026-11"
-            for one in (menu.promotions if menu else ())
+            for one in menu.promotions
         ],
-        "updated": _menu_updated(saved, collected),
+        "updated": updated,
     }
 
 
-def _spend(saved: PlaceMenu, collected: str | None, listing: Listing) -> dict[str, Any]:
+def _spend(spend: Spend | None, menu_updated: str, listing: Listing) -> dict[str, Any]:
     """Typical spend. No band means "Unknown". The exact figure is Internal: never add it."""
-    spend = saved.spend
-    from_google = spend is not None and spend.source is Source.GOOGLE
+    if not spend:
+        nothing = {"band": None, "estimated": False, "source": None, "may_have_changed": False}
+        return {**nothing, "updated": menu_updated}
     return {
-        "band": spend.band if spend else None,
-        "estimated": spend.estimated if spend else False,
-        "source": spend.source if spend else None,
-        "may_have_changed": spend.may_have_changed if spend else False,
-        "updated": listing.collected if from_google else _menu_updated(saved, collected),
+        "band": spend.band,
+        "estimated": spend.estimated,
+        "source": spend.source,
+        "may_have_changed": spend.may_have_changed,
+        "updated": listing.collected if spend.source is Source.GOOGLE else menu_updated,
     }
 
 
@@ -196,8 +200,8 @@ def _priced(dish: Dish) -> dict[str, Any]:
 def _menu_updated(saved: PlaceMenu, collected: str | None) -> str:
     """How old the menu's source is.
 
-    A website is read during `make menus`. Photos come with the reviews, so reading them again does
-    not make them newer. If reviews were collected since, their photos are not in this menu yet.
+    Website pages have their own date. Photos come with the reviews, so reading them again does not
+    make them newer. If reviews were collected since, their photos are not in this menu yet.
     """
     if (saved.menu and saved.menu.website) or not collected:
         return saved.updated

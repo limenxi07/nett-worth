@@ -332,13 +332,25 @@ test("a menu shows one nett price for each dish, and how charges were worked out
   await expectNoSidewaysScrolling(page);
 });
 
-test("only the first kind of dish is open, and tapping another opens it", async ({ page }) => {
+test("only mains are open at first, and tapping another opens it", async ({ page }) => {
   await openBar(page, {});
   await expect(menuOf(page).getByText("Satay (Chicken)")).toBeVisible();
   await expect(menuOf(page).getByText("Iced Tea")).toBeHidden();
   await menuOf(page).getByText("Drinks (1)").tap();
   await expect(menuOf(page).getByText("Iced Tea")).toBeVisible();
   await expect(menuOf(page).getByText("$3.50")).toBeVisible();
+});
+
+test("with no mains, the longest kind of dish is open", async ({ page }) => {
+  const dishes = (["Side", "Dessert", "Dessert"] as const).map((type, number) => ({
+    name: `${type} ${number}`,
+    type,
+    nett_price: 4,
+    estimated: false,
+  }));
+  await openBar(page, { menu: menu({ dishes }) });
+  await expect(menuOf(page).getByText("Dessert 1")).toBeVisible();
+  await expect(menuOf(page).getByText("Side 0")).toBeHidden();
 });
 
 test("unclear charges show only the higher price, marked est.", async ({ page }) => {
@@ -378,6 +390,7 @@ test("a menu from a website links to it, and lists promotions apart with their m
     /^Festive Set\s*date unknown\s*\$30\.00 est\.$/,
   ]);
   await expect(menuOf(page)).toContainText("may have ended");
+  await expect(menuOf(page)).toContainText("posted, or its web page last changed");
   await expectNoSidewaysScrolling(page);
 });
 

@@ -86,6 +86,7 @@ def run(
     web: Any = None,
     its_type: PlaceType = PlaceType.CAFE,
     posted: str | None = "2026-12-01",
+    today: date = date(2026, 12, 23),
 ) -> MenuStore:
     """Read the photos of one place, a cafe unless given, plus a hawker place that has none."""
     raw = folder / "raw"
@@ -99,7 +100,7 @@ def run(
         TrialPlace("cafe", "Test Cafe", its_type, "", SITE if web else ""),
         TrialPlace("stall", "Test Stall", PlaceType.HAWKER, "", ""),
     ]
-    read_menus(places, ai, web or no_web, model, RATES, store, raw, date(2026, 12, 23))
+    read_menus(places, ai, web or no_web, model, RATES, store, raw, today)
     return store
 
 
@@ -225,6 +226,17 @@ def test_a_website_that_stops_answering_keeps_its_last_menu(tmp_path: Path) -> N
     run(tmp_path, FakeAI({"%PDF menu": MENU}), web=website())
     saved = run(tmp_path, FakeAI({}), web=website(refuses=True)).menu("cafe")
     assert saved and saved.menu and len(saved.menu.dishes) == 5
+
+
+def test_a_website_menu_is_as_old_as_the_last_time_its_pages_opened(tmp_path: Path) -> None:
+    def updated(day: date, ai: FakeAI, web: Any) -> str:
+        saved = run(tmp_path, ai, web=web, today=day).menu("cafe")
+        assert saved and saved.menu and saved.menu.website
+        return saved.updated
+
+    assert updated(date(2026, 12, 23), FakeAI({"%PDF menu": MENU}), website()) == "2026-12-23"
+    assert updated(date(2027, 1, 5), FakeAI({}), website()) == "2027-01-05"  # opened, unchanged
+    assert updated(date(2027, 3, 10), FakeAI({}), website(refuses=True)) == "2027-01-05"
 
 
 PHOTO = {**NOTHING, "items": [item("Laksa", 99), item("Old Dish", 7), item("Pie", 8)]}

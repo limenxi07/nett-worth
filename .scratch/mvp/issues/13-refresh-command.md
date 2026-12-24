@@ -119,3 +119,9 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - `Freebies for reviews` depends on the day `make places` runs, because it covers the last 12 months.
 
 **24 December 2026: flagging what is left Unknown (ticket 11). Asked for by the owner.** The summary of `make refresh` should include the lines from `unknowns` in `nettworth/unknowns.py`, which name each place that shows "Unknown" for Reviews+ or dishes. `make places` prints them already.
+
+**24 December 2026: notes from ticket 12.**
+
+- With menus, `places.json` is 173 KB for 20 places, or 23 KB compressed. For 200 places expect about ten times that, all loaded before the list appears. Measure it before going live, and consider a separate file for menus.
+- A menu's date is the earlier of when its photos were collected and when `make menus` ran. If reviews are collected and menus are not read again, the menu keeps its old date, but nothing warns that new photos are unread.
+- `unknowns` also names places whose menus were never looked for.

@@ -31,7 +31,7 @@ class PlaceMenu:
     place_type: PlaceType
     menu: Menu | None  # None means "No menu found"
     spend: Spend | None  # None means "Unknown"
-    updated: str
+    updated: str  # when it was worked out or, for a website menu, when its pages were last opened
 
 
 class MenuStore:
@@ -45,7 +45,7 @@ class MenuStore:
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS menu_pages (place_id TEXT NOT NULL, url TEXT NOT NULL, "
             "position INTEGER NOT NULL, made_from TEXT NOT NULL, reading TEXT NOT NULL, "
-            "updated TEXT, PRIMARY KEY (place_id, url))"
+            "updated TEXT, opened TEXT, PRIMARY KEY (place_id, url))"
         )
         columns = [column[1] for column in self._db.execute("PRAGMA table_info(menu_pages)")]
         if "updated" not in columns:  # a database made before pages had dates
@@ -53,6 +53,13 @@ class MenuStore:
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS menus (place_id TEXT PRIMARY KEY, data TEXT NOT NULL)"
         )
+        if "opened" not in columns:  # a database made before this was kept
+            self._db.execute("ALTER TABLE menu_pages ADD COLUMN opened TEXT")
+            with self._db:  # until then, a menu's date was the day its pages were last opened
+                self._db.execute(
+                    "UPDATE menu_pages SET opened = (SELECT json_extract(data, '$.updated') "
+                    "FROM menus WHERE menus.place_id = menu_pages.place_id)"
+                )
 
     def save_reading(
         self, photo_id: str, place_id: str, date: str | None, made_from: str, reading: PhotoReading
@@ -83,7 +90,7 @@ class MenuStore:
         self, place_id: str, url: str, position: int, made_from: str, reading: PhotoReading
     ) -> None:
         """Like `save_reading`. `made_from` also covers the page's content, which can change.
-        Its date is saved by `date_page`."""
+        Its dates are saved by `date_page`."""
         with self._db:
             self._db.execute(
                 "INSERT OR REPLACE INTO menu_pages (place_id, url, position, made_from, reading) "
@@ -91,13 +98,23 @@ class MenuStore:
                 (place_id, url, position, made_from, _to_json(asdict(reading))),
             )
 
-    def date_page(self, place_id: str, url: str, updated: str | None) -> None:
-        """Save when the website last changed this page, even if it did not need reading again."""
+    def date_page(self, place_id: str, url: str, updated: str | None, opened: str) -> None:
+        """Save when the website last changed this page and when it was last opened, even if it did
+        not need reading again."""
         with self._db:
             self._db.execute(
-                "UPDATE menu_pages SET updated = ? WHERE place_id = ? AND url = ?",
-                (updated, place_id, url),
+                "UPDATE menu_pages SET updated = ?, opened = ? WHERE place_id = ? AND url = ?",
+                (updated, opened, place_id, url),
             )
+
+    def pages_opened(self, place_id: str) -> str | None:
+        """The date since which none of the place's website pages has failed to open.
+
+        If a page cannot be opened, its last reading is kept, so the menu is as old as that page.
+        """
+        query = "SELECT min(opened) FROM menu_pages WHERE place_id = ?"
+        opened: str | None = self._db.execute(query, (place_id,)).fetchone()[0]
+        return opened
 
     def pages_read(self, place_id: str) -> dict[str, str]:
         """For each website page read for this place, the hash of what its reading came from."""
