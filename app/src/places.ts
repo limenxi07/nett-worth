@@ -23,7 +23,7 @@ export interface ReviewsPlus {
   oldest: string | null; // dates of the oldest and newest reviews counted, if any were
   newest: string | null;
   freebies_for_reviews: boolean;
-  order_this: string[] | null; // null means Unknown. Both empty means Not enough dish mentions
+  order_this: string[] | null; // null means Unknown. Nothing is shown for an empty list
   maybe_skip: string[] | null;
   updated: string; // the date the reviews were collected
 }

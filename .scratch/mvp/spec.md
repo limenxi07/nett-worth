@@ -62,7 +62,7 @@ Data is collected automatically. Anything the system cannot establish is shown a
 - "Maybe skip": at least 50% of clear opinions are negative.
 - Names that mean the same dish, such as "Lei Cha" and "Thunder Tea Rice", are joined by AI and listed once. The names first read are kept, so a wrong join can be undone.
 - Lists up to 5 dishes each, most-mentioned first. Mention counts are stored internally and never shown in the app, public data or MCP connector.
-- If no dish qualifies, says "Not enough dish mentions".
+- If no dish qualifies, shows nothing about dishes.
 
 ### 4. See the nett menu
 - Lists dish names with **one nett price each**. The printed menu price is stored but not shown.
@@ -373,7 +373,7 @@ The 60-stall limit in section 4 still counts only stalls in the three named hawk
 | Reviews+ | Reviews counted | 0 to 50, with date range | Shown |
 | Reviews+ | Freebies for reviews | Label, or nothing | Shown |
 | Reviews+ | Exclusion tallies | Number blank, low-detail and freebie | Internal |
-| Reviews+ | Order this, Maybe skip | Up to 5 dish names each, or Not enough dish mentions | Shown |
+| Reviews+ | Order this, Maybe skip | Up to 5 dish names each, nothing if none qualifies, or Unknown | Shown |
 | Reviews+ | Dish mention counts | Positive, neutral and negative counts | Internal |
 | Menu | Dishes | List, or No menu found | Shown |
 | Menu | Dish type | Main, Side, Drink, Dessert, Other | Shown |

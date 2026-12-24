@@ -82,6 +82,9 @@ async function openApp(page: Page, path = "/", places = PLACES): Promise<void> {
   await page.goto(path);
 }
 
+/** The map does not animate for people who ask for less motion, so tests need not wait for it. */
+const zoomAtOnce = (page: Page) => page.emulateMedia({ reducedMotion: "reduce" });
+
 const map = (page: Page) => page.locator(".map");
 const list = (page: Page) => page.getByRole("main").getByRole("listitem");
 
@@ -148,30 +151,38 @@ test("tapping the same group pin again shows every place", async ({ page }) => {
 });
 
 test("tapping a group pin while a place is open goes back to the list", async ({ page }) => {
+  await zoomAtOnce(page);
   await openApp(page);
   await map(page).getByRole("link", { name: "Late Bar" }).tap();
   await expect(page.getByRole("article")).toBeVisible();
   for (let tap = 0; tap < 3; tap++) {
     await map(page).getByRole("button", { name: "Zoom out" }).tap();
-    await page.waitForTimeout(400); // until the zoom ends
   }
   await map(page).getByRole("button", { name: "2 places here" }).tap();
   await expect(page.getByRole("article")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "places here" })).toBeVisible();
 });
 
+test("a tap on a pin counts even while the map is still zooming", async ({ page }) => {
+  await openApp(page, "/", [NOODLES, NO_HOURS]); // one spot, so their pin stays in the middle
+  const group = map(page).getByRole("button", { name: "2 places here" });
+  await expect(group).toBeVisible();
+  await map(page).getByRole("button", { name: "Zoom out" }).tap();
+  await group.tap({ force: true }); // without waiting for the zoom to end
+  await expect(page.getByRole("heading", { name: "2 places here" })).toBeVisible();
+});
+
 test("zooming until a group splits shows every place again", async ({ page }) => {
+  await zoomAtOnce(page);
   await openApp(page);
   await expect(map(page).getByRole("link", { name: "Late Bar" })).toBeVisible();
   for (let tap = 0; tap < 4; tap++) {
     await map(page).getByRole("button", { name: "Zoom out" }).tap();
-    await page.waitForTimeout(400);
   }
   await map(page).getByRole("button", { name: "3 places here" }).tap();
   await expect(page.getByRole("heading", { name: "3 places here" })).toBeVisible();
   for (let tap = 0; tap < 4; tap++) {
     await map(page).getByRole("button", { name: "Zoom in" }).tap();
-    await page.waitForTimeout(400);
   }
   await expect(page.getByRole("heading", { name: "3 places", exact: true })).toBeVisible();
 });
@@ -227,7 +238,6 @@ test("a place lists dishes to order and to skip, by name only", async ({ page })
   await expect(page.getByRole("list", { name: "Maybe skip" }).getByRole("listitem")).toHaveText([
     "Chocolate Tart",
   ]);
-  await expect(page.getByRole("article")).not.toContainText("Not enough dish mentions");
 });
 
 test("too few reviews say Not enough data, with no number", async ({ page }) => {
@@ -237,16 +247,15 @@ test("too few reviews say Not enough data, with no number", async ({ page }) => 
   await expect(reviews).not.toContainText("out of 5");
   await expect(reviews).not.toContainText("19 reviews");
   await expect(reviews.getByText("Freebies for reviews", { exact: true })).toBeVisible();
-  await expect(reviews).toContainText("Not enough dish mentions");
-  await expect(reviews).not.toContainText("Order this");
-  await expect(reviews).not.toContainText("Maybe skip");
+  await expect(reviews.locator("details")).toBeVisible();
+  await expect(reviews).not.toContainText(/Order this|Maybe skip|Dishes to order|dish mentions/);
 });
 
 test("an empty dish list is left out if the other has a dish", async ({ page }) => {
   const oneList = { ...LATE_BAR, reviews_plus: reviewsPlus({ maybe_skip: [] }) };
   await openApp(page, "/#/places/late", [oneList]);
   await expect(page.getByRole("list", { name: "Order this" })).toBeVisible();
-  await expect(page.getByRole("article")).not.toContainText(/Maybe skip|Not enough dish mentions/);
+  await expect(page.getByRole("article")).not.toContainText("Maybe skip");
 });
 
 test("dishes nobody has looked for are Unknown", async ({ page }) => {
@@ -255,7 +264,6 @@ test("dishes nobody has looked for are Unknown", async ({ page }) => {
   const reviews = page.getByRole("region", { name: "Reviews+" });
   await expect(reviews).toContainText("4.0 out of 5");
   await expect(reviews).toContainText("Dishes to order or skip: Unknown");
-  await expect(reviews).not.toContainText("Not enough dish mentions");
 });
 
 test("a place whose reviews were never read says Unknown", async ({ page }) => {

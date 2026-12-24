@@ -41,7 +41,6 @@ function Rating({ reviewsPlus }: { reviewsPlus: ReviewsPlus }) {
 
 function Dishes({ order, skip }: { order: string[] | null; skip: string[] | null }) {
   if (!order || !skip) return <p>Dishes to order or skip: Unknown</p>;
-  if (order.length + skip.length === 0) return <p>Not enough dish mentions</p>;
   return (
     <>
       <DishList id="order-this" title="Order this" dishes={order} />
