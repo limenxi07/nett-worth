@@ -19,7 +19,7 @@ from nettworth.menus import Kind, Rates
 from nettworth.online_menu import Fetched
 from nettworth.place_type import PlaceType
 from nettworth.raw import save_reviews
-from nettworth.read_menus import TrialPlace, read_menus
+from nettworth.read_menus import MenuPlace, read_menus
 from nettworth.reviews import Photo, Review
 
 RATES = Rates(Decimal("0.10"), Decimal("0.09"))
@@ -125,8 +125,8 @@ def run(
     save_reviews([Review("r", "cafe", "2026-12-01", 4, "", "", None, photos)], raw, "cafe")
     store = MenuStore(folder / "test.sqlite")
     places = [
-        TrialPlace("cafe", "Test Cafe", its_type, "", SITE if web else ""),
-        TrialPlace("stall", "Test Stall", PlaceType.HAWKER, "", ""),
+        MenuPlace("cafe", "Test Cafe", its_type, "", SITE if web else ""),
+        MenuPlace("stall", "Test Stall", PlaceType.HAWKER, "", ""),
     ]
     names_ai = merger or FakeMerger()
     check = checker or FakeChecker()
@@ -217,7 +217,7 @@ def test_menus_survive_after_the_photos_are_deleted(tmp_path: Path) -> None:
     (tmp_path / "raw" / "reviews" / "cafe.jsonl").unlink()
     ai = FakeAI({})
     store = MenuStore(tmp_path / "test.sqlite")
-    cafe = TrialPlace("cafe", "Test Cafe", PlaceType.CAFE, "", "")
+    cafe = MenuPlace("cafe", "Test Cafe", PlaceType.CAFE, "", "")
     raw, later = tmp_path / "raw", date(2027, 1, 5)
     names, check = FakeMerger(), FakeChecker()
     read_menus(

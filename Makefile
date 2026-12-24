@@ -1,10 +1,10 @@
-.PHONY: install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
+.PHONY: refresh tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
 
 install:
 	uv sync
 	cd app && npm ci && npx playwright install chromium webkit
 
-test:
+test: tidy-raw
 	uv run pytest -q
 	cd app && npm test
 
@@ -17,16 +17,25 @@ typecheck:
 	cd app && npm run typecheck
 
 # Run the app on this computer while working on it.
-app:
+app: tidy-raw
 	cd app && npm run dev
 
 # Build the app into app/dist. Fails if a public file has an Internal field or one not on the list.
-build:
+build: tidy-raw
 	cd app && npm run build
 
 # Put the app online, for anyone to see. Needs `npx wrangler login` once. Run it at the end of each ticket, once its tests pass.
 deploy: build
 	npx -y wrangler@4 pages deploy app/dist --project-name nett-worth --branch main
+
+# Collect, label, check and build all 200 places, then print what changed. Needs Docker running, and APIFY_TOKEN,
+# ONEMAP_EMAIL and ONEMAP_PASSWORD in .env. If it stops, run it again to carry on. It does not put the app online.
+refresh:
+	uv run --env-file .env python -m nettworth.refresh
+
+# Delete the raw reviews and photos of a refresh that did not finish within 7 days. Other commands run this first.
+tidy-raw:
+	@uv run python -m nettworth.refresh_run
 
 # Scrape listings with gosom (needs Docker running), then pick places.
 listings:
@@ -69,7 +78,7 @@ menus:
 	uv run python -m nettworth.read_menus
 
 # Write the file the app reads from what is stored in SQLite. Uses no AI.
-places:
+places: tidy-raw
 	uv run python -m nettworth.publish
 
 # Test the AI on examples with known answers and write eval/report.md, with the final scores.

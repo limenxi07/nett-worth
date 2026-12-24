@@ -6,7 +6,7 @@ Raw gosom rows include sample reviews with names and text. Only the fields named
 
 import json
 import sqlite3
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import asdict
 from datetime import date
 from pathlib import Path
@@ -21,6 +21,10 @@ class ListingStore:
         self._db = sqlite3.connect(path)
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS listings (place_id TEXT PRIMARY KEY, data TEXT NOT NULL)"
+        )
+        self._db.execute(
+            "CREATE TABLE IF NOT EXISTS published "
+            "(position INTEGER PRIMARY KEY, place_id TEXT NOT NULL, hawker_centre TEXT)"
         )
 
     def replace_from(self, raw_files: Iterable[Path], collected: date) -> None:
@@ -38,6 +42,21 @@ class ListingStore:
     def all(self) -> list[Listing]:
         rows = self._db.execute("SELECT data FROM listings ORDER BY place_id")
         return [_from_json(data) for (data,) in rows]
+
+    def save_published(self, places: Mapping[str, str | None]) -> None:
+        """Remember which places the last refresh put in the app: ID to hawker centre, if any."""
+        with self._db:
+            self._db.execute("DELETE FROM published")
+            self._db.executemany(
+                "INSERT INTO published (place_id, hawker_centre) VALUES (?, ?)", places.items()
+            )
+
+    def published(self) -> dict[str, str | None]:
+        """The places of the last refresh, or none if there has not been one."""
+        rows = self._db.execute(
+            "SELECT place_id, hawker_centre FROM published ORDER BY position"
+        )
+        return dict(rows)
 
     def _save(self, listing: Listing) -> None:
         self._db.execute(

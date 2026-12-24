@@ -65,8 +65,28 @@ def collect_reviews(
     """Fetch reviews for `places` (ID to name). Records go to SQLite, text and photos to `raw`."""
     left = _check_budget(len(places) * REVIEWS_PER_PLACE, source.spent_this_month_usd(), limit_usd)
     fetched = source.newest_reviews(list(places), REVIEWS_PER_PLACE, left)
+    empty = save_fetched(places, fetched.reviews, download, store, raw, today)
+    if empty:  # every place chosen has at least 20 reviews, so none coming back is a fault
+        names = ", ".join(empty.values())
+        print(f"\nNo reviews came back for: {names}. Google may be blocking the scraper.")
+    count = len(fetched.reviews)
+    print(
+        f"\n{count} reviews for US${fetched.cost_usd:.3f}, "
+        f"or US${fetched.cost_usd / count * 1000:.2f} per 1,000 reviews"
+    )
+
+
+def save_fetched(
+    places: Mapping[str, str],
+    fetched: Sequence[Review],
+    download: Callable[[str], bytes | None],
+    store: ReviewStore,
+    raw: Path,
+    today: date,
+) -> dict[str, str]:
+    """Save these reviews and the newest photos in them. Returns the places that had no review."""
     by_place: dict[str, list[Review]] = {place_id: [] for place_id in places}
-    for review in fetched.reviews:
+    for review in fetched:
         if review.place_id in by_place:
             by_place[review.place_id].append(review)
     for place_id, reviews in by_place.items():  # before photos, so a crash loses nothing paid for
@@ -87,18 +107,10 @@ def collect_reviews(
             f"{len(reviews):>3} reviews ({with_text} with text), "
             f"{len(saved)} of {len(wanted)} photos | {places[place_id]}"
         )
-    empty = [places[place_id] for place_id, reviews in by_place.items() if not reviews]
-    if empty:  # every place chosen has at least 20 reviews, so none coming back is a fault
-        names = ", ".join(empty)
-        print(f"\nNo reviews came back for: {names}. Google may be blocking the scraper.")
-    count = len(fetched.reviews)
-    left_out = count - sum(map(len, by_place.values()))
+    left_out = len(fetched) - sum(map(len, by_place.values()))
     if left_out:
         print(f"\n{left_out} review{'s' * (left_out > 1)} left out: from places not asked for.")
-    print(
-        f"\n{count} reviews for US${fetched.cost_usd:.3f}, "
-        f"or US${fetched.cost_usd / count * 1000:.2f} per 1,000 reviews"
-    )
+    return {place_id: places[place_id] for place_id, reviews in by_place.items() if not reviews}
 
 
 def _check_budget(reviews: int, spent: float, limit: float) -> float:

@@ -13,8 +13,9 @@ import yaml
 from nettworth import aircon_photos, review_topics
 from nettworth.ai import AI, AIError, ask_all, connect, connect_to_files, latest_version
 from nettworth.aircon import Aircon, AirconAnswer, Evidence, decide_aircon
-from nettworth.areas import load_areas, mall_of
+from nettworth.areas import Areas, load_areas, mall_of
 from nettworth.label_store import LabelStore
+from nettworth.listings import Listing
 from nettworth.raw import RAW, load_reviews
 from nettworth.review_topics import REVIEWS_PER_CALL, Queue, Topics, Vouchers, read_topics
 from nettworth.reviews import Review, ReviewStore
@@ -34,17 +35,12 @@ class LabelledPlace:
 def main() -> None:
     name = yaml.safe_load((ROOT / "ai.yaml").read_text())["review_model"]
     areas = load_areas(ROOT / "areas.yaml")
-    centres = {centre.name: centre.aircon for centre in areas.hawker_centres}
     database = ROOT / "data" / "nettworth.sqlite"
     listings = {listing.place_id: listing for listing in ListingStore(database).all()}
-    places = []
-    for trial in yaml.safe_load((ROOT / "trial_places.yaml").read_text()):
-        listing = listings[trial["place_id"]]
-        building, default = trial["hawker_centre"], centres.get(trial["hawker_centre"])
-        if not building:
-            building = mall_of(listing.address, listing.postal_code, areas.malls)
-            default = Aircon.YES if building else None
-        places.append(LabelledPlace(listing.place_id, trial["name"], building, default))
+    places = [
+        labelled_place(listings[trial["place_id"]], trial["hawker_centre"], areas)
+        for trial in yaml.safe_load((ROOT / "trial_places.yaml").read_text())
+    ]
     try:
         model = latest_version(name)
         label_places(
@@ -58,6 +54,15 @@ def main() -> None:
         )
     except AIError as error:
         sys.exit(f"{error}\nLabels already made are saved. Run `make labels` again to carry on.")
+
+
+def labelled_place(listing: Listing, hawker_centre: str | None, areas: Areas) -> LabelledPlace:
+    """The place with what is usual for the building it is in."""
+    for centre in areas.hawker_centres:
+        if centre.name == hawker_centre:
+            return LabelledPlace(listing.place_id, listing.name, centre.name, centre.aircon)
+    mall = mall_of(listing.address, listing.postal_code, areas.malls)
+    return LabelledPlace(listing.place_id, listing.name, mall, Aircon.YES if mall else None)
 
 
 def label_places(

@@ -141,9 +141,13 @@ def test_dates_are_singapore_dates() -> None:
 
 def test_reviews_are_kept_if_the_final_cost_cannot_be_read() -> None:
     class CostUnavailable(FakeApi):
+        looked = False
+
         def __call__(self, path: str, body: dict[str, Any] | None = None) -> Any:
             if path == "actor-runs/run":
-                raise ApifyError("Could not reach Apify")
+                if self.looked:
+                    raise ApifyError("Could not reach Apify")
+                self.looked = True
             return super().__call__(path, body)
 
     result = fetch(CostUnavailable(row()))
@@ -159,3 +163,26 @@ def test_a_download_cut_off_halfway_counts_as_a_missing_photo(
 
     monkeypatch.setattr(apify, "urlopen", cut_off)
     assert apify.download_photo("https://photos.example.com/a") is None
+
+
+def test_can_ask_only_for_reviews_posted_since_a_date() -> None:
+    api = FakeApi(row())
+    run_id = Apify(api, settle_s=0).start(["place-1"], per_place=100, max_usd=2, since="2027-01-02")
+    assert (run_id, api.started[0][1]["reviewsNewerThan"]) == ("run", "2027-01-02")
+
+
+def test_a_run_can_be_read_again_without_starting_another() -> None:
+    api = FakeApi(row())
+    apify_ = Apify(api, settle_s=0)
+    run_id = apify_.start(["place-1"], per_place=60, max_usd=2)
+    assert apify_.finish(run_id) == apify_.finish(run_id)
+    assert len(api.started) == 1
+
+
+def test_reviews_from_other_sites_or_without_a_date_or_place_are_left_out() -> None:
+    others = [
+        row("trip", reviewOrigin="Tripadvisor"),
+        row("undated", publishedAt=None),
+        row("nowhere", place=None),
+    ]
+    assert len(fetch(FakeApi(row(reviewOrigin="Google"), *others)).reviews) == 1

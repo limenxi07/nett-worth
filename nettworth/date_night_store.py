@@ -31,6 +31,13 @@ class DateNightStore:
                 "INSERT OR REPLACE INTO review_date_night VALUES (?, ?, ?, ?)", rows
             )
 
+    def read(self, place_id: str) -> set[str]:
+        """The IDs of the place's reviews that were looked at."""
+        rows = self._db.execute(
+            "SELECT review_id FROM review_date_night WHERE place_id = ?", (place_id,)
+        )
+        return {review_id for (review_id,) in rows}
+
     def reviews_suggesting(self, place_id: str) -> int:
         """How many of the place's newest reviews suggest a date night."""
         rows = self._db.execute(

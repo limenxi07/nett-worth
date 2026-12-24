@@ -22,6 +22,7 @@ from nettworth.review_topics import Category, Topics
 from nettworth.reviews import Review, ReviewStore
 from nettworth.reviews_plus import Label
 from nettworth.spend import Source, Spend
+from nettworth.stall_numbers import StallNumberStore
 from nettworth.store import ListingStore
 from tests.test_store import row, write
 
@@ -109,6 +110,22 @@ def test_publishes_the_basics_of_a_place(data: Data) -> None:
         "menu": None,
         "spend": None,
     }
+
+
+def test_a_stall_number_comes_from_its_sign_only_if_the_address_has_none(data: Data) -> None:
+    StallNumberStore(data.database).save("photo", "id-1", "#01-99", "")
+    data.listings(row(address="7 Test Rd, Singapore 069111"))
+    assert data.publish()[0]["unit_number"] == "#01-99"
+    data.listings(row(address="7 Test Rd, #01-01, Singapore 069111"))
+    assert data.publish()[0]["unit_number"] == "#01-01"
+
+
+def test_the_name_and_menu_can_give_a_cuisine(data: Data) -> None:
+    menu = Menu((), Charges.ASSUMED_NETT, None, None)
+    data.menu(menu)
+    MenuStore(data.database).save_cuisines("id-1", "", ["Thai"])
+    data.listings(row(title="Teochew Noodles"))
+    assert data.publish()[0]["cuisines"] == ["Teochew", "Chinese", "Thai"]
 
 
 def test_missing_hours_are_unknown(data: Data) -> None:

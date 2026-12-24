@@ -1,2 +1,5 @@
-# Monthly spending limits in US dollars. A run that would go over one stops before it spends.
+# Monthly spending limit in US dollars. A run that would go over it stops before it spends.
 apify_usd_per_month: 5
+# The most AI calls one `make refresh` may need, by its own estimate. They use the Pro plan and are
+# not charged, so this protects the plan's allowance. Agree a higher number with the owner first.
+ai_calls_per_refresh: 11000

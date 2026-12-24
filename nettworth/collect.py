@@ -30,11 +30,9 @@ def main() -> None:
     if not args.stored:
         print("Collecting listings. This takes several minutes.", flush=True)
         try:
-            collect_listings(store, areas, date.today())
+            collect_and_tidy(store, areas, date.today())
         except ScrapeError as error:
             sys.exit(str(error))
-        finally:
-            shutil.rmtree(RAW, ignore_errors=True)  # raw rows include reviewer names
 
     listings = store.all()
     candidates = find_candidates(listings, areas)
@@ -47,6 +45,13 @@ def main() -> None:
     print(f"\nTrial places, fixed in {TRIAL_FILE.name}:")
     for number, trial in enumerate(yaml.safe_load(TRIAL_FILE.read_text()), start=1):
         print(f"{number:>3}. {trial['name']} | {trial['hawker_centre'] or '-'}")
+
+
+def collect_and_tidy(store: ListingStore, areas: Areas, today: date) -> None:
+    try:
+        collect_listings(store, areas, today)
+    finally:
+        shutil.rmtree(RAW, ignore_errors=True)  # raw rows include reviewer names
 
 
 def collect_listings(store: ListingStore, areas: Areas, today: date) -> None:

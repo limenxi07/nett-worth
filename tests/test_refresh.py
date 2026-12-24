@@ -1,0 +1,469 @@
+"""Seam: a whole `make refresh` on invented data, with no internet, AI or Apify."""
+
+import json
+import sqlite3
+from collections.abc import Callable, Mapping, Sequence
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+from threading import Lock
+from typing import Any
+
+import pytest
+
+from nettworth import refresh as module
+from nettworth.ai import AIError
+from nettworth.aircon import Aircon
+from nettworth.apify import ApifyError, RunFailed
+from nettworth.areas import Areas, Circle, HawkerCentre
+from nettworth.collect_reviews import OverBudget
+from nettworth.cuisines import CuisineRules
+from nettworth.label_store import LabelStore
+from nettworth.menus import Rates
+from nettworth.online_menu import Fetched as FetchedPage
+from nettworth.public_fields import problems
+from nettworth.refresh import Model, Outside, RefreshError, Settings, check_tested, refresh
+from nettworth.refresh_run import delete_if_old
+from nettworth.reviews import Fetched, Photo, Review, ReviewStore
+from nettworth.store import ListingStore
+from tests.test_store import row, write
+
+START = date(2027, 1, 4)
+HERE = (1.28, 103.85)
+AREAS = Areas(
+    stations=(Circle("Test MRT", *HERE, radius_m=500),),
+    hawker_centres=(HawkerCentre("Test Centre", *HERE, 100, "069111", Aircon.NO),),
+    malls=(),
+)
+STALL, CAFE, BAR = (f"ChIJ{name:_<23}" for name in ("stall", "cafe", "bar"))
+
+
+def listing(place_id: str, **changes: Any) -> dict[str, Any]:
+    kind = {STALL: "Hawker Stall", CAFE: "Cafe", BAR: "Bar"}.get(place_id, "Restaurant")
+    return row(
+        place_id=place_id,
+        title=place_id[4:].strip("_").title(),
+        category=kind,
+        categories=[kind],
+        address="7 Test Rd, Test Centre" if place_id == STALL else "9 Test Rd, #01-01",
+        complete_address={"postal_code": "069111" if place_id == STALL else "048616"},
+        latitude=HERE[0],
+        longtitude=HERE[1],
+        review_count=500,
+        web_site="",
+        open_hours={},
+        **changes,
+    )
+
+
+class World:
+    """Everything outside this computer, and a count of what a run asks of it."""
+
+    def __init__(self, folder: Path) -> None:
+        self.folder = folder
+        self.settings = Settings(
+            database=folder / "test.sqlite",
+            raw=folder / "raw",
+            output=folder / "public" / "places.json",
+            log=folder / "log.txt",
+            areas=AREAS,
+            cuisines=CuisineRules({}, {}, frozenset({"Thai"}), frozenset()),
+            rates=Rates(Decimal("0.10"), Decimal("0.09")),
+            apify_usd=5,
+            ai_calls=1000,
+        )
+        self.rows = [listing(STALL), listing(CAFE), listing(BAR)]
+        self.scrapes = 0
+        self.reviews = {one: self.make_reviews(one, 25, START) for one in (STALL, CAFE, BAR)}
+        self.started: list[tuple[list[str], int, str | None]] = []
+        self.spent = 0.0
+        self.fail_finish: Exception | None = None
+        self.calls_left = 10_000
+        self.asked: list[Any] = []
+        self.files: list[tuple[str, str]] = []
+        self.lock = Lock()
+        self.builds = 0
+        self.build_error: Exception | None = None
+        self.points = [HERE]
+
+    @staticmethod
+    def make_reviews(place_id: str, count: int, newest: date, name: str = "r") -> list[Review]:
+        """One review a day, newest first. The first two have a photo each, one of a menu."""
+        name = f"{name}-{place_id}"
+        return [
+            Review(
+                f"{name}-{n}", place_id, date.fromordinal(newest.toordinal() - n).isoformat(), 4,
+                f"Great laksa {name} {n}", "", None,
+                (Photo(f"{name}-{'menu' if n else 'food'}", "2027-01-01", "link"),) * (n < 2),
+            )
+            for n in range(count)
+        ]  # fmt: skip
+
+    # Listings
+
+    def collect_listings(self) -> None:
+        self.scrapes += 1
+        file = write(self.folder / "listings.jsonl", *self.rows)
+        ListingStore(self.settings.database).replace_from([file], START)
+
+    # Apify
+
+    def spent_this_month_usd(self) -> float:
+        return self.spent
+
+    def start(
+        self, place_ids: Sequence[str], per_place: int, max_usd: float, since: str | None = None
+    ) -> str:
+        self.started.append((list(place_ids), per_place, since))
+        return str(len(self.started) - 1)
+
+    def finish(self, run_id: str) -> Fetched:
+        if self.fail_finish:
+            raise self.fail_finish
+        places, per_place, since = self.started[int(run_id)]
+        found = [
+            review
+            for one in places
+            for review in [r for r in self.reviews.get(one, []) if r.date >= (since or "")][
+                :per_place
+            ]
+        ]
+        return Fetched(found, 0.01)
+
+    # AI
+
+    def ask(self, instructions: str, text: str, schema: Mapping[str, Any]) -> Any:
+        self._use_call(json.loads(text))
+        asked = json.loads(text)
+        wanted = schema["properties"]
+        if "groups" in wanted:
+            return {"groups": []}
+        if "cuisines" in wanted:
+            return {"cuisines": ["Thai", "Basque"]}
+        answer = {
+            "freebie": False, "specific_detail": True, "aircon": "Unknown", "vouchers": "Unknown",
+            "queues": [], "cuisines": [], "categories": [],
+            "dishes": [{"name": "Laksa", "opinion": "positive"}],
+        }  # fmt: skip
+        reviews = asked["reviews"] if isinstance(asked, dict) else asked
+        return {"reviews": [{"number": one["number"], **answer} for one in reviews]}
+
+    def ask_about_file(self, instructions: str, file: Path, schema: Mapping[str, Any]) -> Any:
+        [question, *_] = schema["properties"]
+        self._use_call(None)
+        with self.lock:
+            self.files.append((question, file.stem))
+        if question == "prices":
+            return {"prices": "menu" in file.stem}
+        if question == "aircon":
+            return {"aircon": "Unknown"}
+        if question == "number":
+            return {"number": "#01-23"}
+        items: list[dict[str, Any]] = [
+            {"name": name, "type": "Main", "kinds": [], "price": 5}
+            for name in ("Laksa", "Satay", "Rojak")
+        ]
+        return {
+            "items": items, "charges": "nothing", "service_charge_percent": None,
+            "promotion": False,
+        }  # fmt: skip
+
+    def _use_call(self, asked: Any) -> None:
+        with self.lock:
+            if not self.calls_left:
+                raise AIError("You've hit your session limit · resets 3pm")
+            self.calls_left -= 1
+            self.asked.append(asked)
+
+    # The rest
+
+    def fetch(self, url: str) -> FetchedPage | None:
+        raise AssertionError("no place here has a website")
+
+    def build(self) -> None:
+        self.builds += 1
+        assert self.settings.output.exists()
+        if self.build_error:
+            raise self.build_error
+
+    def refresh(self, today: date = START) -> dict[str, dict[str, Any]]:
+        model = Model("model-1", self.ask, self.ask_about_file)
+        outside = Outside(
+            self.collect_listings, self, lambda link: b"photo", model, model, model, self.fetch,
+            lambda postal_code: list(self.points), self.build,
+        )  # fmt: skip
+        refresh(outside, self.settings, today)
+        return self.published()
+
+    def published(self) -> dict[str, dict[str, Any]]:
+        if not self.settings.output.exists():
+            return {}
+        places = json.loads(self.settings.output.read_text())["places"]
+        return {place["id"]: place for place in places}
+
+
+@pytest.fixture
+def world(tmp_path: Path) -> World:
+    return World(tmp_path)
+
+
+def test_publishes_every_place_with_everything_found(
+    world: World, capsys: pytest.CaptureFixture[str]
+) -> None:
+    places = world.refresh()
+    assert places.keys() == {STALL, CAFE, BAR}
+    cafe = places[CAFE]
+    assert (cafe["reviews_plus"]["rating"], cafe["reviews_plus"]["order_this"]) == (4.0, ["Laksa"])
+    assert [dish["name"] for dish in cafe["menu"]["dishes"]] == ["Laksa", "Satay", "Rojak"]
+    assert places[STALL]["unit_number"] == "#01-23"  # its address has none, but its sign does
+    assert problems(world.settings.output.parent) == []
+    labels = LabelStore(world.settings.database)
+    assert labels.answer(STALL) is not None  # stored, though not shown yet
+    assert world.builds == 1
+
+    printed = capsys.readouterr().out
+    assert "3 added:" in printed
+    assert "0 changed" in printed and "0 closed" in printed and "0 failed" in printed
+    assert "Reviews left out of Reviews+: none" in printed
+    assert "New cuisine labels" in printed and "Basque" in printed
+
+
+def test_prints_the_cost_before_spending(world: World, capsys: pytest.CaptureFixture[str]) -> None:
+    world.refresh()
+    printed = capsys.readouterr().out
+    assert "Apify: about US$0.02" in printed  # 3 places with 60 reviews each
+    assert printed.index("AI: at most about") < printed.index("calls done")
+
+
+@pytest.mark.parametrize("change", ["apify", "ai"])
+def test_stops_before_spending_if_over_either_limit(world: World, change: str) -> None:
+    if change == "apify":
+        world.spent = 4.99
+    else:
+        object.__setattr__(world.settings, "ai_calls", 5)
+    with pytest.raises(OverBudget, match="limit"):
+        world.refresh()
+    assert (world.started, world.asked, world.published()) == ([], [], {})
+
+
+def test_only_photos_with_prices_are_read_for_menus(world: World) -> None:
+    world.refresh()
+    assert all("menu" in photo for question, photo in world.files if question == "items")
+    assert sum(question == "items" for question, _ in world.files) == 3
+
+
+def test_a_run_stopped_by_the_ai_limit_carries_on_without_paying_again(world: World) -> None:
+    world.refresh()
+    all_calls = len(world.asked)
+
+    stopped = World(world.folder / "stopped")
+    stopped.folder.mkdir()
+    for calls in (3, 5, 4):
+        stopped.calls_left = calls
+        with pytest.raises(AIError, match="resets 3pm"):
+            stopped.refresh()
+        assert stopped.published() == {}
+    stopped.calls_left = 10_000
+    assert stopped.refresh().keys() == {STALL, CAFE, BAR}
+    assert (stopped.scrapes, len(stopped.started)) == (1, 1)
+    assert len(stopped.asked) == all_calls
+
+
+def test_an_apify_run_cut_off_halfway_is_read_again_not_paid_for_again(world: World) -> None:
+    world.fail_finish = ApifyError("Could not reach Apify")
+    with pytest.raises(ApifyError):
+        world.refresh()
+    world.fail_finish = None
+    world.refresh()
+    assert len(world.started) == 1
+
+
+def test_no_reviews_at_all_from_many_places_stops_the_run(world: World) -> None:
+    """Google may be blocking the scraper, and an empty answer must not look like a finished run."""
+    world.rows = [listing(f"ChIJ{n:0>23}") for n in range(20)]
+    with pytest.raises(ApifyError, match="blocking"):
+        world.refresh()
+    assert world.published() == {}
+
+
+def test_an_apify_run_that_failed_is_started_again(world: World) -> None:
+    world.fail_finish = RunFailed("The Apify run ended as FAILED")
+    with pytest.raises(ApifyError):
+        world.refresh()
+    world.fail_finish = None
+    world.refresh()
+    assert len(world.started) == 2
+
+
+def raw_files(world: World) -> list[str]:
+    return [path.name for path in world.settings.raw.rglob("*") if path.is_file()]
+
+
+def test_raw_data_is_deleted_only_after_a_successful_run(world: World) -> None:
+    world.calls_left = 10
+    with pytest.raises(AIError):
+        world.refresh()
+    assert f"{CAFE}.jsonl" in raw_files(world)
+    world.calls_left = 10_000
+    world.refresh()
+    assert raw_files(world) == []
+
+
+@pytest.mark.parametrize("table", ["labels", "review_topics", "dishes_read", "review_date_night", "photo_aircon"])
+def test_raw_data_is_kept_and_nothing_published_if_a_label_is_missing(
+    world: World, monkeypatch: pytest.MonkeyPatch, table: str
+) -> None:
+    """Loses one label of each kind just before the check, as a bug in a step might."""
+    check = module._unfinished
+
+    def lose_one(*args: Any) -> list[str]:
+        with sqlite3.connect(world.settings.database) as db:
+            db.execute(f"DELETE FROM {table} WHERE rowid = (SELECT max(rowid) FROM {table})")
+        return check(*args)
+
+    monkeypatch.setattr(module, "_unfinished", lose_one)
+    with pytest.raises(RefreshError, match="1 (review|photo)s not"):
+        world.refresh()
+    assert raw_files(world) != [] and world.published() == {}
+
+
+def test_raw_data_of_an_unfinished_run_is_deleted_after_7_days(world: World) -> None:
+    world.calls_left = 10
+    with pytest.raises(AIError):
+        world.refresh()
+    assert not delete_if_old(world.settings.raw, date(2027, 1, 10))
+    assert raw_files(world) != []
+    assert delete_if_old(world.settings.raw, date(2027, 1, 11))
+    assert raw_files(world) == []
+
+
+LATER = date(2027, 2, 3)
+
+
+def second_refresh(world: World, change: Callable[[], None] = lambda: None) -> dict[str, Any]:
+    world.refresh()
+    for one in (STALL, CAFE, BAR):
+        new = World.make_reviews(one, 30, LATER, name="new")
+        world.reviews[one] = new + world.reviews[one]
+    world.started.clear()
+    world.asked.clear()
+    change()
+    return world.refresh(LATER)
+
+
+def test_a_failed_build_puts_the_old_data_back(world: World) -> None:
+    def fail() -> None:
+        world.build_error = RefreshError("The app did not build")
+
+    with pytest.raises(RefreshError):
+        second_refresh(world, fail)
+    assert world.published()[CAFE]["reviews_plus"]["updated"] == START.isoformat()
+    assert raw_files(world) != []
+
+
+def test_an_internal_field_in_the_data_leaves_the_old_data(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def leak() -> None:
+        monkeypatch.setattr("nettworth.refresh.problems", lambda folder: ["exact_spend"])
+
+    with pytest.raises(RefreshError, match="must not be public"):
+        second_refresh(world, leak)
+    assert world.published()[CAFE]["reviews_plus"]["updated"] == START.isoformat()
+    assert world.builds == 1
+
+
+def test_a_drop_of_over_a_fifth_stops_the_run_before_it_spends(world: World) -> None:
+    others = [listing(f"ChIJ{n:0>23}") for n in range(7)]
+    world.rows += others  # 10 places
+    world.reviews |= {one["place_id"]: [] for one in others}
+    world.refresh()
+    world.rows = world.rows[:8]  # exactly a fifth fewer is allowed
+    assert len(world.refresh(LATER)) == 8
+    world.started.clear()
+    world.rows = world.rows[:6]
+    with pytest.raises(RefreshError, match="Only 6 places"):
+        world.refresh(date(2027, 3, 3))
+    assert (len(world.published()), world.started) == (8, [])
+    scrapes = world.scrapes
+    world.rows = world.rows + others[4:]
+    world.refresh(date(2027, 3, 4))
+    assert world.scrapes == scrapes + 1  # it did not carry on with the bad listings
+
+
+def test_places_short_of_50_counted_reviews_are_topped_up_if_credit_is_left(world: World) -> None:
+    second_refresh(world)
+    assert [(set(places), count, since) for places, count, since in world.started] == [
+        ({STALL, CAFE, BAR}, 100, None)
+    ]
+
+
+def test_places_with_50_counted_reviews_fetch_only_newer_ones(world: World) -> None:
+    world.reviews = {one: World.make_reviews(one, 60, START) for one in world.reviews}
+    places = second_refresh(world)
+    assert [(set(p), since) for p, _, since in world.started] == [
+        ({STALL, CAFE, BAR}, "2027-01-03")  # a day before the last refresh
+    ]
+    assert places[CAFE]["reviews_plus"]["counted"] == 50
+    assert places[CAFE]["reviews_plus"]["newest"] == LATER.isoformat()
+    read = [one for one in world.asked if isinstance(one, dict)]
+    assert {len(one["reviews"]) for one in read} == {30}  # the old ones are not read again
+    assert all(one["dish_names"] == ["Laksa"] for one in read)
+
+
+def test_without_leftover_credit_no_place_is_topped_up(world: World) -> None:
+    def spend() -> None:
+        world.spent = 4.985  # enough for the new reviews, about 31 a place, and little more
+
+    second_refresh(world, spend)
+    assert len(world.started) == 1 and world.started[0][2] == "2027-01-03"
+
+
+def test_a_place_with_no_new_reviews_keeps_its_old_ones(world: World) -> None:
+    world.refresh()
+    places = world.refresh(LATER)
+    assert places[CAFE]["reviews_plus"]["counted"] == 25
+    assert places[CAFE]["reviews_plus"]["updated"] == LATER.isoformat()
+
+
+def test_the_summary_says_what_changed(world: World, capsys: pytest.CaptureFixture[str]) -> None:
+    new = f"ChIJ{'new':_<23}"
+
+    def change() -> None:
+        capsys.readouterr()
+        world.rows = [listing(STALL), listing(CAFE), listing(BAR, status="CLOSED"), listing(new)]
+
+    places = second_refresh(world, change)
+    printed = capsys.readouterr().out
+    assert places.keys() == {STALL, CAFE, new}
+    assert "1 added:\n  New" in printed
+    assert "2 changed:" in printed
+    assert "1 closed:\n  Bar" in printed
+    assert "1 failed: no reviews came back:\n  New" in printed
+
+
+def test_a_place_far_from_its_postal_code_is_hidden(
+    world: World, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world.rows[1] = {**world.rows[1], "latitude": HERE[0] + 0.002}  # about 220 m
+    assert world.refresh().keys() == {STALL, BAR}
+    assert "1 hidden until fixed:\n  Cafe: it is 222 m from its postal code" in (
+        capsys.readouterr().out
+    )
+    # `make places` must leave it out too.
+    assert ListingStore(world.settings.database).published().keys() == {STALL, BAR}
+
+
+def test_no_review_text_is_kept_outside_the_raw_folder(world: World) -> None:
+    world.refresh()
+    for file in (world.settings.database, world.settings.log, world.settings.output):
+        assert b"Great laksa" not in file.read_bytes()
+    assert len(ReviewStore(world.settings.database).reviews(CAFE)) == 25
+
+
+def test_a_model_version_that_was_not_tested_stops_the_run(tmp_path: Path) -> None:
+    report = tmp_path / "report.md"
+    report.write_text("Model: small-5-5 for reviews, large-5-6 for menus.")
+    check_tested(["small-5-5", "large-5-6"], report)
+    with pytest.raises(RefreshError, match="large-6 has not been tested. Run `make eval` first"):
+        check_tested(["small-5-5", "large-6"], report)

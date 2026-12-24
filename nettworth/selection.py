@@ -44,7 +44,7 @@ def find_candidates(listings: Iterable[Listing], areas: Areas) -> list[Candidate
             in_area
             and listing.review_count >= needed
             and _serves_food(listing)
-            and not _is_closed(listing)
+            and not is_closed(listing)
         ):
             candidates.append(Candidate(listing, centre))
     return candidates
@@ -96,7 +96,7 @@ def _serves_food(listing: Listing) -> bool:
     return bool(words & FOOD_WORDS) and category not in NOT_A_PLACE_TO_EAT
 
 
-def _is_closed(listing: Listing) -> bool:
+def is_closed(listing: Listing) -> bool:
     """True if Google marks the business closed, or shows "Closed" on every day of the week."""
     shut_all_week = bool(listing.hours) and all(t == ["Closed"] for t in listing.hours.values())
     return listing.closed or shut_all_week

@@ -24,6 +24,7 @@ from nettworth.place_type import place_type
 from nettworth.reviews import ReviewStore
 from nettworth.reviews_plus import calculate
 from nettworth.spend import Source, Spend
+from nettworth.stall_numbers import StallNumberStore
 from nettworth.store import ListingStore
 from nettworth.unknowns import unknowns
 
@@ -40,10 +41,12 @@ UNIT_NUMBER = re.compile(
 
 
 def main() -> None:
+    database = ROOT / "data" / "nettworth.sqlite"
     trial = yaml.safe_load((ROOT / "trial_places.yaml").read_text())
     publish(
-        {place["place_id"]: place["hawker_centre"] for place in trial},
-        ROOT / "data" / "nettworth.sqlite",
+        ListingStore(database).published()
+        or {place["place_id"]: place["hawker_centre"] for place in trial},
+        database,
         load_cuisine_rules(ROOT / "cuisines.yaml"),
         OUTPUT,
         date.today(),
@@ -67,7 +70,7 @@ def publish(
         sys.exit(f"No dated listing is stored for {', '.join(missing)}. Run `make listings` first.")
 
     reviews, labels, menus = ReviewStore(database), LabelStore(database), MenuStore(database)
-    dishes = DishStore(database)
+    dishes, signs = DishStore(database), StallNumberStore(database)
     rows: list[dict[str, Any]] = []
     new_cuisines: list[str] = []
     for place_id, hawker_centre in places.items():
@@ -98,7 +101,7 @@ def publish(
                     saved.menu.dishes if saved and saved.menu else (),
                 ),
                 "address": (address := _address(listing)),
-                "unit_number": unit[0] if (unit := UNIT_NUMBER.search(address)) else None,
+                "unit_number": unit_in(address) or signs.number(place_id),
                 "lat": round(listing.lat, 6),
                 "lon": round(listing.lon, 6),
                 "google_maps": _maps_link(listing),
@@ -213,6 +216,12 @@ def _menu_updated(saved: PlaceMenu, collected: str | None) -> str:
     if (saved.menu and saved.menu.website) or not collected:
         return saved.updated
     return min(collected, saved.updated)
+
+
+def unit_in(address: str) -> str | None:
+    """The unit or stall number in this address."""
+    unit = UNIT_NUMBER.search(address)
+    return unit[0] if unit else None
 
 
 def _address(listing: Listing) -> str:

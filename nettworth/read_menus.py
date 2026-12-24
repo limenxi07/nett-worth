@@ -27,6 +27,7 @@ from nettworth.ai import (
     latest_version,
 )
 from nettworth.dish_names import MENU_INSTRUCTIONS, find_menu_repeats
+from nettworth.listings import Listing
 from nettworth.menu_cuisines import read_menu_cuisines
 from nettworth.menu_reading import PAGE_INSTRUCTIONS, PHOTO_INSTRUCTIONS, made_from_hash, read_file
 from nettworth.menu_store import MenuStore, PlaceMenu
@@ -53,7 +54,7 @@ FAR_MORE = 2  # a cafe's website is used if it lists this many times the dishes 
 
 
 @dataclass(frozen=True)
-class TrialPlace:
+class MenuPlace:
     place_id: str
     name: str
     type: PlaceType
@@ -103,22 +104,24 @@ def main() -> None:
         sys.exit(f"{error}\nPhotos already read are saved. Run `make menus` again to carry on.")
 
 
-def _trial_places(database: Path) -> list[TrialPlace]:
+def _trial_places(database: Path) -> list[MenuPlace]:
     listings = {listing.place_id: listing for listing in ListingStore(database).all()}
-    places = []
-    for trial in yaml.safe_load((ROOT / "trial_places.yaml").read_text()):
-        listing = listings[trial["place_id"]]
-        its_type = place_type(listing, trial["hawker_centre"])
-        places.append(
-            TrialPlace(
-                listing.place_id, trial["name"], its_type, listing.price_level, listing.website
-            )
-        )
-    return places
+    trial = yaml.safe_load((ROOT / "trial_places.yaml").read_text())
+    return [menu_place(listings[one["place_id"]], one["hawker_centre"]) for one in trial]
+
+
+def menu_place(listing: Listing, hawker_centre: str | None) -> MenuPlace:
+    return MenuPlace(
+        listing.place_id,
+        listing.name,
+        place_type(listing, hawker_centre),
+        listing.price_level,
+        listing.website,
+    )
 
 
 def read_menus(
-    places: Sequence[TrialPlace],
+    places: Sequence[MenuPlace],
     check: AskAboutFile,
     check_model: str,
     ask: AskAboutFile,
@@ -165,7 +168,7 @@ def read_menus(
 
 
 def _join_repeats(
-    places: Sequence[TrialPlace],
+    places: Sequence[MenuPlace],
     menus: dict[str, Menu | None],
     ask: Ask,
     model: str,
@@ -254,7 +257,7 @@ def _photo_hash(model: str) -> str:
 
 
 def _check_photos(
-    places: Sequence[TrialPlace],
+    places: Sequence[MenuPlace],
     check: AskAboutFile,
     check_model: str,
     model: str,
@@ -273,7 +276,7 @@ def _check_photos(
 
 
 def _read_photos(
-    places: Sequence[TrialPlace],
+    places: Sequence[MenuPlace],
     ask: AskAboutFile,
     check_model: str,
     model: str,
@@ -292,7 +295,7 @@ def _read_photos(
 
 
 def _read_websites(
-    places: Sequence[TrialPlace],
+    places: Sequence[MenuPlace],
     ask: AskAboutFile,
     fetch: Fetch,
     model: str,
@@ -347,7 +350,7 @@ def _file(raw: Path, photo: Photo) -> Path:
     return raw / "photos" / f"{photo.photo_id}.jpg"
 
 
-def _describe(place: TrialPlace, menu: Menu | None, spend: Spend | None) -> str:
+def _describe(place: MenuPlace, menu: Menu | None, spend: Spend | None) -> str:
     lines = [f"{place.name} ({place.type})"]
     if spend:
         warning = " | Prices may have changed" if spend.may_have_changed else ""

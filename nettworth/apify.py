@@ -32,6 +32,10 @@ class ApifyError(Exception):
     pass
 
 
+class RunFailed(ApifyError):
+    """Apify's run ended without finishing, so waiting for it again is no use."""
+
+
 class Apify:
     def __init__(self, api: Api, settle_s: float = 5) -> None:
         self._api = api
@@ -42,6 +46,18 @@ class Apify:
 
     def newest_reviews(self, place_ids: Sequence[str], per_place: int, max_usd: float) -> Fetched:
         """Fetch the newest reviews of each place. Apify itself stops the run at `max_usd`."""
+        fetched = self.finish(self.start(place_ids, per_place, max_usd))
+        if not fetched.reviews:
+            raise ApifyError("Apify found no reviews. Google may be blocking it.")
+        return fetched
+
+    def start(
+        self, place_ids: Sequence[str], per_place: int, max_usd: float, since: str | None = None
+    ) -> str:
+        """Start a run and return its ID. Money is spent from here on.
+
+        With `since`, a date, only reviews first posted on or after it are fetched.
+        """
         request = {
             "urls": list(place_ids),
             "maxReviews": per_place,
@@ -49,23 +65,28 @@ class Apify:
             "language": "en",
             "region": "SG",
         }
+        if since:
+            request["reviewsNewerThan"] = since
         run = self._api(f"acts/{SCRAPER}/runs?maxTotalChargeUsd={max_usd}", request)["data"]
-        run_path = f"actor-runs/{run['id']}"
+        return str(run["id"])
+
+    def finish(self, run_id: str) -> Fetched:
+        """Wait for a run and return its reviews. Doing this again for the same run is free."""
+        run_path = f"actor-runs/{run_id}"
+        run = self._api(run_path)["data"]
         while run["status"] in STILL_GOING:
             run = self._api(f"{run_path}?waitForFinish=30")["data"]
         if run["status"] != "SUCCEEDED":
-            raise ApifyError(f"The Apify run ended as {run['status']}, so nothing was saved.")
+            raise RunFailed(f"The Apify run ended as {run['status']}, so nothing was saved.")
 
         rows = self._api(f"datasets/{run['defaultDatasetId']}/items")
-        if not rows:
-            raise ApifyError("Apify found no reviews. Google may be blocking it.")
         time.sleep(self._settle_s)  # the final cost appears a few seconds after the run ends
         try:
             run = self._api(run_path)["data"]
         except ApifyError:
             pass  # keep the last figure, rather than lose reviews already paid for
         cost = float(run["usageTotalUsd"])
-        newest_first = sorted(rows, key=_updated_at, reverse=True)
+        newest_first = sorted(filter(_is_usable, rows), key=_updated_at, reverse=True)
         return Fetched([_parse(row) for row in newest_first], cost)
 
 
@@ -96,6 +117,12 @@ def download_photo(link: str) -> bytes | None:
             return bytes(answer.read())
     except (OSError, HTTPException):
         return None
+
+
+def _is_usable(row: dict[str, Any]) -> bool:
+    """Google shows hotels' reviews from sites such as Tripadvisor too, which may have no date."""
+    from_google = row.get("reviewOrigin") in (None, "Google")
+    return bool(from_google and row["place"] and row["publishedAt"])
 
 
 def _updated_at(row: dict[str, Any]) -> str:
