@@ -63,6 +63,11 @@
   .field input, .field select { flex: 1 1 14rem; }
   .field input.price { flex: 0 0 6rem; }
   .found { display: flex; flex-direction: column; align-items: start; }
+  #before summary { font-weight: 600; cursor: pointer; }
+  #before h4 { margin-top: 0.9rem; }
+  #before label { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.3rem 0; }
+  #before input { flex: none; }
+  #before :checked + span { color: var(--soft); text-decoration: line-through; }
   dialog { max-width: 96vw; max-height: 96vh; padding: 0; border: 0; border-radius: 0.6rem; }
   dialog img { display: block; max-width: 96vw; max-height: 92vh; }
   dialog::backdrop { background: rgb(20 33 61 / 75%); }
@@ -83,6 +88,20 @@
   <button data-tab="any">Any place</button>
 </nav>
 <main>
+  <!-- Delete this list, and what uses it below, after the first full refresh. -->
+  <details id="before" class="card" open>
+    <summary>Before the refresh on 5 January 2027 <span class="soft"></span></summary>
+    <h4>Any day before</h4>
+    <label><input type="checkbox" name="correction"><span><strong>Make at least one real correction</strong> on this page. The refresh then shows whether corrections survive it.</span></label>
+    <label><input type="checkbox" name="answers"><span><strong>Answer what you can below.</strong> This is optional, and can wait until after the refresh.</span></label>
+    <label><input type="checkbox" name="main"><span><strong>Finish or pause other tickets.</strong> The project folder must be on <code>main</code>, with nothing unsaved and no Claude session working in it.</span></label>
+    <h4>On the day</h4>
+    <label><input type="checkbox" name="docker"><span><strong>Open Docker Desktop</strong> and wait until it says it is running.</span></label>
+    <label><input type="checkbox" name="awake"><span><strong>Plug in the Mac and keep its lid open.</strong> It sleeps after 1 minute, so start the refresh with <code>caffeinate -i make refresh</code>, which keeps it awake.</span></label>
+    <label><input type="checkbox" name="plan"><span><strong>Keep your Pro plan free that day.</strong> The run will probably reach the plan’s limit more than once. Each time, wait for the reset and run the same command again, within 7 days of starting.</span></label>
+    <label><input type="checkbox" name="cost"><span><strong>Check the cost it prints first.</strong> Expect about US$1.27 of Apify credit. If it is much more, press Ctrl-C.</span></label>
+    <p class="soft">If it says a model has not been tested, run <code>make eval</code> first. Already done: the Apify and OneMap logins, the postal code check, and agreeing the Apify cost and the limit of 11,000 AI calls. Ticket 13 lists what to check afterwards.</p>
+  </details>
   <section id="review"></section>
   <section id="answers" hidden></section>
   <section id="any" hidden></section>
@@ -368,6 +387,19 @@
     ].filter(Boolean));
   }
 
+  // Before the refresh. The ticks are kept in this browser only.
+
+  const tasks = [...document.querySelectorAll("#before input")];
+  function countTasks() {
+    $("#before summary span").textContent = `${tasks.filter((one) => !one.checked).length} left`;
+  }
+  for (const one of tasks) {
+    const key = `before-refresh-${one.name}`;
+    one.checked = localStorage.getItem(key) === "done";
+    one.onchange = () => { localStorage.setItem(key, one.checked ? "done" : ""); countTasks(); };
+  }
+  countTasks();
+
   // The page
 
   function show(tab) {
@@ -376,6 +408,7 @@
       current ? one.setAttribute("aria-current", "page") : one.removeAttribute("aria-current");
       $(`#${one.dataset.tab}`).hidden = !current;
     }
+    $("#before").hidden = tab !== "review";
     render();
     scrollTo(0, 0);
   }
