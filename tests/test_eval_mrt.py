@@ -5,7 +5,8 @@ from typing import Any
 
 import pytest
 
-from nettworth.eval_mrt import Comparison, compare, onemap_minutes, report
+from nettworth.eval_mrt import Comparison, compare, onemap_minutes, report, route_minutes
+from nettworth.mrt_router import Network, Stop
 from nettworth.onemap import NoAnswer
 
 DAY = date(2026, 12, 30)
@@ -62,24 +63,72 @@ STATIONS = [{"name": name, "lat": 1.3, "lon": 103.8 + i / 100} for i, name in en
 TABLE = {"stations": STATIONS, "minutes": [[0 if a == b else 15 for a in "ABCD"] for b in "ABCD"]}
 
 
+def answers(question_to_journeys: Any) -> Any:
+    return lambda service, question: {"plan": {"itineraries": question_to_journeys(question)}}
+
+
 def test_different_random_pairs_are_compared_and_ones_without_trains_are_replaced() -> None:
     def ask(service: str, question: dict[str, object]) -> Any:
         if question["start"] == "1.3,103.8":  # no trains leave A
             raise NoAnswer("404")
         return {"plan": {"itineraries": [DIRECT]}}
 
-    found = compare(TABLE, ask, DAY, wait=3, count=6, seed=1)
+    found = compare(TABLE, ask, DAY, 3, lambda start, end: None, count=6, seed=1)
     pairs = {(one.start, one.end) for one in found}
     assert len(pairs) == 6
     assert all(start not in (end, "A") for start, end in pairs)
     assert {(one.ours, one.onemap) for one in found} == {(15, 18 + 3)}
-    assert found == compare(TABLE, ask, DAY, wait=3, count=6, seed=1)
+    assert found == compare(TABLE, ask, DAY, 3, lambda start, end: None, count=6, seed=1)
+
+
+@pytest.mark.parametrize(
+    ("onemap_train", "timed", "fastest"),
+    [
+        (17, None, 17 + 3),  # within 5 minutes, so there is no need to time the router's route
+        (30, 14, 14),  # OneMap's own trains are faster on the router's route
+        (30, 40, 30 + 3),  # they are not
+        (5, None, 5 + 3),  # OneMap found a faster route, which the router missed
+    ],
+)
+def test_the_routers_route_is_timed_only_if_it_is_much_faster(
+    onemap_train: int, timed: int | None, fastest: float
+) -> None:
+    def time_route(start: str, end: str) -> float | None:
+        assert timed is not None, "should not be asked"
+        return timed
+
+    ask = answers(lambda question: [journey(("SUBWAY", BEDOK, BUGIS, onemap_train))])
+    [one] = compare(TABLE, ask, DAY, 3, time_route, count=1, seed=1)
+    assert one.onemap == onemap_train + 3
+    assert one.fastest == fastest
+
+
+# Red runs A-X and Blue runs X-D. The router's route changes at X, with a 4 minute walk.
+ROUTE = Network({"Red": (Stop("R1", "A"), Stop("R2", "X")), "Blue": (Stop("B1", "X"), Stop("B2", "D"))},
+                stop_seconds=30, wait_seconds=180, transfer_seconds=240)  # fmt: skip
+WHERE = {"R1": (1.0, 1.0), "R2": (2.0, 2.0), "B1": (3.0, 3.0), "B2": (4.0, 4.0)}
+
+
+def train(start: str, end: str, minutes: int) -> dict[str, Any]:
+    leg = {"transitLeg": True, "duration": minutes * 60}
+    return {"legs": [{**leg, "from": {"stopCode": start}, "to": {"stopCode": end}}]}
+
+
+def test_the_routers_route_is_onemaps_trains_with_the_routers_walks_and_waits() -> None:
+    trains = {"1.0,1.0": train("R1", "R2", 9), "3.0,3.0": train("B1", "B2", 6)}
+    ask = answers(lambda question: [trains[question["start"]]])
+    rides = {"R1-R2": 60, "B1-B2": 60}
+    assert route_minutes(ROUTE, rides, WHERE, ask, DAY, "A", "D") == (3 + 9) + (4 + 3 + 6)
+
+    trains["3.0,3.0"] = train("B1", "somewhere else", 6)  # so OneMap has no such train
+    assert route_minutes(ROUTE, rides, WHERE, ask, DAY, "A", "D") is None
 
 
 @pytest.mark.parametrize(("far_off", "verdict"), [(10, "Passed"), (11, "Failed")])
-def test_90_in_100_must_be_within_5_minutes(far_off: int, verdict: str) -> None:
-    close = [Comparison("A", "B", 20, 25.0)] * (100 - far_off)
-    text = report(close + [Comparison("C", "D", 20, 25.1)] * far_off, DAY)
-    assert verdict in text
-    assert f"{100 - far_off} of 100" in text
-    assert "C to D" in text and "A to B" not in text
+def test_90_in_100_must_be_within_5_minutes_of_onemaps_fastest(far_off: int, verdict: str) -> None:
+    close = [Comparison("A", "B", 20, 25.0)] * (97 - far_off)
+    settled = [Comparison("E", "F", 20, 30.0, 21.0)] * 3
+    text = report(close + settled + [Comparison("C", "D", 20, 25.1)] * far_off, DAY)
+    assert f"**{verdict}:** {100 - far_off} of 100" in text
+    assert f"{97 - far_off} of 100" in text  # against OneMap's own answers alone
+    assert "C to D" in text and "E to F" in text and "A to B" not in text

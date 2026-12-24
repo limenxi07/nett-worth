@@ -213,7 +213,7 @@ Areas are defined in `areas.yaml`, so adding one needs configuration, not new co
 | Google price range, e.g. "$10–20" | Apify, only where the menu gives no range |
 | CDC voucher merchants | CDC Vouchers GoWhere public list |
 | Addresses, walking and feeder-bus routes, ride times between neighbouring stations | OneMap API |
-| Station locations | LTA DataMall |
+| Station locations | OneMap API. It has them with line codes, so LTA DataMall and its key are not needed |
 | Reading reviews and photos | **Trial:** Claude Code (`claude -p`) on the owner's Pro plan, using a small model with image support, set in configuration by name, so it is always the latest version. **After the trial:** the same, for all 200 places. The owner chose this on 24 December 2026. A small model first picks the photos that show a price, and only those are read for menus |
 
 - First load: newest 60 reviews and up to 15 photos per place, newest first.
@@ -329,7 +329,7 @@ Reason for not deducting points: any penalty size would be arbitrary, and one mi
 The router is written for this project rather than taken from a library, and is a main talking point for the portfolio.
 
 - **Graph:** one node per station and line, so an interchange such as Outram Park has several. Edges are rides between neighbouring stations and transfers between lines at the same station. MRT and LRT are included.
-- **Weights:** ride times come from OneMap once per neighbouring pair (a few hundred requests instead of tens of thousands). Transfer walking times are set per interchange, defaulting to 4 minutes. Waiting is 3 minutes per train boarded, set in configuration.
+- **Weights:** ride times come from OneMap once per neighbouring pair (a few hundred requests instead of tens of thousands). Trains pause 30 seconds at each station they pass through, as in OneMap's timetable. Transfer walking times are set per interchange from what OneMap gives, defaulting to 4 minutes. Waiting is 3 minutes per train boarded, set in configuration.
 - **Algorithm:** Dijkstra with a priority queue, run once from each station when the data is built. Starting at an interchange tries every line there, with no transfer charged.
 - **Output:** a compact station-to-station table of whole minutes. The app only looks times up and never runs the search.
 - **Rebuild:** only when the station network or settings change.
@@ -339,7 +339,7 @@ Speed targets:
 - The table is under 100 KB when downloaded.
 - Working out and sorting times for 200 places takes under 50 ms on a mid-range phone, once the two live OneMap answers have arrived.
 
-Accuracy target: on 100 random station pairs, at least 90% are within 5 minutes of OneMap's rail-only time for a weekday 12:00 departure.
+Accuracy target: on 100 random station pairs, at least 90% are within 5 minutes of OneMap's fastest rail-only time for a weekday 12:00 departure, with the same first wait added to both. OneMap's own answer is not always its fastest. So where the router is over 5 minutes faster, OneMap's trains are also timed on the router's route, and the faster of the two counts. The report shows the score against OneMap's own answers too. The owner agreed this on 24 December 2026, after the router got 88% against those alone.
 
 ### 6.12 Place type, cuisine and categories
 
@@ -469,7 +469,7 @@ Checked on 24 December 2026. Details are in `eval/slice-0.md`.
 - Enough places have recent, readable menu photos. **Confirmed for hawker stalls, false for restaurants,** which need their websites.
 - AI cost stays within US$10 for the first load. **False at paid prices:** about US$25 to US$57. No charge on the Pro plan.
 - The GoWhere list can be fetched and reused under its terms. **Still open:** ticket 20.
-- OneMap returns usable ride times for neighbouring stations, for a few hundred requests in one day. **Still open:** ticket 16.
+- OneMap returns usable ride times for neighbouring stations, for a few hundred requests in one day. **Confirmed 24 December 2026:** about 420 requests, once. Five rides are set by hand in `mrt.yaml`.
 - The SemEval-2014 dataset can be downloaded and used under its terms. **Confirmed 24 December 2026:** academic, non-commercial use only, and no sharing.
 
 ### Known risks

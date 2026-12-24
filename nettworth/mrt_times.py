@@ -47,7 +47,7 @@ def fetch_missing(
     new_rides = [ride for ride in network.rides if ride_name(*ride) not in known]
 
     def seconds(ride: tuple[Stop, Stop]) -> int | None:
-        return _ride_seconds(ask, times.stations, *ride, day)
+        return train_seconds(ask, times.stations, *ride, day)
 
     with ThreadPoolExecutor(AT_ONCE) as pool:
         # Results are kept as they arrive, so if OneMap fails, the next run carries on from there.
@@ -78,9 +78,10 @@ def _locate(ask: Ask, stop: Stop) -> Point:
     raise ValueError(f"OneMap does not know {stop.name} ({stop.code}). Check mrt.yaml.")
 
 
-def _ride_seconds(
+def train_seconds(
     ask: Ask, where: dict[str, Point], start: Stop, end: Stop, day: date
 ) -> int | None:
+    """How long OneMap's train takes between two stations on one line. None if it gives none."""
     for journey in train_journeys(ask, where[start.code], where[end.code], day):
         for leg in journey["legs"]:
             ends = (leg["from"].get("stopCode"), leg["to"].get("stopCode"))

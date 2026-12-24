@@ -6,7 +6,7 @@ Each expected time is worked out by hand in the test. Unless a test says otherwi
 
 import pytest
 
-from nettworth.mrt_router import Network, Stop, travel_minutes
+from nettworth.mrt_router import Network, Stop, fastest_trains, travel_minutes
 
 
 def network(
@@ -120,3 +120,14 @@ def test_only_the_total_is_rounded_to_a_whole_minute(ride: int, expected: int) -
 def test_a_missing_ride_time_is_an_error_not_a_guess() -> None:
     with pytest.raises(KeyError, match="RedB-RedC"):
         travel_minutes(ONE_LINE, {"RedA-RedB": 120})
+
+
+def test_the_fastest_route_is_given_as_the_trains_to_take() -> None:
+    red, blue = "Red", "Blue"
+    assert fastest_trains(network(CROSS), CROSS_RIDES, "A", "D") == [
+        ((red, "A"), (red, "X")),
+        ((blue, "X"), (blue, "D")),
+    ]
+    assert fastest_trains(network(CROSS), CROSS_RIDES, "A", "B") == [((red, "A"), (red, "B"))]
+    apart = network({"Red": "A B", "Blue": "C D"})
+    assert fastest_trains(apart, {"RedA-RedB": 120, "BlueC-BlueD": 120}, "A", "D") == []

@@ -1,4 +1,4 @@
-.PHONY: stations stations-check refresh tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
+.PHONY: stations stations-check stations-tuning refresh tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
 
 install:
 	uv sync
@@ -89,6 +89,10 @@ stations:
 # Compare 100 random pairs of stations with OneMap's own times, and write eval/mrt.md.
 stations-check:
 	uv run --env-file .env python -m nettworth.eval_mrt
+
+# The same on other pairs, without writing the file. Use this while changing mrt.yaml.
+stations-tuning:
+	uv run --env-file .env python -m nettworth.eval_mrt --tuning
 
 # Test the AI on examples with known answers and write eval/report.md, with the final scores.
 eval:

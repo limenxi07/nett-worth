@@ -14,7 +14,7 @@ Everything is counted in seconds until the end, so that rounding errors do not a
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from heapq import heapify, heappop, heappush
-from itertools import pairwise
+from itertools import groupby, pairwise
 
 Platform = tuple[str, str]  # a line and a station, such as ("East West Line", "Bedok")
 Graph = dict[Platform, list[tuple[Platform, int]]]  # where you can go next, and the seconds
@@ -64,9 +64,31 @@ def travel_minutes(
     names = list(dict.fromkeys(station for _, station in graph))
     table = []
     for start in names:
-        seconds = seconds_from(start, graph, network.boarding_seconds)
-        table.append([_whole_minutes(seconds.get(end)) for end in names])
+        seconds, _ = shortest_times(start, graph, network.boarding_seconds)
+        best = {start: 0}
+        # Smallest first, so an interchange keeps its fastest line. No transfer is needed to exit.
+        for (_, station), arrival in sorted(seconds.items(), key=lambda item: item[1]):
+            best.setdefault(station, arrival)
+        table.append([_whole_minutes(best.get(end)) for end in names])
     return names, table
+
+
+def fastest_trains(
+    network: Network, ride_seconds: Mapping[str, int], start: str, end: str
+) -> list[tuple[Platform, Platform]]:
+    """The trains to take, each as the platforms to board and leave at. Empty if there is no way."""
+    graph = build_graph(network, ride_seconds)
+    seconds, came_from = shortest_times(start, graph, network.boarding_seconds)
+    ends = [platform for platform in seconds if platform[1] == end]
+    if not ends:
+        return []
+    # Walk back from the end to the start, one platform at a time.
+    route = [min(ends, key=lambda platform: seconds[platform])]
+    while route[0] in came_from:
+        route.insert(0, came_from[route[0]])
+    # Each line used is one train.
+    trains = [list(platforms) for _, platforms in groupby(route, key=lambda platform: platform[0])]
+    return [(platforms[0], platforms[-1]) for platforms in trains]
 
 
 def build_graph(network: Network, ride_seconds: Mapping[str, int]) -> Graph:
@@ -88,30 +110,34 @@ def build_graph(network: Network, ride_seconds: Mapping[str, int]) -> Graph:
     return graph
 
 
-def seconds_from(start: str, graph: Graph, boarding_seconds: int) -> dict[str, int]:
-    """Dijkstra's algorithm: the shortest time from one station to every station it can reach.
+def shortest_times(
+    start: str, graph: Graph, boarding_seconds: int
+) -> tuple[dict[Platform, int], dict[Platform, Platform]]:
+    """Dijkstra's algorithm: the shortest time from a station to every platform it can reach.
+
+    Also returns the platform before each one on its fastest route, to work the route out from.
 
     The queue holds platforms we know a way to, and always gives the one with the smallest time.
     That time is final: any other way there would go through a platform with a larger time, and no
-    ride takes less than nothing. So each platform is settled once, then the platforms next to it
-    join the queue.
+    ride takes less than nothing. So each platform is settled once, and then we check whether going
+    through it is a faster way to the platforms next to it.
     """
     # Start on every line at this station at once, so none of them costs a transfer.
-    queue = [(boarding_seconds, platform) for platform in graph if platform[1] == start]
+    best = {platform: boarding_seconds for platform in graph if platform[1] == start}
+    came_from: dict[Platform, Platform] = {}
+    queue = [(seconds, platform) for platform, seconds in best.items()]
     heapify(queue)
-    settled: set[Platform] = set()
-    best = {start: 0}
     while queue:
         seconds, platform = heappop(queue)
-        if platform in settled:  # we already found a faster way here
+        if seconds > best[platform]:  # we have since found a faster way here
             continue
-        settled.add(platform)
-        # The first platform settled at a station is its fastest, and no transfer is needed to exit.
-        best.setdefault(platform[1], seconds)
         for neighbour, extra in graph[platform]:
-            if neighbour not in settled:
-                heappush(queue, (seconds + extra, neighbour))
-    return best
+            arrival = seconds + extra
+            if neighbour not in best or arrival < best[neighbour]:
+                best[neighbour] = arrival
+                came_from[neighbour] = platform
+                heappush(queue, (arrival, neighbour))
+    return best, came_from
 
 
 def _whole_minutes(seconds: int | None) -> int | None:
