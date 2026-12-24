@@ -14,7 +14,6 @@ from collections.abc import Callable, Iterable, Iterator, Mapping
 from contextlib import contextmanager, redirect_stdout
 from dataclasses import dataclass, replace
 from datetime import date
-from decimal import Decimal
 from io import TextIOBase
 from pathlib import Path
 from typing import Any, TextIO
@@ -38,7 +37,7 @@ from nettworth.label_store import LabelStore
 from nettworth.listings import Listing
 from nettworth.menu_cuisines import read_menu_cuisines, unread_menus
 from nettworth.menu_store import MenuStore
-from nettworth.menus import Rates
+from nettworth.menus import Rates, load_rates
 from nettworth.online_menu import Fetch, fetch_page
 from nettworth.place_type import PlaceType, place_type
 from nettworth.postal_codes import Locate, OneMapError, PostalCodeStore, why_hidden
@@ -121,7 +120,6 @@ def main() -> None:
     if missing:
         sys.exit(f"Add {' and '.join(missing)} to .env first. A OneMap account is free.")
     ai = yaml.safe_load((ROOT / "ai.yaml").read_text())
-    charges = yaml.safe_load((ROOT / "charges.yaml").read_text())
     limits = yaml.safe_load((ROOT / "limits.yaml").read_text())
     areas, database = load_areas(ROOT / "areas.yaml"), ROOT / "data" / "nettworth.sqlite"
     settings = Settings(
@@ -132,10 +130,7 @@ def main() -> None:
         areas=areas,
         cuisines=load_cuisine_rules(ROOT / "cuisines.yaml"),
         cuisine_review=CUISINE_REVIEW,
-        rates=Rates(
-            service_charge=Decimal(charges["service_charge_percent"]) / 100,
-            gst=Decimal(charges["gst_percent"]) / 100,
-        ),
+        rates=load_rates(ROOT / "charges.yaml"),
         apify_usd=limits["apify_usd_per_month"],
         ai_calls=limits["ai_calls_per_refresh"],
     )

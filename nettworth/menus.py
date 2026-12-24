@@ -12,6 +12,9 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from difflib import SequenceMatcher
 from enum import StrEnum
+from pathlib import Path
+
+import yaml
 
 from nettworth.place_type import PlaceType
 
@@ -66,6 +69,14 @@ class Charges(StrEnum):
 class Rates:
     service_charge: Decimal  # 0.10 means 10%
     gst: Decimal
+
+
+def load_rates(path: Path) -> Rates:
+    percent = yaml.safe_load(path.read_text())
+    return Rates(
+        service_charge=Decimal(percent["service_charge_percent"]) / 100,
+        gst=Decimal(percent["gst_percent"]) / 100,
+    )
 
 
 @dataclass(frozen=True)

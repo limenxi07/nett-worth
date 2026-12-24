@@ -10,7 +10,6 @@ from collections.abc import Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date
-from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 
@@ -32,6 +31,7 @@ from nettworth.menus import (
     build_menu,
     build_online_menu,
     join_repeats,
+    load_rates,
 )
 from nettworth.online_menu import Fetch, Fetched, MenuPage, fetch_page, find_menu_pages
 from nettworth.place_type import PlaceType, place_type
@@ -65,11 +65,7 @@ class _FoundPage:
 
 def main() -> None:
     models = yaml.safe_load((ROOT / "ai.yaml").read_text())
-    charges = yaml.safe_load((ROOT / "charges.yaml").read_text())
-    rates = Rates(
-        service_charge=Decimal(charges["service_charge_percent"]) / 100,
-        gst=Decimal(charges["gst_percent"]) / 100,
-    )
+    rates = load_rates(ROOT / "charges.yaml")
     database = ROOT / "data" / "nettworth.sqlite"
     try:
         places, store = _trial_places(database), MenuStore(database)

@@ -1,16 +1,17 @@
 """Seam 13: the menu rules: which photos are used, and what each dish costs nett (spec 6.5)."""
 
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
 from nettworth.menus import (
-    Charges, DishType, Menu, PhotoReading, PricedItem, Rates, Stated, build_menu,
-    build_online_menu,
+    Charges, DishType, Menu, PhotoReading, PricedItem, Stated, build_menu,
+    build_online_menu, load_rates,
 )  # fmt: skip
 from nettworth.place_type import PlaceType
 
-RATES = Rates(service_charge=Decimal("0.10"), gst=Decimal("0.09"))
+RATES = load_rates(Path(__file__).parent.parent / "charges.yaml")  # the real rates
 
 
 def photo(
