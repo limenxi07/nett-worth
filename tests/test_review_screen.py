@@ -276,7 +276,7 @@ def test_what_the_owner_typed_in_the_file_is_kept_and_not_asked_again(unclear: R
 def test_a_mistake_leaves_the_file_and_the_app_as_they_were(unclear: Review) -> None:
     unclear.answer("charges", "nett")
     before = unclear.overrides.read_bytes(), unclear.output.read_bytes()
-    with pytest.raises(Refused, match="nett_price must be a price"):
+    with pytest.raises(Refused, match="^Laksa nett_price must be a price"):
         unclear.screen.correct("id-1", "nett_price", "cheap", dish="Laksa")
     assert (unclear.overrides.read_bytes(), unclear.output.read_bytes()) == before
 

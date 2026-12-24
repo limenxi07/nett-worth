@@ -347,7 +347,9 @@ class _Sources:
             return ()
         pages = self.menus.page_links(self.place_id)
         shown = [url for url, reading in pages if _shows(reading, dishes)]
-        return tuple(("Menu page", url) for url in shown) or (("Website", self.menu.website),)
+        if len(shown) < 2:
+            return (("Menu page", shown[0] if shown else self.menu.website),)
+        return tuple((f"Menu page {number}", url) for number, url in enumerate(shown, 1))
 
 
 def _shows(reading: PhotoReading, dishes: Sequence[Dish]) -> bool:

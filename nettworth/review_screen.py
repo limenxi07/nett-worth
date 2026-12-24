@@ -154,6 +154,7 @@ class Screen:
         return {
             "id": place_id,
             "hidden": place_id in corrections.hidden([place_id], failed),
+            "fails_check": place_id in failed,
             "corrected": [one for one in FIELDS if one in changes]
             + ["hide"] * (corrections.hides(place_id) or corrections.shows(place_id)),
             "fields": {
@@ -232,7 +233,7 @@ class Screen:
             else:
                 settings.overrides.write_bytes(old)
             if isinstance(error, SystemExit):  # how the checks report a mistake
-                raise Refused(str(error)) from error
+                raise Refused(_in_words(str(error))) from error
             raise
         if not self._refreshing():  # it does this when it ends, once every menu is read
             delete_unneeded(needed_photos(self._items()), settings.kept)
@@ -262,6 +263,12 @@ class Screen:
                 for one in item.evidence
             ],
         }  # fmt: skip
+
+
+def _in_words(mistakes: str) -> str:
+    """The mistakes without the heading and place IDs, which are for someone editing the file."""
+    heading, *lines = mistakes.splitlines()
+    return "\n".join(re.sub(r"^\s*[\w-]+: (menu\.dishes )?", "", one) for one in lines) or heading
 
 
 def _key(item: Item) -> str:

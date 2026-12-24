@@ -23,7 +23,7 @@
   nav button { padding: 0.8rem 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0;
     background: none; color: var(--soft); }
   nav button[aria-current] { border-color: var(--ink); color: var(--ink); }
-  main { max-width: 62rem; margin: 0 auto; padding: 0 1rem 6rem; }
+  main { padding: 0 max(1rem, 50vw - 30rem) 6rem; }
   h2 { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline;
     margin: 2rem 0 0.25rem; font-size: 1.15rem; }
   h2 span, .soft { font-size: 0.875rem; font-weight: 400; color: var(--soft); }
@@ -114,7 +114,7 @@
   function el(tag, props = {}, ...children) {
     const node = Object.assign(document.createElement(tag), props);
     for (const [name, value] of Object.entries(props.aria ?? {})) node.setAttribute(`aria-${name}`, value);
-    node.append(...children.flat().filter((child) => child !== null && child !== undefined));
+    node.append(...children.flat(Infinity).filter((child) => child !== null && child !== undefined));
     return node;
   }
   const button = (text, onclick, props = {}) => el("button", { type: "button", onclick, ...props }, text);
@@ -172,8 +172,8 @@
     const pick = (answer, words) => button(words, () => send("answer", { key: item.key, answer }));
     switch (item.kind) {
       case "charges":
-        return [pick("nett", "Already nett"), pick("both", "Both added"),
-          pick("service", "Service charge added"), pick("gst", "GST added")];
+        return [pick("nett", "Already nett"), pick("both", "Add both"),
+          pick("service", "Add service charge only"), pick("gst", "Add GST only")];
       case "hidden":
         return [typed(item, "postal code", "Right postal code", "Correct and show", "6 digits"),
           pick("show", "Show anyway"), pick("hide", "Keep hidden")];
@@ -308,6 +308,8 @@
     const { fields } = chosen;
     const row = (words, name, control) =>
       el("div", { className: "field" }, el("label", {}, words), field(words, name, control));
+    // Showing a place only needs more than an undo if the refresh's own checks hide it too.
+    const showing = chosen.hidden ? (chosen.fails_check ? false : null) : true;
     const dishes = el("div");
     const list = () => dishes.replaceChildren(...chosen.dishes
       .filter((dish) => `${dish.dish} ${dish.name}`.toLowerCase().includes(dishSearch.toLowerCase())).map(dishRow));
@@ -322,7 +324,7 @@
       fields["menu.charges"] ? row("Charges", "menu.charges", choice(fields["menu.charges"], chosen.charges)) : null,
       el("div", { className: "field" }, el("label", {}, "In the app"),
         button(chosen.hidden ? "Show this place" : "Hide this place",
-          () => send("correct", { place_id: chosen.id, field: "hide", value: !chosen.hidden }))),
+          () => send("correct", { place_id: chosen.id, field: "hide", value: showing }))),
       chosen.dishes.length ? el("h2", {}, "Dishes", el("span", {}, `${chosen.dishes.length}`)) : el("p", {}, "No menu found."),
       chosen.dishes.length > 10 ? text(dishSearch, {
         type: "search", placeholder: "Find a dish", aria: { label: "Find a dish" },
