@@ -22,8 +22,7 @@ const TILES = "https://www.onemap.gov.sg/maps/tiles/Default_HD/{z}/{x}/{y}.png";
 const SINGAPORE: [number, number, number, number] = [103.502, 1.16, 104.11475, 1.56073];
 const PIN_SIZE = 44; // pixels: big enough for a thumb
 const PLACE_ZOOM = 16.5;
-
-type Pins = Map<string, Marker>; // by the IDs of the places each stands for
+const CLICK_DELAY = 300; // milliseconds: a phone's click can come this long after the finger lifts
 
 interface Props {
   places: Place[];
@@ -56,8 +55,8 @@ export default function PlaceMap({ places, open, group, onGroup }: Props) {
     if (open) window.location.hash = "#/";
   });
 
-  const markGroup = useEffectEvent((pins: Pins) => {
-    for (const marker of pins.values()) {
+  const markGroup = useEffectEvent((markers: Marker[]) => {
+    for (const marker of markers) {
       const element = marker.getElement();
       if (element.dataset.ids) element.ariaPressed = String(sameGroup(element.dataset.ids.split(" "), group));
     }
@@ -69,23 +68,53 @@ export default function PlaceMap({ places, open, group, onGroup }: Props) {
     if (group && !groupPlaces(map, places).some((one) => sameGroup(one, group))) onGroup(undefined);
   });
 
-  const pins = useRef<Pins>(new Map());
+  const pins = useRef<Marker[]>([]);
   useEffect(() => {
     if (!map || map === "failed") return;
     const draw = () => {
-      pins.current = drawPins(map, places, open, (ids) => tapGroup(map, ids), pins.current);
+      pins.current.forEach((marker) => marker.remove());
+      pins.current = drawPins(map, places, open, (ids) => tapGroup(map, ids));
       markGroup(pins.current);
+    };
+    // Touching a pin stops the map's zoom. Drawing new pins then would remove the one being touched
+    // before its click arrives, and the tap would be lost. So wait until the tap is over.
+    let pressed = false;
+    let waiting = false;
+    let timer: number | undefined;
+    const press = (event: Event) => {
+      if (!(event.target as Element).closest(".pin")) return;
+      clearTimeout(timer);
+      pressed = true;
+    };
+    const release = () => {
+      if (!pressed) return;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        pressed = false;
+        if (waiting) draw();
+        waiting = false;
+      }, CLICK_DELAY);
     };
     const onZoomEnd = (event: { originalEvent?: unknown }) => {
       if (event.originalEvent) endGroup(map);
-      draw(); // moving sideways does not change which pins overlap, so only zooming needs this
+      if (pressed) waiting = true;
+      else draw(); // moving sideways does not change which pins overlap, so only zooming needs this
     };
     draw();
     map.on("zoomend", onZoomEnd);
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    for (const type of ["touchstart", "mousedown"]) {
+      map.getContainer().addEventListener(type, press, { capture: true, passive: true, signal }); // before the map's own
+    }
+    for (const type of ["touchend", "touchcancel", "mouseup"]) {
+      document.addEventListener(type, release, { signal });
+    }
     return () => {
       map.off("zoomend", onZoomEnd);
+      listeners.abort();
+      clearTimeout(timer);
       pins.current.forEach((marker) => marker.remove());
-      pins.current = new Map();
     };
   }, [map, places, open]);
 
@@ -139,25 +168,18 @@ function createMap(container: HTMLElement, places: Place[]): MapLibreMap {
   return map;
 }
 
-/** Draws the pins, keeping any that has not changed. Touching a pin stops the map's zoom, which
- * calls this. In Safari, replacing the pin being touched would lose the tap. */
 function drawPins(
   map: MapLibreMap,
   places: Place[],
   open: Place | undefined,
   onTapGroup: (ids: string[]) => void,
-  before: Pins,
-): Pins {
+): Marker[] {
   const byId = new Map(places.map((place) => [place.id, place]));
-  const pins: Pins = new Map();
-  for (const ids of groupPlaces(map, places, open)) {
-    const key = ids.join(" ");
+  return groupPlaces(map, places, open).map((ids) => {
     const first = byId.get(ids[0]!)!;
-    const element = () => (ids.length > 1 ? groupPin(ids, onTapGroup) : placePin(first, first === open));
-    pins.set(key, before.get(key) ?? new Marker({ element: element() }).setLngLat(first).addTo(map));
-  }
-  before.forEach((marker, key) => pins.has(key) || marker.remove());
-  return pins;
+    const element = ids.length > 1 ? groupPin(ids, onTapGroup) : placePin(first, first === open);
+    return new Marker({ element }).setLngLat(first).addTo(map);
+  });
 }
 
 /** The IDs of the places each pin stands for, at the map's present zoom. */
