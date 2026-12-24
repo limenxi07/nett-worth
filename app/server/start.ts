@@ -2,10 +2,11 @@
 // stations (spec 6.3). It runs on Cloudflare, not in the browser, because it signs in to OneMap with
 // the owner's account. Nothing it answers with may include that account or OneMap's token.
 
-import { nearestStations, type Point, type Station, type WayToStation } from "../src/travel";
+import { type NamedPoint, nearestStations, type Point, type Station, type WayToStation } from "../src/travel";
 
 const ONEMAP = "https://www.onemap.gov.sg/api";
 const TIMEOUT = 8_000; // milliseconds
+const BUSY_WAIT = 1_000; // milliseconds before asking again, if OneMap is too busy
 const LONGEST_SEARCH = 100; // characters
 const SINGAPORE = { south: 1.15, north: 1.48, west: 103.59, east: 104.1 };
 
@@ -14,10 +15,9 @@ export interface Secrets {
   ONEMAP_PASSWORD: string;
 }
 
-export type FoundPlace = Point & { name: string };
-
 export interface OneMap {
-  search(words: string): Promise<FoundPlace[]>;
+  search(words: string): Promise<NamedPoint[]>;
+  /** Empty if there is no way, such as from Johor Bahru. */
   waysToStations(from: Point): Promise<WayToStation[]>;
 }
 
@@ -30,7 +30,8 @@ export async function answer(request: Request, onemap: OneMap): Promise<Response
       return Response.json({ places: await onemap.search(words) });
     }
     if (isInSingapore(asked)) {
-      return Response.json({ stations: await onemap.waysToStations({ lat: asked.lat, lon: asked.lon }) });
+      const stations = await onemap.waysToStations({ lat: asked.lat, lon: asked.lon });
+      if (stations.length) return Response.json({ stations });
     }
   } catch (error) {
     console.error(String(error)); // never has the account, or where the user is
@@ -82,11 +83,17 @@ export function connect(secrets: Secrets, stations: Station[], send: typeof fetc
 
   function askWith(token: string): Ask {
     return async (service, question) => {
-      const response = await send(`${ONEMAP}/${service}?${new URLSearchParams(question)}`, {
-        headers: { Authorization: token },
-        signal: AbortSignal.timeout(TIMEOUT),
-      });
-      if (response.status === 404) return null;
+      const ask = () =>
+        send(`${ONEMAP}/${service}?${new URLSearchParams(question)}`, {
+          headers: { Authorization: token },
+          signal: AbortSignal.timeout(TIMEOUT),
+        });
+      let response = await ask();
+      if (response.status === 429) {
+        await new Promise((resolve) => setTimeout(resolve, BUSY_WAIT));
+        response = await ask();
+      }
+      if (response.status === 404 || response.status === 400) return null; // 400 is outside Singapore
       if (response.status === 401) throw new SignedOut("OneMap ended the session.");
       if (!response.ok) throw new Error(`OneMap refused a question (${response.status}).`);
       return response.json();
@@ -115,9 +122,7 @@ export function connect(secrets: Secrets, stations: Station[], send: typeof fetc
       const ways = await signedIn((ask) =>
         Promise.all(nearest.map((station) => fastestWay(ask, from, station))),
       );
-      const possible = ways.filter((way) => way.minutes < Infinity);
-      if (!possible.length) throw new Error("OneMap has no way to the nearest stations.");
-      return possible;
+      return ways.filter((way) => way.minutes < Infinity);
     },
   };
 }

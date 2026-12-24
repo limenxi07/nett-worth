@@ -21,3 +21,5 @@ Check whole journeys, finish the report and present the project.
 ## Comments
 
 **24 December 2026: note from ticket 15.** The GitHub repository is private, so no new reader can clone it yet. Ask the owner before making it public. Its whole history becomes public too, and `nettworth/private_fields.py` checks only the current files, so check the history first. Some commits have the owner's own email address, so ask whether that is acceptable. There is no licence file yet. Then ticket 29 can start.
+
+**24 December 2026: notes from ticket 17.** A first look at 40 random journeys had 39 within 10 minutes of OneMap. For the 100 whole journeys, use other random points. OneMap's own `duration` leaves out the wait for the first bus or train, so count from 12:00 to its `endTime`.

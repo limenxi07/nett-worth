@@ -1,6 +1,14 @@
 import { type FormEvent, useRef, useState } from "react";
 import { searchPlaces, startFrom } from "./start";
-import { findStations, type Point, type Start, startAtStation, type TravelTable } from "./travel";
+import {
+  findStations,
+  type NamedPoint,
+  type Point,
+  type Start,
+  startAtStation,
+  stationNamed,
+  type TravelTable,
+} from "./travel";
 
 interface Props {
   start: Start;
@@ -14,7 +22,7 @@ const HERE = "your location";
 export function StartingPoint({ start, table, onChange }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [typed, setTyped] = useState("");
-  const [found, setFound] = useState<(Point & { name: string })[]>([]);
+  const [found, setFound] = useState<NamedPoint[]>([]);
   const [message, setMessage] = useState("");
   // Closing the box, or asking for something else, gives up on the last question.
   const asking = useRef(new AbortController());
@@ -28,22 +36,26 @@ export function StartingPoint({ start, table, onChange }: Props) {
     return asking.current.signal;
   }
 
-  function choose(start: Start) {
-    onChange(start);
+  function choose(chosen: Start) {
+    onChange(chosen);
     dialog.current?.close();
   }
 
   async function chooseAddress(name: string, point: Point, signal = askAgain("")) {
     setMessage("Working out travel times…");
-    const start = await startFrom(name, point, table, signal);
-    if (!signal.aborted) choose(start);
+    try {
+      const chosen = await startFrom(name, point, table, signal);
+      if (!signal.aborted) choose(chosen);
+    } catch {
+      if (!signal.aborted) setMessage("That seems to be outside Singapore. Type where you will start.");
+    }
   }
 
   async function search(event: FormEvent) {
     event.preventDefault();
     const words = typed.trim();
     if (!words) return;
-    const same = stations.find((station) => station.name.toLowerCase() === words.toLowerCase());
+    const same = stationNamed(words, table.stations);
     if (same) return choose(startAtStation(same));
     const signal = askAgain("Searching…");
     try {
@@ -58,7 +70,7 @@ export function StartingPoint({ start, table, onChange }: Props) {
     }
   }
 
-  function useLocation() {
+  function findLocation() {
     const signal = askAgain("Finding your location…");
     const failed = () => {
       if (!signal.aborted) {
@@ -105,7 +117,7 @@ export function StartingPoint({ start, table, onChange }: Props) {
           />
           <button>Search</button>
         </form>
-        <button onClick={useLocation}>Use my location</button>
+        <button onClick={findLocation}>Use my location</button>
         <p role="status">{message}</p>
         <ul>
           {(found.length ? [] : stations).map((station) => (

@@ -12,9 +12,11 @@ export interface Point {
   lon: number;
 }
 
-export interface Station extends Point {
+export interface NamedPoint extends Point {
   name: string;
 }
+
+export type Station = NamedPoint;
 
 /** The shape of /data/stations.json, which `make stations` writes. */
 export interface TravelTable {
@@ -30,8 +32,7 @@ export interface WayToStation {
   by: "walk" | "public transport";
 }
 
-export interface Start extends Point {
-  name: string;
+export interface Start extends NamedPoint {
   stations: WayToStation[];
   rough: boolean; // OneMap did not answer, so the times to the stations are estimates
 }
@@ -103,29 +104,30 @@ export function journey(
     }));
   const rough = start.rough || !place.nearest_stations;
 
+  const direct = distanceM(start, place) <= LONGEST_WALK_M ? estimatedWalk(start, place) : Infinity;
   let best: Journey | undefined;
+  let walkIsKnown = false;
   for (const first of start.stations) {
     for (const last of toPlace) {
       const ride = table.minutes[position.get(first.name)!]?.[position.get(last.name)!];
       if (ride == null) continue; // there is no way between them
-      if (first.minutes === 0 && first.name === last.name) {
-        // You are at the place's own station. OneMap timed this walk, so do not estimate it.
-        return { minutes: last.walking_minutes, rough, walkOnly: true, route: "walk" };
-      }
       const minutes = first.minutes + ride + last.walking_minutes;
+      const walkOnly = first.minutes === 0 && first.name === last.name; // from the place's own station
+      walkIsKnown ||= walkOnly;
       if (best && best.minutes <= minutes) continue;
+      if (walkOnly) {
+        best = { minutes, rough, walkOnly, route: "walk" };
+        continue;
+      }
       const stations = first.name === last.name ? first.name : `${first.name} → ${last.name}`;
       const route = `${wayTo(first)}${stations}, then ${walkOf(last.walking_minutes)}`;
-      best = { minutes, rough, walkOnly: false, route };
+      best = { minutes, rough, walkOnly, route };
     }
   }
 
-  const direct = estimatedWalk(start, place);
-  if (!best || (direct < best.minutes && distanceM(start, place) <= LONGEST_WALK_M)) {
-    const guessed = !best || rough;
-    return { minutes: direct, rough: guessed, walkOnly: true, route: guessed ? "walk" : "walk, time estimated" };
-  }
-  return best;
+  if (!best) return { minutes: estimatedWalk(start, place), rough: true, walkOnly: true, route: "walk" };
+  if (walkIsKnown || best.minutes <= direct) return best;
+  return { minutes: direct, rough, walkOnly: true, route: rough ? "walk" : "walk, time estimated" };
 }
 
 function walkOf(minutes: number): string {
@@ -149,9 +151,19 @@ function positions(table: TravelTable): Map<string, number> {
   return found;
 }
 
+/** "bedok" from "Bedok MRT station". */
+function stationWords(typed: string): string {
+  return typed.toLowerCase().replace(/\b(mrt|lrt|station)\b/g, "").trim().replace(/\s+/g, " ");
+}
+
+/** The station with exactly this name. */
+export function stationNamed(typed: string, stations: Station[]): Station | undefined {
+  return stations.find((station) => station.name.toLowerCase() === stationWords(typed));
+}
+
 /** The stations whose name has what was typed, those that start with it first. */
 export function findStations(typed: string, stations: Station[]): Station[] {
-  const words = typed.toLowerCase().replace(/\b(mrt|lrt|station)\b/g, "").trim().replace(/\s+/g, " ");
+  const words = stationWords(typed);
   if (words.length < 2) return [];
   const at = (station: Station) => station.name.toLowerCase().indexOf(words);
   return stations

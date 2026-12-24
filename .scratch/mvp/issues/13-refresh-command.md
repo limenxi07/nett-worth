@@ -210,3 +210,5 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - Still open on 24 December: the owner has made no correction. Docker was not running.
 - The owner's Mac sleeps after 1 minute, even when plugged in, so start the run with `caffeinate -i make refresh`.
 - Already done: the logins in `.env`, the postal code check, and agreeing the Apify cost. `make listings` is not needed first, because `make refresh` collects listings itself.
+
+**24 December 2026: notes from ticket 17.** `make refresh` now also asks OneMap for the walks to each place from its 2 nearest stations, before anything is spent: about 400 questions the first time, under 2 minutes.

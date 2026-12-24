@@ -45,7 +45,7 @@
 - Never commit raw review text, reviewer names, scraped photos, SQLite files or secrets. Derived data is committed.
 - Never delete the trial's and test places' raw data in `data/raw`: the owner chose to keep it, so never run `make clean-raw`. `make refresh` keeps its own raw data apart, in `data/raw/refresh`. It deletes that when it succeeds. If it does not, `make test`, `make app`, `make build`, `make places` and `make review` delete it once it is 7 days old.
 - Never scrape while signed in to a Google account, and never try to evade a block.
-- Show "Unknown" rather than guess, except that an unknown cuisine is left out. The one exception to not guessing is a nett price where the menu does not mention charges: show the higher price, marked "est.".
+- Show "Unknown" rather than guess, except that an unknown cuisine is left out. There are two exceptions to not guessing, both labelled: a nett price where the menu does not mention charges (show the higher price, marked "est."), and a travel time OneMap did not give (marked "rough estimate" or "time estimated").
 - First version is the CBD only, up to 200 places. Do not build for island-wide coverage.
 - The owner must be able to explain the rating rules, MRT router and evaluation, so keep that code clear and explain it as it is written.
 

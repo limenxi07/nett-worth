@@ -45,6 +45,7 @@ const onemap = vi.fn(async (address: string | URL | Request, options?: RequestIn
 });
 
 beforeEach(() => {
+  vi.stubGlobal("setTimeout", (then: () => void) => queueMicrotask(then)); // no waiting
   walk = () => byFoot(600);
   transit = () => 404;
   found = [];
@@ -84,7 +85,18 @@ test("a station with no way to it is left out", async () => {
   walk = (end) => (end.startsWith("1.301") ? byFoot(60) : 404);
   expect((await ask(HERE)).body).toEqual({ stations: [{ name: "Near", minutes: 1, by: "walk" }] });
   walk = () => 404;
-  expect((await ask(HERE)).status).toBe(502);
+  expect((await ask(HERE)).status).toBe(400);
+});
+
+test("asks once more if OneMap is too busy", async () => {
+  let refusals = 1;
+  transit = () => (refusals-- > 0 ? 429 : arriving(3));
+  expect((await ask(HERE)).body).toMatchObject({ stations: [{ minutes: 3 }, { minutes: 3 }] });
+});
+
+test.each([400, 404])("a place outside Singapore is refused, not called OneMap's error (%i)", async (status) => {
+  walk = transit = () => status;
+  expect((await ask({ lat: 1.4637, lon: 103.765 })).status).toBe(400); // Johor Bahru
 });
 
 test("if one question fails, no half-right times are given", async () => {

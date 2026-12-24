@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Place } from "./places";
-import { findStations, journey, nearestStations, type Start, startAtStation, type TravelTable } from "./travel";
+import { findStations, journey, nearestStations, stationNamed, type Start, startAtStation, type TravelTable } from "./travel";
 
 // A made-up network. 0.009 degrees of latitude is 1 km.
 const TABLE: TravelTable = {
@@ -95,6 +95,17 @@ test("from the place's own station, only the walk is left", () => {
   expect(found).toEqual({ minutes: 6, rough: false, walkOnly: true, route: "walk" });
 });
 
+test("a train is used from the place's own station if it is faster than its walk", () => {
+  const stations = [{ name: "Work", walking_minutes: 12 }, { name: "Work South", walking_minutes: 1 }];
+  const found = journey(place({ nearest_stations: stations }), startAtStation(TABLE.stations[2]!), TABLE);
+  expect(found).toMatchObject({ minutes: 5, route: "Work → Work South, then 1 min walk" }); // 4 + 1
+});
+
+test("a walk that OneMap timed is not replaced by a shorter estimate", () => {
+  const far = place({ nearest_stations: [{ name: "Work", walking_minutes: 9 }] }); // 222 m, so 4 by estimate
+  expect(journey(far, startAtStation(TABLE.stations[2]!), TABLE)).toMatchObject({ minutes: 9, route: "walk" });
+});
+
 test("a place within 1.5 km shows the direct walk if it is faster", () => {
   const near = start({ lat: 1.3065, stations: [{ name: "Work", minutes: 9, by: "walk" }] });
   // 500 m in a straight line × 1.3 at 80 m a minute is 8 minutes. By the station it is 15.
@@ -142,6 +153,15 @@ test.each([
   ["mrt", []],
 ])("typing %j finds stations %j", (typed, names) => {
   expect(findStations(typed, TABLE.stations).map((station) => station.name)).toEqual(names);
+});
+
+test.each([
+  ["Work", "Work"],
+  [" work MRT Station ", "Work"],
+  ["Work S", undefined],
+  ["1 Work Road", undefined],
+])("%j is the whole name of station %j", (typed, name) => {
+  expect(stationNamed(typed, TABLE.stations)?.name).toBe(name);
 });
 
 test("working out and sorting 200 places is far under 50 ms", () => {

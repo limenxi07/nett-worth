@@ -63,6 +63,11 @@ def test_a_place_with_no_way_on_foot_stays_unknown(store: StationWalkStore) -> N
     assert store.nearest(PLACE) is None
 
 
+def test_one_station_with_no_way_on_foot_does_not_lose_the_other(store: StationWalkStore) -> None:
+    fetch_walks([PLACE], STATIONS, FakeOneMap({(1.281, 103.85): 60}), store)
+    assert store.nearest(PLACE) == [{"name": "Near", "walking_minutes": 1}]
+
+
 def test_walks_found_before_onemap_fails_are_kept(store: StationWalkStore) -> None:
     other = (1.2801, 103.85)
     onemap = FakeOneMap({(1.281, 103.85): 60, (1.2785, 103.85): 120})

@@ -18,3 +18,7 @@ Add a public, read-only connector that uses the shared module from ticket 18.
 - [ ] Limited to 60 requests a minute per client
 - [ ] A bad request returns a clear error
 - [ ] An AI assistant using only the connector correctly answers "aircon place under $20 nett near Telok Ayer that is open on Saturday"
+
+## Comments
+
+**24 December 2026: notes from ticket 17.** `connect` in `app/server/start.ts` finds addresses and the ways to stations, and `travel.ts` does the rest. The connector can call both. Cloudflare functions go in `app/functions`. Keep only finished values between requests there, never a promise, because one request cannot wait for another's. `/api/start` has no request limit: consider giving it the same one as the connector.

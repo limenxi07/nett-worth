@@ -30,7 +30,7 @@ A phone-first web app. You set a starting point and see CBD food places on a map
 - opening hours
 - when each piece of information was last updated
 
-Data is collected automatically. Anything the system cannot establish is shown as "Unknown", never guessed. The one exception is a nett price where the menu does not mention charges, which is shown as an estimate and labelled as one.
+Data is collected automatically. Anything the system cannot establish is shown as "Unknown", never guessed. The two exceptions are a nett price where the menu does not mention charges, and a travel time that OneMap did not give. Both are shown as estimates and labelled as such.
 
 ## 3. User stories and acceptance criteria
 
@@ -236,7 +236,7 @@ Total = starting point to station A + station A to station B + station B to the 
 - **Starting at a station** needs no live request: A is that station, at 0 minutes. The table already allows for walking to another station nearby.
 - **Time of day:** public transport is for leaving at 12:00 next Wednesday, like the table, and includes the wait for the first bus.
 - **Direct walk:** estimated from the distance, as below, and labelled "time estimated". If the start is one of the place's 2 nearest stations, OneMap's own walking time is used instead.
-- **Fallback:** straight-line distance × 1.3 at 80 m per minute. It replaces only the part OneMap did not give, start to A or B to place, and the total is labelled "rough estimate". The train part still comes from the table.
+- **Fallback:** straight-line distance × 1.3 at 80 m per minute. It replaces only the part OneMap did not give, start to both A or both B to place, and the total is labelled "rough estimate". The train part still comes from the table.
 
 Reason: this follows the owner's idea of storing station-to-station times, so 200 places can be sorted with a handful of live requests. Checking two stations avoids poor matches where the nearest station is on the wrong line. Known limit: it can miss a faster direct bus.
 
@@ -342,7 +342,7 @@ The router is written for this project rather than taken from a library, and is 
 Speed targets:
 - Building the full table takes under 5 seconds on the owner's Mac, excluding the OneMap requests.
 - The table is under 100 KB when downloaded.
-- Working out and sorting times for 200 places takes under 50 ms on a mid-range phone, once the two live OneMap answers have arrived.
+- Working out and sorting times for 200 places takes under 50 ms on a mid-range phone, once the live OneMap answers have arrived.
 
 Accuracy target: on 200 random station pairs, at least 98% are within 5 minutes of OneMap's fastest rail-only time for a weekday 12:00 departure, with our wait for the first train added to both. Pairs with Teck Lee are left out, because OneMap's trains do not stop there. OneMap's own answer is not always its fastest. So where the router is over 5 minutes faster, OneMap is also asked for each train, change and walk on the router's route (a change from up to 8 stops either side), and the faster of the two counts. The report shows the score against OneMap's own answers too. The owner agreed this on 24 December 2026, after the router got 88% against those alone, then raised the target from 90% to 98%. With walks between trains that people have timed, the router got 97%, and the owner chose to put it live (ticket 30).
 

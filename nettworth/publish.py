@@ -118,6 +118,7 @@ def publish(
             cuisines = found_cuisines(listing, reviews, labels, menus, rules)
             no_cuisine += [] if cuisines.labels else [listing.name]
         new_cuisines += [f"{label} ({listing.name})" for label in cuisines.new]
+        lat, lon = location(listing, changes)
         address = changes.get("address") or tidy_address(listing)
         rows.append(
             {
@@ -132,11 +133,11 @@ def publish(
                 ),
                 "address": address,
                 "unit_number": unit_in(address) or signs.number(place_id),
-                "lat": round(listing.lat, 6),
-                "lon": round(listing.lon, 6),
+                "lat": lat,
+                "lon": lon,
                 "google_maps": maps_link(listing),
-                # None means nobody has asked OneMap yet, so the app shows a rough estimate.
-                "nearest_stations": walks.nearest(location(listing, changes)),
+                # None means OneMap has not timed the walks, so the app shows a rough estimate.
+                "nearest_stations": walks.nearest((lat, lon)),
                 "hours": opening_hours(listing.hours),  # None means "Unknown"
                 # The oldest source of this group. Labels from reviews and menus are newer.
                 "basics_updated": listing.collected,

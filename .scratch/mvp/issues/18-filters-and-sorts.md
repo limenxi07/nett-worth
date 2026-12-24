@@ -33,3 +33,5 @@ Build one shared filtering, sorting and travel-time module and its interface. Th
 **24 December 2026: notes from ticket 13.** Menus are still in `places.json`, because searching by dish needs them. It is over 200 KB for 20 places. Measure it after the first full run before deciding whether to split it.
 
 **24 December 2026: an unknown cuisine is not shown (ticket 13).** The cuisine filter still hides those places and says how many.
+
+**24 December 2026: notes from ticket 17.** Travel time is in `app/src/travel.ts`, which has no browser dependency: `journey(place, start, table)` gives `minutes`, `rough` and `route`. `App.tsx` works all of them out in `journeys`, and already sorts the list by them. The map must keep getting `places` in one order, because it is drawn again if that list changes. A journey always has a time, so the travel filter has no Unknown.

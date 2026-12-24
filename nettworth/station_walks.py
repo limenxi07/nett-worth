@@ -74,10 +74,14 @@ def fetch_walks(
         nearest = _nearest_platforms(place, platforms)
         if {one["name"] for one in store.nearest(place) or []} == nearest.keys():
             continue
-        try:
-            seconds = {name: walk(platform, place) for name, platform in nearest.items()}
-        except NoAnswer:
-            continue  # there is no way on foot, so the app estimates it and the owner is told
+        seconds = {}
+        for name, platform in nearest.items():
+            try:
+                seconds[name] = walk(platform, place)
+            except NoAnswer:
+                pass  # there is no way on foot from this one
+        if not seconds:
+            continue  # the app estimates the walk, and the owner is told
         store.save(
             place,
             [

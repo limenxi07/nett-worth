@@ -609,6 +609,27 @@ test("a location that cannot be used says what to do instead", async ({ page }) 
   await expect(box(page).getByRole("status")).toContainText("Your location is not available");
 });
 
+test("a location outside Singapore says so, and keeps the old start", async ({ page, context }) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 51.5, longitude: -0.1 });
+  await page.route("**/api/start", (route) => route.fulfill({ status: 400, json: { error: "" } }));
+  await openApp(page);
+  await openBox(page);
+  await box(page).getByRole("button", { name: "Use my location" }).tap();
+  await expect(box(page).getByRole("status")).toContainText("outside Singapore");
+  await box(page).getByRole("button", { name: "Cancel" }).tap();
+  await expect(page.getByRole("button", { name: "From Raffles Place" })).toBeVisible();
+});
+
+test("a station typed in full works with Enter, even if OneMap is down", async ({ page }) => {
+  const asked = await answerWith(page, {});
+  await openApp(page);
+  await openBox(page, "Bedok MRT");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "From Bedok" })).toBeVisible();
+  expect(asked).toEqual([]);
+});
+
 test("if OneMap cannot time the way to a station, times are marked as rough estimates", async ({ page }) => {
   await answerWith(page, { places: [BEDOK_HOME] });
   await openApp(page, "/", [LATE_BAR]);
