@@ -26,6 +26,9 @@ Each photo was read by itself, and one place often has several boards that word 
 differently, so one dish may be listed again under another name. Find names that mean the same \
 dish in the same size and version:
 - spelling variants and translations;
+- a likely misreading of a blurred or handwritten sign: a word that makes no sense in the dish but \
+looks like the word in another name, such as "Prawn Nee" and "Prawn Mee". Use the name that makes \
+sense. Two names that both make sense, such as "Lamb Rice" and "Ham Rice", are two dishes;
 - other ways to write a size or version, such as "Pie (Ala Carte)" and "Pie (A La Carte)", \
 "Laksa (Medium)" and "Laksa (Middle)", or "Wrap (Set)" and "Wrap (Set with Fries)";
 - a shorter name for a dish, if the list has only one dish it could mean. "Trout Wrap (Set)" is \

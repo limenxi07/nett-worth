@@ -77,3 +77,8 @@ Add nett prices and typical spend to each place.
 - **This exposed a wrong join.** Once both cost $2.70, "Taro Mochi Tart" was joined to "Taro Mochi Egg Tart", but one photo shows a sign for each. The instructions to the AI are now stricter, and kept them apart in 5 runs of 5.
 - **The cost:** "Black Bean" and "Corn & Black Bean" are no longer joined at James', so 8 prices are listed twice there (99 in all, up from 91). Hiding a real dish is worse than listing one twice.
 - `make eval` was not run again: it tests how photos and pages are read, and neither change affects that.
+
+**24 December 2026: likely misreadings are joined. Asked for by the owner.** Sonnet now also joins a name that makes no sense but looks like another. "Lemon Mode Tart" and "Lemon Mochi Tart" at Petite Krumbs were joined in 6 test runs of 6, and in only some runs before. No price changed.
+
+- **Joins still vary a little between runs.** This time Uncle Louis' "Roasted Chicken Rice" was also joined to "Roasted/Steamed Chicken Rice" in all 3 sizes. The prices match and the second name covers both, so it was left. In the test run it was not joined.
+- Answers are stored, so joins change only when a menu's dish names, the instructions or the model change.
