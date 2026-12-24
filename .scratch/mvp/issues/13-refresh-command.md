@@ -191,3 +191,9 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - One would be hidden: Sisaket Thai Food at Maxwell Food Centre. Google gives it the postal code 069148, which OneMap does not know. The centre's is 069184, so two digits are probably swapped.
 
 **24 December 2026: only the first full run is left.** The owner plans to start it on 5 January 2027. The code is finished, so tickets that wait for this one can be built and tested on the 20 trial places first. Check them again once all 200 are published. If ticket 28 is built before the run, the photos it needs are kept.
+
+*Also check on the 5 January run:* **corrections survive a real refresh** (ticket 14). This was only tested on invented data.
+
+- Before the run, have at least one real correction, made by the owner. With none, there is nothing to check.
+- After it, `app/public/data/places.json` must still have each corrected value, and hidden places must still be missing.
+- Read any "NEEDS ATTENTION" lines about corrections with no effect, and tell the owner.
