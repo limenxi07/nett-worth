@@ -58,8 +58,9 @@ The owner wants GitHub kept up to date after every ticket, so this needs no furt
 3. Push the branch and wait for its checks on GitHub to pass (`.github/workflows/checks.yml`).
 4. Fast-forward `main` to the branch, push `main`, and check that GitHub has the same commit.
 5. If every test and check passed, run `make deploy` from `main`, wait until https://nett-worth.pages.dev serves the same `assets/index-*.js` as `app/dist/index.html` (Cloudflare can serve the old version for a few seconds), then check the live site at phone size in both engines. If anything failed, do not deploy; tell the owner.
+6. Then clean up without asking. Check that `origin/main` contains the ticket's branch, switch this folder to `main` if it is on that branch, and delete the branch here and on GitHub. Remove the ticket's worktree first, if it had one. `git worktree remove` also deletes ignored files, so check that the main folder has everything in the worktree's `data/`. Only touch this ticket's own branches and worktrees: another session may be using the rest. Use `git branch -d` and never force either command. If one refuses, leave it and tell the owner.
 
-Never force-push. Ask before deleting a branch.
+Never force-push. Ask before deleting any other branch.
 
 ## Agent skills
 
