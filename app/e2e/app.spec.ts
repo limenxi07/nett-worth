@@ -543,7 +543,11 @@ async function openBox(page: Page, typed?: string): Promise<void> {
 test("opens with travel times from Raffles Place, the nearest place first", async ({ page }) => {
   const asked = await answerWith(page, {});
   await openApp(page, "/", [FAR_CAFE, LATE_BAR]);
-  await expect(page.getByRole("button", { name: "From Raffles Place" })).toBeVisible();
+  await expect(page.getByRole("banner")).toContainText("Places to eat in the CBD");
+  const from = page.getByRole("button", { name: "From Raffles Place" });
+  await expect(from).toBeVisible();
+  const cutOff = await from.locator("span").first().evaluate((one) => one.scrollWidth > one.clientWidth);
+  expect(cutOff).toBe(false); // both fit beside each other on a phone
   await expect(list(page).first()).toContainText("Late Bar");
   await expect(travelOf(page, "Late Bar")).toHaveText("6 min · walk");
   await expect(travelOf(page, "Far Cafe")).toHaveText(/^\d+ min · Raffles Place → Bedok, then 2 min walk$/);

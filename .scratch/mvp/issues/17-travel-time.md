@@ -54,7 +54,7 @@ Decisions the spec left open, for the owner to confirm:
 - **A direct walk's time is estimated,** because timing it would need a question for every place. For 20 places from Raffles Place it was within 4 minutes of OneMap's, and usually shorter. So a walk can be shown where the train is a little faster. It is labelled "time estimated".
 - **The "rough estimate" replaces only the parts OneMap did not give.** The train part still comes from the table. A straight line all the way from Bedok would say over 3 hours.
 - **The list is sorted by travel time.** Ticket 18 adds the other sorts.
-- **The line "Places to eat in the CBD" is gone from the header,** to make room for the starting point on a phone.
+- **"Places to eat in the CBD" is now under the app's name,** in smaller text, to make room for the starting point on a phone. It was first removed, and the owner asked for it back.
 
 Surprises:
 

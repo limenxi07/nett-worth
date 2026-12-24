@@ -73,7 +73,10 @@ function Loaded({ places, table }: Data) {
   return (
     <div className="app">
       <header>
-        <a href="#/">Nett Worth</a>
+        <div>
+          <a href="#/">Nett Worth</a>
+          <p>Places to eat in the CBD</p>
+        </div>
         <StartingPoint start={start} table={table} onChange={changeStart} />
       </header>
       <div className="map">
