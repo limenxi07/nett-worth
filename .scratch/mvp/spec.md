@@ -138,7 +138,9 @@ Data is collected automatically. Anything the system cannot establish is shown a
 - Corrected charges, dishes and place types are used before nett prices and typical spend are worked out. Any other field replaces what was found.
 - An unknown place or field, or a value a field cannot have, stops the command with a message. A correction that no longer has anything to change, such as a dish that left the menu, is only listed.
 - Every place page has a "Report an error" link that identifies the place, once the repository is public (ticket 29).
-- On their own Mac only, the owner can review what the app could not settle, with the evidence, and answer it (ticket 28). Until an item is answered, its photo is kept after a refresh, never in the repository or on the site.
+- On their own Mac only, the owner can review what the app could not settle, with the evidence, and answer it (ticket 28). Until an item is answered, its photo is kept after a refresh, never in the repository or on the site. If the data behind an answer changes, the answer still applies, but the item is listed again.
+- On the same screen, the owner can search for any place and correct its name, address, place type, cuisines, charges, dish names and nett prices, or hide it or a dish.
+- If the owner gives a link to a menu, the next refresh reads it for prices. Until then, or if it cannot be read, the app links to it.
 
 ### 15. Find a place for date night
 - A "Date night" tag appears on places whose reviews pass the rule in section 6.13.
@@ -240,7 +242,7 @@ Reason: this follows the owner's idea of storing station-to-station times, so 20
 - "Shown" fields go in the app and public data. "Internal" fields stay in SQLite (section 6.14).
 - Because raw data is deleted, every label from reviews and photos (menus, dishes, aircon, queues, CDC, date night) is made in the same collection run. Slices decide only when a field is shown.
 - **Slice 0:** the trial places' raw review text and photos are kept until slice 0 ends, so every ticket works on the same reviews. On 24 December 2026 the owner chose to keep them for good. Never delete them.
-- **From slice 1:** raw review text and photos are deleted when a run completes successfully, and about 7 days after it started if it does not. That limit is not strict: the next `make refresh`, `test`, `app`, `build` or `places` applies it.
+- **From slice 1:** raw review text and photos are deleted when a run completes successfully, and about 7 days after it started if it does not. That limit is not strict: the next `make refresh`, `test`, `app`, `build`, `places` or `review` applies it. Photos that the owner still needs for `make review` are kept until their item is answered (story 14).
 - To keep the rolling 50-review rating working, SQLite keeps one record per review: hashed review ID, date, stars, whether it had text, and labels for exclusion reason, freebies, dishes, aircon, CDC vouchers and queues.
 - **In the repository:** all "Shown" derived data, so anyone can clone the project and run it with real results straight away.
 - **Not in the repository:** raw review text, reviewer names, scraped photos, SQLite and secrets. Reason: a public repository would republish other people's writing, names and photos, it could be taken down, and deleted files stay in Git history. The app does not need any of it.
@@ -352,7 +354,7 @@ Accuracy target: on 100 random station pairs, at least 90% are within 5 minutes 
 The 60-stall limit in section 4 still counts only stalls in the three named hawker centres.
 
 **Cuisine:** 1 to 3 labels, or Unknown. The app shows nothing if it is Unknown.
-- The owner can fill in a missing cuisine in `cuisine_review.yaml`. `make places` and `make refresh` list the places there. An answer replaces what was found and is kept at every refresh.
+- The owner can fill in a missing cuisine with `make review` (story 14). An answer replaces what was found and is kept at every refresh.
 - Any national, regional or cultural cuisine is allowed, e.g. Swiss, Peranakan, Teochew. There is no fixed list.
 - Taken from Google's categories, then the place's name, then the menu, then counted reviews if at least 3 reviewers name it. For the menu, an AI is given the dish names as text and answers with none if they do not show a cuisine (ticket 13).
 - A regional label also gets its parent, e.g. Teochew and Chinese, so both filters find it.

@@ -1,5 +1,9 @@
-# Corrections to the app, typed by hand. They win over whatever is found, at every refresh.
-# After changing this file, run `make places`, look at the app, then run `make deploy`.
+# Corrections to the app. They win over whatever is found, at every refresh.
+#
+# `make review` writes most of them for you. It leaves what you typed here as it is. An entry with
+# "item:" answers something it asked. To take the answer back, delete the entry or use Undo there.
+#
+# Or type them here, for any field. Then run `make places`, look at the app, and run `make deploy`.
 #
 # - place_id: ChIJMdlUdEcZ2jERWCdZrF5aCnY     # the end of the place's address in the app
 #   name: Fortuna                             # only so that you can tell entries apart
@@ -24,6 +28,9 @@
 # needed even if the address is corrected too.
 #
 # Any other field is written as it is named in nettworth/overrides.py, which says what each accepts.
+# menu.website is a link to the menu. The next `make refresh` reads that instead of the place's own
+# website and photos.
+#
 # A mistake stops the command with a message, and changes nothing.
 #
 # menu.charges works out every nett price and the typical spend again, with the rates in

@@ -1,4 +1,4 @@
-.PHONY: refresh tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
+.PHONY: refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
 
 install:
 	uv sync
@@ -33,9 +33,13 @@ deploy: build
 refresh:
 	uv run --env-file .env python -m nettworth.refresh
 
-# Delete the raw reviews and photos of a refresh that did not finish within 7 days. `make test`, `app`, `build` and `places` run this first.
+# Delete the raw reviews and photos of a refresh that did not finish within 7 days. `make test`, `app`, `build`, `places` and `review` run this first.
 tidy-raw:
 	@uv run python -m nettworth.refresh_run
+
+# Open the screen for settling what the app could not, on this computer only. Ctrl-C stops it.
+review: tidy-raw
+	uv run python -m nettworth.review_screen
 
 # Scrape listings with gosom (needs Docker running), then pick places.
 listings:
