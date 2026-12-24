@@ -17,3 +17,7 @@ Check whole journeys, finish the report and present the project.
 - [ ] The report gives final scores on the kept-aside test sets
 - [ ] The README has the one-line pitch, live link, demo video, architecture diagram, evaluation results, and a plain explanation of the data sources and scraping trade-off
 - [ ] A new reader can clone the repository and run the app with real results by following the README
+
+## Comments
+
+**24 December 2026: note from ticket 15.** The GitHub repository is private, so no new reader can clone it yet. Ask the owner before making it public. Its whole history becomes public too, and `nettworth/private_fields.py` checks only the current files, so check the history first.
