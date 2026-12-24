@@ -13,7 +13,7 @@ from nettworth.onemap import NoAnswer, OneMapError, sign_in, train_journeys
 
 DAY = date(2026, 12, 30)
 BEDOK, TANAH_MERAH, SIMEI = Stop("EW5", "Bedok"), Stop("EW4", "Tanah Merah"), Stop("EW3", "Simei")
-NETWORK = Network({"East West Line": (SIMEI, TANAH_MERAH, BEDOK)}, 30, 180, 240, 720)
+NETWORK = Network({"East West Line": (SIMEI, TANAH_MERAH, BEDOK)}, 30, 180, 720)
 WHERE = {"Simei": (1.334, 103.950), "Tanah Merah": (1.327, 103.946), "Bedok": (1.324, 103.930)}
 
 
@@ -95,7 +95,7 @@ def test_a_ride_with_no_usable_time_is_reported_and_the_rest_are_kept() -> None:
 
 def test_a_ride_set_by_hand_is_not_asked_for() -> None:
     onemap = FakeOneMap(**GOOD)
-    assert fetch_missing(NETWORK, Times({}, {}, {}), onemap, DAY, {"EW4-EW5"}) == []
+    assert fetch_missing(NETWORK, Times({}, {}, {}), onemap, DAY, {"EW4-EW5", "EW5-EW4"}) == []
     assert not {"Tanah Merah to Bedok", "Bedok to Tanah Merah"} & set(onemap.asked)
 
 
@@ -111,7 +111,7 @@ def test_two_stations_with_no_way_on_foot_do_not_stop_the_rest() -> None:
 
 
 def test_a_station_onemap_lists_under_another_code_is_found_by_name() -> None:
-    renamed = Network({"East West Line": (Stop("NS1", "Simei"), BEDOK)}, 30, 180, 240, 720)
+    renamed = Network({"East West Line": (Stop("NS1", "Simei"), BEDOK)}, 30, 180, 720)
     times = Times({}, {"NS1-EW5": 100, "EW5-NS1": 100}, {})
     fetch_missing(renamed, times, FakeOneMap(), DAY, ())
     assert times.stations["NS1"] == WHERE["Simei"]

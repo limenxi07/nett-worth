@@ -46,6 +46,8 @@ Write the station graph and Dijkstra search, and produce the station-to-station 
 - **Still to do:** Bedok South, Xilin and Sungei Bedok open on 26 December 2026. OneMap has no trains for them yet, not even for January. Add them to `mrt.yaml` when it does, then run `make stations`. Until then the app will not know them.
 - **Not verified:** any time against a real journey.
 
+**24 December 2026: note from ticket 30.** That ticket replaces the walks between trains below, including the estimates for HarbourFront and Sengkang, with ones people have timed.
+
 **24 December 2026: improved, because the owner asked for 98%.** Where this differs from the notes above, this is right.
 
 - **Result:** 197 of 200 new kept-aside pairs (98.5%) are within 5 minutes of OneMap's fastest, and half are within 1 minute. 177 (88.5%) are against OneMap's own answers alone. They were drawn once, after the last change. On 550 practice pairs it was 543 (98.7%), so another draw could land just under or over 98%.
