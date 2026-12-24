@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from nettworth.mrt_by_hand import load_hand_rides
+from nettworth.mrt_by_hand import load_hand_rides, seconds_by_hand
 from nettworth.mrt_router import travel_minutes
 from nettworth.mrt_table import BY_HAND, NETWORK, OUTPUT, TIMES, all_rides, load_network, table
 from nettworth.mrt_times import Times, load_times
@@ -67,14 +67,18 @@ def test_a_setting_for_something_not_on_the_network_is_an_error(
 def test_a_ride_time_set_by_hand_wins_and_must_be_on_a_line(tmp_path: Path) -> None:
     network, times = load_network(written(tmp_path)), Times({}, RIDES, {})
     assert all_rides(network, times, {"R1-R2": 90}) == {**RIDES, "R1-R2": 90, "R2-R1": 90}
+    one_way = all_rides(network, times, {"R1-R2": 90, "R2-R1": 80})
+    assert (one_way["R1-R2"], one_way["R2-R1"]) == (90, 80)
     with pytest.raises(ValueError, match="R1-B2"):
         all_rides(network, times, {"R1-B2": 90})
+    with pytest.raises(ValueError, match="B1-B2.*make stations"):
+        all_rides(network, Times({}, {}, {}), {"R1-R2": 90})
 
 
 @pytest.fixture(scope="module")
 def real() -> str:
     network = load_network(NETWORK)
-    by_hand = {one.ride: one.used for one in load_hand_rides(BY_HAND)}
+    by_hand = seconds_by_hand(load_hand_rides(BY_HAND))
     times = load_times(TIMES)
     started = time.perf_counter()
     text = table(network, times, by_hand)

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-from nettworth.mrt_by_hand import load_hand_rides
+from nettworth.mrt_by_hand import load_hand_rides, seconds_by_hand
 from nettworth.mrt_router import Network, Stop, back, ride_name, travel_minutes
 from nettworth.mrt_times import Times, fetch_missing, load_times, save_times
 from nettworth.onemap import OneMapError, sign_in
@@ -23,7 +23,7 @@ OUTPUT = ROOT / "app/public/data/stations.json"
 
 def main() -> None:
     network = load_network(NETWORK)
-    by_hand = {one.ride: one.used for one in load_hand_rides(BY_HAND)}
+    by_hand = seconds_by_hand(load_hand_rides(BY_HAND))
     times = load_times(TIMES)
     ask = sign_in(os.environ.get("ONEMAP_EMAIL", ""), os.environ.get("ONEMAP_PASSWORD", ""))
     try:
@@ -94,9 +94,13 @@ def table(network: Network, times: Times, by_hand: Mapping[str, int]) -> str:
 
 def all_rides(network: Network, times: Times, by_hand: Mapping[str, int]) -> dict[str, int]:
     """OneMap's ride times, and those set by hand, which win and are the same in both directions."""
-    if unknown := by_hand.keys() - {ride_name(*ride) for ride in network.rides}:
+    needed = {ride_name(*ride) for ride in network.rides}
+    if unknown := by_hand.keys() - needed:
         raise ValueError(f"{BY_HAND.name} has {sorted(unknown)}, which are not on any line.")
-    return {**times.rides, **by_hand, **{back(ride): one for ride, one in by_hand.items()}}
+    rides = {**times.rides, **{back(ride): one for ride, one in by_hand.items()}, **by_hand}
+    if missing := needed - rides.keys():
+        raise ValueError(f"No time is saved for {sorted(missing)}. Run `make stations` first.")
+    return rides
 
 
 def next_wednesday(today: date) -> date:

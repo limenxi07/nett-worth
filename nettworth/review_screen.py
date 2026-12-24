@@ -125,7 +125,11 @@ class Screen:
         self._check_spelling(entry["change"]["cuisines"] if answer == "cuisines" else "")
 
     def undo(self, entry: str) -> None:
-        if self.rides.undo(entry):
+        try:
+            undone = self.rides.undo(entry)
+        except ValueError as error:
+            raise Refused(str(error)) from error
+        if undone:
             self.notes = []
             return
         entries = self._entries()

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from nettworth.areas import distance_m
 from nettworth.mrt_router import Network, Stop, back, ride_name
-from nettworth.onemap import Ask, Point, search, train_journeys, walking_seconds
+from nettworth.onemap import Ask, NoAnswer, Point, search, train_journeys, walking_seconds
 
 AT_ONCE = 4  # questions to OneMap at the same time
 NEARBY_M = 1000  # in a straight line. A walk is longer, so mrt.yaml limits it further
@@ -62,7 +62,10 @@ def fetch_missing(
 
     def add_walk(walk: tuple[Stop, Stop]) -> None:
         a, b = walk
-        seconds = walking_seconds(ask, times.stations[a.code], times.stations[b.code])
+        try:
+            seconds = walking_seconds(ask, times.stations[a.code], times.stations[b.code])
+        except NoAnswer:
+            return  # there is no way on foot
         times.walks.setdefault(a.name, {})[b.name] = seconds
 
     with ThreadPoolExecutor(AT_ONCE) as pool:
@@ -73,21 +76,26 @@ def fetch_missing(
 
 
 def _new_walks(network: Network, times: Times) -> list[tuple[Stop, Stop]]:
-    """Stations under NEARBY_M apart whose walk is not saved, by their closest pair of platforms."""
-    stops: dict[str, set[Stop]] = {}
-    for stop in chain(*network.lines.values()):
-        stops.setdefault(stop.name, set()).add(stop)
-
-    def apart(pair: tuple[Stop, Stop]) -> float:
-        a, b = (times.stations[stop.code] for stop in pair)
-        return distance_m(*a, *b)
-
+    """Stations under NEARBY_M apart whose walk is not saved."""
+    names = dict.fromkeys(stop.name for stop in chain(*network.lines.values()))
     pairs = [
-        min(product(stops[a], stops[b]), key=apart)
-        for a, b in combinations(stops, 2)
+        closest_platforms(network, times, a, b)
+        for a, b in combinations(names, 2)
         if b not in times.walks.get(a, {}) and a not in times.walks.get(b, {})
     ]
-    return [pair for pair in pairs if apart(pair) < NEARBY_M]
+    return [pair for pair in pairs if _metres(times, pair) < NEARBY_M]
+
+
+def closest_platforms(network: Network, times: Times, start: str, end: str) -> tuple[Stop, Stop]:
+    """Where to walk between two stations, because an interchange has several locations."""
+    stops = set(chain(*network.lines.values()))
+    starts, ends = ([stop for stop in stops if stop.name == name] for name in (start, end))
+    return min(product(starts, ends), key=lambda pair: (_metres(times, pair), pair[0].code))
+
+
+def _metres(times: Times, pair: tuple[Stop, Stop]) -> float:
+    a, b = (times.stations[stop.code] for stop in pair)
+    return distance_m(*a, *b)
 
 
 def is_station(title: str, name: str) -> bool:

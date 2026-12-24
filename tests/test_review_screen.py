@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from nettworth.mrt_by_hand import HandRide, load_hand_rides, save_hand_rides
+from nettworth.mrt_by_hand import HandRide, load_hand_rides, save_hand_rides, seconds_by_hand
 from nettworth.mrt_times import Times, save_times
 from nettworth.menu_store import MenuStore, PlaceMenu
 from nettworth.menus import Charges, DishType, Menu, PhotoReading, PricedItem, Stated
@@ -200,7 +200,35 @@ def test_a_ride_time_worked_out_again_is_listed_again_but_the_answer_still_wins(
     newer = replace(saved, seconds=150, date="2027-01-05")
     save_hand_rides(review.screen.rides.by_hand, [newer])
     assert review.ride()["state"] == "changed"
-    assert newer.used == 300
+    [again] = load_hand_rides(review.screen.rides.by_hand)
+    assert seconds_by_hand([again]) == {"R1-R2": 300}
+
+
+def test_a_ride_answer_is_not_half_saved_if_the_table_cannot_be_written(review: Review) -> None:
+    rides = review.screen.rides
+    rides.output.mkdir()  # so it cannot be replaced by a file
+    with pytest.raises(OSError):
+        review.screen.answer(review.ride()["key"], "seconds", "300")
+    assert load_hand_rides(rides.by_hand) == [HAND_RIDE]
+
+
+def test_a_ride_named_the_other_way_round_is_listed_and_one_on_no_line_is_not(
+    review: Review,
+) -> None:
+    file = review.screen.rides.by_hand
+    save_hand_rides(file, [replace(HAND_RIDE, ride="R2-R1"), replace(HAND_RIDE, ride="X1-X2")])
+    assert review.ride()["place"] == "Gul Circle to Joo Koon"
+
+
+def test_a_ride_answer_is_refused_in_words_if_the_network_has_no_times_yet(review: Review) -> None:
+    review.screen.answer(review.ride()["key"], "right")
+    [entry] = review.screen.state()["entries"]
+    review.screen.rides.network.write_text(MRT.replace("Gul Circle]", "Gul Circle, R3 New]"))
+    with pytest.raises(Refused, match="make stations"):
+        review.screen.answer(review.ride()["key"], "seconds", "300")
+    with pytest.raises(Refused, match="make stations"):
+        review.screen.undo(entry["id"])
+    assert load_hand_rides(review.screen.rides.by_hand)[0].used == 133
 
 
 # Reviewing

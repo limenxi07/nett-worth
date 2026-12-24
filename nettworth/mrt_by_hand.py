@@ -3,7 +3,7 @@
 They are in mrt_by_hand.yaml. The owner confirms or corrects each one with `make review`.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -33,6 +33,10 @@ class HandRide:
 def load_hand_rides(path: Path) -> list[HandRide]:
     entries = yaml.safe_load(path.read_text(encoding="utf-8")) or []
     return [HandRide(**{**one, "date": str(one["date"])}) for one in entries]
+
+
+def seconds_by_hand(rides: Iterable[HandRide]) -> dict[str, int]:
+    return {one.ride: one.used for one in rides}
 
 
 def save_hand_rides(path: Path, rides: Sequence[HandRide]) -> None:

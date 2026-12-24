@@ -341,7 +341,7 @@ Speed targets:
 - The table is under 100 KB when downloaded.
 - Working out and sorting times for 200 places takes under 50 ms on a mid-range phone, once the two live OneMap answers have arrived.
 
-Accuracy target: on 200 random station pairs, at least 98% are (raised from 90% by the owner on 24 December 2026) within 5 minutes of OneMap's fastest rail-only time for a weekday 12:00 departure, with the same first wait added to both. OneMap's own answer is not always its fastest. So where the router is over 5 minutes faster, OneMap is also asked for each train and change on the router's route, and the faster of the two counts. The report shows the score against OneMap's own answers too. The owner agreed this on 24 December 2026, after the router got 88% against those alone.
+Accuracy target: on 200 random station pairs, at least 98% are within 5 minutes of OneMap's fastest rail-only time for a weekday 12:00 departure, with our wait for the first train added to both. Pairs with Teck Lee are left out, because OneMap's trains do not stop there. OneMap's own answer is not always its fastest. So where the router is over 5 minutes faster, OneMap is also asked for each train, change and walk on the router's route (a change from up to 8 stops either side), and the faster of the two counts. The report shows the score against OneMap's own answers too. The owner agreed this on 24 December 2026, after the router got 88% against those alone, then raised the target from 90% to 98%.
 
 ### 6.12 Place type, cuisine and categories
 
@@ -471,7 +471,7 @@ Checked on 24 December 2026. Details are in `eval/slice-0.md`.
 - Enough places have recent, readable menu photos. **Confirmed for hawker stalls, false for restaurants,** which need their websites.
 - AI cost stays within US$10 for the first load. **False at paid prices:** about US$25 to US$57. No charge on the Pro plan.
 - The GoWhere list can be fetched and reused under its terms. **Still open:** ticket 20.
-- OneMap returns usable ride times for neighbouring stations, for a few hundred requests in one day. **Confirmed 24 December 2026:** about 840 requests, once. Five rides are set by hand in `mrt_by_hand.yaml`.
+- OneMap returns usable ride times for neighbouring stations, for a few hundred requests in one day. **Confirmed 24 December 2026:** about 860 requests, once. Five rides are set by hand in `mrt_by_hand.yaml`.
 - The SemEval-2014 dataset can be downloaded and used under its terms. **Confirmed 24 December 2026:** academic, non-commercial use only, and no sharing.
 
 ### Known risks

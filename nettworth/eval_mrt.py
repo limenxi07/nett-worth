@@ -12,7 +12,7 @@ import json
 import os
 import random
 import sys
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date
@@ -20,7 +20,7 @@ from itertools import groupby, pairwise, permutations
 from statistics import median
 from typing import Any
 
-from nettworth.mrt_by_hand import load_hand_rides
+from nettworth.mrt_by_hand import load_hand_rides, seconds_by_hand
 from nettworth.mrt_router import Network, Platform, Stop, fastest_route
 from nettworth.mrt_table import (
     BY_HAND,
@@ -32,8 +32,15 @@ from nettworth.mrt_table import (
     load_network,
     next_wednesday,
 )
-from nettworth.mrt_times import AT_ONCE, Times, is_station, load_times, train_seconds
-from nettworth.onemap import Ask, sign_in, train_journeys
+from nettworth.mrt_times import (
+    AT_ONCE,
+    Times,
+    closest_platforms,
+    is_station,
+    load_times,
+    train_seconds,
+)
+from nettworth.onemap import Ask, sign_in, train_journeys, walking_seconds
 
 REPORT = ROOT / "eval/mrt.md"
 PAIRS = 200
@@ -70,31 +77,36 @@ def main() -> None:
     ask = sign_in(os.environ.get("ONEMAP_EMAIL", ""), os.environ.get("ONEMAP_PASSWORD", ""))
     seed = TUNING_SEED if tuning else FINAL_SEED
     network, times = load_network(NETWORK), load_times(TIMES)
-    by_hand = {one.ride: one.used for one in load_hand_rides(BY_HAND)}
+    by_hand = seconds_by_hand(load_hand_rides(BY_HAND))
     rides = all_rides(network, times, by_hand)
 
     def time_route(start: str, end: str) -> float | None:
         route = fastest_route(network, rides, times.walks, start, end)
         return route_minutes(network, times, ask, day, route)
 
+    def first_wait(start: str, end: str) -> float:
+        return wait_minutes(network, start, end)
+
     table = json.loads(OUTPUT.read_text())
-    text = report(*compare(table, ask, day, first_waits(network), time_route, PAIRS, seed), day)
+    text = report(*compare(table, ask, day, first_wait, time_route, PAIRS, seed), day)
     print("Tuning pairs, not saved.\n" if tuning else "", text, sep="")
     if not tuning:
         REPORT.write_text(text)
 
 
-def first_waits(network: Network) -> dict[str, float]:
-    """Our minutes of waiting for a train at each platform code."""
-    lines = network.lines.items()
-    return {stop.code: network.wait(line) / 60 for line, stops in lines for stop in stops}
+def wait_minutes(network: Network, start: str, end: str) -> float:
+    """Our wait for a train between these two platform codes. Lines that share one can differ."""
+    for line, stops in network.lines.items():
+        if {start, end} <= {stop.code for stop in stops}:
+            return network.wait(line) / 60
+    return network.wait_seconds / 60
 
 
 def compare(
     table: Any,
     ask: Ask,
     day: date,
-    waits: Mapping[str, float],
+    first_wait: Callable[[str, str], float],
     time_route: Callable[[str, str], float | None],
     count: int,
     seed: int,
@@ -114,7 +126,7 @@ def compare(
         start, end = (stations[index] for index in pair)
         points = [(station["lat"], station["lon"]) for station in (start, end)]
         journeys = train_journeys(ask, points[0], points[1], day)
-        theirs = onemap_minutes(journeys, start["name"], end["name"], waits)
+        theirs = onemap_minutes(journeys, start["name"], end["name"], first_wait)
         if theirs is None:
             return None
         ours = table["minutes"][pair[0]][pair[1]]
@@ -134,7 +146,7 @@ def compare(
 
 
 def onemap_minutes(
-    journeys: list[Any], start: str, end: str, waits: Mapping[str, float]
+    journeys: list[Any], start: str, end: str, first_wait: Callable[[str, str], float]
 ) -> float | None:
     """The fastest journey that uses a train, with our wait for the first one.
 
@@ -151,7 +163,9 @@ def onemap_minutes(
                 seconds -= legs[0]["duration"]
             if legs[-1] is not trains[-1] and _is_at(trains[-1]["to"], end):
                 seconds -= legs[-1]["duration"]
-            minutes.append(seconds / 60 + waits[trains[0]["from"]["stopCode"]])
+            first = trains[0]
+            wait = first_wait(first["from"]["stopCode"], first["to"]["stopCode"])
+            minutes.append(seconds / 60 + wait)
     return min(minutes, default=None)
 
 
@@ -164,8 +178,8 @@ def route_minutes(
 ) -> float | None:
     """How long OneMap takes on the router's route. None if OneMap has no such train or change.
 
-    Only the wait for the first train is ours. The rest is OneMap's, so if our rides, transfer walks
-    or later waits are too short, this shows it.
+    Only the wait for the first train is ours. The rest is asked of OneMap, so if our rides, walks or
+    later waits are too short, this shows it.
     """
     stops = {(line, one.name): one for line, found in network.lines.items() for one in found}
     (_, start), *platforms, (_, end) = route
@@ -174,11 +188,11 @@ def route_minutes(
         for _, train in groupby(platforms, key=lambda platform: platform[0])
     ]
     if not trains:
-        return _walk(times, start, end) / 60
+        return _walk(network, times, ask, start, end) / 60
     parts: list[float | None] = [
-        _walk(times, start, platforms[0][1]),
+        _walk(network, times, ask, start, platforms[0][1]),
         network.wait(platforms[0][0]),
-        _walk(times, platforms[-1][1], end),
+        _walk(network, times, ask, platforms[-1][1], end),
     ]
     parts += [train_seconds(ask, times.stations, one[0], one[-1], day) for one in trains]
     parts += [change_seconds(ask, times, one, other, day) for one, other in pairwise(trains)]
@@ -186,11 +200,11 @@ def route_minutes(
     return sum(known) / 60 if len(known) == len(parts) else None
 
 
-def _walk(times: Times, start: str, end: str) -> int:
+def _walk(network: Network, times: Times, ask: Ask, start: str, end: str) -> int:
     if start == end:
         return 0
-    walks = times.walks
-    return walks[start][end] if end in walks.get(start, {}) else walks[end][start]
+    a, b = closest_platforms(network, times, start, end)
+    return walking_seconds(ask, times.stations[a.code], times.stations[b.code])
 
 
 def change_seconds(
@@ -227,8 +241,8 @@ def report(found: list[Comparison], replaced: int, day: date) -> str:
             "# MRT router",
             "",
             f"Written by `make stations-check`. Compares {len(found)} random pairs of stations with "
-            f"OneMap, leaving at 12:00 on {day:%A} {day.day} {day:%B %Y}. Both include the same wait "
-            "for the first train. Neither includes walking to the first station or from the last. "
+            f"OneMap, leaving at 12:00 on {day:%A} {day.day} {day:%B %Y}. Both include our wait "
+            "for their first train, which depends on its line. Neither includes walking to the first station or from the last. "
             f"{replaced} pairs were replaced because OneMap had no train for them.",
             "",
             f"**{'Passed' if passed else 'Failed'}:** {close} of {len(found)} are within "
@@ -237,19 +251,21 @@ def report(found: list[Comparison], replaced: int, day: date) -> str:
             f"Against OneMap's own answers alone, {len(found) - len(listed)} of {len(found)} are. "
             "Those are not always its fastest: it may suggest changing trains where staying on one "
             f"is quicker. So where the router is over {CLOSE_MINUTES} minutes faster, OneMap is also "
-            "asked for each train and change on the router's route, and the faster of its two times "
+            "asked for each train, change and walk on the router's route, and the faster of its two times "
             "is used.",
             "",
             "Pairs with Teck Lee are left out, because OneMap's trains do not stop there. Its time "
             "for a change of trains is taken from up to "
-            f"{MOST_STOPS_APART} stops either side, if it goes another way from closer.",
+            f"{MOST_STOPS_APART} stops either side, if it goes another way from closer. "
+            "Both rules help the score. Some of the router's journeys start or end with a walk of up "
+            "to 12 minutes to another station, and a few are only that walk.",
             "",
             "**Earlier scores.** On 24 December 2026 the router got 88 of 100 against OneMap's own "
             "answers alone, which failed a mark of 90%. The owner then agreed to use OneMap's "
             "fastest, and it got 95 of 100. The owner asked for 98%, so the router was improved "
             "using other pairs: ride times for each direction, a wait for each line, and walks to "
             "and from stations nearby. The two rules about Teck Lee and changes of trains were "
-            "added then too. The pairs below were drawn once, after all of that.",
+            "added then too. The pairs of this score were first drawn after all of that.",
             "",
             f"Half are within {median(map(abs, differences)):.1f} minutes. In the middle, the "
             f"router is {median(differences):+.1f} minutes from OneMap (plus means slower).",

@@ -1,14 +1,14 @@
 # MRT router
 
-Written by `make stations-check`. Compares 200 random pairs of stations with OneMap, leaving at 12:00 on Wednesday 30 December 2026. Both include the same wait for the first train. Neither includes walking to the first station or from the last. 0 pairs were replaced because OneMap had no train for them.
+Written by `make stations-check`. Compares 200 random pairs of stations with OneMap, leaving at 12:00 on Wednesday 30 December 2026. Both include our wait for their first train, which depends on its line. Neither includes walking to the first station or from the last. 0 pairs were replaced because OneMap had no train for them.
 
 **Passed:** 197 of 200 are within 5 minutes of OneMap's fastest. The pass mark is 98%.
 
-Against OneMap's own answers alone, 177 of 200 are. Those are not always its fastest: it may suggest changing trains where staying on one is quicker. So where the router is over 5 minutes faster, OneMap is also asked for each train and change on the router's route, and the faster of its two times is used.
+Against OneMap's own answers alone, 177 of 200 are. Those are not always its fastest: it may suggest changing trains where staying on one is quicker. So where the router is over 5 minutes faster, OneMap is also asked for each train, change and walk on the router's route, and the faster of its two times is used.
 
-Pairs with Teck Lee are left out, because OneMap's trains do not stop there. Its time for a change of trains is taken from up to 8 stops either side, if it goes another way from closer.
+Pairs with Teck Lee are left out, because OneMap's trains do not stop there. Its time for a change of trains is taken from up to 8 stops either side, if it goes another way from closer. Both rules help the score. Some of the router's journeys start or end with a walk of up to 12 minutes to another station, and a few are only that walk.
 
-**Earlier scores.** On 24 December 2026 the router got 88 of 100 against OneMap's own answers alone, which failed a mark of 90%. The owner then agreed to use OneMap's fastest, and it got 95 of 100. The owner asked for 98%, so the router was improved using other pairs: ride times for each direction, a wait for each line, and walks to and from stations nearby. The two rules about Teck Lee and changes of trains were added then too. The pairs below were drawn once, after all of that.
+**Earlier scores.** On 24 December 2026 the router got 88 of 100 against OneMap's own answers alone, which failed a mark of 90%. The owner then agreed to use OneMap's fastest, and it got 95 of 100. The owner asked for 98%, so the router was improved using other pairs: ride times for each direction, a wait for each line, and walks to and from stations nearby. The two rules about Teck Lee and changes of trains were added then too. The pairs of this score were first drawn after all of that.
 
 Half are within 1.0 minutes. In the middle, the router is +0.2 minutes from OneMap (plus means slower).
 

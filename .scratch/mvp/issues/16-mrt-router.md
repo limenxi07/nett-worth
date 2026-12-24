@@ -50,10 +50,11 @@ Write the station graph and Dijkstra search, and produce the station-to-station 
 
 - **Result:** 197 of 200 new kept-aside pairs (98.5%) are within 5 minutes of OneMap's fastest, and half are within 1 minute. 177 (88.5%) are against OneMap's own answers alone. They were drawn once, after the last change. On 550 practice pairs it was 543 (98.7%), so another draw could land just under or over 98%.
 - **What was wrong in the router:**
-  - It took a ride to be as long one way as the other. OneMap's trains are not: Bukit Panjang to Hillview is 297 seconds out and 447 back. Each direction is now asked for.
+  - It took a ride to be as long one way as the other. OneMap's trains are not: Bukit Panjang to Hume is 297 seconds out and 447 back. Each direction is now asked for.
   - It waited 3 minutes for every train. Each line now has the average from OneMap's answers, 3 to 5.5.
   - It could not walk to a station nearby, as OneMap does. It now can at the start or end, for up to 12 minutes.
-- **What was wrong in the check:** it asked OneMap about a change of trains only from one stop either side, where OneMap often goes another way, so right answers were marked "Not timed". It now tries up to 8 stops. Pairs with Teck Lee are left out, because OneMap's trains do not stop there. Both rules help the score.
+- **What was wrong in the check:** it asked OneMap about a change of trains only from one stop either side, where OneMap often goes another way, so right answers were marked "Not timed". It now tries up to 8 stops. Pairs with Teck Lee are left out, because OneMap's trains do not stop there. Both rules help the score, and the owner has not been asked about them.
+- **The review found, now fixed:** the check timed walks between stations with the router's own saved times, so it now asks OneMap again; the wait at a platform two lines share could be the other line's; an answer about a ride could be half saved; and a ride named the other way round could stop the review screen opening. The same 200 pairs were then scored again.
 - **The check still catches mistakes:** with every transfer walk set to 0, it gives 77 of 100.
 - **Tried and dropped: walking to another station between two trains.** It made some journeys up to 20 minutes faster than OneMap's. OneMap almost never does this, and street walks leave out getting between platform and exit.
 - **HarbourFront and Sengkang are estimates.** OneMap has no walk between their lines, and none was found published. Both use 3 minutes, the middle of the 23 interchanges that have a walk. Setting them to 0 would match OneMap better, but would be wrong for people. They cause about half of the remaining practice misses.

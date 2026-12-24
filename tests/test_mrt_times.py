@@ -99,6 +99,17 @@ def test_a_ride_set_by_hand_is_not_asked_for() -> None:
     assert not {"Tanah Merah to Bedok", "Bedok to Tanah Merah"} & set(onemap.asked)
 
 
+def test_two_stations_with_no_way_on_foot_do_not_stop_the_rest() -> None:
+    def no_walks(service: str, question: dict[str, object]) -> Any:
+        if question.get("routeType") == "walk":
+            raise NoAnswer("404")
+        return FakeOneMap(**GOOD)(service, question)
+
+    times = Times({}, {}, {})
+    assert fetch_missing(NETWORK, times, no_walks, DAY, ()) == []
+    assert (times.rides, times.walks) == (RIDES, {})
+
+
 def test_a_station_onemap_lists_under_another_code_is_found_by_name() -> None:
     renamed = Network({"East West Line": (Stop("NS1", "Simei"), BEDOK)}, 30, 180, 240, 720)
     times = Times({}, {"NS1-EW5": 100, "EW5-NS1": 100}, {})

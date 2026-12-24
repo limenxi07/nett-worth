@@ -5,7 +5,14 @@ from typing import Any
 
 import pytest
 
-from nettworth.eval_mrt import Comparison, compare, onemap_minutes, report, route_minutes
+from nettworth.eval_mrt import (
+    Comparison,
+    compare,
+    onemap_minutes,
+    report,
+    route_minutes,
+    wait_minutes,
+)
 from nettworth.mrt_router import END, START, Network, Stop
 from nettworth.mrt_times import Times
 from nettworth.onemap import NoAnswer
@@ -21,7 +28,7 @@ def journey(*legs: tuple[str, str, str, int], waits: int = 0) -> dict[str, Any]:
             {
                 "transitLeg": kind != "WALK",
                 "from": {"name": start, "stopCode": "EW5"},
-                "to": {"name": end},
+                "to": {"name": end, "stopCode": "EW12"},
                 "duration": minutes * 60,
             }
             for kind, start, end, minutes in legs
@@ -30,7 +37,11 @@ def journey(*legs: tuple[str, str, str, int], waits: int = 0) -> dict[str, Any]:
 
 
 BEDOK, BUGIS = "BEDOK MRT STATION", "BUGIS MRT STATION"
-WAITS = {"EW5": 3.0}
+def three(start: str, end: str) -> float:
+    """The wait for the first train."""
+    return 3
+
+
 DIRECT = journey(("SUBWAY", BEDOK, BUGIS, 18))
 
 
@@ -43,22 +54,22 @@ def test_waits_between_trains_count_but_walks_to_and_from_the_stations_do_not() 
         ("WALK", BUGIS, "Destination", 4),
         waits=5,
     )
-    assert onemap_minutes([whole], "Bedok", "Bugis", WAITS) == 3 + 9 + 3 + 8 + 5
+    assert onemap_minutes([whole], "Bedok", "Bugis", three) == 3 + 9 + 3 + 8 + 5
 
 
 def test_a_walk_to_a_train_at_another_station_is_part_of_the_journey() -> None:
     walks = [("WALK", "Origin", BEDOK, 7), ("SUBWAY", BEDOK, BUGIS, 18)]
     elsewhere = journey(*walks, ("WALK", BUGIS, "Destination", 4))
-    assert onemap_minutes([elsewhere], "Bedok North", "Bugis", WAITS) == 3 + 7 + 18
-    assert onemap_minutes([elsewhere], "Bedok", "Rochor", WAITS) == 3 + 18 + 4
+    assert onemap_minutes([elsewhere], "Bedok North", "Bugis", three) == 3 + 7 + 18
+    assert onemap_minutes([elsewhere], "Bedok", "Rochor", three) == 3 + 18 + 4
 
 
 def test_the_fastest_journey_that_uses_a_train_counts() -> None:
     on_foot = journey(("WALK", "Origin", "Destination", 5))
     slow = journey(("TRAM", BEDOK, BUGIS, 30))
-    assert onemap_minutes([on_foot, slow, DIRECT], "Bedok", "Bugis", WAITS) == 3 + 18
-    assert onemap_minutes([on_foot], "Bedok", "Bugis", WAITS) is None
-    assert onemap_minutes([], "Bedok", "Bugis", WAITS) is None
+    assert onemap_minutes([on_foot, slow, DIRECT], "Bedok", "Bugis", three) == 3 + 18
+    assert onemap_minutes([on_foot], "Bedok", "Bugis", three) is None
+    assert onemap_minutes([], "Bedok", "Bugis", three) is None
 
 
 STATIONS = [{"name": name, "lat": 1.3, "lon": 103.8 + i / 100} for i, name in enumerate("ABCD")]
@@ -75,13 +86,13 @@ def test_different_random_pairs_are_compared_and_ones_without_trains_are_replace
             raise NoAnswer("404")
         return {"plan": {"itineraries": [DIRECT]}}
 
-    found, replaced = compare(TABLE, ask, DAY, WAITS, lambda start, end: None, count=6, seed=1)
+    found, replaced = compare(TABLE, ask, DAY, three, lambda start, end: None, count=6, seed=1)
     assert replaced > 0
     pairs = {(one.start, one.end) for one in found}
     assert len(pairs) == 6
     assert all(start not in (end, "A") for start, end in pairs)
     assert {(one.ours, one.onemap) for one in found} == {(15, 18 + 3)}
-    again = compare(TABLE, ask, DAY, WAITS, lambda start, end: None, count=6, seed=1)
+    again = compare(TABLE, ask, DAY, three, lambda start, end: None, count=6, seed=1)
     assert again == (found, replaced)
 
 
@@ -102,7 +113,7 @@ def test_the_routers_route_is_timed_only_if_it_is_much_faster(
         return timed
 
     ask = answers(lambda question: [journey(("SUBWAY", BEDOK, BUGIS, onemap_train))])
-    [one], _ = compare(TABLE, ask, DAY, WAITS, time_route, count=1, seed=1)
+    [one], _ = compare(TABLE, ask, DAY, three, time_route, count=1, seed=1)
     assert one.onemap == onemap_train + 3
     assert one.fastest == fastest
 
@@ -113,6 +124,7 @@ ROUTE = Network(
     {
         "Red": (Stop("R1", "A"), Stop("R2", "V"), Stop("R3", "W"), Stop("R4", "X")),
         "Blue": (Stop("B1", "X"), Stop("B2", "Y"), Stop("B3", "D")),
+        "Others": (Stop("H1", "H"), Stop("E1", "E")),
     },
     stop_seconds=0,
     wait_seconds=600,
@@ -120,10 +132,8 @@ ROUTE = Network(
     transfer_seconds=6000,
     longest_walk_seconds=720,
 )
-CODES = ["R1", "R2", "R3", "R4", "B1", "B2", "B3"]
-TIMES = Times(
-    {code: (float(i), 0.0) for i, code in enumerate(CODES)}, {}, {"H": {"A": 240}, "D": {"E": 360}}
-)
+CODES = ["R1", "R2", "R3", "R4", "B1", "B2", "B3", "H1", "E1"]
+TIMES = Times({code: (float(i), 0.0) for i, code in enumerate(CODES)}, {}, {})
 TRAINS = [("Red", name) for name in "AVWX"] + [("Blue", name) for name in "XYD"]
 WHOLE = [(START, "A"), *TRAINS, (END, "D")]
 
@@ -144,11 +154,21 @@ def onemap(**legs: list[dict[str, Any]]) -> Any:
 
     def ask(service: str, question: dict[str, object]) -> Any:
         start, end = (CODES[int(str(question[one])[0])] for one in ("start", "end"))
+        if question["routeType"] == "walk":
+            return {"route_summary": {"total_time": {"H1_R1": 240, "B3_E1": 360}[f"{start}_{end}"]}}
         if f"{start}_{end}" not in legs:
             raise NoAnswer("404")
         return {"plan": {"itineraries": [{"legs": legs[f"{start}_{end}"]}]}}
 
     return ask
+
+
+def test_the_wait_is_for_the_line_the_train_is_on_where_two_share_a_platform() -> None:
+    shared = Stop("EW4", "Tanah Merah")
+    lines = {"Main": (Stop("EW5", "Bedok"), shared), "Branch": (shared, Stop("CG1", "Expo"))}
+    network = Network(lines, 30, 210, 240, 720, wait_seconds_on={"Branch": 180})
+    assert wait_minutes(network, "EW4", "EW5") == 3.5
+    assert wait_minutes(network, "EW4", "CG1") == 3
 
 
 WALK = {"transitLeg": False, "duration": 120}
