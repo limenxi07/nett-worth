@@ -1,8 +1,9 @@
 # The MRT and LRT network, for the travel time table. After changing it, run `make stations`: it asks
 # OneMap for any new ride times, then writes the table. How the router works: nettworth/mrt_router.py.
 
-# The wait for each train boarded, including the first. These are the average waits in OneMap's own
-# answers for 400 practice journeys on a weekday at 12:00, to the nearest half minute.
+# The wait for each train boarded, including the first. These are the average waits after a change of
+# trains in OneMap's answers for 400 practice journeys on a weekday at 12:00, to the nearest half
+# minute. OneMap never gives less than 2 minutes for one, so the first wait may be a little long.
 wait_minutes: 3.5
 wait_minutes_on:
   Circle Line: 3
@@ -17,8 +18,8 @@ wait_minutes_on:
   Punggol LRT east loop: 4.5
   Punggol LRT west loop: 5
 
-# Walking to a station nearby can be faster than a train, or join two lines that do not meet. This is
-# the longest such walk, about 1 km. OneMap's walking times are in mrt_times.json.
+# A journey can start or end with a walk to or from a station nearby, if that is faster. This is the
+# longest such walk, about 1 km. OneMap's walking times are in mrt_times.json.
 longest_walk_minutes: 12
 
 transfer_minutes: 4 # the walk between two lines at an interchange

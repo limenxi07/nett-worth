@@ -33,7 +33,7 @@ The words this project uses, in code, tests and the app. Rules are in `.scratch/
 - **Hidden place**: a picked place kept out of the app because an override hides it, or because it is over 150 m from its postal code, that code is missing or unknown to OneMap, or its Google Maps link would not work.
 - **Interchange**: a station where two or more lines meet.
 - **Transfer**: walking from one line's platform to another's at an interchange. The wait for the next train is counted separately.
-- **Travel time table**: the minutes by train between every two MRT or LRT stations, worked out by the MRT router and looked up by the app. It includes one wait for each train, but no walking to or from a station.
+- **Travel time table**: the minutes by train between every two MRT or LRT stations, worked out by the MRT router and looked up by the app. It includes one wait for each train, and a walk to or from another station nearby where that is faster, but no walking to or from a station's own entrance.
 - **Starting point**: where the user is travelling from. The default is Raffles Place MRT.
 - **Tuning examples**: the 80% of an evaluation's test set that may be looked at while improving a prompt.
 - **Kept aside**: the other 20%, used only for the final score. Nobody improves a prompt to suit them. For dish opinions, each dataset's official test sentences are kept aside. Tuning examples are 400 of SemEval-2014's training sentences, and DimABSA's practice sentences.

@@ -162,7 +162,7 @@ def test_a_ride_time_set_by_hand_is_listed_with_why_until_the_owner_confirms_it(
     assert (ride["place"], ride["state"]) == ("Joo Koon to Gul Circle", "waiting")
     facts = dict(ride["evidence"][0]["facts"])
     assert facts["Line"] == "Red Line"
-    assert facts["Time used"] == "2 min 13 s (133 seconds)"
+    assert facts["Time worked out"] == "2 min 13 s (133 seconds)"
     assert facts["Why"] == "OneMap finds no route."
     review.screen.answer(ride["key"], "right")
     assert review.ride()["state"] == "answered"

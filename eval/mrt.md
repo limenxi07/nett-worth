@@ -1,36 +1,41 @@
 # MRT router
 
-Written by `make stations-check`. Compares 100 random pairs of stations with OneMap, leaving at 12:00 on Wednesday 30 December 2026. Both include the same wait for the first train. Neither includes walking to the first station or from the last. 0 pairs were replaced because OneMap had no train for them.
+Written by `make stations-check`. Compares 200 random pairs of stations with OneMap, leaving at 12:00 on Wednesday 30 December 2026. Both include the same wait for the first train. Neither includes walking to the first station or from the last. 0 pairs were replaced because OneMap had no train for them.
 
-**Passed:** 95 of 100 are within 5 minutes of OneMap's fastest. The pass mark is 90%.
+**Passed:** 197 of 200 are within 5 minutes of OneMap's fastest. The pass mark is 98%.
 
-Against OneMap's own answers alone, 80 of 100 are. Those are not always its fastest: it may suggest changing trains where staying on one is quicker. So where the router is over 5 minutes faster, OneMap is also asked for each train and change on the router's route, and the faster of its two times is used.
+Against OneMap's own answers alone, 177 of 200 are. Those are not always its fastest: it may suggest changing trains where staying on one is quicker. So where the router is over 5 minutes faster, OneMap is also asked for each train and change on the router's route, and the faster of its two times is used.
 
-**This rule was changed after a first score.** On 24 December 2026 the router got 88 of 100 against OneMap's own answers alone, which failed. The owner then agreed to the rule above. The pairs below were drawn afterwards.
+Pairs with Teck Lee are left out, because OneMap's trains do not stop there. Its time for a change of trains is taken from up to 8 stops either side, if it goes another way from closer.
 
-Half are within 1.0 minutes. In the middle, the router is -0.3 minutes from OneMap (plus means slower).
+**Earlier scores.** On 24 December 2026 the router got 88 of 100 against OneMap's own answers alone, which failed a mark of 90%. The owner then agreed to use OneMap's fastest, and it got 95 of 100. The owner asked for 98%, so the router was improved using other pairs: ride times for each direction, a wait for each line, and walks to and from stations nearby. The two rules about Teck Lee and changes of trains were added then too. The pairs below were drawn once, after all of that.
+
+Half are within 1.0 minutes. In the middle, the router is +0.2 minutes from OneMap (plus means slower).
 
 Over 5 minutes from OneMap's own answer, in minutes:
 
 | Journey | Router | OneMap's answer | OneMap on the router's route | Result |
 |---|---|---|---|---|
-| Havelock to HarbourFront | 17 | 30 | Not timed | Too far |
-| Kallang to Senja | 48 | 61 | Not timed | Too far |
-| Teck Lee to Cashew | 60 | 68 | Not timed | Too far |
-| Nibong to Jelapang | 73 | 79 | 80 | Too far |
-| Kangkar to Pasir Panjang | 56 | 50 | Not timed | Too far |
-| Soo Teck to Promenade | 42 | 59 | 46 | Close |
-| Kovan to South View | 57 | 75 | 61 | Close |
-| Compassvale to Jurong East | 61 | 71 | 58 | Close |
-| Ranggung to Choa Chu Kang | 73 | 83 | 76 | Close |
-| Somerset to Keat Hong | 43 | 57 | 44 | Close |
-| Bayshore to Fort Canning | 45 | 63 | 44 | Close |
-| Kranji to Samudera | 73 | 91 | 74 | Close |
-| Marsiling to Simei | 70 | 75 | 69 | Close |
-| Springleaf to Paya Lebar | 38 | 53 | 39 | Close |
-| Nibong to Jalan Besar | 48 | 58 | 49 | Close |
-| Dover to Bishan | 26 | 41 | 27 | Close |
-| Newton to Bayshore | 42 | 49 | 43 | Close |
-| MacPherson to Tampines | 16 | 25 | 16 | Close |
-| Kaki Bukit to Holland Village | 37 | 52 | 37 | Close |
-| Bedok North to Mayflower | 40 | 55 | 40 | Close |
+| Orchard Boulevard to Somerset | 14 | 29 | Not timed | Too far |
+| Katong Park to Dakota | 36 | 23 | Not timed | Too far |
+| Keppel to Compassvale | 52 | 45 | Not timed | Too far |
+| Fernvale to Gul Circle | 85 | 97 | 82 | Close |
+| Kangkar to Commonwealth | 57 | 67 | 54 | Close |
+| Potong Pasir to Senja | 49 | 54 | 52 | Close |
+| Hougang to Tuas Link | 75 | 85 | 73 | Close |
+| Tongkang to Tuas West Road | 87 | 97 | 85 | Close |
+| Bras Basah to Teck Whye | 52 | 58 | 50 | Close |
+| Kangkar to Buona Vista | 50 | 61 | 48 | Close |
+| Kovan to Jurong East | 47 | 59 | 45 | Close |
+| Canberra to Esplanade | 43 | 52 | 45 | Close |
+| Cove to Marina Bay | 48 | 54 | 46 | Close |
+| Fajar to Novena | 44 | 65 | 45 | Close |
+| Marine Terrace to Hillview | 56 | 62 | 57 | Close |
+| Botanic Gardens to Siglap | 45 | 52 | 46 | Close |
+| Pasir Ris to Upper Thomson | 53 | 64 | 52 | Close |
+| Dhoby Ghaut to Segar | 48 | 64 | 49 | Close |
+| Ubi to Maxwell | 25 | 45 | 25 | Close |
+| Maxwell to Chinatown | 7 | 17 | 7 | Close |
+| Marymount to Jelapang | 47 | 58 | 47 | Close |
+| Chinese Garden to Woodlands North | 44 | 73 | 44 | Close |
+| Outram Park to Bedok North | 32 | 44 | 32 | Close |

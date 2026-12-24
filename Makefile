@@ -90,7 +90,7 @@ places: tidy-raw
 stations:
 	uv run --env-file .env python -m nettworth.mrt_table
 
-# Compare 100 random pairs of stations with OneMap's own times, and write eval/mrt.md.
+# Compare 200 random pairs of stations with OneMap's own times, and write eval/mrt.md.
 stations-check:
 	uv run --env-file .env python -m nettworth.eval_mrt
 

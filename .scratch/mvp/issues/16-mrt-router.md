@@ -14,11 +14,12 @@ Write the station graph and Dijkstra search, and produce the station-to-station 
 
 - [x] One node per station and line, with ride and transfer edges, covering MRT and LRT
 - [x] Ride times are fetched from OneMap once per neighbouring pair and saved
-- [x] Transfers default to 4 minutes and can be set per interchange (or for two of its lines); waiting is 3 minutes per train boarded
+- [x] Transfers default to 4 minutes and can be set per interchange (or for two of its lines); waiting is 3 to 5.5 minutes per train boarded, set by line (it was 3 for every line; changed on 24 December 2026, see Comments)
 - [x] Starting at an interchange tries every line there with no transfer charged
 - [x] Hand-made networks with known shortest routes pass, including interchanges and unreachable stations
 - [x] The table holds whole minutes, builds in under 5 seconds excluding OneMap requests, and is under 100 KB when downloaded
-- [x] On 100 random pairs, at least 90% are within 5 minutes of OneMap's fastest rail-only time for a weekday 12:00 departure (changed with the owner on 24 December 2026, see Comments)
+- [x] On 200 random pairs, at least 98% are within 5 minutes of OneMap's fastest rail-only time for a weekday 12:00 departure (the owner changed the comparison, then raised it from 90%, on 24 December 2026, see Comments)
+- [x] The ride times set by hand are listed in `make review`, where the owner can confirm or correct them. Tested (added by the owner on 24 December 2026)
 
 ## Comments
 
@@ -44,3 +45,16 @@ Write the station graph and Dijkstra search, and produce the station-to-station 
 - **Transfer walks are only as good as OneMap's.** Its 1 minute at Outram Park between the East West and Thomson-East Coast lines looks short. HarbourFront and Sengkang keep the usual 4, because OneMap has no walk there. At Marina Bay it gave none between the North South and Thomson-East Coast lines, so that uses the Circle Line's 9.
 - **Still to do:** Bedok South, Xilin and Sungei Bedok open on 26 December 2026. OneMap has no trains for them yet, not even for January. Add them to `mrt.yaml` when it does, then run `make stations`. Until then the app will not know them.
 - **Not verified:** any time against a real journey.
+
+**24 December 2026: improved, because the owner asked for 98%.** Where this differs from the notes above, this is right.
+
+- **Result:** 197 of 200 new kept-aside pairs (98.5%) are within 5 minutes of OneMap's fastest, and half are within 1 minute. 177 (88.5%) are against OneMap's own answers alone. They were drawn once, after the last change. On 550 practice pairs it was 543 (98.7%), so another draw could land just under or over 98%.
+- **What was wrong in the router:**
+  - It took a ride to be as long one way as the other. OneMap's trains are not: Bukit Panjang to Hillview is 297 seconds out and 447 back. Each direction is now asked for.
+  - It waited 3 minutes for every train. Each line now has the average from OneMap's answers, 3 to 5.5.
+  - It could not walk to a station nearby, as OneMap does. It now can at the start or end, for up to 12 minutes.
+- **What was wrong in the check:** it asked OneMap about a change of trains only from one stop either side, where OneMap often goes another way, so right answers were marked "Not timed". It now tries up to 8 stops. Pairs with Teck Lee are left out, because OneMap's trains do not stop there. Both rules help the score.
+- **The check still catches mistakes:** with every transfer walk set to 0, it gives 77 of 100.
+- **Tried and dropped: walking to another station between two trains.** It made some journeys up to 20 minutes faster than OneMap's. OneMap almost never does this, and street walks leave out getting between platform and exit.
+- **HarbourFront and Sengkang are estimates.** OneMap has no walk between their lines, and none was found published. Both use 3 minutes, the middle of the 23 interchanges that have a walk. Setting them to 0 would match OneMap better, but would be wrong for people. They cause about half of the remaining practice misses.
+- **Hand-set rides** moved from `mrt.yaml` to `mrt_by_hand.yaml`, so that the review screen can save answers there. An answer wins, and is used in both directions. It is listed again if the time worked out for it changes.

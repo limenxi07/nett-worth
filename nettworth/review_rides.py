@@ -100,7 +100,7 @@ def _item(ride: HandRide, line: str, start: Stop, end: Stop) -> dict[str, Any]:
         }
     )
     time = f"{ride.seconds // 60} min {ride.seconds % 60} s ({ride.seconds} seconds)"
-    facts = [("Line", line), ("Time used", time), ("Why", ride.why)]
+    facts = [("Line", line), ("Time worked out", time), ("Why", ride.why)]
     return {
         "key": ride.ride,
         "kind": RIDE,
