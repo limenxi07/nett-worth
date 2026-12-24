@@ -1,5 +1,6 @@
 """Seam: a whole `make places` run, with corrections the owner typed in `overrides.yaml`."""
 
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -71,6 +72,9 @@ def test_no_file_means_no_corrections(data: Data) -> None:
         ("basics_updated: 2026-12-25", "basics_updated", "2026-12-25"),
         ("cuisines: teochew", "cuisines", ["Teochew", "Chinese"]),
         ("cuisines: none", "cuisines", None),
+        ("cuisines: None", "cuisines", None),
+        ("cuisines: [none]", "cuisines", None),
+        ("unit_number: None", "unit_number", None),
     ],
 )
 def test_changes_a_basic_field(data: Data, typed: str, field: str, expected: Any) -> None:
@@ -178,6 +182,48 @@ def test_changes_or_hides_one_dish_and_its_effect_on_spend(data: Data) -> None:
     assert nett(data.publish()[0]).keys() == {"Laksa", "Satay"}
 
 
+def test_dishes_can_be_corrected_in_separate_entries(data: Data) -> None:
+    """So that each correction keeps its own date."""
+    data.listings(row())
+    data.menu(three_mains(), ESTIMATE)
+    entry = (
+        "- place_id: id-1\n  date: 2026-12-{}\n"
+        "  change: {{menu.dishes: {{{}: {{nett_price: 5}}}}}}\n"
+    )
+    data.overrides.write_text(entry.format(24, "Laksa") + entry.format(25, "Satay"))
+    assert nett(data.publish()[0]) == {"Laksa": 5.0, "Satay": 5.0, "Rojak": 35.97}
+
+
+def test_spend_is_not_an_estimate_once_every_price_is_corrected(data: Data) -> None:
+    data.listings(row())
+    data.menu(three_mains(), ESTIMATE)
+    prices = "\n".join(f"  {name}: {{nett_price: 20}}" for name in ("Laksa", "Satay", "Rojak"))
+    correct(data, f"menu.dishes:\n{prices}")
+    spend = data.publish()[0]["spend"]
+    assert (spend["band"], spend["estimated"]) == ("$20–30", False)
+
+
+def test_a_corrected_drink_still_counts_by_its_printed_price(data: Data) -> None:
+    """A drink printed at $40 or more is for sharing. This one is $35 before charges."""
+    menu = three_mains()
+    drink = replace(dish("Wine", "35", "41.97"), type=DishType.DRINK)
+    data.listings(row(categories=["Restaurant"], address="1 Test Rd"))
+    data.menu(replace(menu, dishes=(*menu.dishes, drink)), ESTIMATE)
+    correct(data, "menu.dishes: {Wine: {nett_price: 41.5}}")
+    [place] = data.publish({"id-1": None})
+    assert place["spend"]["band"] == "$60–70"  # 23.98 + 41.50
+
+
+def test_a_promotion_follows_a_menu_with_its_own_service_charge(data: Data) -> None:
+    """15% service and 9% GST make 1.2535."""
+    lunch = Promotion(dish("Lunch Set", "20", "25.07"), "2026-12-01")
+    menu = Menu((dish("Laksa", "100", "125.35"),), Charges.ADDED, None, "https://a.sg/", (lunch,))
+    data.listings(row())
+    data.menu(menu)
+    correct(data, "menu.charges: Nett on menu")
+    assert data.publish()[0]["menu"]["promotions"][0]["nett_price"] == 20.0
+
+
 def test_changes_a_promotion(data: Data) -> None:
     data.listings(row())
     data.menu(three_mains(Promotion(dish("Lunch Set", "20", "20"), None)), ESTIMATE)
@@ -241,6 +287,10 @@ def test_a_place_that_left_the_listings_is_still_known(
         ("hours.monday: 9am to 5pm", "hours.monday must be"),
         ("menu.dishes: {Laksa: {nett_price: cheap}}", "menu.dishes Laksa nett_price must be"),
         ("reviews_plus.freebies_for_reviews: 1", "must be true or false"),
+        ("menu.dishes: {Laksa: {hide: 1}}", "menu.dishes Laksa hide must be true or false"),
+        ("address: 7 Craig Rd, #01-01, Singapore", 'in quotes if it has a "#"'),  # YAML cuts it
+        ("basics_updated: 2026-12-24 10:00:00", "basics_updated must be a date"),
+        ("menu.dishes:\n  Laksa: {type: Side}\n  laksa: {hide: true}", "laksa is corrected twice"),
     ],
 )
 def test_a_mistake_stops_the_run_with_a_clear_message(
@@ -263,6 +313,8 @@ def test_a_mistake_stops_the_run_with_a_clear_message(
         "- {place_id: id-1, date: 2026-12-24, hidden: true}",
         "place_id: id-1",
         "- place_id: [",
+        "- {place_id: id-1, date: 2026-02-30, hide: true}",
+        "- {place_id: id-1, date: 2026-12-24, change: {name: New, name: Newer}}",
     ],
 )
 def test_an_entry_that_is_not_as_expected_stops_the_run(data: Data, text: str) -> None:

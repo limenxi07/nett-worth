@@ -20,11 +20,10 @@ def dishes(kind: DishType, *prices: str, times: str = "1") -> list[Dish]:
 
 def spend(
     *groups: list[Dish],
-    charges: Charges = Charges.NETT,
     google: str = "",
     place: PlaceType = PlaceType.RESTAURANT,
 ) -> Spend | None:
-    menu = Menu(tuple(d for group in groups for d in group), charges, "2026-12-01", None)
+    menu = Menu(tuple(d for group in groups for d in group), Charges.NETT, "2026-12-01", None)
     return typical_spend(menu, google, place)
 
 
@@ -121,8 +120,8 @@ def test_the_figure_is_rounded_to_the_cent_before_choosing_the_band() -> None:
 
 
 def test_the_band_is_estimated_if_the_prices_are() -> None:
-    estimated = spend(MAINS, charges=Charges.ESTIMATED)
-    known = spend(MAINS, charges=Charges.ADDED)
+    estimates = [replace(dish, nett_without_charges=dish.printed) for dish in MAINS]
+    estimated, known = spend(estimates), spend(MAINS)
     assert estimated and estimated.estimated
     assert known and not known.estimated
 

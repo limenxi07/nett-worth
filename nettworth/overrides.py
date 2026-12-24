@@ -1,15 +1,13 @@
 """The owner's corrections, typed by hand in `overrides.yaml` (spec story 14).
 
 The file is read again every time the app's data file is written, so a correction survives every
-refresh. Corrected charges, dishes and place types are used before nett prices and typical spend
-are worked out. Any other field simply replaces what was found.
+refresh. This reads and checks it. `corrections.py` applies it.
 """
 
 import re
 import sys
 from collections.abc import Callable, Collection, Iterable, Mapping
-from dataclasses import replace
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from pathlib import Path
@@ -18,30 +16,37 @@ from typing import Any
 import yaml
 
 from nettworth.hours import DAYS
-from nettworth.menu_store import PlaceMenu
-from nettworth.menus import (
-    Charges,
-    Dish,
-    DishType,
-    Promotion,
-    Rates,
-    same_dish,
-    to_cent,
-    with_charges,
-)
+from nettworth.menus import Charges, DishType, same_dish, to_cent
 from nettworth.place_type import PlaceType
 from nettworth.review_topics import Category
-from nettworth.spend import Source, band, typical_spend
+from nettworth.reviews import ReviewStore
+from nettworth.spend import Source, band
 
 HIDDEN = "hidden in overrides.yaml"
 ENTRY_KEYS = {"place_id", "name", "date", "hide", "change"}
 LISTS = ("menu.dishes", "menu.promotions")  # corrected one dish at a time, by its name
-# `publish` uses these before it works out the other fields.
-USED_EARLY = {"cuisines", "place_type", "menu.charges", *LISTS}
 BANDS = {band(Decimal(figure)) for figure in range(0, 101, 10)}
 OPENING = re.compile(r"([01]\d|2[0-3]):([0-5]\d)-(([01]\d|2[0-3]):([0-5]\d)|24:00)")
 
 Read = Callable[[Any], Any]  # turns what was typed into the value to use, or raises ValueError
+Dishes = dict[str, dict[str, Any]]  # the changes to each dish or promotion, by its name
+
+
+class _Loader(yaml.SafeLoader):
+    """Refuses a key typed twice. YAML would use the last one and say nothing."""
+
+    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict[Any, Any]:
+        keys = [self.construct_object(key, deep=True) for key, _ in node.value]
+        for key in keys:
+            if keys.count(key) > 1:
+                raise yaml.constructor.ConstructorError(
+                    None, None, f"{key} is there twice", node.start_mark
+                )
+        return super().construct_mapping(node, deep)
+
+
+def _is_none(typed: Any) -> bool:
+    return isinstance(typed, str) and typed.strip().casefold() == "none"
 
 
 def _text(typed: Any) -> str:
@@ -53,7 +58,14 @@ def _text(typed: Any) -> str:
 def _names(typed: Any) -> list[str]:
     """ "Laksa, Satay" or [Laksa, Satay]. "none" gives an empty list."""
     names = typed if isinstance(typed, list) else _text(typed).split(",")
-    return [] if typed == "none" else [_text(name) for name in names]
+    return [_text(name) for name in names if not _is_none(name)]
+
+
+def _address(typed: Any) -> str:
+    """YAML takes " #" as the start of a comment, so 7 Craig Rd, #01-01 is read as "7 Craig Rd,"."""
+    if _text(typed).endswith(","):
+        raise ValueError
+    return _text(typed)
 
 
 def _categories(typed: Any) -> list[Category]:
@@ -68,6 +80,8 @@ def _yes_no(typed: Any) -> bool:
 
 def _day(typed: Any) -> str:
     """YAML reads 2026-12-24 as a date, unless it is in quotes."""
+    if isinstance(typed, datetime):  # it has a time as well
+        raise ValueError
     return (typed if isinstance(typed, date) else date.fromisoformat(typed)).isoformat()
 
 
@@ -118,7 +132,7 @@ def _number(lowest: float, highest: float, kind: type = float) -> Read:
 
 
 def _or_none(read: Read) -> Read:
-    return lambda typed: None if typed == "none" else read(typed)
+    return lambda typed: None if _is_none(typed) else read(typed)
 
 
 def _one_of(choices: type[StrEnum]) -> tuple[str, Read]:
@@ -142,7 +156,7 @@ CORRECTABLE: dict[str, tuple[str, Read]] = {
     "place_type": _one_of(PlaceType),
     "cuisines": NAMES,
     "categories": (f'any of {", ".join(Category)}, or "none"', _categories),
-    "address": TEXT,
+    "address": ('text, in quotes if it has a "#"', _address),
     "unit_number": TEXT_OR_NONE,
     "lat": ("a latitude in Singapore, such as 1.2804", _number(1.1, 1.5)),
     "lon": ("a longitude in Singapore, such as 103.8462", _number(103.5, 104.5)),
@@ -188,8 +202,9 @@ class Overrides:
         self._hide: dict[str, bool] = {}
         self._mistakes: list[str] = []
         try:
-            entries = yaml.safe_load(file.read_text(encoding="utf-8")) if file.exists() else None
-        except yaml.YAMLError as error:
+            text = file.read_text(encoding="utf-8") if file.exists() else ""
+            entries = yaml.load(text, _Loader)
+        except (yaml.YAMLError, TypeError, ValueError) as error:  # such as 30 February
             sys.exit(f"{file.name} cannot be read. Correct it, then run this again.\n{error}")
         if not isinstance(entries, list | None):
             sys.exit(f'{file.name} must be a list, with a "-" before each entry.')
@@ -214,10 +229,15 @@ class Overrides:
             one: why for one, why in reasons.items() if why and self._hide.get(one) is not False
         }
 
-    def check(self, is_known: Callable[[str], bool], has_cuisine: Collection[str]) -> None:
-        """Stop if a place was never seen, or has a cuisine in `cuisine_review.yaml` as well."""
+    def check(
+        self, listed: Collection[str], reviews: ReviewStore, has_cuisine: Collection[str]
+    ) -> None:
+        """Stop if a place was never seen, or has a cuisine in `cuisine_review.yaml` as well.
+
+        A place with stored reviews was seen before, even if Google no longer lists it.
+        """
         for one in self._places():
-            if not is_known(one):
+            if one not in listed and not reviews.reviews(one):
                 self._mistakes.append(
                     f"{one}: no place has this ID. Copy it from the end of the place's address in "
                     "the app. If it was right before, Google has given the place a new one"
@@ -245,23 +265,20 @@ class Overrides:
             _day(entry.get("date"))
         except (TypeError, ValueError):
             wrong.append(f"date must be {DATE[0]}, the day of the correction")
-        if "hide" in entry:
-            if not isinstance(entry["hide"], bool):
-                wrong.append("hide must be true or false")
-            elif place_id in self._hide:
-                wrong.append("hide is set twice")
-            else:
-                self._hide[place_id] = entry["hide"]
+        if place_id in self._hide and "hide" in entry:
+            wrong.append("hide is set twice")
+        elif "hide" in entry:
+            self._hide[place_id] = _value(YES_NO, "hide", entry["hide"], wrong)
         change = entry.get("change")
         if not isinstance(change, dict | None) or not (change or "hide" in entry):
             wrong.append('it needs "hide:", or fields under "change:"')
         else:
             changes = self._changes.setdefault(place_id, {}) if change else {}
             for field, typed in (change or {}).items():
-                if field in changes:
+                if field in LISTS:
+                    _read_dishes(field, typed, changes.setdefault(field, {}), wrong)
+                elif field in changes:
                     wrong.append(f"{field} is corrected twice")
-                elif field in LISTS:
-                    changes[field] = _read_dishes(field, typed, wrong)
                 elif str(field).rpartition(".")[0] in LISTS:
                     wrong.append(f"there is no field called {field}. Put it under the dish's name")
                 else:
@@ -276,132 +293,30 @@ class Overrides:
 
 def _read_field(field: str, shown_as: str, typed: Any, wrong: list[str]) -> Any:
     """The value to use. Adds to `wrong` if there is no such field, or it cannot have this value."""
-    if field not in CORRECTABLE:
-        wrong.append(f"there is no field called {shown_as}")
-        return None
-    expected, read = CORRECTABLE[field]
+    if field in CORRECTABLE:
+        return _value(CORRECTABLE[field], shown_as, typed, wrong)
+    wrong.append(f"there is no field called {shown_as}")
+
+
+def _value(kind: tuple[str, Read], shown_as: str, typed: Any, wrong: list[str]) -> Any:
+    expected, read = kind
     try:
         return read(typed)
     except (InvalidOperation, TypeError, ValueError):
         wrong.append(f"{shown_as} must be {expected}, not {typed!r}")
-        return None
 
 
-def _read_dishes(field: str, typed: Any, wrong: list[str]) -> dict[str, dict[str, Any]]:
-    """The changes to each dish, by its name on the menu."""
+def _read_dishes(field: str, typed: Any, dishes: Dishes, wrong: list[str]) -> None:
+    """Add the changes to each dish to `dishes`, which has the ones from earlier entries."""
     if not isinstance(typed, dict) or not all(isinstance(one, dict) for one in typed.values()):
         wrong.append(f"{field} must be dish names, each with its own fields")
-        return {}
-    dishes: dict[str, dict[str, Any]] = {}
+        return
     for name, changes in typed.items():
+        if same_dish(str(name)) in map(same_dish, dishes):
+            wrong.append(f"{field} {name} is corrected twice")
         dishes[str(name)] = {
-            key: _yes_no_or_wrong(f"{field} {name} hide", value, wrong)
+            key: _value(YES_NO, f"{field} {name} hide", value, wrong)
             if key == "hide"
             else _read_field(f"{field}.{key}", f"{field} {name} {key}", value, wrong)
             for key, value in changes.items()
         }
-    return dishes
-
-
-def _yes_no_or_wrong(shown_as: str, typed: Any, wrong: list[str]) -> bool:
-    if not isinstance(typed, bool):
-        wrong.append(f"{shown_as} must be true or false")
-    return typed is True
-
-
-def correct_menu(
-    saved: PlaceMenu | None,
-    changes: Mapping[str, Any],
-    place_type: PlaceType,
-    google_range: str,
-    rates: Rates,
-) -> tuple[PlaceMenu | None, list[str]]:
-    """The menu and typical spend with these corrections, and which corrections had no effect.
-
-    Charges come first, so that a corrected nett price is not charged again.
-    """
-    asked = [field for field in ("menu.charges", *LISTS) if field in changes]
-    if not saved or not saved.menu or not (asked or "place_type" in changes):
-        return saved, asked
-    menu = saved.menu
-    charges = changes.get("menu.charges")
-    unstated = menu.charges in (Charges.ASSUMED_NETT, Charges.ESTIMATED)
-    if not charges and unstated and "place_type" in changes:
-        # What charges are taken to be, if a menu does not mention them, depends on the type.
-        hawker = place_type is PlaceType.HAWKER
-        charges = Charges.ASSUMED_NETT if hawker else Charges.ESTIMATED
-    if charges and charges is not menu.charges:
-        menu = with_charges(menu, charges, rates)
-
-    ignored: list[str] = []
-    dishes = []
-    for dish, change in _matched("menu.dishes", menu.dishes, _dish_name, changes, ignored):
-        if not change.get("hide"):
-            dishes.append(_corrected(dish, change))
-    promotions = []
-    for one, change in _matched(
-        "menu.promotions", menu.promotions, _promotion_name, changes, ignored
-    ):
-        if not change.get("hide"):
-            posted = change.get("month", one.posted)
-            promotions.append(Promotion(_corrected(one.dish, change), posted))
-    menu = replace(menu, dishes=tuple(dishes), promotions=tuple(promotions))
-    spend = typical_spend(menu, google_range, place_type)
-    return replace(saved, menu=menu, spend=spend, place_type=place_type), ignored
-
-
-def _dish_name(dish: Dish) -> str:
-    return dish.name
-
-
-def _promotion_name(promotion: Promotion) -> str:
-    return promotion.dish.name
-
-
-def _matched[T](
-    field: str,
-    found: Iterable[T],
-    name: Callable[[T], str],
-    changes: Mapping[str, Any],
-    ignored: list[str],
-) -> list[tuple[T, dict[str, Any]]]:
-    """Each dish with its changes, if any. Names match whatever their capitals and word order."""
-    typed = changes.get(field, {})
-    by_name = {same_dish(one): change for one, change in typed.items()}
-    matched = [(one, by_name.get(same_dish(name(one)), {})) for one in found]
-    names = {same_dish(name(one)) for one, _ in matched}
-    ignored += [f"{field} {one}" for one in typed if same_dish(one) not in names]
-    return matched
-
-
-def _corrected(dish: Dish, change: Mapping[str, Any]) -> Dish:
-    fields = {key: change[key] for key in ("name", "description", "type") if key in change}
-    if "nett_price" in change:
-        price = change["nett_price"]  # the owner's own figure, so it is not an estimate
-        fields |= {"nett": price, "printed": price, "nett_without_charges": None}
-    dish = replace(dish, **fields)
-    if "estimated" in change:
-        dish = replace(dish, nett_without_charges=dish.printed if change["estimated"] else None)
-    return dish
-
-
-def correct_row(row: dict[str, Any], changes: Mapping[str, Any]) -> list[str]:
-    """Replace fields of a place in the app's data file. Returns those that had no effect.
-
-    A field in a group that is Unknown, such as one day's hours, cannot be shown by itself. The
-    group is filled in only if all of its fields are given.
-    """
-    ignored = []
-    for field, value in changes.items():
-        if field in USED_EARLY:
-            continue
-        group, _, name = field.rpartition(".")
-        if group and row[group] is None:
-            whole = {one for one in CORRECTABLE if one.startswith(f"{group}.")}
-            row[group] = {} if whole <= changes.keys() else None
-        inside = row[group] if group else row
-        if inside is None or (group == "menu" and not inside["dishes"]):
-            ignored.append(field)
-        else:
-            inside[name] = value
-    return ignored

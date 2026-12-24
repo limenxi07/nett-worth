@@ -208,10 +208,8 @@ def refresh(outside: Outside, settings: Settings, today: date) -> None:
 
     listings = {one.place_id: one for one in ListingStore(settings.database).all()}
     reviews = ReviewStore(settings.database)
-    corrections.check(
-        lambda one: one in listings or bool(reviews.reviews(one)),
-        CuisineReview(settings.cuisine_review).answers.keys(),
-    )
+    by_owner = CuisineReview(settings.cuisine_review)
+    corrections.check(listings.keys(), reviews, by_owner.answers.keys())
     failed_checks = _hidden(run.places, listings, outside.locate, settings)
     hidden = corrections.hidden(run.places, failed_checks)
     shown = {place_id: centre for place_id, centre in run.places.items() if place_id not in hidden}

@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 import yaml
 
 from nettworth.categories import find_categories
+from nettworth.corrections import correct_menu, correct_row
 from nettworth.cuisine_review import CuisineReview
 from nettworth.cuisines import CuisineRules, find_cuisines, load_cuisine_rules
 from nettworth.dish_store import DishStore
@@ -21,7 +22,7 @@ from nettworth.label_store import LabelStore
 from nettworth.listings import Listing
 from nettworth.menu_store import MenuStore, PlaceMenu
 from nettworth.menus import Dish, Menu, Rates, load_rates
-from nettworth.overrides import Overrides, correct_menu, correct_row
+from nettworth.overrides import Overrides
 from nettworth.place_type import place_type
 from nettworth.reviews import ReviewStore
 from nettworth.reviews_plus import calculate
@@ -87,9 +88,7 @@ def publish(
     new_cuisines: list[str] = []
     by_owner = CuisineReview(cuisine_review)
     corrections = Overrides(overrides)
-    corrections.check(
-        lambda one: one in listings or bool(reviews.reviews(one)), by_owner.answers.keys()
-    )
+    corrections.check(listings.keys(), reviews, by_owner.answers.keys())
     no_effect = []  # corrections that changed nothing, to tell the owner
     waiting = []  # places whose cuisine the owner is asked for
     for place_id, hawker_centre in places.items():

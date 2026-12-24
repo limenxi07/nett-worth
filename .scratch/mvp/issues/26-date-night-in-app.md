@@ -38,3 +38,7 @@ If the evaluation in ticket 25 has not passed, finish this ticket with the tag h
 - The tag comes from reviews only. Its note is "Based on what reviews say", instead of the wording in the first acceptance criterion.
 - The evaluation passes, at 19 of 20, so the tag does not need to be held back. If a rule change is wanted later, no photos have to be collected again.
 - `DateNightStore.answer` gives the answer and how many reviews suggest it. The count is internal.
+
+## Comments
+
+**24 December 2026: notes from ticket 14.** Once a new field is shown, add it to `CORRECTABLE` in `nettworth/overrides.py`, so that the owner can correct it, and take it out of `not_yet` in `test_every_field_the_app_shows_can_be_corrected`.

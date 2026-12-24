@@ -49,3 +49,11 @@ One command, such as `make review`, opens a screen that lists what the app could
 - **For later:** aircon answers that are Unknown, once ticket 19 shows aircon (3 of the 20 trial places). Visitors' error reports, once ticket 14 settles where they go.
 - **Known now:** 3 trial menus do not mention charges, 5 pairs of dishes have different prices, 3 places have no menu and 5 have no cuisine. Of the 200 picked places, 1 would be hidden: Sisaket Thai Food, whose postal code on Google (069148) is probably 069184 with two digits swapped.
 - **Before the first full run,** decide how photos are kept, because `make refresh` deletes `data/raw/refresh` when it succeeds (`delete_run` in `nettworth/refresh.py`). Without this, the photos behind its items are gone.
+
+**24 December 2026: notes from ticket 14.**
+
+- Write answers as entries in `overrides.yaml`. A place can have several, each with its own date, so each answer can be one entry. A field, or a dish, can be in only one of them.
+- `Overrides` checks an entry's date but does not keep it, because nothing used it yet.
+- Charges: `menu.charges`. A wrong price: `nett_price` of the dish, or hide one of the two. Show anyway: `hide: false`, which is also needed after correcting an address. The `published` table keeps why each place was hidden.
+- **Not covered yet:** a link to a menu for a place with none. `menu.website` has no effect without a menu.
+- The owner's Google Form collects visitors' reports. They are not read automatically.

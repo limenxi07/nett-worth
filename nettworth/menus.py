@@ -308,40 +308,32 @@ def join_repeats(menu: Menu, use: Mapping[str, str]) -> Menu:
 def with_charges(menu: Menu, charges: Charges, rates: Rates) -> Menu:
     """The menu with every nett price worked out again by another rule, at the usual rates.
 
-    A promotion follows only if the menu's rule gave its price. If not, it has its own note about
-    charges.
+    A promotion may have its own note about charges. It follows the menu only if its price was
+    worked out with the same charges.
     """
-    before, after = _multiplier(menu.charges, rates), _multiplier(charges, rates)
+    multiplier = _multiplier(charges, rates)
+    dearest = max(menu.dishes, key=lambda dish: dish.printed)  # the least affected by rounding
+    before = dearest.nett / dearest.printed if dearest.printed else Decimal(1)
 
     def again(dish: Dish) -> Dish:
         return replace(
             dish,
-            nett=to_cent(dish.printed * after),
+            nett=to_cent(dish.printed * multiplier),
             nett_without_charges=dish.printed if charges is Charges.ESTIMATED else None,
         )
+
+    def follows(dish: Dish) -> bool:
+        return abs(dish.nett - dish.printed * before) <= Decimal("0.01")
 
     return replace(
         menu,
         charges=charges,
         dishes=tuple(again(dish) for dish in menu.dishes),
         promotions=tuple(
-            replace(one, dish=again(one.dish))
-            if one.dish.nett == to_cent(one.dish.printed * before)
-            else one
+            replace(one, dish=again(one.dish)) if follows(one.dish) else one
             for one in menu.promotions
         ),
     )
-
-
-def _multiplier(charges: Charges, rates: Rates) -> Decimal:
-    """What to multiply printed prices by under this rule."""
-    if charges in (Charges.NETT, Charges.ASSUMED_NETT):
-        return Decimal(1)
-    if charges is Charges.SERVICE_ADDED:
-        return 1 + rates.service_charge
-    if charges is Charges.GST_ADDED:
-        return 1 + rates.gst
-    return _with_charges(rates.service_charge, rates.gst)
 
 
 def to_cent(amount: Decimal) -> Decimal:
@@ -378,28 +370,42 @@ def _charges(
     """
     for reading in readings:
         if reading.stated is Stated.NETT:
-            return Decimal(1), Charges.NETT
+            return _multiplier(Charges.NETT, rates), Charges.NETT
         # A food place may show prices before GST only if it says so (IRAS). So where a menu says
         # that only service charge is extra, GST is already included or not charged at all.
         if reading.stated is Stated.GST:
-            return 1 + rates.gst, Charges.GST_ADDED
+            return _multiplier(Charges.GST_ADDED, rates), Charges.GST_ADDED
         if reading.stated is not Stated.NOTHING:
             # "++" does not say how much service is, but another page may.
             percents = (r.service_percent for r in [reading, *readings])
             percent = next((p for p in percents if p is not None), None)
-            service = rates.service_charge if percent is None else percent / 100
-            if reading.stated is Stated.SERVICE:
-                return 1 + service, Charges.SERVICE_ADDED
-            return _with_charges(service, rates.gst), Charges.ADDED
+            if percent is not None:
+                rates = replace(rates, service_charge=percent / 100)
+            only_service = reading.stated is Stated.SERVICE
+            charges = Charges.SERVICE_ADDED if only_service else Charges.ADDED
+            return _multiplier(charges, rates), charges
+    charges = unstated_charges(place_type)
+    return _multiplier(charges, rates), charges
+
+
+def unstated_charges(place_type: PlaceType) -> Charges:
+    """The rule for a menu that does not mention charges."""
     if place_type is PlaceType.HAWKER:
-        return Decimal(1), Charges.ASSUMED_NETT
+        return Charges.ASSUMED_NETT
     # Unclear, so show the higher price: the bill should never be a nasty surprise.
-    return _with_charges(rates.service_charge, rates.gst), Charges.ESTIMATED
+    return Charges.ESTIMATED
 
 
-def _with_charges(service: Decimal, gst: Decimal) -> Decimal:
-    """GST is charged on the service charge too, so 10% and 9% make 1.199, not 1.19."""
-    return (1 + service) * (1 + gst)
+def _multiplier(charges: Charges, rates: Rates) -> Decimal:
+    """What to multiply printed prices by under this rule."""
+    if charges in (Charges.NETT, Charges.ASSUMED_NETT):
+        return Decimal(1)
+    if charges is Charges.SERVICE_ADDED:
+        return 1 + rates.service_charge
+    if charges is Charges.GST_ADDED:
+        return 1 + rates.gst
+    # GST is charged on the service charge too, so 10% and 9% make 1.199, not 1.19.
+    return (1 + rates.service_charge) * (1 + rates.gst)
 
 
 def same_dish(name: str) -> tuple[str, ...]:

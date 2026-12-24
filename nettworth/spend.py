@@ -12,7 +12,7 @@ from decimal import Decimal
 from enum import StrEnum
 from statistics import mean
 
-from nettworth.menus import Charges, Dish, DishType, Kind, Menu, same_dish, to_cent
+from nettworth.menus import Dish, DishType, Kind, Menu, same_dish, to_cent
 from nettworth.place_type import PlaceType
 
 FEWEST_PRICES = 3  # an average of fewer prices than this says little
@@ -55,7 +55,7 @@ def typical_spend(
         return _spend(
             nett,
             source,
-            estimated=menu.charges is Charges.ESTIMATED,
+            estimated=any(dish.nett_without_charges is not None for dish in menu.dishes),
             # Printed prices, because Google's range does not say whether charges are included.
             may_have_changed=bool(google and printed and _far_outside(printed[0], google)),
         )

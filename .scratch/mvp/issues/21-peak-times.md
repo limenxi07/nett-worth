@@ -28,3 +28,5 @@ Show busy periods from popular times, falling back to review mentions. The queue
 **24 December 2026: notes from ticket 08.**
 
 - Labels are in `Topics.queues`. Of the queue mentions in the trial, 40 give no time and 26 name a mealtime, mostly Lunch (11) or Dinner (10).
+
+**24 December 2026: notes from ticket 14.** Once a new field is shown, add it to `CORRECTABLE` in `nettworth/overrides.py`, so that the owner can correct it, and take it out of `not_yet` in `test_every_field_the_app_shows_can_be_corrected`.

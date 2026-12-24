@@ -7,6 +7,7 @@
 #   change:
 #     address: "7 Craig Rd, #01-01, Singapore 089667"      # quotes are needed around a "#"
 #     cuisines: Italian, Japanese             # or none
+#                                             # (3 at most, counting parents such as Chinese)
 #     hours.monday: closed
 #     hours.friday: 11:00-14:30, 18:00-02:00
 #     menu.charges: Charges added             # see below
@@ -19,7 +20,8 @@
 #   date: 2026-12-24
 #   hide: true                                # leave the place out of the app
 #
-# "hide: false" shows a place that `make refresh` hid, such as one with a wrong postal code.
+# "hide: false" shows a place that `make refresh` hid, such as one with a wrong postal code. It is
+# needed even if the address is corrected too.
 #
 # Any other field is written as it is named in nettworth/overrides.py, which says what each accepts.
 # A mistake stops the command with a message, and changes nothing.
