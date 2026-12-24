@@ -59,6 +59,20 @@ def test_a_field_beside_the_places_is_checked_too(tmp_path: Path) -> None:
     assert "reviewer" in problem
 
 
+def test_only_the_travel_time_table_can_have_its_fields(tmp_path: Path) -> None:
+    table = {"stations": [{"name": "Bedok", "lat": 1.3, "lon": 103.9}], "minutes": [[0]]}
+    folder = site(tmp_path, PLACE)
+    (folder / "data" / "stations.json").write_text(json.dumps(table))
+    assert problems(folder) == []
+    (folder / "data" / "stations.json").write_text(json.dumps({**table, "reviewer": "Someone"}))
+    [problem] = problems(folder)
+    assert "reviewer" in problem
+    (folder / "data" / "stations.json").unlink()
+    (folder / "data" / "other.json").write_text(json.dumps({"minutes": [[0]]}))
+    [problem] = problems(folder)
+    assert "minutes" in problem
+
+
 def test_an_internal_field_inside_the_apps_code_is_a_problem(tmp_path: Path) -> None:
     [problem] = problems(site(tmp_path, PLACE, script='const a=[{"exact_spend":12.5}]'))
     assert "exact_spend" in problem and "app.js" in problem

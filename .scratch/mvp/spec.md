@@ -138,7 +138,7 @@ Data is collected automatically. Anything the system cannot establish is shown a
 - Corrected charges, dishes and place types are used before nett prices and typical spend are worked out. Any other field replaces what was found.
 - An unknown place or field, or a value a field cannot have, stops the command with a message. A correction that no longer has anything to change, such as a dish that left the menu, is only listed.
 - Every place page has a "Report an error" link that identifies the place, once the repository is public (ticket 29).
-- On their own Mac only, the owner can review what the app could not settle, with the evidence, and answer it (ticket 28). Until an item is answered, its photo is kept after a refresh, never in the repository or on the site. If the data behind an answer changes, the answer still applies, but the item is listed again.
+- On their own Mac only, the owner can review what the app could not settle, with the evidence, and answer it (ticket 28). Until an item is answered, its photo is kept after a refresh, never in the repository or on the site. If the data behind an answer changes, the answer still applies, but the item is listed again. Train ride times set by hand are listed too (ticket 16).
 - On the same screen, the owner can search for any place and correct its name, address, place type, cuisines, charges, dish names and nett prices, or hide it or a dish.
 - If the owner gives a link to a menu, the next refresh reads it for prices. Until then, or if it cannot be read, the app links to it.
 
@@ -215,7 +215,7 @@ Areas are defined in `areas.yaml`, so adding one needs configuration, not new co
 | Google price range, e.g. "$10–20" | Apify, only where the menu gives no range |
 | CDC voucher merchants | CDC Vouchers GoWhere public list |
 | Addresses, walking and feeder-bus routes, ride times between neighbouring stations | OneMap API |
-| Station locations | LTA DataMall |
+| Station locations | OneMap API. It has them with line codes, so LTA DataMall and its key are not needed |
 | Reading reviews and photos | **Trial:** Claude Code (`claude -p`) on the owner's Pro plan, using a small model with image support, set in configuration by name, so it is always the latest version. **After the trial:** the same, for all 200 places. The owner chose this on 24 December 2026. A small model first picks the photos that show a price, and only those are read for menus |
 
 - First load: newest 60 reviews and up to 15 photos per place, newest first.
@@ -330,8 +330,8 @@ Reason for not deducting points: any penalty size would be arbitrary, and one mi
 ### 6.11 MRT router
 The router is written for this project rather than taken from a library, and is a main talking point for the portfolio.
 
-- **Graph:** one node per station and line, so an interchange such as Outram Park has several. Edges are rides between neighbouring stations and transfers between lines at the same station. MRT and LRT are included.
-- **Weights:** ride times come from OneMap once per neighbouring pair (a few hundred requests instead of tens of thousands). Transfer walking times are set per interchange, defaulting to 4 minutes. Waiting is 3 minutes per train boarded, set in configuration.
+- **Graph:** one node per station and line, so an interchange such as Outram Park has several, plus one to start from and one to end at for each station. Edges are rides between neighbouring stations, transfers between lines at the same station, and walks of up to 12 minutes from the start, or to the end, to a station nearby. There is never a walk to another station between two trains, because OneMap's street walks leave out getting between platform and exit. MRT and LRT are included. Where a line's trains go different ways, such as the Circle Line's from Dhoby Ghaut, each way counts as a line, so going between them needs a change.
+- **Weights:** ride times come from OneMap once per neighbouring pair and direction, because its trains can take longer one way (a few hundred requests instead of tens of thousands). Walks between stations nearby come from OneMap too. Rides it has no usable time for are set by hand, and the owner confirms or corrects them with `make review`. Trains pause 30 seconds at each station they pass through, as in OneMap's timetable. Transfer walking times are set per interchange from what OneMap gives, or for two of its lines where they differ a lot, defaulting to 4 minutes. Waiting is 3 to 5.5 minutes per train boarded, by line, from the average in OneMap's answers, set in configuration. It was 3 for every line until 24 December 2026.
 - **Algorithm:** Dijkstra with a priority queue, run once from each station when the data is built. Starting at an interchange tries every line there, with no transfer charged.
 - **Output:** a compact station-to-station table of whole minutes. The app only looks times up and never runs the search.
 - **Rebuild:** only when the station network or settings change.
@@ -341,7 +341,7 @@ Speed targets:
 - The table is under 100 KB when downloaded.
 - Working out and sorting times for 200 places takes under 50 ms on a mid-range phone, once the two live OneMap answers have arrived.
 
-Accuracy target: on 100 random station pairs, at least 90% are within 5 minutes of OneMap's rail-only time for a weekday 12:00 departure.
+Accuracy target: on 200 random station pairs, at least 98% are within 5 minutes of OneMap's fastest rail-only time for a weekday 12:00 departure, with our wait for the first train added to both. Pairs with Teck Lee are left out, because OneMap's trains do not stop there. OneMap's own answer is not always its fastest. So where the router is over 5 minutes faster, OneMap is also asked for each train, change and walk on the router's route (a change from up to 8 stops either side), and the faster of the two counts. The report shows the score against OneMap's own answers too. The owner agreed this on 24 December 2026, after the router got 88% against those alone, then raised the target from 90% to 98%.
 
 ### 6.12 Place type, cuisine and categories
 
@@ -471,7 +471,7 @@ Checked on 24 December 2026. Details are in `eval/slice-0.md`.
 - Enough places have recent, readable menu photos. **Confirmed for hawker stalls, false for restaurants,** which need their websites.
 - AI cost stays within US$10 for the first load. **False at paid prices:** about US$25 to US$57. No charge on the Pro plan.
 - The GoWhere list can be fetched and reused under its terms. **Still open:** ticket 20.
-- OneMap returns usable ride times for neighbouring stations, for a few hundred requests in one day. **Still open:** ticket 16.
+- OneMap returns usable ride times for neighbouring stations, for a few hundred requests in one day. **Confirmed 24 December 2026:** about 860 requests, once. Five rides are set by hand in `mrt_by_hand.yaml`.
 - The SemEval-2014 dataset can be downloaded and used under its terms. **Confirmed 24 December 2026:** academic, non-commercial use only, and no sharing.
 
 ### Known risks

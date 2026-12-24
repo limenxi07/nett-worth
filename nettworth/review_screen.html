@@ -99,6 +99,7 @@
     "two names": ["Similar dishes with different prices", "Are these the same dish? If so, which price is right?"],
     "no menu": ["No menu found", "Is there a menu online?"],
     "no cuisine": ["No cuisine", "What cuisine is this?"],
+    "ride time": ["Train ride times set by hand", "OneMap has no usable time for these. Is this about how long the train takes, from leaving one station to reaching the next?"],
   };
   const DATE = new Intl.DateTimeFormat("en-SG", { dateStyle: "long", timeZone: "UTC" });
   const day = (date) => (date ? DATE.format(new Date(date)) : "date unknown");
@@ -189,6 +190,8 @@
         return [typed(item, "link", "Link to the menu", "Use this link", "https://"), pick("none", "There is none")];
       case "no cuisine":
         return [typed(item, "cuisines", "Cuisines", "Save", "Such as French, Japanese"), pick("none", "None fits")];
+      case "ride time":
+        return [pick("right", "This is right"), typed(item, "seconds", "Seconds", "Use this time", "Seconds, such as 120")];
     }
   }
 
@@ -212,7 +215,7 @@
     const now = item.answered;
     return el("article", { className: "card" },
       el("h3", {}, item.place),
-      el("p", { className: "soft" }, `Data collected ${day(item.collected)}`,
+      el("p", { className: "soft" }, `${item.kind === "ride time" ? "Worked out" : "Data collected"} ${day(item.collected)}`,
         now ? `. You answered on ${day(now.date)}: ${now.says.join(", ")}` : ""),
       item.state === "changed" ? el("p", { className: "changed" }, el("strong", {}, "Changed since you checked. "),
         `You saw data from ${day(now.data)}. This is from ${day(item.collected)}. Your answer still applies until you change it. To keep it, choose it again.`) : null,

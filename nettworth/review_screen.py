@@ -1,7 +1,8 @@
 """`make review`: a page on this computer where the owner settles what the app could not.
 
-Every answer is saved at once as an entry in `overrides.yaml`, and the app's data file is written
-again, so the next `make deploy` puts it online. The page itself is never part of the app.
+Every answer is saved at once, as an entry in `overrides.yaml`, or in `mrt_by_hand.yaml` if it is about
+a train ride. The app's data file is written again, so the next `make deploy` puts it online. The page
+itself is never part of the app.
 """
 
 import json
@@ -26,6 +27,8 @@ from nettworth.label_store import LabelStore
 from nettworth.listings import Listing
 from nettworth.menu_store import MenuStore
 from nettworth.menus import Charges, Rates, load_rates, same_dish
+from nettworth.mrt_table import BY_HAND, NETWORK, TIMES
+from nettworth.mrt_table import OUTPUT as STATIONS
 from nettworth.override_file import DISHES, Entry, add_answer, entry_id, save_entries
 from nettworth.override_file import set_dish, set_field
 from nettworth.overrides import Overrides, load_entries
@@ -37,6 +40,7 @@ from nettworth.raw import RAW
 from nettworth.refresh_run import FOLDER
 from nettworth.review_items import Item, Kind, find_items, last_collected, needed_photos
 from nettworth.review_photos import KEPT, delete_unneeded, find_photo
+from nettworth.review_rides import RIDE, RideReview
 from nettworth.reviews import ReviewStore
 from nettworth.store import ListingStore
 
@@ -69,6 +73,7 @@ class Settings:
     kept: Path  # photos kept for waiting items
     photos: Sequence[Path]  # other folders to look for photos in
     run: Path  # the refresh's own folder. It exists only while a refresh is unfinished
+    rides: RideReview
 
 
 class Screen:
@@ -76,6 +81,7 @@ class Screen:
 
     def __init__(self, settings: Settings, today: Callable[[], date] = date.today) -> None:
         self._settings, self._today = settings, today
+        self.rides = settings.rides
         self.notes: list[str] = []  # what to check about the last thing saved
 
     def state(self) -> dict[str, Any]:
@@ -85,9 +91,9 @@ class Screen:
             "updated": last_collected(self._centres(), self._settings.database),
             "refreshing": self._refreshing(),
             "notes": self.notes,
-            "kinds": list(Kind),
-            "items": [self._shown(one) for one in items],
-            "entries": [
+            "kinds": [*Kind, RIDE],
+            "items": [self._shown(one) for one in items] + self.rides.items(),
+            "entries": sorted([
                 {
                     "id": entry_id(one),
                     "place_id": one["place_id"],
@@ -97,11 +103,18 @@ class Screen:
                     "item": next((_key(i) for i in items if i.answer == one), None),
                 }
                 for one in reversed(entries)  # the newest are at the end of the file
-            ],
+            ] + self.rides.entries(), key=lambda one: str(one["date"]), reverse=True),  # fmt: skip
             "places": [{"id": id_, "name": one.name} for id_, one in places.items()],
         }
 
     def answer(self, key: str, answer: str, typed: str = "") -> None:
+        if key in [one["key"] for one in self.rides.items()]:
+            try:
+                self.rides.answer(key, answer, typed.strip(), self._today())
+            except ValueError as error:
+                raise Refused(str(error)) from error
+            self.notes = []
+            return
         item = next((one for one in self._items() if _key(one) == key), None)
         if not item:
             raise Refused("This item is no longer there. Reload the page.")
@@ -112,6 +125,13 @@ class Screen:
         self._check_spelling(entry["change"]["cuisines"] if answer == "cuisines" else "")
 
     def undo(self, entry: str) -> None:
+        try:
+            undone = self.rides.undo(entry)
+        except ValueError as error:
+            raise Refused(str(error)) from error
+        if undone:
+            self.notes = []
+            return
         entries = self._entries()
         left = [one for one in entries if entry_id(one) != entry]
         if len(left) == len(entries):
@@ -445,6 +465,7 @@ def main() -> None:
         kept=KEPT,
         photos=(RAW, FOLDER),
         run=FOLDER,
+        rides=RideReview(BY_HAND, NETWORK, TIMES, STATIONS),
     )
     try:
         server = make_server(Screen(settings))

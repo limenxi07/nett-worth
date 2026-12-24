@@ -28,3 +28,13 @@ Add travel time to every place, using one live server function for the start of 
 **24 December 2026: notes from ticket 13.** OneMap's search now needs a login, so the server function needs `ONEMAP_EMAIL` and `ONEMAP_PASSWORD` as Cloudflare secrets. See `connect` in `nettworth/postal_codes.py`, which works with the owner's account (24 December 2026).
 
 **24 December 2026: notes from ticket 14.** Once a new field is shown, add it to `CORRECTABLE` in `nettworth/overrides.py`, so that the owner can correct it, and take it out of `not_yet` in `test_every_field_the_app_shows_can_be_corrected`.
+
+**24 December 2026: notes from ticket 16.** `app/public/data/stations.json` has `stations` (name, lat, lon) and `minutes`, where `minutes[a][b]` is the time from the station at position a to the one at b.
+
+- Each time already includes a wait for every train, the first one too: 3 to 5.5 minutes, by line. It has no walking between a station and the place or starting point.
+- A time can include a walk of up to 12 minutes at the start or end to a station nearby, or be only that walk (69 of 33,672 journeys). Raffles Place to Telok Ayer is such a walk. The table does not say which, so do not call every time a train ride.
+- `minutes[a][b]` and `minutes[b][a]` can differ, because OneMap's trains take longer one way on some lines.
+- A station is 0 minutes from itself. `null` would mean there is no way there, but every pair has a time today.
+- An interchange has one location, of its first line in `mrt.yaml`. Platforms can be far apart: Tampines's two are an 8-minute walk.
+- `nettworth/onemap.py` has the sign-in, search and train journeys. OneMap refuses more than about 4 questions a second, which limits the live server function too.
+- OneMap's own answer is not always its fastest, so expect the same in the 100 whole journeys of spec section 8.2.

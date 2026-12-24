@@ -89,6 +89,9 @@ FIELDS: dict[str, Visibility] = {
     "peak_times.busiest": SHOWN,
     "peak_times.updated": SHOWN,
 }
+# The travel time table is not about places, so it has its own list.
+TRAVEL_TABLE = "stations.json"
+TRAVEL_TABLE_FIELDS = {"stations.name", "stations.lat", "stations.lon", "minutes"}
 INTERNAL_NAMES = {
     field.split(".")[-1] for field, visibility in FIELDS.items() if visibility is INTERNAL
 }
@@ -113,6 +116,8 @@ def problems(folder: Path) -> list[str]:
         if path.suffix == ".json":
             data = json.loads(path.read_text(encoding="utf-8"))
             for field, empty in sorted(set(_fields(data))):
+                if path.name == TRAVEL_TABLE and field in TRAVEL_TABLE_FIELDS:
+                    continue
                 if problem := _problem(field.removeprefix("places."), empty):
                     found.append(f"{name}: {field} is {problem}")
         elif path.suffix in CODE:

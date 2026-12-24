@@ -1,4 +1,4 @@
-.PHONY: refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
+.PHONY: stations stations-check stations-tuning refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
 
 install:
 	uv sync
@@ -84,6 +84,19 @@ menus:
 # Write the file the app reads from what is stored in SQLite. Uses no AI.
 places: tidy-raw
 	uv run python -m nettworth.publish
+
+# Work out the minutes between all MRT and LRT stations, for the app. Run it after changing mrt.yaml. It asks OneMap
+# only for ride times it has not saved (needs ONEMAP_EMAIL and ONEMAP_PASSWORD in .env).
+stations:
+	uv run --env-file .env python -m nettworth.mrt_table
+
+# Compare 200 random pairs of stations with OneMap's own times, and write eval/mrt.md.
+stations-check:
+	uv run --env-file .env python -m nettworth.eval_mrt
+
+# The same on other pairs, without writing the file. Use this while changing mrt.yaml.
+stations-tuning:
+	uv run --env-file .env python -m nettworth.eval_mrt --tuning
 
 # Test the AI on examples with known answers and write eval/report.md, with the final scores.
 eval:

@@ -38,11 +38,12 @@ from nettworth.listings import Listing
 from nettworth.menu_cuisines import read_menu_cuisines, unread_menus
 from nettworth.menu_store import MenuStore
 from nettworth.menus import Rates, load_rates
+from nettworth.onemap import OneMapError
 from nettworth.online_menu import Fetch, fetch_page
 from nettworth.overrides import Overrides
 from nettworth.place_facts import unit_in
 from nettworth.place_type import PlaceType, place_type
-from nettworth.postal_codes import Locate, OneMapError, PostalCodeStore, why_hidden
+from nettworth.postal_codes import Locate, PostalCodeStore, why_hidden
 from nettworth.public_fields import problems
 from nettworth.publish import OUTPUT, OVERRIDES, publish
 from nettworth.rate import rate
