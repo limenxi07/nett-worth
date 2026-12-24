@@ -66,6 +66,8 @@ Data is collected automatically. Anything the system cannot establish is shown a
 
 ### 4. See the nett menu
 - Lists dish names with **one nett price each**. The printed menu price is stored but not shown.
+- If the menu describes a dish, shows a short description in the AI's own words, 12 words at most. Otherwise shows nothing.
+- A dish that photos or pages word differently is listed once, if its price is the same.
 - Shows "Menu photo posted: [month year]", or "Photo date unknown". Never implies this is the date the menu was printed.
 - Shows a warning if the photo is more than 12 months old.
 - Applies charges by the rules in section 6.5 and shows which rule was used.
@@ -247,7 +249,9 @@ Rates are set in configuration: 10% service charge, 9% GST. GST applies after se
 |---|---|---|
 | Nett, or prices include charges | × 1.00 | "Nett on menu" |
 | Subject to service charge and GST, or "++" | × 1.199 | "Charges added" |
-| States a different service charge | × (1 + that rate) × 1.09 | "Charges added" |
+| Subject to service charge only, whether it says GST is included or does not mention GST | × 1.10 | "Service charge added" |
+| Subject to GST only | × 1.09 | "GST added" |
+| States a different service charge | That rate instead of 10% | As above |
 | Place type is Hawker and no charges are mentioned | × 1.00 | "Assumed nett" |
 | Any other place with nothing readable about charges | Store × 1.00 and × 1.199, show × 1.199 with "est." | "Charges estimated" |
 
@@ -255,7 +259,13 @@ Round to the nearest cent.
 
 Reason for showing the higher price when unclear: one number is easier to read, and the bill should never be a nasty surprise.
 
-Menu selection: use the newest photo with at least 3 priced items, and add items from other photos posted within 90 days of it. If a dish appears twice, use the newest price. Undated photos are used only when no dated photo qualifies.
+Reason for adding no GST where only service charge is mentioned: not every place charges GST, and IRAS lets a food place show prices before GST only if it says they are subject to GST ([IRAS](https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/displaying-and-quoting-prices)).
+
+**One dish under two names:** each photo or page is read by itself, so one dish can come back worded in two ways, such as "Ala Carte" and "A La Carte". An AI is given the place's dish names and says which mean the same dish in the same size. If it finds any, it looks once more at the names left, because one look sometimes misses many. They are joined only if the price is the same. If not, both stay and `make menus` lists them for checking.
+
+Menu selection: use the newest photo with at least 3 priced items, and add items from other photos posted within 90 days of it. If photos show different prices for a dish, use the price most of them show. If that is a tie, use the photo that shows more prices, then the newest. Undated photos are used only when no dated photo qualifies.
+
+Reason for not simply using the newest photo: it may be blurred or taken from far away. The cost is that a real price rise shows only once enough new photos have it, or after 90 days.
 
 **Photos or website:** a Restaurant uses its own website first, and photos only if the website gives no menu. A Cafe or Bar uses photos first, unless its website lists at least twice as many dishes. A Hawker place uses photos. Any place uses its website if photos give no menu. The two are never mixed in one menu.
 
@@ -376,10 +386,11 @@ The 60-stall limit in section 4 still counts only stalls in the three named hawk
 | Reviews+ | Order this, Maybe skip | Up to 5 dish names each, nothing if none qualifies, or Unknown | Shown |
 | Reviews+ | Dish mention counts | Positive, neutral and negative counts | Internal |
 | Menu | Dishes | List, or No menu found | Shown |
+| Menu | Description | Up to 12 words in the AI's own words, or nothing | Shown |
 | Menu | Dish type | Main, Side, Drink, Dessert, Other | Shown |
 | Menu | Nett price | One price per dish, marked "est." if estimated | Shown |
 | Menu | Printed price, and nett price without charges | Dollars | Internal |
-| Menu | Charges | Nett on menu, Charges added, Assumed nett, Charges estimated | Shown |
+| Menu | Charges | Nett on menu, Charges added, Service charge added, GST added, Assumed nett, Charges estimated | Shown |
 | Menu | Photo posted | Month and year, or Photo date unknown | Shown |
 | Menu | Website | Link, if the menu came from the place's website | Shown |
 | Menu | Promotions | Dishes, nett prices and months from website promotions and recent promotion photos, or nothing | Shown |

@@ -89,6 +89,33 @@ def test_a_dish_seen_twice_takes_the_newest_price() -> None:
     }  # fmt: skip
 
 
+def laksa(price: str, *others: str) -> PhotoReading:
+    """A photo with Laksa at this price, and this many other dishes."""
+    return photo(("Laksa", price), *((f"Dish {name}", "5.00") for name in others))
+
+
+@pytest.mark.parametrize(
+    ("newest_first", "expected"),
+    [
+        ([laksa("8.80", *"abcd"), laksa("8.60", *"ab"), laksa("8.60", *"ab")], "8.60"),  # most
+        ([laksa("8.80", *"ab"), laksa("8.60", *"abcd")], "8.60"),  # tied: the closer photo
+        ([laksa("8.80", *"ab"), laksa("8.60", *"ab")], "8.80"),  # tied again: the newest
+    ],
+)
+def test_photos_that_disagree_use_the_price_most_of_them_show(
+    newest_first: list[PhotoReading], expected: str
+) -> None:
+    days = ("2026-12-12", "2026-12-01", "2026-11-20")
+    assert printed(menu(*zip(days, newest_first)))["Laksa"] == expected
+
+
+def test_a_website_page_that_changed_last_wins_however_many_disagree() -> None:
+    pages = [("2026-12-01", laksa("9.00", *"ab"))]
+    pages += [(f"2026-11-0{day}", laksa("8.00", *"cdefgh")) for day in (1, 2)]
+    built = build_online_menu(pages, "https://cafe.example", PlaceType.CAFE, RATES)
+    assert built and printed(built)["Laksa"] == "9.00"
+
+
 @pytest.mark.parametrize("again", ["Pork (1kg) Roasted", "1kg roasted pork", "ROASTED  PORK, 1KG"])
 def test_the_same_words_in_another_order_are_the_same_dish(again: str) -> None:
     built = menu(
@@ -97,6 +124,12 @@ def test_the_same_words_in_another_order_are_the_same_dish(again: str) -> None:
     )
     assert len(built.dishes) == 5
     assert printed(built)["Roasted Pork (1kg)"] == "48.00"
+
+
+def test_a_choice_of_two_meats_is_not_the_dish_with_both() -> None:
+    either, both = "Chicken + Char Siew/Roasted Pork", "Chicken + Char Siew + Roasted Pork"
+    built = menu(("2026-12-01", photo((either, "18.00"), (both, "22.00"), ("Rice", "1.00"))))
+    assert printed(built) == {either: "18.00", both: "22.00", "Rice": "1.00"}
 
 
 def test_names_in_other_scripts_are_told_apart() -> None:

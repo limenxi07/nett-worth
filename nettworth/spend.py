@@ -22,7 +22,7 @@ FOOD = {DishType.MAIN, DishType.SIDE, DishType.DESSERT}  # "Other" is add-ons an
 SHARED_DRINK = Decimal(40)
 PEOPLE = re.compile(r"(\d+)(\s*(-|–|to)\s*\d+)?\s*(pax|persons?|people)\b", re.I)
 SIZE = re.compile(  # in brackets at the end of a name, as the AI is told to write sizes
-    r"\(\s*((extra )?(small|medium|middle|regular|large|big)( plate)?|[sml]|xl|\d+"
+    r"\(\s*((extra )?(small|medium|middle|regular|large|big)( plate)?|[sml]|xl|(size )?\d+"
     r"|\d+ ?(slices?|pcs?|pieces?|g|cm|inch))\s*\)$",
     re.I,
 )

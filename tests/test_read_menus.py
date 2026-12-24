@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 
 from nettworth.ai import AIError
+from nettworth.dish_names import find_menu_repeats
 from nettworth.menu_store import MenuStore
 from nettworth.menus import Kind, Rates
 from nettworth.online_menu import Fetched
@@ -296,6 +297,22 @@ def test_two_names_for_one_dish_are_joined_only_if_the_price_is_the_same(
     printed = capsys.readouterr().out
     assert "Pie (A La Carte) is Pie (Ala Carte)" in printed
     assert "Not joined, because the prices differ: Tarte and Tart" in printed
+
+
+def test_names_the_first_look_missed_are_joined_by_a_second() -> None:
+    names = ["Pie (Set)", "Pie (Set with Fries)", "Pie Set", "Tart"]
+    looks = {
+        4: [{"name": "Pie Set", "same": ["Pie Set", "Pie (Set with Fries)"]}],
+        3: [{"name": "Pie (Set)", "same": ["Pie (Set)", "Pie Set"]}],
+    }
+
+    def ask(instructions: str, text: str, schema: Mapping[str, Any]) -> Any:
+        return {"groups": looks[len(json.loads(text))]}
+
+    assert find_menu_repeats(names, ask) == {
+        "Pie Set": "Pie (Set)",
+        "Pie (Set with Fries)": "Pie (Set)",
+    }
 
 
 def test_names_are_only_checked_again_if_they_change(tmp_path: Path) -> None:

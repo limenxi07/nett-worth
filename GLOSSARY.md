@@ -17,7 +17,7 @@ The words this project uses, in code, tests and the app. Rules are in `.scratch/
 - **Dish mention**: one counted review naming a dish, with a positive, neutral or negative opinion of it. A review counts once for each dish. How many there are is internal. A positive or negative one is a **clear opinion**; only those decide the dish lists.
 - **Reviews+**: the app's stricter rating. It is the mean star rating of a place's newest 50 counted reviews.
 - **Nett**: the price actually paid, with any service charge and GST included.
-- **Reading**: what the AI copied from one photo or website page: dishes, printed prices and any note about charges. Rules turn a place's readings into its menu.
+- **Reading**: what the AI copied from one photo or website page: dishes, printed prices, any note about charges, and a short description in its own words where the menu has one. Rules turn a place's readings into its menu.
 - **Main menu photo**: the newest photo with at least 3 priced items. Its date is the one shown with the menu.
 - **Website menu**: a menu read from the place's own website. A Restaurant uses it before photos. A Cafe or Bar uses it when it lists at least twice as many dishes as its photos. Any place uses it when its photos give no menu.
 - **Promotion**: a dish from an offer or special menu, on the website or in a recent photo, that a website menu does not list. Shown apart from the menu, and not counted in typical spend.

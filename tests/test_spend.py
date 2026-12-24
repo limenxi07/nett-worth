@@ -160,7 +160,7 @@ def test_a_restaurants_average_drink_leaves_out_alcohol() -> None:
 def test_a_dish_in_several_sizes_counts_once_at_its_smallest() -> None:
     mains = named(
         DishType.MAIN,
-        *(("Duck Rice (1)", "5"), ("Duck Rice (2)", "8"), ("Duck Rice (3)", "15")),
+        *(("Duck Rice (1)", "5"), ("Duck Rice (Size 2)", "8"), ("Duck Rice (Size 3)", "15")),
         *(("Pizza (6 Slices)", "46"), ("Pizza (4 Slices)", "29")),
         *(("Pork Rice (Small)", "6"), ("Pork Rice (Large)", "10"), ("PORK RICE (Middle)", "8")),
         ("Laksa", "8"),

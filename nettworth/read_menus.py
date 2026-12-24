@@ -25,7 +25,7 @@ from nettworth.ai import (
     connect_to_files,
     latest_version,
 )
-from nettworth.dish_names import MENU_INSTRUCTIONS, find_repeats
+from nettworth.dish_names import MENU_INSTRUCTIONS, find_menu_repeats
 from nettworth.menu_reading import PAGE_INSTRUCTIONS, PHOTO_INSTRUCTIONS, made_from_hash, read_file
 from nettworth.menu_store import MenuStore, PlaceMenu
 from nettworth.menus import (
@@ -160,7 +160,7 @@ def _join_repeats(
     model: str,
     store: MenuStore,
 ) -> list[str]:
-    """List each dish once in `menus`, with one AI call for each place whose names have changed.
+    """List each dish once in `menus`, asking the AI about places whose dish names have changed.
 
     Returns what was joined and what was not, for the owner to check.
     """
@@ -174,10 +174,10 @@ def _join_repeats(
         for place_id, listed in names.items()
     }
     todo = [one for one in names if store.names(one)[0] != made_from[one]]
-    print(f"{len(todo)} AI calls to find dishes listed twice.", flush=True)
+    print(f"Checking {len(todo)} menus for dishes listed twice (1 or 2 AI calls each).", flush=True)
     ask_all(
         todo,
-        lambda place_id: find_repeats(names[place_id], ask, MENU_INSTRUCTIONS),
+        lambda place_id: find_menu_repeats(names[place_id], ask),
         lambda place_id, use: store.save_names(place_id, made_from[place_id], use),
     )
 

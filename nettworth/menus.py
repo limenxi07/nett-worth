@@ -5,6 +5,7 @@ Everything else is decided here, by rules that can be explained.
 """
 
 import re
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
@@ -112,6 +113,8 @@ class Menu:
     promotions: tuple[Promotion, ...] = ()  # from recent photos. Only used beside a website menu
 
 
+# One dish in one photo or page: how many prices that photo or page shows, and the dish.
+_Found = tuple[int, PricedItem]
 DatedReading = tuple[str | None, PhotoReading]  # when it was posted or last changed, if known
 
 
@@ -216,20 +219,32 @@ def _combine(
     place_type: PlaceType,
     rates: Rates,
 ) -> Menu:
-    newest: dict[tuple[str, ...], PricedItem] = {}
-    for reading in readings:  # newest first, so the first price seen for a dish is kept
+    found: dict[tuple[str, ...], list[_Found]] = {}
+    for reading in readings:  # newest first
         for item in reading.items:
-            kept = newest.setdefault(same_dish(item.name), item)
-            if item.description and not kept.description:
-                newest[same_dish(item.name)] = replace(kept, description=item.description)
+            found.setdefault(same_dish(item.name), []).append((len(reading.items), item))
+
+    items = []
+    for same in found.values():
+        # A website's newest page is its latest word, but a photo may be blurred or far away.
+        item = same[0][1] if website else _most_agreed(same)
+        described = (one.description for _, one in same if one.description)
+        items.append(replace(item, description=item.description or next(described, None)))
 
     multiplier, charges = _charges(readings, place_type, rates)
     return Menu(
-        dishes=tuple(_dish(item, multiplier, charges) for item in newest.values()),
+        dishes=tuple(_dish(item, multiplier, charges) for item in items),
         charges=charges,
         photo_posted=posted,
         website=website,
     )
+
+
+def _most_agreed(same: Sequence[_Found]) -> PricedItem:
+    """The price most photos give. If tied, use the photo showing the most prices, which is usually
+    the closest one, and then the newest."""
+    votes = Counter(item.price for _, item in same)
+    return max(same, key=lambda one: (votes[one[1].price], one[0]))[1]  # the first if still tied
 
 
 def _dish(item: PricedItem, multiplier: Decimal, charges: Charges) -> Dish:
@@ -322,9 +337,10 @@ def _with_charges(service: Decimal, gst: Decimal) -> Decimal:
 def same_dish(name: str) -> tuple[str, ...]:
     """A key that is equal for two names with the same words, in any order.
 
-    One photo of a menu may give "1kg Roasted Pork" and another "Roasted Pork (1kg)".
+    One photo of a menu may give "1kg Roasted Pork" and another "Roasted Pork (1kg)". A "/" counts
+    as a word, because "Char Siew/Pork" is a choice of one and "Char Siew + Pork" is both.
     """
-    return tuple(sorted(re.findall(r"\w+", name.casefold())))
+    return tuple(sorted(re.findall(r"\w+|/", name.casefold())))
 
 
 def alike(one: str, other: str) -> float:

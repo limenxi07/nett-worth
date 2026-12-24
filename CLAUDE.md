@@ -20,7 +20,7 @@
 - Collect the 20 aircon test places' reviews and photos: `make aircon-test-places` (spends Apify credit; ask the owner first. Never improve a prompt to suit these places)
 - Decide from their reviews which trial places suit a date night: `make date-night` (no AI)
 - Collect the 20 date night test places' reviews: `make date-night-test-places` (spends Apify credit; ask the owner first. Never change the rule to suit these places)
-- Read the trial places' menus with AI, from restaurants' websites and other places' photos (or a cafe's or bar's website if it lists far more), and print nett menus and typical spend: `make menus` (about 340 AI calls on the Pro plan the first time; charge rates set in `charges.yaml`)
+- Read the trial places' menus with AI, from restaurants' websites and other places' photos (or a cafe's or bar's website if it lists far more), list a dish with two names once, and print nett menus and typical spend: `make menus` (about 370 AI calls on the Pro plan the first time, then only what changed; charge rates set in `charges.yaml`)
 - Test the AI and write `eval/report.md`: `make eval` (needs two public datasets in `data/`, or those sections say "Not tested" and how to get them; 143 AI calls on the Pro plan, plus 40 if the dish prompt changed, up to 142 if the menu prompt, a model or a restaurant's website pages changed, and about 360 if the aircon prompts or the review model changed)
 - The same while improving a prompt: `make eval-tuning` (leaves out the examples kept aside; never improve a prompt to suit those)
 - Draw the 100 test menus: `make menu-images` (already done and committed; needs a Mac. Never redraw them to get a better score)
@@ -31,7 +31,7 @@
 - Portfolio project for an undergraduate CS student, and for the owner's own use. No deadline set.
 - Monthly limits: US$5 Apify (free credit) and US$10 AI. Free hosting only.
 - AI runs through `claude -p` on the owner's Pro plan, with no API key, for up to 200 places. Paid prices would go over the US$10 limit (`eval/slice-0.md`). Agree the estimate with the owner before the first full run. Ask before using another provider or model company, or a paid key.
-- Name models in `ai.yaml` as `haiku`, `sonnet` or `opus`, never by version, so the latest is always used. When a new version comes out, tell the owner, and run `make eval` before any other command: each then reads everything still stored again. That is about 770 AI calls for the trial places, and up to 700 for `make eval`.
+- Name models in `ai.yaml` as `haiku`, `sonnet` or `opus`, never by version, so the latest is always used. When a new version comes out, tell the owner, and run `make eval` before any other command: each then reads everything still stored again. That is about 800 AI calls for the trial places, and up to 700 for `make eval`.
 - Never set `ANTHROPIC_API_KEY` in `.env`: Claude Code would bill it instead of the plan.
 - The app is live at https://nett-worth.pages.dev.
 - Build in slices, in order. Slice 0 (the 20-place trial) passed on 24 December 2026.
