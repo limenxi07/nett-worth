@@ -43,6 +43,9 @@ def printed(built: Menu) -> dict[str, str]:
         (Stated.ADDED, None, PlaceType.RESTAURANT, "11.99", Charges.ADDED),  # "++"
         (Stated.ADDED, "10", PlaceType.RESTAURANT, "11.99", Charges.ADDED),
         (Stated.ADDED, "5", PlaceType.RESTAURANT, "11.45", Charges.ADDED),  # 11.445 rounds up
+        (Stated.SERVICE, None, PlaceType.CAFE, "11.00", Charges.SERVICE_ADDED),  # no GST on top
+        (Stated.SERVICE, "5", PlaceType.CAFE, "10.50", Charges.SERVICE_ADDED),
+        (Stated.GST, None, PlaceType.CAFE, "10.90", Charges.GST_ADDED),
         (Stated.NOTHING, None, PlaceType.HAWKER, "10.00", Charges.ASSUMED_NETT),
         (Stated.NOTHING, None, PlaceType.RESTAURANT, "11.99", Charges.ESTIMATED),
         (Stated.NOTHING, None, PlaceType.BAR, "11.99", Charges.ESTIMATED),

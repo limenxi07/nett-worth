@@ -53,6 +53,10 @@ class MenuStore:
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS menus (place_id TEXT PRIMARY KEY, data TEXT NOT NULL)"
         )
+        self._db.execute(
+            "CREATE TABLE IF NOT EXISTS menu_names "
+            "(place_id TEXT PRIMARY KEY, made_from TEXT NOT NULL, names TEXT NOT NULL)"
+        )
         if "opened" not in columns:  # a database made before this was kept
             self._db.execute("ALTER TABLE menu_pages ADD COLUMN opened TEXT")
             with self._db:  # until then, a menu's date was the day its pages were last opened
@@ -139,6 +143,22 @@ class MenuStore:
         )
         return [(updated, _reading(json.loads(reading))) for updated, reading in rows]
 
+    def save_names(self, place_id: str, made_from: str, names: Mapping[str, str]) -> None:
+        """Save each repeated dish name with the name to use instead. The readings keep the names
+        first read, so a wrong join can be undone. `made_from` is a hash of what was asked."""
+        with self._db:
+            self._db.execute(
+                "INSERT OR REPLACE INTO menu_names VALUES (?, ?, ?)",
+                (place_id, made_from, _to_json(names)),
+            )
+
+    def names(self, place_id: str) -> tuple[str | None, dict[str, str]]:
+        """What was last saved for this place: its hash, and the names to use for repeats."""
+        row = self._db.execute(
+            "SELECT made_from, names FROM menu_names WHERE place_id = ?", (place_id,)
+        ).fetchone()
+        return (row[0], json.loads(row[1])) if row else (None, {})
+
     def save_menu(self, place_id: str, saved: PlaceMenu) -> None:
         with self._db:
             self._db.execute(
@@ -168,7 +188,13 @@ def _reading(data: Mapping[str, Any]) -> PhotoReading:
     percent = data["service_percent"]
     return PhotoReading(
         items=tuple(
-            PricedItem(item["name"], DishType(item["type"]), _kinds(item), Decimal(item["price"]))
+            PricedItem(
+                name=item["name"],
+                type=DishType(item["type"]),
+                kinds=_kinds(item),
+                price=Decimal(item["price"]),
+                description=item.get("description"),  # older readings do not have it
+            )
             for item in data["items"]
         ),
         stated=Stated(data["stated"]),
@@ -198,6 +224,7 @@ def _dish(data: Mapping[str, Any]) -> Dish:
         printed=Decimal(data["printed"]),
         nett=Decimal(data["nett"]),
         nett_without_charges=Decimal(without) if without else None,
+        description=data.get("description"),
     )
 
 

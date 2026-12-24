@@ -30,6 +30,11 @@ that the first and last rows of each section line up.
 - Leave out receipts, bills and order screens, because they are not menus.
 - name: use the English name if one is printed. Otherwise translate it into English. Do not \
 include the price, a description or an item number.
+- description: only if the menu itself says what is in the dish or how it is made. Sum that up in \
+plain English in your own words, in 12 words or fewer, such as "Prawns and egg in spicy coconut \
+broth". Do not copy the menu's sentence, and leave out praise. Never add anything the menu does \
+not say, even if you know the dish. Give every size of one item the same description. If the menu \
+gives only a name, or the description would say nothing that the name does not, use null.
 - If one item has several sizes or versions with different prices, list each one, with the size \
 or version in brackets: "Chicken Rice (Large)", "Latte (Iced)". If a sign gives several prices \
 and no size names, use "(Small)", "(Medium)" and "(Large)", or number them.
@@ -43,8 +48,10 @@ people, such as "2 pax", a whole or half chicken, meat by the kilogram or a bott
 sweet food. alcohol: alcoholic drinks. Usually none.
 
 charges: what the photo says about service charge and GST on its prices.
-- "added" if it says service charge or GST will be added, or prices are followed by "++". Also if \
-prices include one of them but not the other, as in "includes GST, subject to service charge".
+- "added" if it says both service charge and GST will be added, or prices are followed by "++".
+- "service" if it says only service charge will be added. It may say that GST is included, as in \
+"includes GST, subject to service charge", or not mention GST.
+- "gst" if it says only GST will be added.
 - "nett" if it says prices are nett, or already include GST or all charges, and adds nothing more.
 - "nothing" if it does not say, or you cannot read it. This is the usual answer.
 service_charge_percent: the service charge percentage, only if a number is \
@@ -65,8 +72,9 @@ SCHEMA: dict[str, Any] = {
                     "type": {"enum": [str(value) for value in DishType]},
                     "kinds": {"type": "array", "items": {"enum": [str(value) for value in Kind]}},
                     "price": {"type": "number"},
+                    "description": {"type": ["string", "null"]},
                 },
-                "required": ["name", "type", "kinds", "price"],
+                "required": ["name", "type", "kinds", "price", "description"],
                 "additionalProperties": False,
             },
         },
@@ -107,4 +115,5 @@ def _item(item: dict[str, Any]) -> PricedItem:
         kinds.add(Kind.DESSERT)
     # Prices go through text, because Decimal(4.6) is 4.5999999999999996447.
     price = to_cent(Decimal(str(item["price"])))
-    return PricedItem(item["name"], dish_type, tuple(sorted(kinds)), price)
+    description = item.get("description") or None
+    return PricedItem(item["name"], dish_type, tuple(sorted(kinds)), price, description)

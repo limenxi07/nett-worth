@@ -221,21 +221,34 @@ def test_not_enough_dish_mentions_needs_every_counted_review_to_be_read(data: Da
     assert data.publish()[0]["reviews_plus"]["order_this"] is None
 
 
-def dish(name: str, printed: str, nett: str, estimated: bool = False) -> Dish:
+def dish(
+    name: str, printed: str, nett: str, estimated: bool = False, description: str | None = None
+) -> Dish:
     without = Decimal(printed) if estimated else None
-    return Dish(name, DishType.MAIN, (), Decimal(printed), Decimal(nett), without)
+    return Dish(name, DishType.MAIN, (), Decimal(printed), Decimal(nett), without, description)
 
 
 def test_publishes_one_nett_price_a_dish_and_a_spend_band(data: Data) -> None:
     data.listings(row())
     data.reviews(Label.COUNTED, collected="2026-12-23")
     data.menu(
-        Menu((dish("Laksa", "10.01", "12.00", True),), Charges.ESTIMATED, "2026-08-31", None),
+        Menu(
+            (dish("Laksa", "10.01", "12.00", True, "Prawns in spicy broth"),),
+            Charges.ESTIMATED, "2026-08-31", None,
+        ),  # fmt: skip
         Spend("$10–20", Decimal("13.57"), Source.MENU, estimated=True, may_have_changed=True),
     )
     [place] = data.publish()
     assert place["menu"] == {
-        "dishes": [{"name": "Laksa", "type": "Main", "nett_price": 12.0, "estimated": True}],
+        "dishes": [
+            {
+                "name": "Laksa",
+                "description": "Prawns in spicy broth",
+                "type": "Main",
+                "nett_price": 12.0,
+                "estimated": True,
+            }
+        ],
         "charges": "Charges estimated",
         "photo_posted": "2026-08-31",
         "website": None,
@@ -266,9 +279,15 @@ def test_a_website_menu_has_its_link_the_day_it_was_read_and_promotions(data: Da
     found = data.publish()[0]["menu"]
     assert (found["website"], found["updated"]) == (site, "2026-12-24")
     assert found["promotions"] == [
-        {"name": "Lunch Set", "nett_price": 24.0, "estimated": False, "month": "2026-11"},
-        {"name": "Festive Set", "nett_price": 36.0, "estimated": True, "month": None},
-    ]
+        {
+            "name": "Lunch Set", "description": None,
+            "nett_price": 24.0, "estimated": False, "month": "2026-11",
+        },
+        {
+            "name": "Festive Set", "description": None,
+            "nett_price": 36.0, "estimated": True, "month": None,
+        },
+    ]  # fmt: skip
     assert problems(data.output.parent) == []
 
 

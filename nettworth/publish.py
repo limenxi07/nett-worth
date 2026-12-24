@@ -192,6 +192,7 @@ def _spend(spend: Spend | None, menu_updated: str, listing: Listing) -> dict[str
 def _priced(dish: Dish) -> dict[str, Any]:
     return {
         "name": dish.name,
+        "description": dish.description,
         "nett_price": float(dish.nett),
         "estimated": dish.nett_without_charges is not None,
     }

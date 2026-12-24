@@ -2287,7 +2287,7 @@
 - image: 061.jpg
   distortion: blur
   kept_aside: false
-  charges: added
+  charges: service
   dishes:
   - [Cappuccino, '4.80']
   - [Houjicha, '5.20']
@@ -2997,7 +2997,7 @@
 - image: 082.jpg
   distortion: glare
   kept_aside: false
-  charges: added
+  charges: service
   dishes:
   - [Mocha, '6.70']
   - [Avocado Toast, '17.50']

@@ -16,7 +16,16 @@ from pathlib import Path
 
 import yaml
 
-from nettworth.ai import AIError, AskAboutFile, ask_all, connect_to_files, latest_version
+from nettworth.ai import (
+    AIError,
+    Ask,
+    AskAboutFile,
+    ask_all,
+    connect,
+    connect_to_files,
+    latest_version,
+)
+from nettworth.dish_names import MENU_INSTRUCTIONS, find_repeats
 from nettworth.menu_reading import PAGE_INSTRUCTIONS, PHOTO_INSTRUCTIONS, made_from_hash, read_file
 from nettworth.menu_store import MenuStore, PlaceMenu
 from nettworth.menus import (
@@ -27,6 +36,7 @@ from nettworth.menus import (
     add_promotions,
     build_menu,
     build_online_menu,
+    join_repeats,
 )
 from nettworth.online_menu import Fetch, Fetched, MenuPage, fetch_page, find_menu_pages
 from nettworth.place_type import PlaceType, place_type
@@ -59,7 +69,7 @@ class _FoundPage:
 
 
 def main() -> None:
-    name = yaml.safe_load((ROOT / "ai.yaml").read_text())["menu_model"]
+    models = yaml.safe_load((ROOT / "ai.yaml").read_text())
     charges = yaml.safe_load((ROOT / "charges.yaml").read_text())
     rates = Rates(
         service_charge=Decimal(charges["service_charge_percent"]) / 100,
@@ -67,12 +77,15 @@ def main() -> None:
     )
     database = ROOT / "data" / "nettworth.sqlite"
     try:
-        model = latest_version(name)
+        model = latest_version(models["menu_model"])
+        names_model = latest_version(models["dish_name_model"])
         read_menus(
             _trial_places(database),
             connect_to_files(model),
+            connect(names_model),
             fetch_page,
             model,
+            names_model,
             rates,
             MenuStore(database),
             RAW,
@@ -99,8 +112,10 @@ def _trial_places(database: Path) -> list[TrialPlace]:
 def read_menus(
     places: Sequence[TrialPlace],
     ask: AskAboutFile,
+    ask_names: Ask,
     fetch: Fetch,
     model: str,
+    names_model: str,
     rates: Rates,
     store: MenuStore,
     raw: Path,
@@ -121,6 +136,7 @@ def read_menus(
                 menu, pages, photos[place.place_id], place.type, rates, today
             )
 
+    joined = _join_repeats(places, menus, ask_names, names_model, store)
     for place in places:
         menu = menus[place.place_id]
         spend = typical_spend(menu, place.google_range, place.type)
@@ -134,6 +150,52 @@ def read_menus(
         f"\n{len(readable)} of {len(places)} places have a readable menu "
         f"({len(readable) - from_websites} from photos, {from_websites} from websites)"
     )
+    print("\n".join(joined))
+
+
+def _join_repeats(
+    places: Sequence[TrialPlace],
+    menus: dict[str, Menu | None],
+    ask: Ask,
+    model: str,
+    store: MenuStore,
+) -> list[str]:
+    """List each dish once in `menus`, with one AI call for each place whose names have changed.
+
+    Returns what was joined and what was not, for the owner to check.
+    """
+    names = {
+        place.place_id: sorted(dish.name for dish in menu.dishes)
+        for place in places
+        if (menu := menus[place.place_id])
+    }
+    made_from = {
+        place_id: sha256(f"{model}\n{MENU_INSTRUCTIONS}\n{listed}".encode()).hexdigest()
+        for place_id, listed in names.items()
+    }
+    todo = [one for one in names if store.names(one)[0] != made_from[one]]
+    print(f"{len(todo)} AI calls to find dishes listed twice.", flush=True)
+    ask_all(
+        todo,
+        lambda place_id: find_repeats(names[place_id], ask, MENU_INSTRUCTIONS),
+        lambda place_id, use: store.save_names(place_id, made_from[place_id], use),
+    )
+
+    lines = []
+    for place in places:
+        if not (menu := menus[place.place_id]):
+            continue
+        use = store.names(place.place_id)[1]
+        menus[place.place_id] = after = join_repeats(menu, use)
+        left = {dish.name for dish in after.dishes}
+        for repeat, chosen in use.items():
+            differ = "Not joined, because the prices differ: "
+            lines.append(
+                f"{place.name}: {differ}{repeat} and {chosen}"
+                if repeat in left
+                else f"{place.name}: {repeat} is {chosen}"
+            )
+    return lines
 
 
 def _prefer_website(website: Menu, photos: Menu | None, its_type: PlaceType) -> bool:

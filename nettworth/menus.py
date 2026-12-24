@@ -5,7 +5,7 @@ Everything else is decided here, by rules that can be explained.
 """
 
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
@@ -44,7 +44,9 @@ class Stated(StrEnum):
     """What a photo says about service charge and GST."""
 
     NETT = "nett"
-    ADDED = "added"  # they are added to the printed prices, as in "++"
+    ADDED = "added"  # both are added to the printed prices, as in "++"
+    SERVICE = "service"  # only service charge is added
+    GST = "gst"  # only GST is added
     NOTHING = "nothing"
 
 
@@ -53,6 +55,8 @@ class Charges(StrEnum):
 
     NETT = "Nett on menu"
     ADDED = "Charges added"
+    SERVICE_ADDED = "Service charge added"
+    GST_ADDED = "GST added"
     ASSUMED_NETT = "Assumed nett"
     ESTIMATED = "Charges estimated"
 
@@ -69,6 +73,7 @@ class PricedItem:
     type: DishType
     kinds: tuple[Kind, ...]
     price: Decimal  # as printed
+    description: str | None = None  # in the AI's own words, if the menu describes the dish
 
 
 @dataclass(frozen=True)
@@ -89,6 +94,7 @@ class Dish:
     printed: Decimal  # internal: never shown or published
     nett: Decimal
     nett_without_charges: Decimal | None  # internal. Kept only when `nett` is an estimate
+    description: str | None = None
 
 
 @dataclass(frozen=True)
@@ -213,7 +219,9 @@ def _combine(
     newest: dict[tuple[str, ...], PricedItem] = {}
     for reading in readings:  # newest first, so the first price seen for a dish is kept
         for item in reading.items:
-            newest.setdefault(same_dish(item.name), item)
+            kept = newest.setdefault(same_dish(item.name), item)
+            if item.description and not kept.description:
+                newest[same_dish(item.name)] = replace(kept, description=item.description)
 
     multiplier, charges = _charges(readings, place_type, rates)
     return Menu(
@@ -232,7 +240,25 @@ def _dish(item: PricedItem, multiplier: Decimal, charges: Charges) -> Dish:
         printed=item.price,
         nett=to_cent(item.price * multiplier),
         nett_without_charges=item.price if charges is Charges.ESTIMATED else None,
+        description=item.description,
     )
+
+
+def join_repeats(menu: Menu, use: Mapping[str, str]) -> Menu:
+    """List a dish once if it goes by two names. `use` gives the name to use for each repeat.
+
+    Names are joined only if the price is the same, so a wrong join never hides a price.
+    """
+    prices = {dish.name: dish.printed for dish in menu.dishes}
+    dishes: dict[str, Dish] = {}
+    for dish in menu.dishes:
+        name = use.get(dish.name, dish.name)
+        if prices.get(name) != dish.printed:
+            name = dish.name
+        kept = dishes.setdefault(name, replace(dish, name=name))
+        if dish.description and not kept.description:
+            dishes[name] = replace(kept, description=dish.description)
+    return replace(menu, dishes=tuple(dishes.values()))
 
 
 def to_cent(amount: Decimal) -> Decimal:
@@ -270,11 +296,17 @@ def _charges(
     for reading in readings:
         if reading.stated is Stated.NETT:
             return Decimal(1), Charges.NETT
-        if reading.stated is Stated.ADDED:
+        # A food place may show prices before GST only if it says so (IRAS). So where a menu says
+        # that only service charge is extra, GST is already included or not charged at all.
+        if reading.stated is Stated.GST:
+            return 1 + rates.gst, Charges.GST_ADDED
+        if reading.stated is not Stated.NOTHING:
             # "++" does not say how much service is, but another page may.
             percents = (r.service_percent for r in [reading, *readings])
             percent = next((p for p in percents if p is not None), None)
             service = rates.service_charge if percent is None else percent / 100
+            if reading.stated is Stated.SERVICE:
+                return 1 + service, Charges.SERVICE_ADDED
             return _with_charges(service, rates.gst), Charges.ADDED
     if place_type is PlaceType.HAWKER:
         return Decimal(1), Charges.ASSUMED_NETT

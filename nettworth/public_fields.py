@@ -54,6 +54,7 @@ FIELDS: dict[str, Visibility] = {
     "dish_mention_counts": INTERNAL,
     # Menu
     "menu.dishes.name": SHOWN,
+    "menu.dishes.description": SHOWN,
     "menu.dishes.type": SHOWN,
     "menu.dishes.nett_price": SHOWN,
     "menu.dishes.estimated": SHOWN,
@@ -63,6 +64,7 @@ FIELDS: dict[str, Visibility] = {
     "menu.photo_posted": SHOWN,
     "menu.website": SHOWN,
     "menu.promotions.name": SHOWN,
+    "menu.promotions.description": SHOWN,
     "menu.promotions.nett_price": SHOWN,
     "menu.promotions.estimated": SHOWN,
     "menu.promotions.month": SHOWN,

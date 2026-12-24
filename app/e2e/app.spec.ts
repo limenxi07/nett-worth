@@ -23,10 +23,10 @@ const reviewsPlus = (changes: Partial<ReviewsPlus>): ReviewsPlus => ({
 
 const menu = (changes: Partial<Menu>): Menu => ({
   dishes: [
-    { name: "Laksa (Small)", type: "Main", nett_price: 8, estimated: false },
-    { name: "Iced Tea", type: "Drink", nett_price: 3.5, estimated: false },
-    { name: "Laksa (Large)", type: "Main", nett_price: 11.99, estimated: false },
-    { name: "Satay (Chicken)", type: "Main", nett_price: 10, estimated: false },
+    { name: "Laksa (Small)", type: "Main", nett_price: 8, estimated: false, description: null },
+    { name: "Iced Tea", type: "Drink", nett_price: 3.5, estimated: false, description: null },
+    { name: "Laksa (Large)", type: "Main", nett_price: 11.99, estimated: false, description: null },
+    { name: "Satay (Chicken)", type: "Main", nett_price: 10, estimated: false, description: null },
   ],
   charges: "Charges added",
   photo_posted: "2026-08-31",
@@ -347,6 +347,7 @@ test("with no mains, the longest kind of dish is open", async ({ page }) => {
     type,
     nett_price: 4,
     estimated: false,
+    description: null,
   }));
   await openBar(page, { menu: menu({ dishes }) });
   await expect(menuOf(page).getByText("Dessert 1")).toBeVisible();
@@ -354,11 +355,47 @@ test("with no mains, the longest kind of dish is open", async ({ page }) => {
 });
 
 test("unclear charges show only the higher price, marked est.", async ({ page }) => {
-  const dishes = [{ name: "Laksa", type: "Main" as const, nett_price: 11.99, estimated: true }];
+  const dishes = [{ name: "Laksa", type: "Main" as const, nett_price: 11.99, estimated: true, description: null }];
   await openBar(page, { menu: menu({ dishes, charges: "Charges estimated" }) });
   await expect(menuOf(page).getByRole("list", { name: "Mains" })).toHaveText(/^Laksa\s*\$11\.99 est\.$/);
   await expect(menuOf(page)).toContainText("Charges estimated");
 });
+
+test("descriptions show under a dish, and once for sizes that share one", async ({ page }) => {
+  const dish = (name: string, description: string | null) => ({
+    name,
+    description,
+    type: "Main" as const,
+    nett_price: 8,
+    estimated: false,
+  });
+  const dishes = [
+    dish("Laksa (Small)", "Prawns in spicy coconut broth"),
+    dish("Laksa (Large)", "Prawns in spicy coconut broth"),
+    dish("Tart (Classic)", "Bacon and onion"),
+    dish("Tart (Veggie)", "Courgette and onion"),
+    dish("Pie", null),
+  ];
+  await openBar(page, { menu: menu({ dishes }) });
+  const mains = menuOf(page).getByRole("list", { name: "Mains" });
+  await expect(mains.locator(":scope > li")).toHaveText([
+    /^Laksa\s*Prawns in spicy coconut broth\s*Small\s*\$8\.00\s*Large\s*\$8\.00$/,
+    /^Tart\s*Classic\s*Bacon and onion\s*\$8\.00\s*Veggie\s*Courgette and onion\s*\$8\.00$/,
+    /^Pie\s*\$8\.00$/,
+  ]);
+  await expectNoSidewaysScrolling(page);
+});
+
+for (const [charges, says] of [
+  ["Service charge added", "only service charge is extra"],
+  ["GST added", "only GST is extra"],
+] as const) {
+  test(`a menu with "${charges}" explains it`, async ({ page }) => {
+    await openBar(page, { menu: menu({ charges }) });
+    await expect(menuOf(page)).toContainText(charges);
+    await expect(menuOf(page)).toContainText(says);
+  });
+}
 
 for (const [posted, shown, old] of [
   ["2025-12-20", "Menu photo posted: December 2025", true],
@@ -374,8 +411,8 @@ for (const [posted, shown, old] of [
 
 test("a menu from a website links to it, and lists promotions apart with their months", async ({ page }) => {
   const promotions = [
-    { name: "Lunch Set", nett_price: 45.56, estimated: false, month: "2026-11" },
-    { name: "Festive Set", nett_price: 30, estimated: true, month: null },
+    { name: "Lunch Set", nett_price: 45.56, estimated: false, description: "Soup and pasta", month: "2026-11" },
+    { name: "Festive Set", nett_price: 30, estimated: true, description: null, month: null },
   ];
   const website = "https://example.com/menu";
   await openBar(page, { menu: menu({ photo_posted: null, website, promotions }) });
@@ -386,7 +423,7 @@ test("a menu from a website links to it, and lists promotions apart with their m
   await expect(menuOf(page)).toContainText("read on 21 December 2026");
   await expect(menuOf(page)).not.toContainText(/photo/i);
   await expect(menuOf(page).getByRole("list", { name: "Promotions" }).getByRole("listitem")).toHaveText([
-    /^Lunch Set\s*November 2026\s*\$45\.56$/,
+    /^Lunch Set\s*Soup and pasta\s*November 2026\s*\$45\.56$/,
     /^Festive Set\s*date unknown\s*\$30\.00 est\.$/,
   ]);
   await expect(menuOf(page)).toContainText("may have ended");

@@ -13,6 +13,9 @@ const HEADINGS: [DishType, string][] = [
 const EXPLAINED: Record<Charges, string> = {
   "Nett on menu": "The menu’s own prices already include any charges.",
   "Charges added": "Service charge and GST have been added to the menu’s prices.",
+  "Service charge added":
+    "The menu says only service charge is extra. GST is either in its prices already or not charged.",
+  "GST added": "The menu says only GST is extra, so no service charge has been added.",
   "Assumed nett":
     "The menu does not mention charges. For a hawker place, that is taken to mean there are none.",
   "Charges estimated":
@@ -117,24 +120,40 @@ function Dishes({ dishes }: { dishes: Menu["dishes"] }) {
 function DishGroup({ group: { name, versions } }: { group: Group }) {
   const [first] = versions;
   if (first && versions.length === 1) return <DishRow name={first.dish.name} dish={first.dish} />;
+  // Sizes usually share a description. If they do, it is shown once, under the dish's name.
+  const shared = versions.every(({ dish }) => dish.description === first?.dish.description);
   return (
     <li>
       {name}
+      {shared ? <Note text={first?.dish.description} /> : null}
       <ul>
         {versions.map(({ version, dish }) => (
-          <DishRow key={dish.name} name={version} dish={dish} />
+          <DishRow
+            key={dish.name}
+            name={version}
+            dish={shared ? { ...dish, description: null } : dish}
+          />
         ))}
       </ul>
     </li>
   );
 }
 
-function DishRow({ name, dish }: { name: string; dish: Priced }) {
+function DishRow({ name, dish, month }: { name: string; dish: Priced; month?: string }) {
   return (
     <li className="row">
-      <span>{name}</span> <Price dish={dish} />
+      <span>
+        {name}
+        <Note text={dish.description} />
+        <Note text={month} />
+      </span>{" "}
+      <Price dish={dish} />
     </li>
   );
+}
+
+function Note({ text }: { text: string | null | undefined }) {
+  return text ? <span className="note"> {text}</span> : null;
 }
 
 function Price({ dish }: { dish: Priced }) {
@@ -175,15 +194,12 @@ function Promotions({ promotions }: { promotions: Menu["promotions"] }) {
       <p>These may have ended. The month is when each was posted, or its web page last changed.</p>
       <ul className="prices" aria-labelledby="promotions">
         {promotions.map((one) => (
-          <li className="row" key={one.name}>
-            <span>
-              {one.name}{" "}
-              <span className="month">
-                {one.month ? MONTH.format(new Date(one.month)) : "date unknown"}
-              </span>
-            </span>{" "}
-            <Price dish={one} />
-          </li>
+          <DishRow
+            key={one.name}
+            name={one.name}
+            dish={one}
+            month={one.month ? MONTH.format(new Date(one.month)) : "date unknown"}
+          />
         ))}
       </ul>
     </>

@@ -51,12 +51,13 @@ COLOURS = [
 ]
 
 SIZES = [("Small", "Large"), ("Small", "Medium", "Large"), ("Half", "Full")]
+SERVICE_ONLY = "Prices include GST, subject to 10% service charge"
 NOTES = {
     Stated.NETT: ["All prices are nett", "Prices are inclusive of GST. No service charge"],
     Stated.ADDED: [
         "Prices are subject to 10% service charge and prevailing GST",
         "All prices are subject to 10% service charge & 9% GST",
-        "Prices include GST, subject to 10% service charge",
+        SERVICE_ONLY,
         "All prices ++",
     ],
     Stated.NOTHING: ["", "", "No outside food please", "Closed on Mondays", "Self-service"],
@@ -214,7 +215,10 @@ def make_menu(random: Random) -> Menu:
         description = random.choice(DESCRIPTIONS) if described and random.random() < 0.5 else ""
         rows.append(Row(name, chinese_name if chinese else "", description, tuple(prices)))
     charges = random.choice([Stated.NOTHING, Stated.NOTHING, Stated.NETT, Stated.ADDED])
-    return Menu(title, rows, sizes, slashes, random.choice(NOTES[charges]), charges)
+    note = random.choice(NOTES[charges])
+    if note == SERVICE_ONLY:  # its own kind of charge since 24 December 2026
+        charges = Stated.SERVICE
+    return Menu(title, rows, sizes, slashes, note, charges)
 
 
 def draw(menu: Menu, fault: str, random: Random) -> Image.Image:

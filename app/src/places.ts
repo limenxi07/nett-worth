@@ -29,10 +29,17 @@ export interface ReviewsPlus {
 }
 
 export type DishType = "Main" | "Side" | "Dessert" | "Drink" | "Other";
-export type Charges = "Nett on menu" | "Charges added" | "Assumed nett" | "Charges estimated";
+export type Charges =
+  | "Nett on menu"
+  | "Charges added"
+  | "Service charge added"
+  | "GST added"
+  | "Assumed nett"
+  | "Charges estimated";
 
 export interface Priced {
   name: string;
+  description: string | null; // null if the menu does not describe it
   nett_price: number; // dollars
   estimated: boolean; // shown with "est."
 }

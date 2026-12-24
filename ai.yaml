@@ -3,7 +3,7 @@
 # everything still stored again with it. Run `make eval` first, to check that it still passes.
 # Reads reviews, and judges aircon in photos. It passes the review check, and uses the least of the plan.
 review_model: haiku
-# Decides which dish names mean the same dish. It sees names only, so it uses little of the plan.
+# Decides which dish names in reviews, or on a menu, mean the same dish. It sees names only, so it uses little of the plan.
 dish_name_model: sonnet
 # Reads menu photos and websites. Haiku 5.5 left out many dishes: see ticket 06.
 menu_model: sonnet

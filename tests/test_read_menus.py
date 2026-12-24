@@ -58,6 +58,18 @@ class FakeAI:
         return self.answers.get(photo.stem, NOTHING)
 
 
+class FakeMerger:
+    """Finds these repeated names, each given as (name to use, the names that are the same)."""
+
+    def __init__(self, *groups: tuple[str, list[str]]) -> None:
+        self.groups = [{"name": name, "same": same} for name, same in groups]
+        self.asked: list[list[str]] = []
+
+    def __call__(self, instructions: str, text: str, schema: Mapping[str, Any]) -> Any:
+        self.asked.append(json.loads(text))
+        return {"groups": self.groups}
+
+
 def no_web(url: str) -> Fetched | None:
     raise AssertionError(f"{url} should not have been opened")
 
@@ -87,6 +99,7 @@ def run(
     its_type: PlaceType = PlaceType.CAFE,
     posted: str | None = "2026-12-01",
     today: date = date(2026, 12, 23),
+    merger: FakeMerger | None = None,
 ) -> MenuStore:
     """Read the photos of one place, a cafe unless given, plus a hawker place that has none."""
     raw = folder / "raw"
@@ -100,7 +113,8 @@ def run(
         TrialPlace("cafe", "Test Cafe", its_type, "", SITE if web else ""),
         TrialPlace("stall", "Test Stall", PlaceType.HAWKER, "", ""),
     ]
-    read_menus(places, ai, web or no_web, model, RATES, store, raw, today)
+    names_ai = merger or FakeMerger()
+    read_menus(places, ai, names_ai, web or no_web, model, "names", RATES, store, raw, today)
     return store
 
 
@@ -160,7 +174,8 @@ def test_menus_survive_after_the_photos_are_deleted(tmp_path: Path) -> None:
     ai = FakeAI({})
     store = MenuStore(tmp_path / "test.sqlite")
     cafe = TrialPlace("cafe", "Test Cafe", PlaceType.CAFE, "", "")
-    read_menus([cafe], ai, no_web, "small", RATES, store, tmp_path / "raw", date(2027, 1, 5))
+    raw, later = tmp_path / "raw", date(2027, 1, 5)
+    read_menus([cafe], ai, FakeMerger(), no_web, "small", "names", RATES, store, raw, later)
     saved = store.menu("cafe")
     assert ai.read == [] and saved and saved.menu and len(saved.menu.dishes) == 5
 
@@ -237,6 +252,60 @@ def test_a_website_menu_is_as_old_as_the_last_time_its_pages_opened(tmp_path: Pa
     assert updated(date(2026, 12, 23), FakeAI({"%PDF menu": MENU}), website()) == "2026-12-23"
     assert updated(date(2027, 1, 5), FakeAI({}), website()) == "2027-01-05"  # opened, unchanged
     assert updated(date(2027, 3, 10), FakeAI({}), website(refuses=True)) == "2027-01-05"
+
+
+def described(name: str, price: float, description: str | None) -> Any:
+    return {**item(name, price), "description": description}
+
+
+def test_a_dish_keeps_its_description_from_any_photo_that_has_one(tmp_path: Path) -> None:
+    items = [described("Laksa", 10, None), described("Satay", 8, ""), described("Pie", 6, "Beef")]
+    older = [described("Laksa", 9, "Prawns in spicy coconut broth")]
+    answers = {"new": {**NOTHING, "items": items}, "old": {**NOTHING, "items": older}}
+    store = run(tmp_path, FakeAI(answers), "new", "old")
+    saved = store.menu("cafe")
+    assert saved and saved.menu
+    assert {dish.name: dish.description for dish in saved.menu.dishes} == {
+        "Laksa": "Prawns in spicy coconut broth",
+        "Satay": None,
+        "Pie": "Beef",
+    }
+
+
+TWICE = {
+    **NOTHING,
+    "items": [
+        described("Pie (Ala Carte)", 7, None), described("Pie (A La Carte)", 7, "Beef"),
+        described("Tart", 2.5, None), described("Tarte", 2.6, None), described("Laksa", 10, None),
+    ],
+}  # fmt: skip
+
+
+def test_two_names_for_one_dish_are_joined_only_if_the_price_is_the_same(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    merger = FakeMerger(
+        ("Pie (Ala Carte)", ["Pie (Ala Carte)", "Pie (A La Carte)"]), ("Tart", ["Tart", "Tarte"])
+    )
+    saved = run(tmp_path, FakeAI({"menu": TWICE}), "menu", merger=merger).menu("cafe")
+    assert saved and saved.menu and saved.spend
+    assert [(dish.name, dish.description) for dish in saved.menu.dishes] == [
+        ("Pie (Ala Carte)", "Beef"), ("Tart", None), ("Tarte", None), ("Laksa", None),
+    ]  # fmt: skip
+    assert saved.spend.exact == Decimal("6.63")  # (8.39 + 3.00 + 3.12 + 11.99) / 4 is 6.625
+    printed = capsys.readouterr().out
+    assert "Pie (A La Carte) is Pie (Ala Carte)" in printed
+    assert "Not joined, because the prices differ: Tarte and Tart" in printed
+
+
+def test_names_are_only_checked_again_if_they_change(tmp_path: Path) -> None:
+    first, second, third = FakeMerger(), FakeMerger(), FakeMerger()
+    run(tmp_path, FakeAI({"menu": TWICE}), "menu", merger=first)
+    assert [len(names) for names in first.asked] == [5]  # names only, and only of the cafe
+    run(tmp_path, FakeAI({"menu": TWICE}), "menu", merger=second)
+    assert second.asked == []
+    run(tmp_path, FakeAI({"menu": MENU}), "menu", model="other", merger=third)
+    assert len(third.asked) == 1
 
 
 PHOTO = {**NOTHING, "items": [item("Laksa", 99), item("Old Dish", 7), item("Pie", 8)]}
