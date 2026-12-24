@@ -92,7 +92,6 @@
   <details id="before" class="card" open>
     <summary>Before the refresh on 5 January 2027 <span class="soft"></span></summary>
     <h4>Any day before</h4>
-    <label><input type="checkbox" name="limit"><span><strong>Agree the AI limit.</strong> It is set to 11,000 calls, and the run needs at most about 10,000. They are free on your Pro plan. Tell Claude if this is fine.</span></label>
     <label><input type="checkbox" name="correction"><span><strong>Make at least one real correction</strong> on this page. The refresh then shows whether corrections survive it.</span></label>
     <label><input type="checkbox" name="answers"><span><strong>Answer what you can below.</strong> This is optional, and can wait until after the refresh.</span></label>
     <label><input type="checkbox" name="main"><span><strong>Finish or pause other tickets.</strong> The project folder must be on <code>main</code>, with nothing unsaved and no Claude session working in it.</span></label>
@@ -101,7 +100,7 @@
     <label><input type="checkbox" name="awake"><span><strong>Plug in the Mac and keep its lid open.</strong> It sleeps after 1 minute, so start the refresh with <code>caffeinate -i make refresh</code>, which keeps it awake.</span></label>
     <label><input type="checkbox" name="plan"><span><strong>Keep your Pro plan free that day.</strong> The run will probably reach the plan’s limit more than once. Each time, wait for the reset and run the same command again, within 7 days of starting.</span></label>
     <label><input type="checkbox" name="cost"><span><strong>Check the cost it prints first.</strong> Expect about US$1.27 of Apify credit. If it is much more, press Ctrl-C.</span></label>
-    <p class="soft">If it says a model has not been tested, run <code>make eval</code> first. Already done: the Apify and OneMap logins, the postal code check, and agreeing the Apify cost. Ticket 13 lists what to check afterwards.</p>
+    <p class="soft">If it says a model has not been tested, run <code>make eval</code> first. Already done: the Apify and OneMap logins, the postal code check, and agreeing the Apify cost and the limit of 11,000 AI calls. Ticket 13 lists what to check afterwards.</p>
   </details>
   <section id="review"></section>
   <section id="answers" hidden></section>

@@ -35,7 +35,7 @@
 
 - Portfolio project for an undergraduate CS student, and for the owner's own use. No deadline set.
 - Monthly limits: US$5 Apify (free credit) and US$10 AI. Free hosting only.
-- AI runs through `claude -p` on the owner's Pro plan, with no API key, for up to 200 places. Paid prices would go over the US$10 limit (`eval/slice-0.md`). The owner agreed to about US$1.27 of Apify credit for the first full run on 24 December 2026, and will start it themself: never start it for them. Ask before using another provider or model company, or a paid key.
+- AI runs through `claude -p` on the owner's Pro plan, with no API key, for up to 200 places. Paid prices would go over the US$10 limit (`eval/slice-0.md`). The owner agreed to about US$1.27 of Apify credit and at most 11,000 AI calls for the first full run on 24 December 2026, and will start it themself: never start it for them. Ask before using another provider or model company, or a paid key.
 - Name models in `ai.yaml` as `haiku`, `sonnet` or `opus`, never by version, so the latest is always used. When a new version comes out, tell the owner, and run `make eval` before any other command: each then reads everything still stored again. That is about 800 AI calls for the trial places, and up to 700 for `make eval`.
 - Never set `ANTHROPIC_API_KEY` in `.env`: Claude Code would bill it instead of the plan.
 - The app is live at https://nett-worth.pages.dev.

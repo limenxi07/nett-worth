@@ -141,7 +141,7 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 *Before the first full run*
 
 - Agree the estimate. On a copy of the data, as if every place had a website: about US$1.27 of Apify credit and at most about 10,045 AI calls. That is about US$37 at paid prices, and no charge on the Pro plan. It will probably stop at the plan's limit more than once: run it again to carry on.
-- `ai_calls_per_refresh: 11000` in `limits.yaml` is the agent's number. The owner has not agreed it.
+- `ai_calls_per_refresh: 11000` in `limits.yaml` was the agent's number. The owner has since agreed it.
 - Add `ONEMAP_EMAIL` and `ONEMAP_PASSWORD` to `.env`, and start Docker.
 - Wait until about 2 January 2027. Google shows the coming week's hours, so earlier ones would be holiday hours.
 - Afterwards, measure `places.json`: it is over 200 KB for 20 places.
@@ -206,6 +206,7 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 
 **24 December 2026: everything to do before the run is listed on the review screen,** at the top of "To review", with boxes to tick. Asked for by the owner. The list is in `nettworth/review_screen.html`: delete it after the run.
 
-- Still open on 24 December: the owner has not agreed the limit of 11,000 AI calls, and has made no correction. Docker was not running.
+- The owner agreed the limit of 11,000 AI calls (`ai_calls_per_refresh` in `limits.yaml`) on 24 December.
+- Still open on 24 December: the owner has made no correction. Docker was not running.
 - The owner's Mac sleeps after 1 minute, even when plugged in, so start the run with `caffeinate -i make refresh`.
 - Already done: the logins in `.env`, the postal code check, and agreeing the Apify cost. `make listings` is not needed first, because `make refresh` collects listings itself.
