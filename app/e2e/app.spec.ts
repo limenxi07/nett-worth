@@ -546,6 +546,7 @@ test("opens with travel times from Raffles Place, the nearest place first", asyn
   await expect(page.getByRole("banner")).toContainText("Places to eat in the CBD");
   const from = page.getByRole("button", { name: "From Raffles Place" });
   await expect(from).toBeVisible();
+  await page.addStyleTag({ content: "* { font-family: Verdana, 'DejaVu Sans' !important }" }); // wide ones
   const cutOff = await from.locator("span").first().evaluate((one) => one.scrollWidth > one.clientWidth);
   expect(cutOff).toBe(false); // both fit beside each other on a phone
   await expect(list(page).first()).toContainText("Late Bar");
