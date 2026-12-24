@@ -14,13 +14,14 @@ from nettworth.dish_store import DishStore
 from nettworth.dishes import Opinion
 from nettworth.label_store import LabelStore
 from nettworth.menu_store import MenuStore, PlaceMenu
-from nettworth.menus import Charges, Dish, DishType, Kind, Menu
+from nettworth.menus import Charges, Dish, DishType, Kind, Menu, Promotion
 from nettworth.place_type import PlaceType
 from nettworth.public_fields import problems
 from nettworth.publish import publish
 from nettworth.review_topics import Category, Topics
 from nettworth.reviews import Review, ReviewStore
 from nettworth.reviews_plus import Label
+from nettworth.spend import Source, Spend
 from nettworth.store import ListingStore
 from tests.test_store import row, write
 
@@ -61,6 +62,11 @@ class Data:
         store.save("id-1", "", {f"r{number}": one for number, one in enumerate(said)})
         store.save_names("id-1", "", same or {})
 
+    def menu(self, menu: Menu | None, spend: Spend | None = None) -> None:
+        """Store what `make menus` worked out on 24 December 2026."""
+        saved = PlaceMenu(PlaceType.RESTAURANT, menu, spend, "2026-12-24")
+        MenuStore(self.database).save_menu("id-1", saved)
+
     def publish(self, places: dict[str, str | None] | None = None) -> list[dict[str, Any]]:
         publish(places or dict(TRIAL), self.database, RULES, self.output, date(2026, 12, 24))
         found: list[dict[str, Any]] = json.loads(self.output.read_text())["places"]
@@ -100,6 +106,8 @@ def test_publishes_the_basics_of_a_place(data: Data) -> None:
         },
         "basics_updated": "2026-12-23",
         "reviews_plus": None,
+        "menu": None,
+        "spend": None,
     }
 
 
@@ -211,6 +219,86 @@ def test_not_enough_dish_mentions_needs_every_counted_review_to_be_read(data: Da
 
     data.reviews(*[Label.COUNTED] * 4)  # three new ones, which nobody has read for dishes
     assert data.publish()[0]["reviews_plus"]["order_this"] is None
+
+
+def dish(name: str, printed: str, nett: str, estimated: bool = False) -> Dish:
+    without = Decimal(printed) if estimated else None
+    return Dish(name, DishType.MAIN, (), Decimal(printed), Decimal(nett), without)
+
+
+def test_publishes_one_nett_price_a_dish_and_a_spend_band(data: Data) -> None:
+    data.listings(row())
+    data.reviews(Label.COUNTED, collected="2026-12-23")
+    data.menu(
+        Menu((dish("Laksa", "10.01", "12.00", True),), Charges.ESTIMATED, "2026-08-31", None),
+        Spend("$10–20", Decimal("13.57"), Source.MENU, estimated=True, may_have_changed=True),
+    )
+    [place] = data.publish()
+    assert place["menu"] == {
+        "dishes": [{"name": "Laksa", "type": "Main", "nett_price": 12.0, "estimated": True}],
+        "charges": "Charges estimated",
+        "photo_posted": "2026-08-31",
+        "website": None,
+        "promotions": [],
+        "updated": "2026-12-23",  # when its photos were collected, not when they were read
+    }
+    assert place["spend"] == {
+        "band": "$10–20",
+        "estimated": True,
+        "source": "From menu",
+        "may_have_changed": True,
+        "updated": "2026-12-23",
+    }
+    assert problems(data.output.parent) == []
+    published = data.output.read_text()
+    assert "10.01" not in published and "13.57" not in published
+
+
+def test_a_website_menu_has_its_link_the_day_it_was_read_and_promotions(data: Data) -> None:
+    data.listings(row())
+    data.reviews(Label.COUNTED, collected="2026-12-23")
+    promotions = (
+        Promotion(dish("Lunch Set", "20.02", "24.00"), "2026-11-28"),
+        Promotion(dish("Festive Set", "30.03", "36.00", True), None),
+    )
+    site = "https://example.com/"
+    data.menu(Menu((dish("Laksa", "10", "11.99"),), Charges.ADDED, None, site, promotions))
+    found = data.publish()[0]["menu"]
+    assert (found["website"], found["updated"]) == (site, "2026-12-24")
+    assert found["promotions"] == [
+        {"name": "Lunch Set", "nett_price": 24.0, "estimated": False, "month": "2026-11"},
+        {"name": "Festive Set", "nett_price": 36.0, "estimated": True, "month": None},
+    ]
+    assert problems(data.output.parent) == []
+
+
+def test_no_menu_found_is_not_the_same_as_never_looking(
+    data: Data, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data.listings(row())
+    [place] = data.publish()
+    assert (place["menu"], place["spend"]) == (None, None)
+    assert "Menus at 1 place: Test Noodles" in capsys.readouterr().out
+
+    data.menu(None)
+    [place] = data.publish()
+    assert (place["menu"]["dishes"], place["menu"]["updated"]) == ([], "2026-12-24")
+    assert (place["spend"]["band"], place["spend"]["source"]) == (None, None)
+    assert "Menus at" not in capsys.readouterr().out
+
+
+def test_photos_collected_after_menus_were_read_do_not_make_the_menu_newer(data: Data) -> None:
+    data.listings(row())
+    data.reviews(Label.COUNTED, collected="2027-01-05")
+    data.menu(Menu((dish("Laksa", "10", "10"),), Charges.NETT, "2026-12-01", None))
+    assert data.publish()[0]["menu"]["updated"] == "2026-12-24"
+
+
+def test_spend_from_google_is_as_old_as_the_listing(data: Data) -> None:
+    data.listings(row())  # collected on 23 December
+    data.menu(None, Spend("$10–20", Decimal(15), Source.GOOGLE, False, False))
+    [place] = data.publish()
+    assert (place["spend"]["updated"], place["menu"]["updated"]) == ("2026-12-23", "2026-12-24")
 
 
 def test_says_how_many_reviews_have_no_label_and_where(

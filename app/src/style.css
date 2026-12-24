@@ -268,16 +268,16 @@ article h3 {
   font-size: 1rem;
 }
 
-.rating {
+.figure {
   display: block;
 }
 
-.rating strong {
+.figure strong {
   font-size: 1.75rem;
   letter-spacing: -0.02em;
 }
 
-.freebies {
+.warning {
   color: var(--closed);
   font-weight: 600;
 }
@@ -291,6 +291,41 @@ article summary {
   padding: 0.75rem 0; /* at least 44 pixels to tap */
   font-weight: 600;
   cursor: pointer;
+}
+
+.prices,
+.prices ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.prices > li {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.prices ul {
+  padding-left: 1rem;
+  color: var(--soft);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.price {
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.month {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--soft);
 }
 
 .updated {

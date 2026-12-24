@@ -2,9 +2,11 @@ import { useEffect, useRef } from "react";
 import { Categories } from "./Categories";
 import { LONG_DATE } from "./dates";
 import { formatTimes, today } from "./hours";
+import { NettMenu } from "./NettMenu";
 import { OpenStatus } from "./OpenStatus";
 import { DAYS, type Hours, type Place } from "./places";
 import { Ratings } from "./Ratings";
+import { TypicalSpend } from "./TypicalSpend";
 
 export function PlaceDetails({ place, now }: { place: Place; now: Date }) {
   // So that a screen reader, or a tap on the map, moves on to the place just opened.
@@ -31,6 +33,7 @@ export function PlaceDetails({ place, now }: { place: Place; now: Date }) {
           </a>
         </dd>
       </dl>
+      <TypicalSpend spend={place.spend} />
       <Ratings reviewsPlus={place.reviews_plus} />
       <h2>
         Opening hours {place.hours ? <OpenStatus hours={place.hours} now={now} /> : null}
@@ -39,6 +42,8 @@ export function PlaceDetails({ place, now }: { place: Place; now: Date }) {
       <p className="updated">
         Details and hours last updated {LONG_DATE.format(new Date(place.basics_updated))}
       </p>
+      {/* Last, because it can be very long. */}
+      <NettMenu menu={place.menu} googleMaps={place.google_maps} now={now} />
     </article>
   );
 }

@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { DAYS, type Hours, type Place, type ReviewsPlus } from "../src/places";
+import { DAYS, type Hours, type Menu, type Place, type ReviewsPlus, type Spend } from "../src/places";
 
 // Invented places. The clock is set to a Tuesday, 1 am in Singapore.
 const NOW = new Date("2026-12-22T01:00:00+08:00");
@@ -21,6 +21,30 @@ const reviewsPlus = (changes: Partial<ReviewsPlus>): ReviewsPlus => ({
   ...changes,
 });
 
+const menu = (changes: Partial<Menu>): Menu => ({
+  dishes: [
+    { name: "Laksa (Small)", type: "Main", nett_price: 8, estimated: false },
+    { name: "Iced Tea", type: "Drink", nett_price: 3.5, estimated: false },
+    { name: "Laksa (Large)", type: "Main", nett_price: 11.99, estimated: false },
+    { name: "Satay (Chicken)", type: "Main", nett_price: 10, estimated: false },
+  ],
+  charges: "Charges added",
+  photo_posted: "2026-08-31",
+  website: null,
+  promotions: [],
+  updated: "2026-12-21",
+  ...changes,
+});
+
+const spend = (changes: Partial<Spend>): Spend => ({
+  band: "$10–20",
+  estimated: false,
+  source: "From menu",
+  may_have_changed: false,
+  updated: "2026-12-20",
+  ...changes,
+});
+
 const place = (id: string, name: string, changes: Partial<Place>): Place => ({
   id,
   name,
@@ -35,6 +59,8 @@ const place = (id: string, name: string, changes: Partial<Place>): Place => ({
   hours: null,
   basics_updated: "2026-12-23",
   reviews_plus: null,
+  menu: null,
+  spend: null,
   ...changes,
 });
 
@@ -44,6 +70,8 @@ const LATE_BAR = place("late", "Late Bar", {
   categories: ["Coffee", "Drinks"],
   hours: closedExcept({ monday: [["18:00", "02:00"]] }),
   reviews_plus: reviewsPlus({}),
+  menu: menu({}),
+  spend: spend({}),
 });
 const NOODLES = place("noodles", "Test Noodles", {
   place_type: "Hawker",
@@ -285,6 +313,115 @@ test("How Reviews+ works explains what is left out", async ({ page }) => {
   await expectNoSidewaysScrolling(page);
 });
 
+const menuOf = (page: Page) => page.getByRole("region", { name: "Menu" });
+const spendOf = (page: Page) => page.getByRole("region", { name: "Typical spend" });
+
+/** Opens Late Bar with these changes to its menu or spend. */
+const openBar = (page: Page, changes: Partial<Place>) =>
+  openApp(page, "/#/places/late", [{ ...LATE_BAR, ...changes }]);
+
+test("a menu shows one nett price for each dish, and how charges were worked out", async ({ page }) => {
+  await openBar(page, {});
+  const mains = menuOf(page).getByRole("list", { name: "Mains" });
+  // Sizes of one dish are together. A dish with only one keeps its whole name.
+  await expect(mains.locator(":scope > li")).toHaveText([/^LaksaSmall\s*\$8\.00Large\s*\$11\.99$/, /^Satay \(Chicken\)\s*\$10\.00$/]);
+  await expect(menuOf(page)).toContainText("Charges added");
+  await expect(menuOf(page)).toContainText("Menu photo posted: August 2026");
+  await expect(menuOf(page)).toContainText("last updated 21 December 2026");
+  await expect(menuOf(page)).not.toContainText(/est\.|12 months|Promotions|website/);
+  await expectNoSidewaysScrolling(page);
+});
+
+test("only the first kind of dish is open, and tapping another opens it", async ({ page }) => {
+  await openBar(page, {});
+  await expect(menuOf(page).getByText("Satay (Chicken)")).toBeVisible();
+  await expect(menuOf(page).getByText("Iced Tea")).toBeHidden();
+  await menuOf(page).getByText("Drinks (1)").tap();
+  await expect(menuOf(page).getByText("Iced Tea")).toBeVisible();
+  await expect(menuOf(page).getByText("$3.50")).toBeVisible();
+});
+
+test("unclear charges show only the higher price, marked est.", async ({ page }) => {
+  const dishes = [{ name: "Laksa", type: "Main" as const, nett_price: 11.99, estimated: true }];
+  await openBar(page, { menu: menu({ dishes, charges: "Charges estimated" }) });
+  await expect(menuOf(page).getByRole("list", { name: "Mains" })).toHaveText(/^Laksa\s*\$11\.99 est\.$/);
+  await expect(menuOf(page)).toContainText("Charges estimated");
+});
+
+for (const [posted, shown, old] of [
+  ["2025-12-20", "Menu photo posted: December 2025", true],
+  ["2025-12-21", "Menu photo posted: December 2025", false], // exactly 12 months, in UTC
+  [null, "Photo date unknown", false],
+] as const) {
+  test(`a menu photo posted ${posted ?? "on no known date"} is ${old ? "" : "not "}marked old`, async ({ page }) => {
+    await openBar(page, { menu: menu({ photo_posted: posted }) });
+    await expect(menuOf(page)).toContainText(shown);
+    await expect(menuOf(page).getByText("more than 12 months old")).toHaveCount(old ? 1 : 0);
+  });
+}
+
+test("a menu from a website links to it, and lists promotions apart with their months", async ({ page }) => {
+  const promotions = [
+    { name: "Lunch Set", nett_price: 45.56, estimated: false, month: "2026-11" },
+    { name: "Festive Set", nett_price: 30, estimated: true, month: null },
+  ];
+  const website = "https://example.com/menu";
+  await openBar(page, { menu: menu({ photo_posted: null, website, promotions }) });
+  await expect(menuOf(page).getByRole("link", { name: "the place’s website" })).toHaveAttribute(
+    "href",
+    website,
+  );
+  await expect(menuOf(page)).toContainText("read on 21 December 2026");
+  await expect(menuOf(page)).not.toContainText(/photo/i);
+  await expect(menuOf(page).getByRole("list", { name: "Promotions" }).getByRole("listitem")).toHaveText([
+    /^Lunch Set\s*November 2026\s*\$45\.56$/,
+    /^Festive Set\s*date unknown\s*\$30\.00 est\.$/,
+  ]);
+  await expect(menuOf(page)).toContainText("may have ended");
+  await expectNoSidewaysScrolling(page);
+});
+
+test("no menu says so and links to Google Maps", async ({ page }) => {
+  await openBar(page, { menu: menu({ dishes: [], charges: null, photo_posted: null }) });
+  await expect(menuOf(page)).toContainText("No menu found");
+  await expect(menuOf(page).getByRole("link", { name: "Google Maps" })).toHaveAttribute(
+    "href",
+    LATE_BAR.google_maps,
+  );
+  await expect(menuOf(page)).toContainText("last updated 21 December 2026");
+  await expect(menuOf(page)).not.toContainText(/photo|charges|unknown/i);
+});
+
+test("typical spend shows one band, with its source and last update", async ({ page }) => {
+  await openBar(page, {});
+  await expect(spendOf(page)).toContainText("$10–20 for one person");
+  await expect(spendOf(page)).toContainText("From menu");
+  await expect(spendOf(page)).toContainText("last updated 20 December 2026");
+  await expect(spendOf(page)).not.toContainText(/est\.|may have changed/);
+});
+
+test("typical spend says if it is an estimate or prices may have changed", async ({ page }) => {
+  const source = "From menu, no drink prices";
+  await openBar(page, { spend: spend({ estimated: true, may_have_changed: true, source }) });
+  await expect(spendOf(page)).toContainText("$10–20 est.");
+  await expect(spendOf(page)).toContainText(source);
+  await expect(spendOf(page)).toContainText("Prices may have changed");
+});
+
+test("typical spend that cannot be worked out is Unknown", async ({ page }) => {
+  await openBar(page, { spend: spend({ band: null, source: null }) });
+  await expect(spendOf(page)).toContainText("Unknown");
+  await expect(spendOf(page)).toContainText("last updated 20 December 2026");
+  await expect(spendOf(page)).not.toContainText(/\$|From/);
+});
+
+test("a menu nobody has looked for is Unknown, not missing", async ({ page }) => {
+  await openApp(page, "/#/places/nohours");
+  await expect(menuOf(page)).toContainText("Unknown");
+  await expect(spendOf(page)).toContainText("Unknown");
+  await expect(menuOf(page)).not.toContainText(/No menu found|last updated/);
+});
+
 test("the map credits OneMap, as its terms require", async ({ page }) => {
   await openApp(page);
   await expect(map(page).getByRole("link", { name: "OneMap" })).toBeVisible();
@@ -295,7 +432,7 @@ test("the map credits OneMap, as its terms require", async ({ page }) => {
 test("details from later slices are left out", async ({ page }) => {
   await openApp(page, "/#/places/late");
   await expect(page.getByRole("article")).toBeVisible();
-  await expect(page.locator("body")).not.toContainText(/aircon|voucher|menu|MRT|date night/i);
+  await expect(page.locator("body")).not.toContainText(/aircon|voucher|MRT|date night/i);
 });
 
 test("says so if the places cannot be loaded", async ({ page }) => {

@@ -1,8 +1,8 @@
-"""Tells the owner which places show "Unknown" because their reviews were not collected or read.
+"""Tells the owner which places show "Unknown" because a step was not run.
 
 `make places` prints this, and `make build` and `make deploy` print it again before anything goes
-online. It is only a warning. Unknown cuisines and hours are not here: running a step again would
-not find them.
+online. It is only a warning. Unknown cuisines, hours and spend are not here: running a step
+again would not find them.
 """
 
 import json
@@ -22,14 +22,17 @@ def unknowns(places: Sequence[dict[str, Any]]) -> list[str]:
     unrated = [one["name"] for one in places if not one["reviews_plus"]]
     rated = [one for one in places if one["reviews_plus"]]
     unread = [one["name"] for one in rated if one["reviews_plus"]["order_this"] is None]
+    no_menu = [one["name"] for one in places if one["menu"] is None]
     lines = []
     if unrated:
         fix = "Run `make reviews` and `make ratings`, then `make places`."
         lines.append(f"  Reviews+ at {_list(unrated)}. {fix}")
     if unread:
         lines.append(f"  Dishes at {_list(unread)}. Run `make dishes`, then `make places`.")
+    if no_menu:
+        lines.append(f"  Menus at {_list(no_menu)}. Run `make menus`, then `make places`.")
     if not lines:
-        return ["No place shows Unknown for Reviews+ or dishes."]
+        return ["No place shows Unknown for Reviews+, dishes or menus."]
     return ["NEEDS ATTENTION: the app shows Unknown for", *lines]
 
 

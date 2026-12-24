@@ -28,6 +28,32 @@ export interface ReviewsPlus {
   updated: string; // the date the reviews were collected
 }
 
+export type DishType = "Main" | "Side" | "Dessert" | "Drink" | "Other";
+export type Charges = "Nett on menu" | "Charges added" | "Assumed nett" | "Charges estimated";
+
+export interface Priced {
+  name: string;
+  nett_price: number; // dollars
+  estimated: boolean; // shown with "est."
+}
+
+export interface Menu {
+  dishes: (Priced & { type: DishType })[]; // an empty list means No menu found
+  charges: Charges | null; // null if no menu was found
+  photo_posted: string | null; // a date. null means Photo date unknown, unless there is a website
+  website: string | null; // set if the menu came from the place's website, not from photos
+  promotions: (Priced & { month: string | null })[]; // e.g. "2026-11". null means unknown
+  updated: string; // the date its photos were collected, or its website was read
+}
+
+export interface Spend {
+  band: string | null; // e.g. "$10–20". null means Unknown
+  estimated: boolean;
+  source: "From menu" | "From menu, no drink prices" | "From Google, charges unknown" | null;
+  may_have_changed: boolean;
+  updated: string;
+}
+
 export interface Place {
   id: string;
   name: string;
@@ -42,6 +68,8 @@ export interface Place {
   hours: Hours | null; // null means Unknown
   basics_updated: string; // a date, e.g. "2026-12-23"
   reviews_plus: ReviewsPlus | null; // null means Unknown
+  menu: Menu | null; // null means Unknown, because nobody has looked for one
+  spend: Spend | null; // null means Unknown, for the same reason
 }
 
 /** Places have links, so the back button works and a place can be shared. */

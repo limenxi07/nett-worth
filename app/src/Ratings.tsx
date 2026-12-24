@@ -9,7 +9,7 @@ export function Ratings({ reviewsPlus }: { reviewsPlus: ReviewsPlus | null }) {
       {reviewsPlus ? (
         <>
           <Rating reviewsPlus={reviewsPlus} />
-          {reviewsPlus.freebies_for_reviews ? <p className="freebies">Freebies for reviews</p> : null}
+          {reviewsPlus.freebies_for_reviews ? <p className="warning">Freebies for reviews</p> : null}
           <Dishes order={reviewsPlus.order_this} skip={reviewsPlus.maybe_skip} />
         </>
       ) : (
@@ -31,7 +31,7 @@ function Rating({ reviewsPlus }: { reviewsPlus: ReviewsPlus }) {
   const [from, to] = [oldest, newest].map((date) => SHORT_DATE.format(new Date(date)));
   return (
     <p>
-      <span className="rating">
+      <span className="figure">
         <strong>{rating.toFixed(1)}</strong> out of 5
       </span>
       From {counted} reviews, {from} to {to}
