@@ -25,13 +25,14 @@ const PLACE_ZOOM = 16.5;
 const CLICK_DELAY = 300; // milliseconds: a phone's click can come this long after the finger lifts
 
 interface Props {
-  places: Place[];
+  places: Place[]; // every place, to choose what the map shows at first
+  found: Place[]; // the places to give pins, as well as the open one
   open: Place | undefined;
   group: string[] | undefined; // the IDs in the group pin last tapped
   onGroup: (ids: string[] | undefined) => void;
 }
 
-export default function PlaceMap({ places, open, group, onGroup }: Props) {
+export default function PlaceMap({ places, found, open, group, onGroup }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibreMap | "failed">();
 
@@ -50,7 +51,7 @@ export default function PlaceMap({ places, open, group, onGroup }: Props) {
   const tapGroup = useEffectEvent((map: MapLibreMap, ids: string[]) => {
     // The open place has a pin of its own. Closing it can put it back in this group, so look the
     // group up as it will be then.
-    const whole = groupPlaces(map, places).find((one) => one.includes(ids[0]!))!;
+    const whole = groupPlaces(map, found).find((one) => one.includes(ids[0]!))!;
     onGroup(sameGroup(whole, group) ? undefined : whole);
     if (open) window.location.hash = "#/";
   });
@@ -65,7 +66,7 @@ export default function PlaceMap({ places, open, group, onGroup }: Props) {
   // Opening a place zooms the map too, but going back should still show the same group. So only
   // a zoom by the user can end it, once no pin stands for those places.
   const endGroup = useEffectEvent((map: MapLibreMap) => {
-    if (group && !groupPlaces(map, places).some((one) => sameGroup(one, group))) onGroup(undefined);
+    if (group && !groupPlaces(map, found).some((one) => sameGroup(one, group))) onGroup(undefined);
   });
 
   const pins = useRef<Marker[]>([]);
@@ -73,7 +74,7 @@ export default function PlaceMap({ places, open, group, onGroup }: Props) {
     if (!map || map === "failed") return;
     const draw = () => {
       pins.current.forEach((marker) => marker.remove());
-      pins.current = drawPins(map, places, open, (ids) => tapGroup(map, ids));
+      pins.current = drawPins(map, found, open, (ids) => tapGroup(map, ids));
       markGroup(pins.current);
     };
     // Touching a pin stops the map's zoom. Drawing new pins then would remove the one being touched
@@ -116,7 +117,7 @@ export default function PlaceMap({ places, open, group, onGroup }: Props) {
       clearTimeout(timer);
       pins.current.forEach((marker) => marker.remove());
     };
-  }, [map, places, open]);
+  }, [map, found, open]);
 
   useEffect(() => markGroup(pins.current), [group]);
 
@@ -170,10 +171,11 @@ function createMap(container: HTMLElement, places: Place[]): MapLibreMap {
 
 function drawPins(
   map: MapLibreMap,
-  places: Place[],
+  found: Place[],
   open: Place | undefined,
   onTapGroup: (ids: string[]) => void,
 ): Marker[] {
+  const places = open && !found.includes(open) ? [...found, open] : found;
   const byId = new Map(places.map((place) => [place.id, place]));
   return groupPlaces(map, places, open).map((ids) => {
     const first = byId.get(ids[0]!)!;

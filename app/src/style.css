@@ -132,6 +132,7 @@ dialog label {
 }
 
 dialog input,
+dialog select,
 dialog button {
   min-height: 44px;
   padding: 0.4rem 0.75rem;
@@ -172,6 +173,126 @@ dialog li button {
   text-align: left;
 }
 
+/* Search and filters */
+.find {
+  display: flex;
+  gap: 0.5rem;
+  padding-top: 0.6rem;
+}
+
+.find > input {
+  flex: 1;
+  min-width: 0;
+}
+
+.find > input,
+.find > button,
+.count select,
+.clear {
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--soft);
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit; /* 16 pixels, or iPhones zoom in on the input */
+}
+
+.find button,
+.clear {
+  cursor: pointer;
+}
+
+/* Safari gives its own menus a fixed height, too small for a thumb. */
+.find select,
+.count select {
+  appearance: none;
+  padding-right: 2rem;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%235b6478' stroke-width='2'/%3E%3C/svg%3E")
+    no-repeat right 0.75rem center / 0.75rem;
+}
+
+.find .note,
+.count ~ .note {
+  margin: 0;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0 0 0.35rem;
+  font-weight: 600;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  color: var(--ink);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.choices label:has(:checked) {
+  border-color: var(--ink);
+  background: var(--tint);
+}
+
+.choices input {
+  min-height: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.limit {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+dialog .limit {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Stays in sight while the choices above it scroll. */
+.done {
+  position: sticky;
+  bottom: -1rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 1rem -1rem -1rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+
+.done > div {
+  grid-column: 1 / -1;
+}
+
 .map {
   grid-area: map;
   position: relative;
@@ -208,7 +329,9 @@ main {
 /* List */
 .count {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  column-gap: 0.75rem;
   align-items: center;
   min-height: 44px;
 }
@@ -229,6 +352,12 @@ main {
   font: 600 0.875rem system-ui, sans-serif;
   text-decoration: underline;
   cursor: pointer;
+}
+
+.count label {
+  margin: 0.4rem 0 0.4rem auto;
+  font-size: 0.875rem;
+  color: var(--soft);
 }
 
 .places {
@@ -262,6 +391,7 @@ main {
   color: var(--soft);
 }
 
+.facts,
 .travel {
   grid-column: 1 / -1;
   font-size: 0.9rem;

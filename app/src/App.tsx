@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Filters } from "./Filters";
+import { cuisineChoices, EVERYTHING, findPlaces, type Query } from "./find";
 import { PlaceDetails } from "./PlaceDetails";
 import { PlaceList } from "./PlaceList";
 import { loadPlaces, type Place, PLACE_LINK } from "./places";
@@ -47,16 +49,22 @@ function Loaded({ places, table }: Data) {
     () => new Map(places.map((place) => [place.id, journey(place, start, table)])),
     [places, start, table],
   );
-  // The map keeps the first order, because it is drawn again if its places change.
-  const nearestFirst = useMemo(
-    () => places.toSorted((a, b) => journeys.get(a.id)!.minutes - journeys.get(b.id)!.minutes),
-    [places, journeys],
-  );
   const hash = useSyncExternalStore(onHashChange, () => window.location.hash);
   const now = useNow();
+  const [query, setQuery] = useState<Query>(EVERYTHING);
+  const cuisines = useMemo(() => cuisineChoices(places), [places]);
+  const found = useMemo(() => findPlaces(places, journeys, query, now), [places, journeys, query, now]);
+  // The map draws its pins again whenever it is given a new list, so it gets one only if the places
+  // found have changed, not if only their order or the time has.
+  const foundIds = found.places.map((place) => place.id).sort().join(" ");
+  const onMap = useMemo(() => {
+    const ids = new Set(foundIds.split(" "));
+    return places.filter((place) => ids.has(place.id));
+  }, [places, foundIds]);
   // The IDs of the places in the group pin last tapped. The list shows only those.
   const [group, setGroup] = useState<string[]>();
   const listScroll = useRef<HTMLDivElement>(null);
+  useEffect(() => setGroup(undefined), [onMap]); // its pin may now stand for other places
 
   function showGroup(ids: string[] | undefined) {
     setGroup(ids);
@@ -81,15 +89,19 @@ function Loaded({ places, table }: Data) {
       </header>
       <div className="map">
         <Suspense fallback={<p className="message">Loading map…</p>}>
-          <PlaceMap places={places} open={open} group={group} onGroup={showGroup} />
+          <PlaceMap places={places} found={onMap} open={open} group={group} onGroup={showGroup} />
         </Suspense>
       </div>
       <main>
         {/* Hidden rather than removed, so that going back keeps its scroll position. */}
         <div className="scroll" ref={listScroll} hidden={openId !== undefined}>
+          <Filters query={query} cuisines={cuisines} found={found} onChange={setQuery} />
           <PlaceList
-            places={nearestFirst}
+            found={found}
             journeys={journeys}
+            sort={query.sort}
+            onSort={(sort) => setQuery({ ...query, sort })}
+            onClear={() => setQuery({ ...EVERYTHING, sort: query.sort })}
             group={group}
             onShowAll={() => showGroup(undefined)}
             now={now}

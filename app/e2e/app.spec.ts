@@ -137,7 +137,7 @@ test("the list shows each place with its type, cuisine, categories and status", 
   await expect(bar).toContainText("Drinks (alcohol)");
   await expect(bar).toContainText("Open now"); // since 6 pm on Monday, until 2 am
   await expect(list(page).filter({ hasText: "Test Noodles" })).toContainText("Closed");
-  await expect(list(page).filter({ hasText: "Test Noodles" })).not.toContainText(/unknown/i);
+  await expect(list(page).filter({ hasText: "Test Noodles" }).locator(".kind")).toHaveText("Hawker"); // no "Unknown" cuisine
   const noHours = list(page).filter({ hasText: "日日茶" });
   await expect(noHours).toContainText("Hours unknown");
   await expect(noHours).not.toContainText("Open now");
@@ -698,4 +698,166 @@ test("a place shows its travel time, nearest station and directions", async ({ p
   expect(Object.fromEntries(url.searchParams)).toMatchObject({
     api: "1", origin: "1.28413,103.85146", destination_place_id: "far", travelmode: "transit",
   });
+});
+
+// Late Bar is open, rated and has a menu. Test Noodles is closed and has too few reviews. Nothing is
+// known about Mystery Cafe but its type.
+const MYSTERY = place("mystery", "Mystery Cafe", { place_type: "Cafe", lat: 1.2766 });
+const SAMPLES = [LATE_BAR, NOODLES, MYSTERY];
+
+const filters = (page: Page) => page.getByRole("dialog", { name: "Filters" });
+const openFilters = (page: Page) => page.getByRole("button", { name: /^Filters/ }).tap();
+const names = (page: Page) => list(page).locator(".name");
+const search = (page: Page) => page.getByRole("searchbox", { name: "Search for a place or dish" });
+
+test("filters combine, count as they change, and apply to the list and the map", async ({ page }) => {
+  await openApp(page, "/", SAMPLES);
+  await openFilters(page);
+  const status = filters(page).getByRole("status");
+  await expect(status).toHaveText("3 places");
+  await filters(page).getByRole("checkbox", { name: "Bar" }).tap();
+  await expect(status).toHaveText("1 place");
+  await filters(page).getByRole("checkbox", { name: "Hawker" }).tap();
+  await expect(status).toHaveText("2 places");
+  await filters(page).getByLabel("Lowest Reviews+").selectOption("4.0 or more");
+  await expect(status).toContainText("1 place");
+  await expect(status).toContainText("1 more is hidden");
+  await expectNoSidewaysScrolling(page);
+  await filters(page).getByRole("button", { name: "Done" }).tap();
+
+  await expect(page.getByRole("heading", { name: "1 place", exact: true })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("1 more is hidden");
+  await expect(names(page)).toHaveText(["Late Bar"]);
+  await expect(map(page).getByRole("link", { name: "Late Bar" })).toBeVisible();
+  await expect(map(page).locator(".pin")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Filters (2)" })).toBeVisible();
+  await expectNoSidewaysScrolling(page);
+
+  // They are kept while a place is opened, until they are cleared.
+  await list(page).getByRole("link").tap();
+  await page.getByRole("link", { name: "Back" }).tap();
+  await expect(names(page)).toHaveText(["Late Bar"]);
+  await openFilters(page);
+  await filters(page).getByRole("button", { name: "Clear filters" }).tap();
+  await expect(status).toHaveText("3 places");
+  await filters(page).getByRole("button", { name: "Done" }).tap();
+  await expect(list(page)).toHaveCount(3);
+  await expect(page.getByRole("button", { name: "Filters", exact: true })).toBeVisible();
+});
+
+for (const [label, option] of [
+  ["Highest typical spend", "Under $20"],
+  ["Longest travel time", "10 min"],
+] as const) {
+  test(`${label.toLowerCase()} can be chosen`, async ({ page }) => {
+    const dear = place("dear", "Dear Diner", {
+      spend: spend({ band: "$20–30" }),
+      nearest_stations: [{ name: "Raffles Place", walking_minutes: 11 }],
+    });
+    await openApp(page, "/", [LATE_BAR, dear]);
+    await openFilters(page);
+    await filters(page).getByLabel(label).selectOption(option);
+    await filters(page).getByRole("button", { name: "Done" }).tap();
+    await expect(names(page)).toHaveText(["Late Bar"]);
+  });
+}
+
+test("cuisines to choose from are in order, and several can be chosen", async ({ page }) => {
+  const swiss = place("swiss", "Swiss Chalet", { cuisines: ["Swiss"] });
+  const teochew = place("teochew", "Porridge", { cuisines: ["Teochew", "Chinese"] });
+  await openApp(page, "/", [LATE_BAR, NOODLES, swiss, teochew]);
+  await openFilters(page);
+  const cuisines = filters(page).getByRole("group", { name: "Cuisine" });
+  await expect(cuisines.locator("label")).toHaveText([
+    "Coffee", "Matcha", "Desserts", "Drinks (alcohol)", "Chinese", "Teochew", "Swiss",
+  ]);
+  await cuisines.getByRole("checkbox", { name: "Drinks (alcohol)" }).tap();
+  await cuisines.getByRole("checkbox", { name: "Swiss" }).tap();
+  await filters(page).getByRole("button", { name: "Done" }).tap();
+  await expect(names(page)).toHaveText(["Late Bar", "Swiss Chalet"]);
+});
+
+test("open now follows the time, and the open place keeps its pin", async ({ page }) => {
+  await openApp(page, "/", SAMPLES);
+  await openFilters(page);
+  await filters(page).getByRole("checkbox", { name: "Open now" }).tap();
+  await filters(page).getByRole("button", { name: "Done" }).tap();
+  await expect(names(page)).toHaveText(["Late Bar"]);
+  await expect(page.getByRole("main")).toContainText("1 more is hidden"); // Mystery Cafe
+  await list(page).getByRole("link").tap();
+  await page.clock.fastForward("01:01:00"); // past its closing time, 2 am
+  await expect(page.getByRole("article")).toContainText("Closed");
+  await expect(map(page).getByRole("link", { name: "Late Bar" })).toBeVisible();
+  await page.getByRole("link", { name: "Back" }).tap();
+  await expect(page.getByRole("heading", { name: "0 places" })).toBeVisible();
+  await expect(map(page).locator(".pin")).toHaveCount(0);
+});
+
+test("search finds places by name or dish, and can be cleared", async ({ page }) => {
+  await openApp(page, "/", SAMPLES);
+  await search(page).fill("satay");
+  await expect(names(page)).toHaveText(["Late Bar"]);
+  await expect(map(page).locator(".pin")).toHaveCount(1);
+  await search(page).fill("nood");
+  await expect(names(page)).toHaveText(["Test Noodles"]);
+  await search(page).fill("pizza");
+  await expect(page.getByRole("heading", { name: "0 places" })).toBeVisible();
+  await expect(map(page).locator(".pin")).toHaveCount(0);
+  await expectNoSidewaysScrolling(page);
+  await page.getByRole("button", { name: "Clear search and filters" }).tap();
+  await expect(list(page)).toHaveCount(3);
+  await expect(search(page)).toHaveValue("");
+});
+
+test("places can be sorted by rating or price, which the list shows", async ({ page }) => {
+  const best = place("best", "Best Bistro", {
+    reviews_plus: reviewsPlus({ rating: 4.8 }),
+    spend: spend({ band: "$100+", estimated: true }),
+    nearest_stations: [{ name: "Raffles Place", walking_minutes: 30 }],
+  });
+  await openApp(page, "/", [NOODLES, best, LATE_BAR]);
+  await expect(list(page).filter({ hasText: "Best Bistro" })).toContainText("Reviews+ 4.8 · Spend $100+ est.");
+  await expect(list(page).filter({ hasText: "Test Noodles" })).toContainText(
+    "Reviews+ not enough data · Spend unknown",
+  );
+  await page.getByLabel("Sort by").selectOption("Rating");
+  await expect(names(page)).toHaveText(["Best Bistro", "Late Bar", "Test Noodles"]);
+  await page.getByLabel("Sort by").selectOption("Price");
+  await expect(names(page)).toHaveText(["Late Bar", "Best Bistro", "Test Noodles"]);
+  await page.getByLabel("Sort by").selectOption("Travel time");
+  await expect(names(page).last()).toHaveText("Best Bistro");
+  await expectNoSidewaysScrolling(page);
+});
+
+test("sorting keeps a tapped group, and a new search ends it", async ({ page }) => {
+  await openApp(page, "/", SAMPLES);
+  await map(page).getByRole("button", { name: "2 places here" }).tap();
+  await expect(list(page)).toHaveCount(2);
+  await page.getByLabel("Sort by").selectOption("Rating");
+  await expect(page.getByRole("heading", { name: "2 places here" })).toBeVisible();
+  await expect(map(page).getByRole("button", { name: "2 places here" })).toHaveAttribute("aria-pressed", "true");
+  await search(page).fill("late");
+  await expect(names(page)).toHaveText(["Late Bar"]);
+  await search(page).fill("");
+  await expect(list(page)).toHaveCount(3);
+});
+
+test("the search, sort and filters are big enough for a thumb", async ({ page }) => {
+  await openApp(page);
+  const tooSmall = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll(".find > *, .count select, dialog[open] :is(label, select, button)")]
+        .filter((element) => element.checkVisibility() && element.getBoundingClientRect().height < 44)
+        .map((element) => element.outerHTML),
+    );
+  expect(await tooSmall()).toEqual([]);
+  await openFilters(page);
+  expect(await tooSmall()).toEqual([]);
+});
+
+test("filters that need later slices are not offered", async ({ page }) => {
+  await openApp(page);
+  await openFilters(page);
+  await expect(filters(page)).toContainText("Place type");
+  await expect(filters(page)).not.toContainText(/aircon|voucher|CDC|date night/i);
 });

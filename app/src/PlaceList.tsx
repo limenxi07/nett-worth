@@ -1,27 +1,49 @@
 import { Categories } from "./Categories";
+import { countOf, Unknown } from "./Filters";
+import { type Found, type Sort, SORTS } from "./find";
 import { OpenStatus } from "./OpenStatus";
 import { linkTo, type Place } from "./places";
 import type { Journey } from "./travel";
 import { Minutes } from "./TravelTime";
 
 interface Props {
-  places: Place[];
+  found: Found;
   journeys: Map<string, Journey>; // by place ID
+  sort: Sort;
+  onSort: (sort: Sort) => void;
+  onClear: () => void; // the search and every filter
   group: string[] | undefined; // the IDs to show, if a group pin was tapped
   onShowAll: () => void;
   now: Date;
 }
 
-export function PlaceList({ places, journeys, group, onShowAll, now }: Props) {
-  const shown = group ? places.filter((place) => group.includes(place.id)) : places;
+export function PlaceList({ found, journeys, sort, onSort, onClear, group, onShowAll, now }: Props) {
+  const shown = group ? found.places.filter((place) => group.includes(place.id)) : found.places;
   return (
     <>
       <div className="count">
         <h1 aria-live="polite">
-          {shown.length} places{group ? " here" : ""}
+          {countOf(shown.length)}
+          {group ? " here" : ""}
         </h1>
         {group ? <button onClick={onShowAll}>Show all places</button> : null}
+        <label>
+          Sort by{" "}
+          <select value={sort} onChange={(event) => onSort(event.target.value as Sort)}>
+            {SORTS.map((sort) => (
+              <option key={sort} value={sort}>
+                {sort[0]!.toUpperCase() + sort.slice(1)}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
+      {group ? null : <Unknown count={found.unknown} />}
+      {found.places.length === 0 ? (
+        <button className="clear" onClick={onClear}>
+          Clear search and filters
+        </button>
+      ) : null}
       <ul className="places">
         {shown.map((place) => (
           <li key={place.id}>
@@ -36,6 +58,9 @@ export function PlaceList({ places, journeys, group, onShowAll, now }: Props) {
                   ...(place.cuisines ?? []),
                 ].join(" · ")}
               </span>
+              <span className="facts">
+                Reviews+ {ratingOf(place)} · Spend {spendOf(place)}
+              </span>
               <span className="travel">
                 <Minutes journey={journeys.get(place.id)!} /> · {journeys.get(place.id)!.route}
               </span>
@@ -45,5 +70,21 @@ export function PlaceList({ places, journeys, group, onShowAll, now }: Props) {
         ))}
       </ul>
     </>
+  );
+}
+
+function ratingOf({ reviews_plus }: Place) {
+  if (!reviews_plus) return "unknown";
+  if (reviews_plus.rating === null) return "not enough data";
+  return <strong>{reviews_plus.rating.toFixed(1)}</strong>;
+}
+
+function spendOf({ spend }: Place) {
+  if (!spend?.band) return "unknown";
+  return (
+    <strong>
+      {spend.band}
+      {spend.estimated ? " est." : ""}
+    </strong>
   );
 }
