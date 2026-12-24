@@ -83,12 +83,13 @@ class MenuStore:
                 (photo_id, place_id, date, made_from, _to_json(asdict(reading))),
             )
 
-    def already_read(self, made_from: str) -> set[str]:
-        """The IDs of photos read with these instructions and model."""
-        rows = self._db.execute(
-            "SELECT photo_id FROM menu_photos WHERE made_from = ?", (made_from,)
+    def already_read(self, made_from: str) -> set[tuple[str, str]]:
+        """(photo ID, place ID) of photos read with these instructions and model."""
+        return set(
+            self._db.execute(
+                "SELECT photo_id, place_id FROM menu_photos WHERE made_from = ?", (made_from,)
+            )
         )
-        return {photo_id for (photo_id,) in rows}
 
     def readings(self, place_id: str) -> list[tuple[str | None, PhotoReading]]:
         """(date posted, reading) for each of the place's photos."""

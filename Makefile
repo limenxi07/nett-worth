@@ -33,7 +33,7 @@ deploy: build
 refresh:
 	uv run --env-file .env python -m nettworth.refresh
 
-# Delete the raw reviews and photos of a refresh that did not finish within 7 days. Other commands run this first.
+# Delete the raw reviews and photos of a refresh that did not finish within 7 days. `make test`, `app`, `build` and `places` run this first.
 tidy-raw:
 	@uv run python -m nettworth.refresh_run
 

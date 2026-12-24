@@ -2,6 +2,7 @@
 
 import json
 from base64 import b64decode
+from collections.abc import Mapping
 from pathlib import Path
 from time import sleep
 from typing import Any
@@ -9,7 +10,15 @@ from typing import Any
 import pytest
 import yaml
 
-from nettworth.ai import CALLS_AT_ONCE, AIError, ask_all, connect, connect_to_files, latest_version
+from nettworth.ai import (
+    CALLS_AT_ONCE,
+    AIError,
+    ask_all,
+    connect,
+    connect_to_files,
+    latest_version,
+    skip_unreadable,
+)
 
 SCHEMA = {"type": "object"}
 
@@ -186,3 +195,22 @@ def test_a_failure_to_save_also_stops_new_calls() -> None:
     with pytest.raises(OSError, match="disk full"):
         ask_all(range(100), ask, save)
     assert len(started) <= 4 * CALLS_AT_ONCE
+
+
+def test_a_file_that_always_fails_is_skipped_only_while_the_ai_works() -> None:
+    asked: list[str] = []
+
+    def ask(instructions: str, file: Path, schema: Mapping[str, Any]) -> Any:
+        asked.append(file.name)
+        if file.name == "broken.jpg":
+            raise AIError("Could not process image")
+        return {"prices": True}
+
+    schema: dict[str, Any] = {"properties": {"prices": {}}}
+    nothing = {"prices": {"prices": False}}
+    works = skip_unreadable(ask, nothing, lambda: True)
+    assert works("", Path("good.jpg"), schema) == {"prices": True}
+    assert works("", Path("broken.jpg"), schema) == {"prices": False}
+    assert asked == ["good.jpg", "broken.jpg", "broken.jpg"]
+    with pytest.raises(AIError, match="process image"):
+        skip_unreadable(ask, nothing, lambda: False)("", Path("broken.jpg"), schema)

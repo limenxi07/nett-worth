@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from nettworth.ai import AIError
+from nettworth.ai import AIError, Model
 from nettworth.dish_names import find_menu_repeats
 from nettworth.menu_store import MenuStore
 from nettworth.menus import Kind, Rates
@@ -104,6 +104,17 @@ def website(menu: bytes = b"%PDF menu", refuses: bool = False) -> Any:
     return fetch
 
 
+def models(
+    checker: FakeChecker, reader: FakeAI, namer: FakeMerger, version: str = "small"
+) -> tuple[Model, Model, Model]:
+    """Each is only ever asked in one way."""
+
+    def never(*asked: Any) -> Any:
+        raise AssertionError("asked the wrong model")
+
+    return Model(never, checker, "tiny"), Model(never, reader, version), Model(namer, never, "names")
+
+
 def run(
     folder: Path,
     ai: FakeAI,
@@ -131,9 +142,7 @@ def run(
     names_ai = merger or FakeMerger()
     check = checker or FakeChecker()
     fetch = web or no_web
-    read_menus(
-        places, check, "tiny", ai, names_ai, fetch, model, "names", RATES, store, raw, today
-    )
+    read_menus(places, *models(check, ai, names_ai, model), fetch, RATES, store, raw, today)
     return store
 
 
@@ -220,9 +229,7 @@ def test_menus_survive_after_the_photos_are_deleted(tmp_path: Path) -> None:
     cafe = MenuPlace("cafe", "Test Cafe", PlaceType.CAFE, "", "")
     raw, later = tmp_path / "raw", date(2027, 1, 5)
     names, check = FakeMerger(), FakeChecker()
-    read_menus(
-        [cafe], check, "tiny", ai, names, no_web, "small", "names", RATES, store, raw, later
-    )
+    read_menus([cafe], *models(check, ai, names), no_web, RATES, store, raw, later)
     saved = store.menu("cafe")
     assert ai.read == [] and saved and saved.menu and len(saved.menu.dishes) == 5
 

@@ -65,7 +65,9 @@ def collect_reviews(
     """Fetch reviews for `places` (ID to name). Records go to SQLite, text and photos to `raw`."""
     left = _check_budget(len(places) * REVIEWS_PER_PLACE, source.spent_this_month_usd(), limit_usd)
     fetched = source.newest_reviews(list(places), REVIEWS_PER_PLACE, left)
-    empty = save_fetched(places, fetched.reviews, download, store, raw, today)
+    empty = save_fetched(places, fetched.reviews, download, store, raw)
+    for place_id in places.keys() - empty.keys():
+        store.save_collected(place_id, today)
     if empty:  # every place chosen has at least 20 reviews, so none coming back is a fault
         names = ", ".join(empty.values())
         print(f"\nNo reviews came back for: {names}. Google may be blocking the scraper.")
@@ -82,7 +84,6 @@ def save_fetched(
     download: Callable[[str], bytes | None],
     store: ReviewStore,
     raw: Path,
-    today: date,
 ) -> dict[str, str]:
     """Save these reviews and the newest photos in them. Returns the places that had no review."""
     by_place: dict[str, list[Review]] = {place_id: [] for place_id in places}
@@ -93,7 +94,6 @@ def save_fetched(
         if reviews:
             save_reviews(reviews, raw, place_id)
             store.save_reviews(reviews)
-            store.save_collected(place_id, today)
 
     print()
     for place_id, reviews in by_place.items():

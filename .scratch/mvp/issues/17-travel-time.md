@@ -22,3 +22,7 @@ Add travel time to every place, using one live server function for the start of 
 - [ ] Links to public transport directions in Google Maps
 - [ ] OneMap credentials never reach the browser
 - [ ] Sorting 200 places takes under 50 ms on a mid-range phone after the OneMap answers arrive
+
+## Comments
+
+**24 December 2026: notes from ticket 13.** OneMap's search now needs a login, so the server function needs `ONEMAP_EMAIL` and `ONEMAP_PASSWORD` as Cloudflare secrets. See `connect` in `nettworth/postal_codes.py`, which was never tried with a real account.

@@ -30,6 +30,13 @@ class AI:
     ask_about_file: AskAboutFile
 
 
+@dataclass(frozen=True)
+class Model(AI):
+    """One exact version of a model, so that saved answers record who gave them."""
+
+    version: str
+
+
 class AIError(Exception):
     pass
 
@@ -71,6 +78,36 @@ def latest_version(name: str) -> str:
     if len(versions) != 1:
         raise AIError(f"Claude Code did not say which version of {name} it used.")
     return versions[0]
+
+
+def connect_model(name: str) -> Model:
+    """The latest version of the model with this name, such as "haiku"."""
+    version = latest_version(name)
+    return Model(connect(version), connect_to_files(version), version)
+
+
+def skip_unreadable(
+    ask: AskAboutFile, nothing: Mapping[str, Any], is_working: Callable[[], bool]
+) -> AskAboutFile:
+    """Ask as `ask` does, but let one broken file be skipped, or it would stop every run.
+
+    A file is skipped only if it fails twice while the AI still answers something else. Reaching
+    the plan's limit fails there too, so that is still an error. `nothing` holds the answer to give
+    for a skipped file, by the first field of the schema.
+    """
+
+    def ask_or_skip(instructions: str, file: Path, schema: Mapping[str, Any]) -> Any:
+        for _ in range(2):
+            try:
+                return ask(instructions, file, schema)
+            except AIError as error:
+                failure = error
+        if not is_working():
+            raise failure
+        print(f"Skipped a file no AI call could read: {file.name}", flush=True)
+        return nothing[next(iter(schema["properties"]))]
+
+    return ask_or_skip
 
 
 def _content(file: Path) -> dict[str, Any]:

@@ -111,12 +111,13 @@ def connect(token: str) -> Api:
 
 
 def download_photo(link: str) -> bytes | None:
-    """The photo, or None if it is no longer there."""
+    """The photo, or None if it is no longer there or not a JPEG, which is what the AI is told."""
     try:
         with urlopen(link, timeout=30) as answer:
-            return bytes(answer.read())
+            photo = bytes(answer.read())
     except (OSError, HTTPException):
         return None
+    return photo if photo.startswith(b"\xff\xd8") else None
 
 
 def _is_usable(row: dict[str, Any]) -> bool:

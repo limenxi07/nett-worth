@@ -8,9 +8,10 @@
 - Install: `make install` (needs uv and Node)
 - Test: `make test`, and `make test-browser` for the app at phone size in Chrome and Safari engines
 - Type-check: `make typecheck`
-- Run the app: `make app`. Build it: `make build`, which fails if a public file has an Internal field, or one not listed in `nettworth/public_fields.py`
+- Run the app: `make app`. Build it: `make build`, which fails if a public file has an Internal field, or one not listed in `nettworth/public_fields.py`, or if the repository would hold review text, reviewer names or photos (`nettworth/private_fields.py`)
 - Put the app online: `make deploy` (Cloudflare Pages, public; done at the end of every ticket, see "Git and GitHub")
-- Write the app's data file, `app/public/data/places.json`, from SQLite: `make places` (no AI; lists new cuisines to add to `cuisines.yaml`). If it, `make build` or `make deploy` prints "NEEDS ATTENTION", some places show "Unknown" because a step was not run: always tell the owner which
+- Refresh all 200 places: `make refresh` (needs Docker running, and `APIFY_TOKEN`, `ONEMAP_EMAIL` and `ONEMAP_PASSWORD` in `.env`). Collects, labels, checks and builds, then prints what changed. Prints its cost first and stops if it is over `limits.yaml`. If it stops, run it again to carry on. It does not deploy. The first run needs about 10,000 AI calls: agree that with the owner first, and collect in a week with no public holiday, because Google shows that week's hours
+- Write the app's data file, `app/public/data/places.json`, from SQLite, for the places of the last refresh, or the trial places if there has been none: `make places` (no AI; lists new cuisines to add to `cuisines.yaml`). If it, `make build` or `make deploy` prints "NEEDS ATTENTION", some places show "Unknown" because a step was not run: always tell the owner which
 - Collect listings and pick the trial places: `make listings` (needs Docker running; scrapes Google Maps)
 - Pick places again from stored listings, without scraping: `make trial`
 - Collect the trial places' newest reviews and photos: `make reviews` (needs `APIFY_TOKEN` in `.env`; spends Apify credit, limited by `limits.yaml`)
@@ -20,7 +21,7 @@
 - Collect the 20 aircon test places' reviews and photos: `make aircon-test-places` (spends Apify credit; ask the owner first. Never improve a prompt to suit these places)
 - Decide from their reviews which trial places suit a date night: `make date-night` (no AI)
 - Collect the 20 date night test places' reviews: `make date-night-test-places` (spends Apify credit; ask the owner first. Never change the rule to suit these places)
-- Read the trial places' menus with AI, from restaurants' websites and other places' photos (or a cafe's or bar's website if it lists far more), list a dish with two names once, and print nett menus and typical spend: `make menus` (about 370 AI calls on the Pro plan the first time, then only what changed; charge rates set in `charges.yaml`)
+- Read the trial places' menus with AI (Haiku first picks the photos that show a price), from restaurants' websites and other places' photos (or a cafe's or bar's website if it lists far more), list a dish with two names once, find each menu's cuisine, and print nett menus and typical spend: `make menus` (about 370 AI calls on the Pro plan the first time, then only what changed; charge rates set in `charges.yaml`)
 - Test the AI and write `eval/report.md`: `make eval` (needs two public datasets in `data/`, or those sections say "Not tested" and how to get them; 143 AI calls on the Pro plan, plus 40 if the dish prompt changed, up to 142 if the menu prompt, a model or a restaurant's website pages changed, and about 360 if the aircon prompts or the review model changed)
 - The same while improving a prompt: `make eval-tuning` (leaves out the examples kept aside; never improve a prompt to suit those)
 - Draw the 100 test menus: `make menu-images` (already done and committed; needs a Mac. Never redraw them to get a better score)
@@ -37,7 +38,7 @@
 - Build in slices, in order. Slice 0 (the 20-place trial) passed on 24 December 2026.
 - Never commit or quote the SemEval-2014 or DimABSA datasets. SemEval-2014's licence forbids sharing it and allows only academic, non-commercial use. DimABSA forbids commercial use and has no licence for sharing.
 - Never commit raw review text, reviewer names, scraped photos, SQLite files or secrets. Derived data is committed.
-- Keep everything in `data/raw` until the photo check in ticket 13 is built and tested. Then ask the owner to confirm before deleting it, and close ticket 09.
+- Never delete the trial's and test places' raw data in `data/raw` without asking the owner. The photo check they were kept for is built and tested, so ask, then close ticket 09. `make refresh` keeps its own raw data apart, in `data/raw/refresh`. It deletes that when it succeeds. If it does not, `make test`, `make app`, `make build` and `make places` delete it once it is 7 days old.
 - Never scrape while signed in to a Google account, and never try to evade a block.
 - Show "Unknown" rather than guess. The one exception is a nett price where the menu does not mention charges: show the higher price, marked "est.".
 - First version is the CBD only, up to 200 places. Do not build for island-wide coverage.

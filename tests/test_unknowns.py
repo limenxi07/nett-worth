@@ -35,9 +35,13 @@ def test_names_each_place_and_the_command_that_fixes_it(
     run(tmp_path, monkeypatch, ("Gamma",), Alpha=None, Beta=UNREAD, Gamma=READ, Delta=UNREAD)
     assert capsys.readouterr().out.splitlines() == [
         "NEEDS ATTENTION: the app shows Unknown for",
-        "  Reviews+ at 1 place: Alpha. Run `make reviews` and `make ratings`, then `make places`.",
-        "  Dishes at 2 places: Beta, Delta. Run `make dishes`, then `make places`.",
-        "  Menus at 1 place: Gamma. Run `make menus`, then `make places`.",
+        "  Reviews+ at 1 place: Alpha. "
+        "Run `make refresh`, or for a trial place `make reviews` and `make ratings`, "
+        "then `make places`.",
+        "  Dishes at 2 places: Beta, Delta. "
+        "Run `make refresh`, or for a trial place `make dishes`, then `make places`.",
+        "  Menus at 1 place: Gamma. "
+        "Run `make refresh`, or for a trial place `make menus`, then `make places`.",
     ]
 
 

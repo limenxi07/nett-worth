@@ -3,6 +3,7 @@
 import json
 import sqlite3
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -12,7 +13,7 @@ from typing import Any
 import pytest
 
 from nettworth import refresh as module
-from nettworth.ai import AIError
+from nettworth.ai import AIError, Model
 from nettworth.aircon import Aircon
 from nettworth.apify import ApifyError, RunFailed
 from nettworth.areas import Areas, Circle, HawkerCentre
@@ -22,7 +23,7 @@ from nettworth.label_store import LabelStore
 from nettworth.menus import Rates
 from nettworth.online_menu import Fetched as FetchedPage
 from nettworth.public_fields import problems
-from nettworth.refresh import Model, Outside, RefreshError, Settings, check_tested, refresh
+from nettworth.refresh import Outside, RefreshError, Settings, check_tested, refresh
 from nettworth.refresh_run import delete_if_old
 from nettworth.reviews import Fetched, Photo, Review, ReviewStore
 from nettworth.store import ListingStore
@@ -187,7 +188,7 @@ class World:
             raise self.build_error
 
     def refresh(self, today: date = START) -> dict[str, dict[str, Any]]:
-        model = Model("model-1", self.ask, self.ask_about_file)
+        model = Model(self.ask, self.ask_about_file, "model-1")
         outside = Outside(
             self.collect_listings, self, lambda link: b"photo", model, model, model, self.fetch,
             lambda postal_code: list(self.points), self.build,
@@ -309,7 +310,9 @@ def test_raw_data_is_deleted_only_after_a_successful_run(world: World) -> None:
     assert raw_files(world) == []
 
 
-@pytest.mark.parametrize("table", ["labels", "review_topics", "dishes_read", "review_date_night", "photo_aircon"])
+@pytest.mark.parametrize(
+    "table", ["labels", "review_topics", "dishes_read", "review_date_night", "photo_aircon"]
+)
 def test_raw_data_is_kept_and_nothing_published_if_a_label_is_missing(
     world: World, monkeypatch: pytest.MonkeyPatch, table: str
 ) -> None:
@@ -424,6 +427,56 @@ def test_a_place_with_no_new_reviews_keeps_its_old_ones(world: World) -> None:
     places = world.refresh(LATER)
     assert places[CAFE]["reviews_plus"]["counted"] == 25
     assert places[CAFE]["reviews_plus"]["updated"] == LATER.isoformat()
+
+
+def test_reviews_of_a_run_that_was_given_up_are_fetched_and_labelled_by_the_next(
+    world: World,
+) -> None:
+    # Enough reviews that no place gets a top-up, which would fetch them again anyway.
+    world.reviews = {one: World.make_reviews(one, 60, START) for one in world.reviews}
+
+    def run_out() -> None:
+        world.calls_left = 2
+
+    with pytest.raises(AIError):
+        second_refresh(world, run_out)
+    world.calls_left = 10_000
+    world.refresh(date(2027, 2, 20))  # over 7 days later, so the raw reviews are deleted first
+    reviews = ReviewStore(world.settings.database)
+    for one in (STALL, CAFE, BAR):
+        assert len(reviews.reviews(one)) == len(reviews.labelled(one)) == 90
+
+
+def test_a_busy_place_that_gives_nothing_new_is_asked_again_from_the_same_date(
+    world: World, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world.reviews = {one: World.make_reviews(one, 60, START) for one in world.reviews}
+
+    def block_one() -> None:
+        world.reviews[BAR] = []
+
+    places = second_refresh(world, block_one)
+    assert "1 failed: no reviews came back:\n  Bar" in capsys.readouterr().out
+    assert places[BAR]["reviews_plus"]["updated"] == START.isoformat()
+    world.started.clear()
+    world.refresh(date(2027, 3, 1))
+    assert ([BAR], 100, "2027-01-03") in world.started
+
+
+def test_carrying_on_needs_no_budget_if_every_review_is_fetched(world: World) -> None:
+    world.calls_left = 10
+    with pytest.raises(AIError):
+        world.refresh()
+    world.calls_left, world.spent = 10_000, 5.01
+    assert len(world.refresh()) == 3
+
+
+def test_a_place_with_a_new_google_id_does_not_block_the_run(world: World) -> None:
+    world.refresh()
+    new = f"ChIJ{'moved':_<23}"
+    world.reviews[new] = [replace(review, place_id=new) for review in world.reviews.pop(CAFE)]
+    world.rows[1] = listing(new)
+    assert world.refresh(LATER)[new]["reviews_plus"]["counted"] == 25
 
 
 def test_the_summary_says_what_changed(world: World, capsys: pytest.CaptureFixture[str]) -> None:

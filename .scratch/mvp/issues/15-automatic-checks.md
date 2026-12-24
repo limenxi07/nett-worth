@@ -24,3 +24,5 @@ Run the free tests on every change.
 - **Done:** `.github/workflows/checks.yml` runs `make test` and `make typecheck` on every push to any branch, with no secrets and no AI calls.
 - **Still to do:** privacy and field visibility checks, and browser tests at 375 px.
 - **Git routine changed:** ticket branches are pushed and must pass before `main` is updated. See `CLAUDE.md`.
+
+**24 December 2026: notes from ticket 13.** `npm run build` already checks for Internal fields and for review text, names or photos in the repository (`nettworth/private_fields.py`), so GitHub's checks run both. The refresh's own test needs no internet and takes about 10 seconds.

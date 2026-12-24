@@ -2,7 +2,7 @@
 
 import sys
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date
 from itertools import batched
@@ -16,7 +16,7 @@ from nettworth.aircon import Aircon, AirconAnswer, Evidence, decide_aircon
 from nettworth.areas import Areas, load_areas, mall_of
 from nettworth.label_store import LabelStore
 from nettworth.listings import Listing
-from nettworth.raw import RAW, load_reviews
+from nettworth.raw import RAW, load_reviews, photo_file, stored_photos
 from nettworth.review_topics import REVIEWS_PER_CALL, Queue, Topics, Vouchers, read_topics
 from nettworth.reviews import Review, ReviewStore
 from nettworth.store import ListingStore
@@ -77,7 +77,7 @@ def label_places(
     """Label anything new or changed, then decide, save and print each place's aircon."""
     reviews = {place.place_id: load_reviews(raw, place.place_id) for place in places}
     label_reviews([review for found in reviews.values() for review in found], ai, model, store)
-    label_photos(reviews, ai, model, store, raw)
+    label_photos(list(reviews), ai, model, store, raw)
 
     print()
     answers = []
@@ -90,8 +90,16 @@ def label_places(
         review_dates = {row[0]: row[1] for row in review_store.reviews(place.place_id)}
         photo_dates = dict(review_store.photos(place.place_id))
         found = decide_aircon(
-            [Evidence(review_dates[id_], topic.aircon) for id_, topic in said.items()],
-            [Evidence(photo_dates[id_], aircon) for id_, aircon in shown.items()],
+            [
+                Evidence(review_dates[id_], topic.aircon)
+                for id_, topic in said.items()
+                if id_ in review_dates
+            ],
+            [
+                Evidence(photo_dates[id_], aircon)
+                for id_, aircon in shown.items()
+                if id_ in photo_dates
+            ],
             place.default,
         )
         store.save_answer(place.place_id, found, today.isoformat())
@@ -110,7 +118,11 @@ def label_reviews(reviews: Sequence[Review], ai: AI, model: str, store: LabelSto
         made_from = review_topics.made_from(review.english, model)
         return review.review_id, review.place_id, topics, made_from
 
-    todo = [r for r in reviews if done.get(r.review_id) != row(r, Topics())[3]]
+    def is_done(review: Review) -> bool:
+        _, place_id, _, made_from = row(review, Topics())
+        return done.get(review.review_id) == (place_id, made_from)
+
+    todo = [r for r in reviews if not is_done(r)]
     store.save_topics(row(r, Topics()) for r in todo if not r.english.strip())
     written = [r for r in todo if r.english.strip()]
     batches = list(batched(written, REVIEWS_PER_CALL))
@@ -123,28 +135,30 @@ def label_reviews(reviews: Sequence[Review], ai: AI, model: str, store: LabelSto
 
 
 def label_photos(
-    reviews: Mapping[str, Sequence[Review]], ai: AI, model: str, store: LabelStore, raw: Path
+    places: Iterable[str], ai: AI, model: str, store: LabelStore, raw: Path
 ) -> None:
-    """Judge the photos of these places (ID to reviews) that this model has not judged before."""
+    """Judge the photos of these places that this model has not judged before."""
+    todo = unjudged_photos(places, model, store, raw)
+    print(f"{len(todo)} AI calls to judge {len(todo)} photos.", flush=True)
     made_from = aircon_photos.made_from(model)
-    done = store.photos_judged(made_from)
-    photos = {
-        photo.photo_id: place_id
-        for place_id, found in reviews.items()
-        for review in found
-        for photo in review.photos
-        if _file(raw, photo.photo_id).exists() and photo.photo_id not in done
-    }
-    print(f"{len(photos)} AI calls to judge {len(photos)} photos.", flush=True)
     ask_all(
-        list(photos),
-        lambda photo_id: aircon_photos.read_aircon(_file(raw, photo_id), ai.ask_about_file),
-        lambda photo_id, aircon: store.save_photo(photo_id, photos[photo_id], aircon, made_from),
+        todo,
+        lambda found: aircon_photos.read_aircon(photo_file(raw, found[0]), ai.ask_about_file),
+        lambda found, aircon: store.save_photo(*found, aircon, made_from),
     )
 
 
-def _file(raw: Path, photo_id: str) -> Path:
-    return raw / "photos" / f"{photo_id}.jpg"
+def unjudged_photos(
+    places: Iterable[str], model: str, store: LabelStore, raw: Path
+) -> list[tuple[str, str]]:
+    """(photo ID, place ID) for each stored photo of these places not judged yet."""
+    done = store.photos_judged(aircon_photos.made_from(model))
+    return [
+        found
+        for place_id in places
+        for photo in stored_photos(raw, place_id)
+        if (found := (photo.photo_id, place_id)) not in done
+    ]
 
 
 def _describe(place: LabelledPlace, found: AirconAnswer) -> str:

@@ -4,7 +4,7 @@ Status: ready-for-agent
 Blocked by: 09
 Slice: 1
 Spec: `.scratch/mvp/spec.md`, story 13, 6.2, 6.4, 8.2
-Needs from owner: Choose which AI to use, as the Pro plan was agreed for the trial only. Agree the estimated cost before the first full run
+Needs from owner: Agree the estimate for the first full run, and create a free OneMap account (see the last comment)
 
 ## What to build
 
@@ -13,23 +13,23 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 ## Acceptance criteria
 
 - [ ] Collects, analyses, validates and builds, then prints places added, changed, closed and failed, plus exclusion tallies
-- [ ] Labels everything from reviews and photos in the same run: exclusions, freebies, dishes, menus, cuisine and category mentions, aircon, CDC vouchers, queues and date night. Labels not shown yet are stored in SQLite
-- [ ] Raw data is not deleted until every label is stored. Tested
-- [ ] New cuisine labels are listed in the summary
-- [ ] Prints estimated scraper and AI cost first, and stops if either is over its limit
-- [ ] An interrupted run resumes without paying again for finished work. Tested
-- [ ] A failed run or failed validation leaves the published data unchanged. Tested
-- [ ] Stops if the number of places drops by more than 20%. Tested
+- [x] Labels everything from reviews and photos in the same run: exclusions, freebies, dishes, menus, cuisine and category mentions, aircon, CDC vouchers, queues and date night. Labels not shown yet are stored in SQLite
+- [x] Raw data is not deleted until every label is stored. Tested
+- [x] New cuisine labels are listed in the summary
+- [x] Prints estimated scraper and AI cost first, and stops if either is over its limit
+- [x] An interrupted run resumes without paying again for finished work. Tested
+- [x] A failed run or failed validation leaves the published data unchanged. Tested
+- [x] Stops if the number of places drops by more than 20%. Tested
 - [ ] Later refreshes fetch only newer reviews; leftover credit tops up places with fewer than 50 counted reviews
-- [ ] The build fails if public files or the repository contain a review-text, reviewer-name or photo field
-- [ ] The build also fails if public files contain an Internal field (the check from ticket 10)
+- [x] The build fails if public files or the repository contain a review-text, reviewer-name or photo field
+- [x] The build also fails if public files contain an Internal field (the check from ticket 10)
 - [ ] Places more than 150 m from their postal code's location, or with a malformed Google Maps link, are hidden
 - [ ] Raw data is deleted after a successful run, and after 7 days at most if a run fails. Tested
-- [ ] The pipeline test runs on invented data without internet access
-- [ ] Cuisine is also worked out from each place's stored menu, by Sonnet from the text of its dish names (see the comment of 24 December 2026 below)
+- [x] The pipeline test runs on invented data without internet access
+- [x] Cuisine is also worked out from each place's stored menu, by Sonnet from the text of its dish names (see the comment of 24 December 2026 below)
 - [x] Tapping a group pin filters the list to the places in that group, instead of zooming in. Browser tested at 375 px, including places at exactly the same spot
 - [x] The filtered list says how many places it shows, gives each one's stall number where known, and has a "Show all places" button
-- [ ] A hawker stall with no stall number in its address gets one from its photos if a sign shows it. Otherwise the number is left out
+- [x] A hawker stall with no stall number in its address gets one from its photos if a sign shows it. Otherwise the number is left out
 - [ ] The live site shows the full set of places
 
 ## Comments
@@ -131,3 +131,39 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - `make menus` now also joins dishes listed under two names (`_join_repeats` in `nettworth/read_menus.py`), with 1 or 2 short Sonnet calls for each place whose dish names changed. That is up to 400 for 200 places. The planned call that finds a cuisine from the menu uses the same names, so consider asking both in one call.
 - It prints pairs it did not join because their prices differ. Give the owner that list after a refresh: it can show a misread price.
 - `places.json` is about 200 KB for 20 places, mostly menus. For 200 places, consider loading each menu only when its page is opened.
+
+**24 December 2026: `make refresh` is built, but has never been run for real.** It was tested on three invented places, with the internet, Apify, OneMap and the AI all replaced. Ticked criteria were checked that way, or on the trial's stored data. The open ones wait for this:
+
+- **Collects, analyses, validates and builds; and fetches only newer reviews:** a real run. No listing was scraped and no Apify credit was spent.
+- **Places over 150 m from their postal code:** a OneMap account, which the owner must create. OneMap's search now answers "Unauthorized" without one, so its answers were never seen.
+- **Raw data deleted after 7 days at most:** nothing runs by itself. A failed run's data goes the next time `make refresh`, `test`, `app`, `build`, `deploy` or `places` runs, which could be later than 7 days. A timer on the owner's Mac would close the gap.
+- **The live site shows every place:** the first full run.
+
+*Before the first full run*
+
+- Agree the estimate. On a copy of the data, as if every place had a website: about US$1.27 of Apify credit and at most about 10,045 AI calls. That is about US$37 at paid prices, and no charge on the Pro plan. It will probably stop at the plan's limit more than once: run it again to carry on.
+- `ai_calls_per_refresh: 11000` in `limits.yaml` is the agent's number. The owner has not agreed it.
+- Add `ONEMAP_EMAIL` and `ONEMAP_PASSWORD` to `.env`, and start Docker.
+- Wait until about 2 January 2027. Google shows the coming week's hours, so earlier ones would be holiday hours.
+- Afterwards, measure `places.json`: it is over 200 KB for 20 places.
+
+*Measured on the trial's data*
+
+- **Price check:** Haiku kept all 53 photos that show a price (ticket 09 said 54; the stored readings now show 53). It also sent on 49 of the 242 that show none, so Sonnet reads 102 of 295.
+- **Cuisine from menus:** 17 Sonnet calls. Where Google names a cuisine and the menu gave one, 5 of 6 agreed. The other is Bar-Roque Grill: Western on Google, French from its menu. Trial places with no cuisine went from 9 to 5.
+- Uncle Louis lost "Hainanese": only 3 cuisines are kept, and names and menus now come before reviews.
+- **Stall numbers:** on 8 trial stalls whose number is known, signs gave 4, all right, and nothing for the other 4.
+
+*Decisions*
+
+- **Refresh keeps its own raw data** in `data/raw/refresh`. The trial's was not touched.
+- **A place's collection date moves only when all its labels are stored.** The review found that it moved as soon as reviews were fetched, so a run that was given up lost those reviews for good.
+- **A photo or menu page the AI fails on twice is skipped** as showing nothing, if the AI still answers otherwise. One broken file would have stopped every refresh. Skips are printed, and not tried again until the model or prompt changes.
+- **A place that gives no review when at least 5 were expected is listed as failed,** and asked again from the same date next time. If 20 or more places give none between them, the run stops.
+- **A new model version stops the refresh** until it is named in `eval/report.md`, so run `make eval` first.
+- **A stall with no postal code uses its hawker centre's.** Any other place without one is hidden.
+- **Hidden places are labelled too,** because their raw reviews are deleted. They can be shown later without paying again.
+- **A place with a new Google ID keeps its reviews.** They move to the new ID.
+- **Known gap:** if the connection drops exactly as Apify starts a run, its ID is lost and it is paid for twice. That costs under about US$1, and the monthly limit still holds.
+
+*Changed on the owner's computer:* `data/nettworth.sqlite` and `data/second_dishes.sqlite` have a new `made_from` column in `dishes_read`, filled in for 878 reviews each, so none is read again. The first also has the 17 menu cuisines.

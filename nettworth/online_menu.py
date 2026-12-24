@@ -93,7 +93,11 @@ def find_menu_pages(website: str, fetch: Fetch) -> list[MenuPage]:
         if _host(url) != _host(website):
             continue  # a menu on another site: go no further there
         for target, words in reader.links:
-            link = urldefrag(urljoin(fetched.url, target)).url
+            try:
+                link = urldefrag(urljoin(fetched.url, target)).url
+                _host(link)
+            except ValueError:  # an address that is not one, such as "http://[menu]"
+                continue
             looks_like_menu = _looks_like_menu(link, words)
             on_this_site = _host(link) == _host(website)
             if (

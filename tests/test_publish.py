@@ -60,7 +60,8 @@ class Data:
     def dishes(self, *said: dict[str, Opinion], same: dict[str, str] | None = None) -> None:
         """What the first review, the second and so on say of each dish, and any repeated names."""
         store = DishStore(self.database)
-        store.save("id-1", {f"r{number}": one for number, one in enumerate(said)}, {})
+        reviews = {f"r{number}": one for number, one in enumerate(said)}
+        store.save("id-1", reviews, dict.fromkeys(reviews, ""))
         store.save_names("id-1", "", same or {})
 
     def menu(self, menu: Menu | None, spend: Spend | None = None) -> None:

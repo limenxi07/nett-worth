@@ -72,6 +72,11 @@ def test_follows_a_landing_page_and_a_menu_page_that_links_to_pdfs() -> None:
     assert found(web) == ["/dinner.pdf"]
 
 
+def test_a_link_that_is_not_an_address_is_skipped() -> None:
+    web = FakeWeb({"/": link("http://[menu]", "Menu") + link("/menu", "Menu"), "/menu": PRICES})
+    assert found(web) == ["/menu"]
+
+
 def test_leaves_out_menus_that_are_not_the_usual_one() -> None:
     home = "".join(
         link(to, text)

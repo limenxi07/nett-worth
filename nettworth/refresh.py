@@ -12,7 +12,7 @@ import sys
 from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from contextlib import contextmanager, redirect_stdout
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 from io import TextIOBase
@@ -22,15 +22,7 @@ from typing import Any, TextIO
 import yaml
 
 from nettworth import apify, postal_codes
-from nettworth.ai import (
-    AI,
-    AIError,
-    Ask,
-    AskAboutFile,
-    connect,
-    connect_to_files,
-    latest_version,
-)
+from nettworth.ai import AIError, Model, connect_model, latest_version, skip_unreadable
 from nettworth.apify import Apify, ApifyError, download_photo
 from nettworth.areas import Areas, load_areas
 from nettworth.collect import collect_and_tidy
@@ -41,7 +33,7 @@ from nettworth.dish_store import DishStore
 from nettworth.estimate import Work, estimate_ai
 from nettworth.find_dishes import find_dishes
 from nettworth.find_dishes import unread as unread_dishes
-from nettworth.label_places import label_places, labelled_place
+from nettworth.label_places import label_places, labelled_place, unjudged_photos
 from nettworth.label_store import LabelStore
 from nettworth.listings import Listing
 from nettworth.menu_cuisines import read_menu_cuisines, unread_menus
@@ -56,7 +48,13 @@ from nettworth.rate import rate
 from nettworth.raw import load_reviews
 from nettworth.read_menus import menu_place, photos_to_read, read_menus, unchecked_photos
 from nettworth.refresh_run import FOLDER, Run, delete_run, load_run, save_run
-from nettworth.review_batches import ReviewSource, collect_batches, cost_usd, plan_batches
+from nettworth.review_batches import (
+    ReviewSource,
+    collect_batches,
+    cost_usd,
+    plan_batches,
+    save_dates,
+)
 from nettworth.reviews import ReviewStore
 from nettworth.reviews_plus import calculate
 from nettworth.scraper import ScrapeError
@@ -70,20 +68,23 @@ LOG = ROOT / "data" / "refresh_log.txt"
 SECRETS = ("APIFY_TOKEN", "ONEMAP_EMAIL", "ONEMAP_PASSWORD")
 MOST_LOST_PERCENT = 20
 DATES = ("basics_updated", "updated")  # these change at every refresh, even if nothing else does
-SHOWN_FROM_LOG = ("AI call", "calls done", "Checking ", "Not joined")
+SHOWN_FROM_LOG = ("AI call", "calls done", "Checking ", "Not joined", "Skipped")
+USES = ("review_model", "menu_model", "dish_name_model")  # in ai.yaml
+# What is stored for a file the AI cannot read, by the first field of each question's schema.
+NOTHING_SEEN: dict[str, Any] = {
+    "prices": {"prices": False},
+    "aircon": {"aircon": "Unknown"},
+    "number": {"number": None},
+    "items": {
+        "items": [], "charges": "nothing", "service_charge_percent": None, "promotion": False,
+    },
+}  # fmt: skip
 
 Places = Mapping[str, str | None]  # ID to hawker centre, if any
 
 
 class RefreshError(Exception):
     pass
-
-
-@dataclass(frozen=True)
-class Model:
-    version: str
-    ask: Ask
-    ask_about_file: AskAboutFile
 
 
 @dataclass(frozen=True)
@@ -94,8 +95,8 @@ class Outside:
     reviews: ReviewSource
     download: Callable[[str], bytes | None]
     small: Model  # reads reviews, and looks at photos
-    menus: Model
-    names: Model
+    reader: Model  # reads menus
+    namer: Model  # finds dishes with two names, and cuisines
     fetch: Fetch
     locate: Locate
     build: Callable[[], None]  # builds the app from the data file, or raises
@@ -118,7 +119,7 @@ def main() -> None:
     missing = [name for name in SECRETS if not os.environ.get(name)]
     if missing:
         sys.exit(f"Add {' and '.join(missing)} to .env first. A OneMap account is free.")
-    names = yaml.safe_load((ROOT / "ai.yaml").read_text())
+    ai = yaml.safe_load((ROOT / "ai.yaml").read_text())
     charges = yaml.safe_load((ROOT / "charges.yaml").read_text())
     limits = yaml.safe_load((ROOT / "limits.yaml").read_text())
     areas, database = load_areas(ROOT / "areas.yaml"), ROOT / "data" / "nettworth.sqlite"
@@ -137,17 +138,16 @@ def main() -> None:
         ai_calls=limits["ai_calls_per_refresh"],
     )
     try:
-        wanted = [names[use] for use in ("review_model", "menu_model", "dish_name_model")]
-        versions = {name: latest_version(name) for name in dict.fromkeys(wanted)}
-        check_tested(versions.values(), ROOT / "eval" / "report.md")
-        small, menus, dish_names = (_connect(versions[name]) for name in wanted)
+        models = {name: _connect(name) for name in {ai[use] for use in USES}}
+        check_tested([model.version for model in models.values()], ROOT / "eval" / "report.md")
+        small, reader, namer = (models[ai[use]] for use in USES)
         outside = Outside(
             collect_listings=lambda: collect_and_tidy(ListingStore(database), areas, date.today()),
             reviews=Apify(apify.connect(os.environ["APIFY_TOKEN"])),
             download=download_photo,
             small=small,
-            menus=menus,
-            names=dish_names,
+            reader=reader,
+            namer=namer,
             fetch=fetch_page,
             locate=postal_codes.connect(
                 os.environ["ONEMAP_EMAIL"], os.environ["ONEMAP_PASSWORD"]
@@ -162,8 +162,17 @@ def main() -> None:
         )
 
 
-def _connect(version: str) -> Model:
-    return Model(version, connect(version), connect_to_files(version))
+def _connect(name: str) -> Model:
+    model = connect_model(name)
+
+    def is_working() -> bool:
+        try:
+            return bool(latest_version(name))
+        except AIError:
+            return False
+
+    ask = skip_unreadable(model.ask_about_file, NOTHING_SEEN, is_working)
+    return replace(model, ask_about_file=ask)
 
 
 def check_tested(versions: Iterable[str], report: Path) -> None:
@@ -216,11 +225,12 @@ def refresh(outside: Outside, settings: Settings, today: date) -> None:
         _analyse(run.places, listings, outside, settings, today)
     if unfinished := _unfinished(run.places, listings, outside, settings):
         raise RefreshError("\n".join(["Some labels are missing:", *unfinished]))
+    save_dates(run, reviews)
 
     _publish(shown, outside.build, settings, today)
     ListingStore(settings.database).save_published(shown)
     after = _published(settings.output)
-    print(_summary(before, after, run.places, hidden, listings, reviews, today))
+    print(_summary(before, after, run, hidden, listings, reviews, today))
     delete_run(raw)  # only now, because everything in it is labelled and published
     print("The raw reviews and photos are deleted. Run `make deploy` to put the data online.")
 
@@ -256,19 +266,14 @@ def _agree_cost(
     """Print what the run will cost, and stop if either limit is too low. Nothing is spent yet."""
     store = ReviewStore(settings.database)
     spent = source.spent_this_month_usd()
-    chosen = [listings[place_id] for place_id in run.places]
-    batches, expected = plan_batches(chosen, store, settings.apify_usd - spent, today)
     if run.batches is None:
-        run.batches = batches
-    for batch in run.batches:
-        for place_id in batch.places:
-            if batch.saved:
-                expected[place_id] = len(load_reviews(settings.raw, place_id))
-            elif not batch.since:
-                expected[place_id] = min(batch.per_place, listings[place_id].review_count)
-    usd = cost_usd(run.batches, expected)
+        chosen = [listings[place_id] for place_id in run.places]
+        run.batches = plan_batches(chosen, store, settings.apify_usd - spent, today)
+    expected = {place: count for batch in run.batches for place, count in batch.expected.items()}
+    usd = cost_usd(run.batches)
     print(f"\nApify: about US${usd:.2f}. US${spent:.2f} of US${settings.apify_usd:.2f} is spent.")
 
+    without_number = _without_number(run.places, listings)
     works = []
     for place_id, centre in run.places.items():
         listing, reviews = listings[place_id], expected[place_id]
@@ -278,7 +283,7 @@ def _agree_cost(
                 reviews=reviews,
                 photos=min(PHOTOS_PER_PLACE, reviews),
                 website=bool(listing.website) and not hawker,
-                needs_number=bool(centre) and not unit_in(listing.address),
+                needs_number=place_id in without_number,
             )
         )
     steps = estimate_ai(works)
@@ -289,7 +294,7 @@ def _agree_cost(
     for step in steps:
         print(f"  {step.calls:>5,}  {step.name}")
     print(flush=True)
-    if spent + usd > settings.apify_usd:
+    if usd and spent + usd > settings.apify_usd:  # carrying on may have nothing left to buy
         raise OverBudget("Apify would go over the monthly limit in limits.yaml.")
     if calls > settings.ai_calls:
         raise OverBudget("The AI would need more calls than the limit in limits.yaml.")
@@ -303,27 +308,26 @@ def _analyse(
     today: date,
 ) -> None:
     """Make every label from the reviews and photos. Each step skips what is already done."""
-    database, raw, small, larger = settings.database, settings.raw, outside.small, outside.names
+    database, raw = settings.database, settings.raw
+    small, namer = outside.small, outside.namer
     names = {place_id: listings[place_id].name for place_id in places}
     reviews, menus = ReviewStore(database), MenuStore(database)
     # First, because the other steps need to know which reviews count.
     rate(names, small.ask, small.version, reviews, raw, today)
     find_dishes(
-        names, small.ask, small.version, larger.ask, larger.version, reviews,
+        names, small.ask, small.version, namer.ask, namer.version, reviews,
         DishStore(database), raw,
     )  # fmt: skip
     label_places(
         [labelled_place(listings[one], centre, settings.areas) for one, centre in places.items()],
-        AI(small.ask, small.ask_about_file), small.version, reviews, LabelStore(database), raw,
-        today,
+        small, small.version, reviews, LabelStore(database), raw, today,
     )  # fmt: skip
     tag_places(_tagged(places, listings), DateNightStore(database), raw, today)
     read_menus(
         [menu_place(listings[one], centre) for one, centre in places.items()],
-        small.ask_about_file, small.version, outside.menus.ask_about_file, larger.ask,
-        outside.fetch, outside.menus.version, larger.version, settings.rates, menus, raw, today,
+        small, outside.reader, namer, outside.fetch, settings.rates, menus, raw, today,
     )  # fmt: skip
-    read_menu_cuisines(places, larger.ask, larger.version, menus)
+    read_menu_cuisines(places, namer.ask, namer.version, menus)
     read_stall_numbers(
         _without_number(places, listings), small.ask_about_file, small.version,
         StallNumberStore(database), raw,
@@ -355,22 +359,14 @@ def _unfinished(
     nights = DateNightStore(database)
     raw_ids = {one: {review.review_id for review in load_reviews(raw, one)} for one in places}
     every = {review_id for ids in raw_ids.values() for review_id in ids}
-    photos = {
-        photo.photo_id
-        for one in places
-        for review in load_reviews(raw, one)
-        for photo in review.photos
-        if (raw / "photos" / f"{photo.photo_id}.jpg").exists()
-    }
-    judged = {photo_id for one in places for photo_id in labels.photo_aircon(one)}
     assessed = [
         place.place_id
         for place in _tagged(places, listings)
         if place.kind is not PlaceType.HAWKER
     ]
     dishes = unread_dishes(places, small.version, reviews, DishStore(database), raw)
-    to_check = unchecked_photos(places, small.version, outside.menus.version, menus, raw)
-    to_read = photos_to_read(places, small.version, outside.menus.version, menus, raw)
+    to_check = unchecked_photos(places, small.version, outside.reader.version, menus, raw)
+    to_read = photos_to_read(places, small.version, outside.reader.version, menus, raw)
     signs = unread_signs(
         _without_number(places, listings), small.version, StallNumberStore(database), raw
     )
@@ -381,11 +377,11 @@ def _unfinished(
         "reviews not read for date night": sum(
             len(raw_ids[one] - nights.read(one)) for one in assessed
         ),
-        "photos not judged for aircon": len(photos - judged),
+        "photos not judged for aircon": len(unjudged_photos(places, small.version, labels, raw)),
         "photos not checked for prices": len(to_check),
         "menu photos not read": len(to_read),
         "signs not read for stall numbers": len(signs),
-        "menus not read for a cuisine": len(unread_menus(places, outside.names.version, menus)),
+        "menus not read for a cuisine": len(unread_menus(places, outside.namer.version, menus)),
         "places with no aircon answer": sum(labels.answer(one) is None for one in places),
         "places with no date night answer": sum(nights.answer(one) is None for one in places),
         "places whose menu was not looked for": sum(menus.menu(one) is None for one in places),
@@ -393,9 +389,7 @@ def _unfinished(
     return [f"  {count} {what}" for what, count in left.items() if count]
 
 
-def _publish(
-    places: Places, build: Callable[[], None], settings: Settings, today: date
-) -> None:
+def _publish(places: Places, build: Callable[[], None], settings: Settings, today: date) -> None:
     """Write the app's data file and build the app. Puts the old file back if anything fails."""
     staged = settings.raw / "public" / "places.json"
     publish(places, settings.database, settings.cuisines, staged, today)
@@ -417,7 +411,7 @@ def _publish(
 def _summary(
     before: Mapping[str, dict[str, Any]],
     after: Mapping[str, dict[str, Any]],
-    picked: Places,
+    run: Run,
     hidden: Mapping[str, str],
     listings: Mapping[str, Listing],
     reviews: ReviewStore,
@@ -440,7 +434,7 @@ def _summary(
         ],
         "hidden until fixed": [f"{listings[one].name}: {why}" for one, why in hidden.items()],
         "failed: no reviews came back": [
-            listings[one].name for one in picked if reviews.collected(one) is None
+            listings[one].name for batch in run.batches or [] for one in batch.failed
         ],
     }
     tallies: Counter[str] = Counter()

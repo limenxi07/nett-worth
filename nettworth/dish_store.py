@@ -62,7 +62,7 @@ class DishStore:
             self._db.executemany(
                 "INSERT OR REPLACE INTO dishes_read (review_id, place_id, made_from) "
                 "VALUES (?, ?, ?)",
-                [(one, place_id, made_from.get(one, "")) for one in reviews],
+                [(one, place_id, made_from[one]) for one in reviews],
             )
 
     def opinions(self, place_id: str) -> dict[str, dict[str, Opinion]]:

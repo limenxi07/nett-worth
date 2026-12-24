@@ -64,11 +64,13 @@ class ReviewStore:
         )
 
     def save_reviews(self, reviews: Iterable[Review]) -> None:
-        """Add new reviews, and update ones seen before in case the reviewer edited them."""
+        """Add new reviews, and update ones seen before in case the reviewer edited them, or Google
+        gave the place a new ID."""
         with self._db:
             self._db.executemany(
                 "INSERT INTO reviews VALUES (?, ?, ?, ?, ?) ON CONFLICT (review_id) DO UPDATE "
-                "SET date = excluded.date, stars = excluded.stars, has_text = excluded.has_text",
+                "SET place_id = excluded.place_id, date = excluded.date, stars = excluded.stars, "
+                "has_text = excluded.has_text",
                 [(r.review_id, r.place_id, r.date, r.stars, bool(r.text)) for r in reviews],
             )
 
@@ -90,7 +92,8 @@ class ReviewStore:
     def save_photos(self, place_id: str, photos: Iterable[Photo]) -> None:
         with self._db:
             self._db.executemany(
-                "INSERT INTO photos VALUES (?, ?, ?) ON CONFLICT (photo_id) DO NOTHING",
+                "INSERT INTO photos VALUES (?, ?, ?) ON CONFLICT (photo_id) DO UPDATE "
+                "SET place_id = excluded.place_id",
                 [(photo.photo_id, place_id, photo.date) for photo in photos],
             )
 

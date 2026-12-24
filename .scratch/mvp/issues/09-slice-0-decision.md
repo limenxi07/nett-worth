@@ -112,3 +112,5 @@ Bring the trial results into one report so the owner can decide whether to start
 - **Surprise:** reading menus is about 90% of the paid cost, and most of that is spent on photos with no menu.
 - **Mistake:** a script fault ran most of the cost sample twice, so measuring took 117 calls instead of about 60, plus 144 for the Haiku check. All were on trial data and the Pro plan, with no charge.
 - **Still unverified:** the exact share of the Pro plan that 200 places use, and how many website pages they have. The GoWhere list (ticket 20) and OneMap ride times (ticket 16) are open.
+
+**24 December 2026: notes from ticket 13.** The Haiku price check is built and tested (ticket 13): it kept all 53 photos that show a price. **Ask the owner whether to delete the trial's and test places' raw data,** then close this ticket. Deleting it means a new prompt or model can no longer be tried on those photos.

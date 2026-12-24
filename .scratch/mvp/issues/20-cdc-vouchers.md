@@ -27,3 +27,5 @@ Match places to the official CDC voucher list and use recent reviews as a second
 **24 December 2026: notes from ticket 08.**
 
 - Only 1 of 956 trial reviews mentions CDC vouchers, so nearly every answer will come from the official list. Labels are in `Topics.vouchers`.
+
+**24 December 2026: notes from ticket 13.** `make refresh` stores the location of each place's postal code in SQLite (`PostalCodeStore` in `nettworth/postal_codes.py`), and labels voucher mentions for all places.

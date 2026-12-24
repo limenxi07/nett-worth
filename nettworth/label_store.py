@@ -42,9 +42,10 @@ class LabelStore:
                 ],
             )
 
-    def topics_made_from(self) -> dict[str, str]:
-        """For each review read, the hash of what its topics were based on."""
-        return dict(self._db.execute("SELECT review_id, made_from FROM review_topics"))
+    def topics_made_from(self) -> dict[str, tuple[str, str]]:
+        """For each review read, its place and the hash of what its topics were based on."""
+        rows = self._db.execute("SELECT review_id, place_id, made_from FROM review_topics")
+        return {review_id: (place_id, made_from) for review_id, place_id, made_from in rows}
 
     def topics(self, place_id: str) -> dict[str, Topics]:
         """What each of the place's reviews says, by review ID."""
@@ -61,12 +62,13 @@ class LabelStore:
                 (photo_id, place_id, aircon, made_from),
             )
 
-    def photos_judged(self, made_from: str) -> set[str]:
-        """The IDs of photos judged with these instructions and this model."""
-        rows = self._db.execute(
-            "SELECT photo_id FROM photo_aircon WHERE made_from = ?", (made_from,)
+    def photos_judged(self, made_from: str) -> set[tuple[str, str]]:
+        """(photo ID, place ID) of photos judged with these instructions and this model."""
+        return set(
+            self._db.execute(
+                "SELECT photo_id, place_id FROM photo_aircon WHERE made_from = ?", (made_from,)
+            )
         )
-        return {photo_id for (photo_id,) in rows}
 
     def photo_aircon(self, place_id: str) -> dict[str, Aircon]:
         """What each of the place's photos shows, by photo ID."""

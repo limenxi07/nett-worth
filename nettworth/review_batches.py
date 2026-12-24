@@ -19,6 +19,7 @@ from nettworth.reviews import Fetched, ReviewStore
 from nettworth.reviews_plus import NEWEST_USED
 
 MOST_REVIEWS = 100  # a place, in a top-up or since last time
+SURELY_SOME = 5  # a place expected to have this many new reviews has some, unless the scrape failed
 SUSPICIOUS = 20  # if this many places have no review between them, something is wrong
 
 
@@ -36,8 +37,8 @@ class ReviewSource(Protocol):
 
 def plan_batches(
     listings: Sequence[Listing], store: ReviewStore, left_usd: float, today: date
-) -> tuple[list[Batch], dict[str, int]]:
-    """What to fetch for these places, and about how many reviews each one will give."""
+) -> list[Batch]:
+    """What to fetch for these places."""
     expected: dict[str, int] = {}
     since: dict[str, str] = {}
     new = []
@@ -73,7 +74,9 @@ def plan_batches(
     for day in sorted(set(since.values())):
         places = [one for one, date_ in since.items() if date_ == day and one not in top_up]
         batches.append(Batch(places, MOST_REVIEWS, day))
-    return [batch for batch in batches if batch.places], expected
+    for batch in batches:
+        batch.expected = {place_id: expected[place_id] for place_id in batch.places}
+    return [batch for batch in batches if batch.places]
 
 
 def _expected_since(day: date, store: ReviewStore, place_id: str, today: date) -> int:
@@ -85,9 +88,9 @@ def _expected_since(day: date, store: ReviewStore, place_id: str, today: date) -
     return min(MOST_REVIEWS, ceil(a_day * (today - day).days))
 
 
-def cost_usd(batches: Sequence[Batch], expected: Mapping[str, int]) -> float:
+def cost_usd(batches: Sequence[Batch]) -> float:
     """The estimate for the batches that are not paid for yet."""
-    return _usd(sum(expected[one] for b in batches if not b.run_id for one in b.places))
+    return _usd(sum(sum(batch.expected.values()) for batch in batches if not batch.run_id))
 
 
 def _usd(reviews: int) -> float:
@@ -104,9 +107,11 @@ def collect_batches(
     limit_usd: float,
 ) -> None:
     """Fetch every batch not saved yet. Each paid run's ID is kept as soon as it starts, so a run
-    that is interrupted is read again instead of being paid for again."""
-    # Reviews posted after the run started may be missed, so next time ask from this date.
-    collected = date.fromisoformat(run.started)
+    that is interrupted is read again instead of being paid for again.
+
+    The places' collection dates do not change here. `save_dates` does that once everything is
+    labelled, or reviews of a run that is given up would never be asked for again.
+    """
     for batch in run.batches or []:
         if batch.saved:
             continue
@@ -126,12 +131,21 @@ def collect_batches(
             save_run(raw, run)
             raise
         places = {place_id: names[place_id] for place_id in batch.places}
-        save_fetched(places, fetched.reviews, download, store, raw, collected)
-        if batch.since:  # no new review is normal here
-            for place_id in batch.places:
-                store.save_collected(place_id, collected)
+        empty = save_fetched(places, fetched.reviews, download, store, raw)
+        # A quiet place may have no new review. The newest reviews of a place are never none.
+        batch.failed = [
+            one for one in empty if not batch.since or batch.expected[one] >= SURELY_SOME
+        ]
         batch.saved = True
         save_run(raw, run)
         print(f"{len(fetched.reviews)} reviews for US${fetched.cost_usd:.3f}", flush=True)
 
 
+def save_dates(run: Run, store: ReviewStore) -> None:
+    """Remember that these places are up to date, except any whose reviews did not come."""
+    # The day the run started, because reviews posted since then may be missing.
+    collected = date.fromisoformat(run.started)
+    for batch in run.batches or []:
+        for place_id in batch.places:
+            if place_id not in batch.failed:
+                store.save_collected(place_id, collected)

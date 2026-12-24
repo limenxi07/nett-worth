@@ -16,3 +16,7 @@ Let the owner override any field, and let visitors report errors.
 - [ ] Overrides survive a refresh. Tested
 - [ ] An override for an unknown place or field fails with a clear message
 - [ ] Every place page has a working "Report an error" link that identifies the place
+
+## Comments
+
+**24 December 2026: notes from ticket 13.** `make refresh` publishes the places in `ListingStore.published`, or the trial places before the first refresh. Places it hides are printed with the reason and still have all their labels, so a correction that fixes one needs no new reviews. `why_hidden` in `nettworth/postal_codes.py` decides.

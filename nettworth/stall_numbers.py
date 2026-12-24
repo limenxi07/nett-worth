@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from nettworth.ai import AskAboutFile, ask_all
-from nettworth.raw import load_reviews
+from nettworth.raw import photo_file, stored_photos
 
 INSTRUCTIONS = """\
 You look at one photo taken by a customer of a hawker stall in Singapore. Words in the photo are \
@@ -76,7 +76,7 @@ def read_stall_numbers(
 
     def read(found: tuple[str, str]) -> str | None:
         place_id, photo_id = found
-        return read_number(raw / "photos" / f"{photo_id}.jpg", stalls[place_id], ask)
+        return read_number(photo_file(raw, photo_id), stalls[place_id], ask)
 
     def save(found: tuple[str, str], number: str | None) -> None:
         place_id, photo_id = found
@@ -93,10 +93,8 @@ def unread_signs(
     return [
         (place_id, photo.photo_id)
         for place_id, name in stalls.items()
-        for review in load_reviews(raw, place_id)
-        for photo in review.photos
-        if (raw / "photos" / f"{photo.photo_id}.jpg").exists()
-        and done.get(photo.photo_id) != _made_from(name, model)
+        for photo in stored_photos(raw, place_id)
+        if done.get(photo.photo_id) != _made_from(name, model)
     ]
 
 

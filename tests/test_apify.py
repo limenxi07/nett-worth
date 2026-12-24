@@ -1,5 +1,6 @@
 """Seam 6: Apify's answers in, fetched reviews out. All rows are invented."""
 
+from io import BytesIO
 from typing import Any
 
 import pytest
@@ -163,6 +164,13 @@ def test_a_download_cut_off_halfway_counts_as_a_missing_photo(
 
     monkeypatch.setattr(apify, "urlopen", cut_off)
     assert apify.download_photo("https://photos.example.com/a") is None
+
+
+def test_a_photo_that_is_not_a_jpeg_counts_as_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    for content, kept in ((b"\xff\xd8 photo", b"\xff\xd8 photo"), (b"<html>Sorry", None)):
+        answer = BytesIO(content)
+        monkeypatch.setattr(apify, "urlopen", lambda *args, answer=answer, **kwargs: answer)
+        assert apify.download_photo("https://photos.example.com/a") == kept
 
 
 def test_can_ask_only_for_reviews_posted_since_a_date() -> None:

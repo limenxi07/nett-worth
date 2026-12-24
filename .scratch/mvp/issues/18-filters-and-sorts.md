@@ -29,3 +29,5 @@ Build one shared filtering, sorting and travel-time module and its interface. Th
 **24 December 2026: notes from ticket 11.** The rating is `reviews_plus.rating` and its count is `reviews_plus.counted`. The rating is null for "Not enough data", and `reviews_plus` itself is null for "Unknown". Dish names to search are in `order_this` and `maybe_skip`.
 
 **24 December 2026: notes from ticket 12.** The spend band is `spend.band`, such as "Under $10", "$10–20" or "$100+". It is null for Unknown, and `spend` itself is null if nobody looked for a menu. Bands do not sort correctly as text. All dish names are in `menu.dishes`.
+
+**24 December 2026: notes from ticket 13.** Menus are still in `places.json`, because searching by dish needs them. It is over 200 KB for 20 places. Measure it after the first full run before deciding whether to split it.

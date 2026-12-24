@@ -17,15 +17,7 @@ from pathlib import Path
 import yaml
 
 from nettworth import price_check
-from nettworth.ai import (
-    AIError,
-    Ask,
-    AskAboutFile,
-    ask_all,
-    connect,
-    connect_to_files,
-    latest_version,
-)
+from nettworth.ai import AIError, Model, ask_all, connect_model
 from nettworth.dish_names import MENU_INSTRUCTIONS, find_menu_repeats
 from nettworth.listings import Listing
 from nettworth.menu_cuisines import read_menu_cuisines
@@ -43,7 +35,7 @@ from nettworth.menus import (
 )
 from nettworth.online_menu import Fetch, Fetched, MenuPage, fetch_page, find_menu_pages
 from nettworth.place_type import PlaceType, place_type
-from nettworth.raw import RAW, load_reviews
+from nettworth.raw import RAW, photo_file, stored_photos
 from nettworth.reviews import Photo
 from nettworth.spend import Spend, typical_spend
 from nettworth.store import ListingStore
@@ -80,26 +72,21 @@ def main() -> None:
     )
     database = ROOT / "data" / "nettworth.sqlite"
     try:
-        model = latest_version(models["menu_model"])
-        names_model = latest_version(models["dish_name_model"])
-        checker = latest_version(models["review_model"])
         places, store = _trial_places(database), MenuStore(database)
+        names = connect_model(models["dish_name_model"])
         read_menus(
             places,
-            connect_to_files(checker),
-            checker,
-            connect_to_files(model),
-            connect(names_model),
+            connect_model(models["review_model"]),
+            connect_model(models["menu_model"]),
+            names,
             fetch_page,
-            model,
-            names_model,
             rates,
             store,
             RAW,
             date.today(),
         )
         ids = [place.place_id for place in places]
-        read_menu_cuisines(ids, connect(names_model), names_model, store)
+        read_menu_cuisines(ids, names.ask, names.version, store)
     except AIError as error:
         sys.exit(f"{error}\nPhotos already read are saved. Run `make menus` again to carry on.")
 
@@ -122,26 +109,27 @@ def menu_place(listing: Listing, hawker_centre: str | None) -> MenuPlace:
 
 def read_menus(
     places: Sequence[MenuPlace],
-    check: AskAboutFile,
-    check_model: str,
-    ask: AskAboutFile,
-    ask_names: Ask,
+    checker: Model,
+    reader: Model,
+    namer: Model,
     fetch: Fetch,
-    model: str,
-    names_model: str,
     rates: Rates,
     store: MenuStore,
     raw: Path,
     today: date,
 ) -> None:
-    """Read anything not read before, then work out, save and print each place's menu."""
-    _check_photos(places, check, check_model, model, store, raw)
-    _read_photos(places, ask, check_model, model, store, raw)
+    """Read anything not read before, then work out, save and print each place's menu.
+
+    `checker` finds the photos that show a price, `reader` reads them and websites, and `namer`
+    finds dishes with two names.
+    """
+    _check_photos(places, checker, reader.version, store, raw)
+    _read_photos(places, reader, checker.version, store, raw)
     photos = {place.place_id: store.readings(place.place_id) for place in places}
     menus = {p.place_id: build_menu(photos[p.place_id], p.type, rates) for p in places}
 
     online = [p for p in places if p.type is not PlaceType.HAWKER or not menus[p.place_id]]
-    _read_websites(online, ask, fetch, model, store, raw, today)
+    _read_websites(online, reader, fetch, store, raw, today)
     for place in online:
         pages = store.page_readings(place.place_id)
         menu = build_online_menu(pages, place.website, place.type, rates)
@@ -150,7 +138,7 @@ def read_menus(
                 menu, pages, photos[place.place_id], place.type, rates, today
             )
 
-    joined = _join_repeats(places, menus, ask_names, names_model, store)
+    joined = _join_repeats(places, menus, namer, store)
     for place in places:
         menu = menus[place.place_id]
         spend = typical_spend(menu, place.google_range, place.type)
@@ -170,8 +158,7 @@ def read_menus(
 def _join_repeats(
     places: Sequence[MenuPlace],
     menus: dict[str, Menu | None],
-    ask: Ask,
-    model: str,
+    namer: Model,
     store: MenuStore,
 ) -> list[str]:
     """List each dish once in `menus`, asking the AI about places whose dish names have changed.
@@ -184,14 +171,14 @@ def _join_repeats(
         if (menu := menus[place.place_id])
     }
     made_from = {
-        place_id: sha256(f"{model}\n{MENU_INSTRUCTIONS}\n{listed}".encode()).hexdigest()
+        place_id: sha256(f"{namer.version}\n{MENU_INSTRUCTIONS}\n{listed}".encode()).hexdigest()
         for place_id, listed in names.items()
     }
     todo = [one for one in names if store.names(one)[0] != made_from[one]]
     print(f"Checking {len(todo)} menus for dishes listed twice (1 or 2 AI calls each).", flush=True)
     ask_all(
         todo,
-        lambda place_id: find_menu_repeats(names[place_id], ask),
+        lambda place_id: find_menu_repeats(names[place_id], namer.ask),
         lambda place_id, use: store.save_names(place_id, made_from[place_id], use),
     )
 
@@ -241,14 +228,12 @@ def _unread_photos(
     places: Iterable[str], model: str, store: MenuStore, raw: Path
 ) -> list[tuple[str, Photo]]:
     done = store.already_read(_photo_hash(model))
-    photos = {
-        photo.photo_id: (place_id, photo)
+    return [
+        (place_id, photo)
         for place_id in places
-        for review in load_reviews(raw, place_id)
-        for photo in review.photos
-        if _file(raw, photo).exists()
-    }
-    return [found for photo_id, found in photos.items() if photo_id not in done]
+        for photo in stored_photos(raw, place_id)
+        if (photo.photo_id, place_id) not in done
+    ]
 
 
 def _photo_hash(model: str) -> str:
@@ -258,47 +243,52 @@ def _photo_hash(model: str) -> str:
 
 def _check_photos(
     places: Sequence[MenuPlace],
-    check: AskAboutFile,
-    check_model: str,
+    checker: Model,
     model: str,
     store: MenuStore,
     raw: Path,
 ) -> None:
     """Find the photos that show a price, with a small model."""
-    todo = unchecked_photos([place.place_id for place in places], check_model, model, store, raw)
+    ids = [place.place_id for place in places]
+    todo = unchecked_photos(ids, checker.version, model, store, raw)
     print(f"{len(todo)} AI calls to check {len(todo)} photos for prices.", flush=True)
-    made_from = price_check.made_from(check_model)
+    made_from = price_check.made_from(checker.version)
     ask_all(
         todo,
-        lambda photo: price_check.shows_a_price(_file(raw, photo), check),
+        lambda photo: price_check.shows_a_price(
+            photo_file(raw, photo.photo_id), checker.ask_about_file
+        ),
         lambda photo, shows: store.save_price_check(photo.photo_id, shows, made_from),
     )
 
 
 def _read_photos(
     places: Sequence[MenuPlace],
-    ask: AskAboutFile,
+    reader: Model,
     check_model: str,
-    model: str,
     store: MenuStore,
     raw: Path,
 ) -> None:
-    todo = photos_to_read([place.place_id for place in places], check_model, model, store, raw)
+    ids = [place.place_id for place in places]
+    todo = photos_to_read(ids, check_model, reader.version, store, raw)
     print(f"{len(todo)} AI calls to read the {len(todo)} photos with prices.", flush=True)
-    made_from = _photo_hash(model)
+    made_from = _photo_hash(reader.version)
 
     def save(found: tuple[str, Photo], reading: PhotoReading) -> None:
         place_id, photo = found
         store.save_reading(photo.photo_id, place_id, photo.date, made_from, reading)
 
-    ask_all(todo, lambda found: read_file(_file(raw, found[1]), PHOTO_INSTRUCTIONS, ask), save)
+    def read(found: tuple[str, Photo]) -> PhotoReading:
+        file = photo_file(raw, found[1].photo_id)
+        return read_file(file, PHOTO_INSTRUCTIONS, reader.ask_about_file)
+
+    ask_all(todo, read, save)
 
 
 def _read_websites(
     places: Sequence[MenuPlace],
-    ask: AskAboutFile,
+    reader: Model,
     fetch: Fetch,
-    model: str,
     store: MenuStore,
     raw: Path,
     today: date,
@@ -315,7 +305,9 @@ def _read_websites(
         if all_opened:  # if not, a missing page may only be slow, so keep what was read last time
             store.forget_pages(place.place_id, done.keys() - {page.url for page in pages})
         for position, page in enumerate(pages):
-            made_from = made_from_hash(model, PAGE_INSTRUCTIONS, sha256(page.content).hexdigest())
+            made_from = made_from_hash(
+                reader.version, PAGE_INSTRUCTIONS, sha256(page.content).hexdigest()
+            )
             if done.get(page.url) != made_from:
                 file = folder / f"{sha256(page.content).hexdigest()}.{page.kind}"
                 file.write_bytes(page.content)
@@ -327,7 +319,9 @@ def _read_websites(
             found.place_id, found.page.url, found.position, found.made_from, reading
         )
 
-    ask_all(todo, lambda found: read_file(found.file, PAGE_INSTRUCTIONS, ask), save)
+    ask_all(
+        todo, lambda found: read_file(found.file, PAGE_INSTRUCTIONS, reader.ask_about_file), save
+    )
     for place, (pages, _) in zip(places, found, strict=True):
         for page in pages:
             store.date_page(place.place_id, page.url, page.updated, today.isoformat())
@@ -343,11 +337,10 @@ def _find_pages(website: str, fetch: Fetch) -> tuple[list[MenuPage], bool]:
         all_opened = all_opened and fetched is not None
         return fetched
 
-    return find_menu_pages(website, watch), all_opened
-
-
-def _file(raw: Path, photo: Photo) -> Path:
-    return raw / "photos" / f"{photo.photo_id}.jpg"
+    try:
+        return find_menu_pages(website, watch), all_opened
+    except ValueError:  # an address that is not one, such as "http://[menu]"
+        return [], False
 
 
 def _describe(place: MenuPlace, menu: Menu | None, spend: Spend | None) -> str:

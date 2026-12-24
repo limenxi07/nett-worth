@@ -33,6 +33,20 @@ def load_reviews(folder: Path, place_id: str) -> list[Review]:
     ]
 
 
+def photo_file(folder: Path, photo_id: str) -> Path:
+    return folder / "photos" / f"{photo_id}.jpg"
+
+
+def stored_photos(folder: Path, place_id: str) -> list[Photo]:
+    """The photos in the place's reviews that were downloaded and are not deleted."""
+    photos = {
+        photo.photo_id: photo
+        for review in load_reviews(folder, place_id)
+        for photo in review.photos
+    }
+    return [photo for photo in photos.values() if photo_file(folder, photo.photo_id).exists()]
+
+
 def _reviews_file(folder: Path, place_id: str) -> Path:
     return folder / "reviews" / f"{place_id}.jsonl"
 

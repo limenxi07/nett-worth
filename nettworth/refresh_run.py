@@ -7,7 +7,7 @@ days (spec 6.4). Labels already made stay in SQLite.
 
 import json
 import shutil
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -26,6 +26,8 @@ class Batch:
     since: str | None  # only reviews posted from this date, or None for the newest ones
     run_id: str | None = None  # Apify's, once it has been started
     saved: bool = False
+    expected: dict[str, int] = field(default_factory=dict)  # about how many reviews each has
+    failed: list[str] = field(default_factory=list)  # places that gave none, but should have
 
 
 @dataclass

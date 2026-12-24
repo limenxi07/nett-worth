@@ -25,15 +25,19 @@ def unknowns(places: Sequence[dict[str, Any]]) -> list[str]:
     no_menu = [one["name"] for one in places if one["menu"] is None]
     lines = []
     if unrated:
-        fix = "Run `make reviews` and `make ratings`, then `make places`."
-        lines.append(f"  Reviews+ at {_list(unrated)}. {fix}")
+        lines.append(f"  Reviews+ at {_list(unrated)}. {_fix('make reviews` and `make ratings')}")
     if unread:
-        lines.append(f"  Dishes at {_list(unread)}. Run `make dishes`, then `make places`.")
+        lines.append(f"  Dishes at {_list(unread)}. {_fix('make dishes')}")
     if no_menu:
-        lines.append(f"  Menus at {_list(no_menu)}. Run `make menus`, then `make places`.")
+        lines.append(f"  Menus at {_list(no_menu)}. {_fix('make menus')}")
     if not lines:
         return ["No place shows Unknown for Reviews+, dishes or menus."]
     return ["NEEDS ATTENTION: the app shows Unknown for", *lines]
+
+
+def _fix(command: str) -> str:
+    """The commands for one step cover only the trial places."""
+    return f"Run `make refresh`, or for a trial place `{command}`, then `make places`."
 
 
 def _list(names: list[str]) -> str:

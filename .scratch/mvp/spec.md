@@ -215,7 +215,7 @@ Areas are defined in `areas.yaml`, so adding one needs configuration, not new co
 
 - First load: newest 60 reviews and up to 15 photos per place, newest first.
 - Later refreshes: reviews newer than the last run. Any leftover Apify credit is used to fetch the newest 100 reviews for places with fewer than 50 counted reviews.
-- Default monthly limits: US$5 for Apify and US$10 for paid AI. Both can be changed in configuration. Trial AI use has no charge, but shares the Pro plan's usage limits with the owner's other Claude use.
+- Default monthly limits: US$5 for Apify and US$10 for paid AI. While AI runs on the Pro plan it is not charged, so `limits.yaml` limits the number of AI calls in one refresh instead. Trial AI use has no charge, but shares the Pro plan's usage limits with the owner's other Claude use.
 - All AI calls go through one module, so the provider can be changed. The published app never uses the owner's plan.
 - AI calls that read reviews or photos get no tools, so instructions hidden in a review cannot make them act.
 - No scraping while signed in to a Google account.
@@ -447,7 +447,7 @@ Optional, about 15 minutes: the owner looks at up to 20 cases where the two mode
 - **Pipeline:** invented sample data runs end to end without internet access; an interrupted run resumes; a failed validation does not publish.
 - **Privacy:** the build fails if public files or the repository contain a review-text, reviewer-name or photo field.
 - **Whole journeys:** 100 random start-and-place pairs compared with OneMap public transport for a weekday 12:00 departure. At least 80% must be within 10 minutes.
-- **Listings:** every place's coordinates must be within 150 m of its postal code's location, and every Google Maps link must be well formed. Failures are hidden until fixed.
+- **Listings:** every place's coordinates must be within 150 m of its postal code's location, and every Google Maps link must be well formed. Failures are hidden until fixed. A stall with no postal code uses its hawker centre's; any other place without one is hidden.
 - **Phone:** automated browser tests cover every story at 375 px wide in Chrome and Safari engines.
 - **MCP connector:** 20 filter combinations return the same results as the app. An AI assistant using only the connector correctly answers "aircon place under $20 nett near Telok Ayer that is open on Saturday".
 - **Every change:** rule, router, pipeline and privacy tests run automatically on GitHub before code is merged. The AI evaluation runs on request, because it costs money.
