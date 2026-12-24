@@ -53,6 +53,9 @@ Add the stricter rating and dish lists to each place.
 **24 December 2026: two changes after the owner tried it.**
 
 - **"Not enough dish mentions" is no longer shown.** If no dish qualifies, the place page says nothing about dishes. "Dishes to order or skip: Unknown" stays, because it means some reviews were not read for dishes. `make dishes` still prints the old words, for checking.
-- **The failing map test had found a real bug, now fixed.** Touching a pin while the map was zooming stopped the zoom, which redrew every pin. In the Safari engine, the pin being touched was gone before its click arrived, so the tap did nothing. The Chrome engine was not affected. The map now keeps any pin that has not changed. A new test taps a pin mid-zoom: it failed 5 of 5 times in Safari before the fix.
-- A tap can still be lost if stopping the zoom changes which places that pin stands for, because the pin really is replaced.
+- **The failing map test had found a real bug, now fixed.** Touching a pin while the map was zooming stopped the zoom, which redrew every pin. The pin being touched was gone before its click arrived, so the tap did nothing.
+  - The first fix kept pins that had not changed. It went live but was not enough: with the real places, the Safari engine still lost 32 of 47 taps made mid-zoom, because stopping a zoom nearly always changes the groups. The test uses places at one spot, so it missed this.
+  - Now the map waits until a tap is over before it redraws. With the real places, 0 of 94 taps were lost across both engines.
+  - A new test taps a pin mid-zoom. It failed 5 of 5 times in Safari before any fix.
 - The older zoom tests waited 400 ms, but a zoom takes 500 ms. They now ask for reduced motion, which makes the map zoom at once, so they need no waits.
+- **Places left "Unknown" are now flagged by name.** `make places`, `make build` and `make deploy` print "NEEDS ATTENTION" with the places and the command to run, if Reviews+ or dishes are Unknown. It is a warning and does not stop a deploy. `CLAUDE.md` says to tell the owner. `make places` also names the places with unlabelled or unread reviews. All are 0 now.

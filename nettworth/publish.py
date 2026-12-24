@@ -23,6 +23,7 @@ from nettworth.place_type import place_type
 from nettworth.reviews import ReviewStore
 from nettworth.reviews_plus import calculate
 from nettworth.store import ListingStore
+from nettworth.unknowns import unknowns
 
 ROOT = Path(__file__).parent.parent
 OUTPUT = ROOT / "app" / "public" / "data" / "places.json"
@@ -105,17 +106,21 @@ def publish(
     print(f"{len(rows)} places written to {output}")
     print(f"Cuisine unknown: {sum(row['cuisines'] is None for row in rows)}")
     print(f"Hours unknown: {sum(row['hours'] is None for row in rows)}")
-    known = [row["reviews_plus"] for row in rows if row["reviews_plus"]]
-    print(f"Reviews+ unknown: {len(rows) - len(known)}")
-    print(f"Dishes unknown: {sum(one['order_this'] is None for one in known)}")
     # If either is not 0, some results are older than the date shown with them.
-    ids = [row["id"] for row in rows]
-    no_label = sum(len(reviews.reviews(one)) - len(reviews.labelled(one)) for one in ids)
-    print(f"Reviews with no label: {no_label}. `make ratings` labels them.")
-    unread = sum(len(set(reviews.counted(one)) - dishes.read(one)) for one in ids)
-    print(f"Counted reviews not read for dishes: {unread}. `make dishes` reads them.")
+    ids = [(row["id"], row["name"]) for row in rows]
+    no_label = [(name, len(reviews.reviews(one)) - len(reviews.labelled(one))) for one, name in ids]
+    print(f"Reviews with no label: {_total(no_label)}. `make ratings` labels them.")
+    unread = [(name, len(set(reviews.counted(one)) - dishes.read(one))) for one, name in ids]
+    print(f"Counted reviews not read for dishes: {_total(unread)}. `make dishes` reads them.")
     if new_cuisines:
         print("New cuisine labels to check and add to cuisines.yaml:", *new_cuisines, sep="\n  ")
+    print("\n".join(unknowns(rows)))
+
+
+def _total(counts: list[tuple[str, int]]) -> str:
+    """The total and the places it comes from, such as "3 (Fortuna, Tian Tian)"."""
+    where = ", ".join(name for name, count in counts if count)
+    return f"{sum(count for _, count in counts)}{f' ({where})' if where else ''}"
 
 
 def _reviews_plus(
@@ -136,7 +141,7 @@ def _reviews_plus(
         "oldest": result.oldest,
         "newest": result.newest,
         "freebies_for_reviews": result.freebies_for_reviews,
-        # None means "Unknown". If both are empty, there are "Not enough dish mentions".
+        # None means "Unknown". The app shows nothing for an empty list.
         "order_this": lists.order if lists else None,
         "maybe_skip": lists.skip if lists else None,
         "updated": collected,

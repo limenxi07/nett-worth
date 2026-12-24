@@ -117,3 +117,5 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - **Never publish between steps.** After `make reviews`, the date is new but the results are old until `make ratings` and `make dishes` finish. `make places` prints how many reviews have no label or were not read for dishes, but does not stop. `make refresh` should.
 - `DishStore.save` replaces a place's record of which reviews were read (`dishes_read`) along with its opinions. Reading only new reviews must add to both instead.
 - `Freebies for reviews` depends on the day `make places` runs, because it covers the last 12 months.
+
+**24 December 2026: flagging what is left Unknown (ticket 11). Asked for by the owner.** The summary of `make refresh` should include the lines from `unknowns` in `nettworth/unknowns.py`, which name each place that shows "Unknown" for Reviews+ or dishes. `make places` prints them already.

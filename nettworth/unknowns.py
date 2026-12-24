@@ -1,0 +1,41 @@
+"""Tells the owner which places show "Unknown" because their reviews were not collected or read.
+
+`make places` prints this, and `make build` and `make deploy` print it again before anything goes
+online. It is only a warning. Unknown cuisines and hours are not here: running a step again would
+not find them.
+"""
+
+import json
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+
+def main() -> None:
+    data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    print("\n".join(unknowns(data["places"])))
+
+
+def unknowns(places: Sequence[dict[str, Any]]) -> list[str]:
+    """The lines to print about these places, as they are in the app's data file."""
+    unrated = [one["name"] for one in places if not one["reviews_plus"]]
+    rated = [one for one in places if one["reviews_plus"]]
+    unread = [one["name"] for one in rated if one["reviews_plus"]["order_this"] is None]
+    lines = []
+    if unrated:
+        fix = "Run `make reviews` and `make ratings`, then `make places`."
+        lines.append(f"  Reviews+ at {_list(unrated)}. {fix}")
+    if unread:
+        lines.append(f"  Dishes at {_list(unread)}. Run `make dishes`, then `make places`.")
+    if not lines:
+        return ["No place shows Unknown for Reviews+ or dishes."]
+    return ["NEEDS ATTENTION: the app shows Unknown for", *lines]
+
+
+def _list(names: list[str]) -> str:
+    return f"{len(names)} place{'' if len(names) == 1 else 's'}: {', '.join(names)}"
+
+
+if __name__ == "__main__":
+    main()

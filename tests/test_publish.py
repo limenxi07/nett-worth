@@ -186,7 +186,7 @@ def test_a_place_whose_reviews_were_never_labelled_is_unknown(
     data.listings(row())
     ReviewStore(data.database).save_collected("id-1", date(2026, 12, 23))
     assert data.publish()[0]["reviews_plus"] is None
-    assert "Reviews+ unknown: 1" in capsys.readouterr().out
+    assert "Reviews+ at 1 place: Test Noodles" in capsys.readouterr().out
 
 
 def test_dishes_are_unknown_if_counted_reviews_were_never_read_for_them(
@@ -196,7 +196,7 @@ def test_dishes_are_unknown_if_counted_reviews_were_never_read_for_them(
     data.reviews(Label.COUNTED)
     found = data.publish()[0]["reviews_plus"]
     assert (found["order_this"], found["maybe_skip"]) == (None, None)
-    assert "Dishes unknown: 1" in capsys.readouterr().out
+    assert "Dishes at 1 place: Test Noodles" in capsys.readouterr().out
 
     data.dishes({})  # read, and nothing found
     found = data.publish()[0]["reviews_plus"]
@@ -213,7 +213,7 @@ def test_not_enough_dish_mentions_needs_every_counted_review_to_be_read(data: Da
     assert data.publish()[0]["reviews_plus"]["order_this"] is None
 
 
-def test_says_how_many_reviews_have_no_label(
+def test_says_how_many_reviews_have_no_label_and_where(
     data: Data, capsys: pytest.CaptureFixture[str]
 ) -> None:
     data.listings(row())
@@ -221,7 +221,7 @@ def test_says_how_many_reviews_have_no_label(
     new = Review("new", "id-1", "2026-12-22", 1, "TEXT", "", "en", ())
     ReviewStore(data.database).save_reviews([new])
     data.publish()
-    assert "Reviews with no label: 1" in capsys.readouterr().out
+    assert "Reviews with no label: 1 (Test Noodles)" in capsys.readouterr().out
 
 
 def test_new_cuisines_are_listed_for_checking(

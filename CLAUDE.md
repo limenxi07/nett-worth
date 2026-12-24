@@ -10,7 +10,7 @@
 - Type-check: `make typecheck`
 - Run the app: `make app`. Build it: `make build`, which fails if a public file has an Internal field, or one not listed in `nettworth/public_fields.py`
 - Put the app online: `make deploy` (Cloudflare Pages, public; done at the end of every ticket, see "Git and GitHub")
-- Write the app's data file, `app/public/data/places.json`, from SQLite: `make places` (no AI; lists new cuisines to add to `cuisines.yaml`)
+- Write the app's data file, `app/public/data/places.json`, from SQLite: `make places` (no AI; lists new cuisines to add to `cuisines.yaml`). If it, `make build` or `make deploy` prints "NEEDS ATTENTION", some places show "Unknown" because a step was not run: always tell the owner which
 - Collect listings and pick the trial places: `make listings` (needs Docker running; scrapes Google Maps)
 - Pick places again from stored listings, without scraping: `make trial`
 - Collect the trial places' newest reviews and photos: `make reviews` (needs `APIFY_TOKEN` in `.env`; spends Apify credit, limited by `limits.yaml`)
