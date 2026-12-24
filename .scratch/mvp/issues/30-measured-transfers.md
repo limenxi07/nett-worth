@@ -1,10 +1,10 @@
 # 30. Use walks between trains that people have timed
 
-Status: waiting for the owner
+Status: done
 Blocked by: 16
 Slice: 2
 Spec: `.scratch/mvp/spec.md`, section 6.11
-Needs from owner: decide what to do about the accuracy score (see Comments). Later, answer the 11 walks in `make review`
+Needs from owner: answer the 11 walks in `make review`
 
 ## What to build
 
@@ -14,11 +14,11 @@ Find a reliable or open source for how long it takes to change trains, and use i
 
 - [x] Every change of trains uses a published time where there is one, for each pair of lines and direction, with its source recorded
 - [x] Walks with no published time, or where OneMap differs by over 2 minutes, are listed in `make review` with the reason. Answers win, go into the app's table and can be undone. Tested
-- [ ] At least 98% of 200 new pairs are within 5 minutes of OneMap's fastest. **Failed: 194 of 200 (97%)**
+- [ ] At least 98% of 200 new pairs are within 5 minutes of OneMap's fastest. **Failed: 194 of 200 (97%). The owner chose to put it live anyway**
 
 ## Comments
 
-**24 December 2026: built, not merged or deployed, because the accuracy check failed.**
+**24 December 2026: built. The accuracy check failed, so the owner was asked, and chose to put it live at 97%.** The target stays 98%.
 
 - **Source:** a public spreadsheet of walks timed on foot, in seconds, by direction, first shared on Reddit. Copied from `Vorld/singapore-gtfs`, which updated its station codes. It covers every interchange, including HarbourFront (about 2 minutes) and Sengkang (under 2), which were guesses before. Links are at the top of `mrt_transfers.yaml`.
 - **How far to trust it:** the Reddit post could not be opened, so the walking pace, the number of tries and the date are unknown. A 2017 newspaper test took 6 min 47 s at a relaxed pace at Tampines; the spreadsheet has 6 min 20 s. No other source was found for Marina Bay, Expo, Chinatown, Outram Park or Caldecott.
