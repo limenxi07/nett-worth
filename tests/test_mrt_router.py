@@ -1,0 +1,122 @@
+"""Seam: a small hand-made network in, minutes between its stations out.
+
+Each expected time is worked out by hand in the test. Unless a test says otherwise, a wait is
+3 minutes, a transfer walk is 4 minutes, and trains do not pause at stations.
+"""
+
+import pytest
+
+from nettworth.mrt_router import Network, Stop, travel_minutes
+
+
+def network(
+    lines: dict[str, str], stop_seconds: int = 0, transfers: dict[str, int] | None = None
+) -> Network:
+    """Lines written as "A B C". A station's code is its line and name, such as RedA."""
+    return Network(
+        lines={
+            line: tuple(Stop(f"{line}{name}", name) for name in names.split())
+            for line, names in lines.items()
+        },
+        stop_seconds=stop_seconds,
+        wait_seconds=180,
+        transfer_seconds=240,
+        transfer_seconds_at=transfers or {},
+    )
+
+
+def minutes(network: Network, rides: dict[str, int], start: str, end: str) -> int | None:
+    names, table = travel_minutes(network, rides)
+    return table[names.index(start)][names.index(end)]
+
+
+ONE_LINE = network({"Red": "A B C"})
+ONE_LINE_RIDES = {"RedA-RedB": 120, "RedB-RedC": 300}
+
+
+def test_one_train_is_one_wait_and_the_rides() -> None:
+    assert minutes(ONE_LINE, ONE_LINE_RIDES, "A", "C") == 3 + 2 + 5
+
+
+def test_rides_take_as_long_in_both_directions() -> None:
+    assert minutes(ONE_LINE, ONE_LINE_RIDES, "C", "A") == 3 + 5 + 2
+
+
+def test_a_station_is_no_time_from_itself() -> None:
+    assert minutes(ONE_LINE, ONE_LINE_RIDES, "B", "B") == 0
+
+
+def test_a_train_pauses_only_at_the_stations_it_passes_through() -> None:
+    pausing = network({"Red": "A B C D"}, stop_seconds=60)
+    rides = {"RedA-RedB": 120, "RedB-RedC": 120, "RedC-RedD": 120}
+    assert minutes(pausing, rides, "A", "B") == 3 + 2
+    assert minutes(pausing, rides, "A", "D") == 3 + 2 + 1 + 2 + 1 + 2
+
+
+# Red runs A-X-B, and Blue runs C-X-D. X is an interchange.
+CROSS = {"Red": "A X B", "Blue": "C X D"}
+CROSS_RIDES = {"RedA-RedX": 120, "RedX-RedB": 120, "BlueC-BlueX": 300, "BlueX-BlueD": 60}
+
+
+def test_changing_lines_adds_a_transfer_and_a_second_wait() -> None:
+    assert minutes(network(CROSS), CROSS_RIDES, "A", "D") == (3 + 2) + (4 + 3 + 1)
+
+
+def test_an_interchange_can_have_its_own_transfer_time() -> None:
+    quick = network(CROSS, transfers={"X": 60})
+    assert minutes(quick, CROSS_RIDES, "A", "D") == (3 + 2) + (1 + 3 + 1)
+
+
+def test_changing_lines_does_not_count_a_pause_at_the_interchange() -> None:
+    pausing = network(CROSS, stop_seconds=60)
+    assert minutes(pausing, CROSS_RIDES, "A", "D") == (3 + 2) + (4 + 3 + 1)
+    assert minutes(pausing, CROSS_RIDES, "A", "B") == 3 + 2 + 1 + 2
+
+
+def test_starting_or_ending_at_an_interchange_needs_no_transfer() -> None:
+    crossing = network(CROSS)
+    assert minutes(crossing, CROSS_RIDES, "X", "B") == 3 + 2
+    assert minutes(crossing, CROSS_RIDES, "X", "D") == 3 + 1
+    assert minutes(crossing, CROSS_RIDES, "A", "X") == 3 + 2
+    assert minutes(crossing, CROSS_RIDES, "C", "X") == 3 + 5
+
+
+# Red goes A-M-Z slowly. Blue goes A-Z directly. Which is faster depends on the rides.
+def test_the_fastest_line_is_used_not_the_one_with_fewest_stops() -> None:
+    two_ways = network({"Red": "A M Z", "Blue": "A Z"})
+    slow_direct = {"RedA-RedM": 120, "RedM-RedZ": 120, "BlueA-BlueZ": 600}
+    fast_direct = {**slow_direct, "BlueA-BlueZ": 60}
+    assert minutes(two_ways, slow_direct, "A", "Z") == 3 + 2 + 2
+    assert minutes(two_ways, fast_direct, "A", "Z") == 3 + 1
+
+
+# Staying on Red from A to D takes 3 + 30. Changing to Blue at B and back at C takes less.
+def test_two_changes_are_worth_it_only_if_they_save_time() -> None:
+    lines = network({"Red": "A B C D", "Blue": "B C"})
+    rides = {"RedA-RedB": 60, "RedB-RedC": 1200, "RedC-RedD": 60, "BlueB-BlueC": 120}
+    assert minutes(lines, rides, "A", "D") == (3 + 1) + (4 + 3 + 2) + (4 + 3 + 1)
+    assert minutes(lines, {**rides, "RedB-RedC": 600}, "A", "D") == 3 + 1 + 10 + 1
+
+
+def test_a_loop_is_ridden_the_shorter_way_round() -> None:
+    loop = network({"Loop": "T A B C T"})
+    rides = {"LoopT-LoopA": 60, "LoopA-LoopB": 60, "LoopB-LoopC": 60, "LoopC-LoopT": 60}
+    assert minutes(loop, rides, "T", "C") == 3 + 1
+    assert minutes(loop, rides, "A", "C") == 3 + 2
+
+
+def test_a_station_with_no_way_there_has_no_time() -> None:
+    apart = network({"Red": "A B", "Blue": "C D"})
+    rides = {"RedA-RedB": 120, "BlueC-BlueD": 120}
+    assert minutes(apart, rides, "A", "D") is None
+    assert minutes(apart, rides, "C", "D") == 3 + 2
+
+
+@pytest.mark.parametrize(("ride", "expected"), [(89, 4), (90, 5)])
+def test_only_the_total_is_rounded_to_a_whole_minute(ride: int, expected: int) -> None:
+    assert minutes(ONE_LINE, {**ONE_LINE_RIDES, "RedA-RedB": ride}, "A", "B") == expected
+
+
+def test_a_missing_ride_time_is_an_error_not_a_guess() -> None:
+    with pytest.raises(KeyError, match="RedB-RedC"):
+        travel_minutes(ONE_LINE, {"RedA-RedB": 120})

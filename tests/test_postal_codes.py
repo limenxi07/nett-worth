@@ -9,7 +9,8 @@ import pytest
 from nettworth.aircon import Aircon
 from nettworth.areas import HawkerCentre
 from nettworth.listings import Listing
-from nettworth.postal_codes import OneMapError, Point, PostalCodeStore, connect, why_hidden
+from nettworth.onemap import OneMapError, Point
+from nettworth.postal_codes import PostalCodeStore, connect, why_hidden
 
 ID = "ChIJ2ZDgUg0Z2jERXUJpEsR0Oto"
 STALL = Listing(ID, "Test Noodles", ("Hawker Stall",), 50, 1.28, 103.84, postal_code="069184")

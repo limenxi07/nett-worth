@@ -1,0 +1,96 @@
+"""Seam: a small network and saved times in, saved times out, with OneMap replaced by set answers."""
+
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+from nettworth.mrt_router import Network, Stop
+from nettworth.mrt_times import Times, fetch_missing, load_times, save_times
+from nettworth.onemap import NoAnswer
+
+DAY = date(2026, 12, 30)
+BEDOK, TANAH_MERAH, SIMEI = Stop("EW5", "Bedok"), Stop("EW4", "Tanah Merah"), Stop("EW3", "Simei")
+NETWORK = Network({"East West Line": (SIMEI, TANAH_MERAH, BEDOK)}, 30, 180, 240)
+WHERE = {"Simei": (1.343, 103.953), "Tanah Merah": (1.327, 103.946), "Bedok": (1.324, 103.930)}
+
+
+def ride(start: str, end: str, seconds: int) -> dict[str, Any]:
+    return {
+        "transitLeg": True,
+        "duration": seconds,
+        "from": {"stopCode": start},
+        "to": {"stopCode": end},
+    }
+
+
+WALK = {"transitLeg": False, "duration": 60, "from": {}, "to": {}}
+
+
+class FakeOneMap:
+    """Answers searches from WHERE, and journeys with whatever legs a test sets."""
+
+    def __init__(self, **legs: list[dict[str, Any]]) -> None:
+        self.legs = legs
+        self.asked: list[str] = []
+
+    def __call__(self, service: str, question: dict[str, object]) -> Any:
+        if service == "common/elastic/search":
+            words = str(question["searchVal"])
+            self.asked.append(words)
+            return {"results": [self._found(stop) for stop in (BEDOK, TANAH_MERAH, SIMEI)]}
+        ends = {f"{lat},{lon}": name for name, (lat, lon) in WHERE.items()}
+        journey = f"{ends[str(question['start'])]} to {ends[str(question['end'])]}"
+        self.asked.append(journey)
+        legs = self.legs.get(journey.replace(" ", "_"))
+        if legs is None:
+            raise NoAnswer("404")
+        return {"plan": {"itineraries": [{"legs": legs}]}}
+
+    def _found(self, stop: Stop) -> dict[str, str]:
+        lat, lon = WHERE[stop.name]
+        name = f"{stop.name.upper()} MRT STATION ({stop.code} / XX9)"
+        return {"SEARCHVAL": name, "LATITUDE": str(lat), "LONGITUDE": str(lon)}
+
+
+GOOD = {
+    "Simei_to_Tanah_Merah": [WALK, ride("EW3", "EW4", 199), WALK],
+    "Tanah_Merah_to_Bedok": [ride("EW4", "EW5", 149)],
+}
+
+
+def test_every_ride_and_station_is_asked_for_once_and_kept(tmp_path: Path) -> None:
+    onemap, times = FakeOneMap(**GOOD), Times({}, {})
+    assert fetch_missing(NETWORK, times, onemap, DAY) == []
+    assert times.rides == {"EW3-EW4": 199, "EW4-EW5": 149}
+    assert times.stations == {"EW3": WHERE["Simei"], "EW4": WHERE["Tanah Merah"], "EW5": WHERE["Bedok"]}
+    assert len(onemap.asked) == 5
+
+    save_times(times, tmp_path / "times.json")
+    again = load_times(tmp_path / "times.json")
+    assert again == times
+    onemap.asked.clear()
+    assert fetch_missing(NETWORK, again, onemap, DAY) == []
+    assert onemap.asked == []
+
+
+def test_a_ride_with_no_usable_time_is_reported_and_the_rest_are_kept() -> None:
+    zero = {**GOOD, "Tanah_Merah_to_Bedok": [ride("EW4", "EW5", 0)]}
+    past_it = {**GOOD, "Tanah_Merah_to_Bedok": [WALK, ride("EW3", "EW5", 400)]}
+    no_route = {"Simei_to_Tanah_Merah": GOOD["Simei_to_Tanah_Merah"]}
+    for answers in (zero, past_it, no_route):
+        times = Times({}, {})
+        assert fetch_missing(NETWORK, times, FakeOneMap(**answers), DAY) == ["EW4-EW5"]
+        assert times.rides == {"EW3-EW4": 199}
+
+
+def test_a_ride_set_by_hand_is_not_asked_for() -> None:
+    onemap = FakeOneMap(**GOOD)
+    assert fetch_missing(NETWORK, Times({}, {}), onemap, DAY, by_hand={"EW4-EW5"}) == []
+    assert "Tanah Merah to Bedok" not in onemap.asked
+
+
+def test_a_station_onemap_lists_under_another_code_is_found_by_name() -> None:
+    renamed = Network({"East West Line": (Stop("NS1", "Simei"), BEDOK)}, 30, 180, 240)
+    times = Times({}, {"NS1-EW5": 100})
+    fetch_missing(renamed, times, FakeOneMap(), DAY)
+    assert times.stations["NS1"] == WHERE["Simei"]
