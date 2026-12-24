@@ -84,6 +84,18 @@ def train_journeys(ask: Ask, start: Point, end: Point, day: date) -> list[Any]:
     return journeys
 
 
+def walking_seconds(ask: Ask, start: Point, end: Point) -> int:
+    question: dict[str, object] = {
+        "start": f"{start[0]},{start[1]}",
+        "end": f"{end[0]},{end[1]}",
+        "routeType": "walk",
+    }
+    answer = ask("public/routingsvc/route", question)
+    if "route_summary" not in answer:
+        raise OneMapError(f"OneMap refused the walk: {str(answer)[:200]}")
+    return int(answer["route_summary"]["total_time"])
+
+
 def _send(address: str, body: dict[str, str] | None, headers: dict[str, str]) -> Any:
     data = json.dumps(body).encode() if body else None
     request = Request(address, data, {**headers, "Content-Type": "application/json"})

@@ -1,4 +1,4 @@
-"""Gets each station's location and each ride's time from OneMap once, and saves them.
+"""Gets each station's location, and each ride's and walk's time, from OneMap once, and saves them.
 
 They are in mrt_times.json, which is committed, so OneMap is asked only about what is new.
 """
@@ -8,26 +8,31 @@ from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from datetime import date
-from itertools import chain
+from itertools import chain, combinations, product
 from pathlib import Path
 
-from nettworth.mrt_router import Network, Stop, ride_name
-from nettworth.onemap import Ask, Point, search, train_journeys
+from nettworth.areas import distance_m
+from nettworth.mrt_router import Network, Stop, back, ride_name
+from nettworth.onemap import Ask, Point, search, train_journeys, walking_seconds
 
 AT_ONCE = 4  # questions to OneMap at the same time
+NEARBY_M = 1000  # in a straight line. A walk is longer, so mrt.yaml limits it further
 
 
 @dataclass(frozen=True)
 class Times:
     stations: dict[str, Point]  # where each code is, such as "EW5"
     rides: dict[str, int]  # seconds between neighbouring stations, such as "EW5-EW6"
+    # Seconds on foot from a station to others nearby, by name. Each pair is listed once.
+    walks: dict[str, dict[str, int]]
 
 
 def load_times(path: Path) -> Times:
     if not path.exists():
-        return Times({}, {})
+        return Times({}, {}, {})
     saved = json.loads(path.read_text())
-    return Times({code: (lat, lon) for code, (lat, lon) in saved["stations"].items()}, saved["rides"])
+    stations = {code: (lat, lon) for code, (lat, lon) in saved["stations"].items()}
+    return Times(stations, saved["rides"], saved["walks"])
 
 
 def save_times(times: Times, path: Path) -> None:
@@ -43,7 +48,7 @@ def fetch_missing(
     """
     stops = {stop.code: stop for stop in chain(*network.lines.values())}
     new_stops = [stop for code, stop in stops.items() if code not in times.stations]
-    known = {*times.rides, *by_hand}
+    known = {*times.rides, *by_hand, *map(back, by_hand)}
     new_rides = [ride for ride in network.rides if ride_name(*ride) not in known]
 
     # Each answer is saved as it arrives, so if OneMap fails, the next run carries on from there.
@@ -55,10 +60,34 @@ def fetch_missing(
         if seconds:  # 0 cannot be right
             times.rides[ride_name(*ride)] = seconds
 
+    def add_walk(walk: tuple[Stop, Stop]) -> None:
+        a, b = walk
+        seconds = walking_seconds(ask, times.stations[a.code], times.stations[b.code])
+        times.walks.setdefault(a.name, {})[b.name] = seconds
+
     with ThreadPoolExecutor(AT_ONCE) as pool:
         list(pool.map(add_station, new_stops))
         list(pool.map(add_ride, new_rides))
+        list(pool.map(add_walk, _new_walks(network, times)))
     return [name for name in (ride_name(*ride) for ride in new_rides) if name not in times.rides]
+
+
+def _new_walks(network: Network, times: Times) -> list[tuple[Stop, Stop]]:
+    """Stations under NEARBY_M apart whose walk is not saved, by their closest pair of platforms."""
+    stops: dict[str, set[Stop]] = {}
+    for stop in chain(*network.lines.values()):
+        stops.setdefault(stop.name, set()).add(stop)
+
+    def apart(pair: tuple[Stop, Stop]) -> float:
+        a, b = (times.stations[stop.code] for stop in pair)
+        return distance_m(*a, *b)
+
+    pairs = [
+        min(product(stops[a], stops[b]), key=apart)
+        for a, b in combinations(stops, 2)
+        if b not in times.walks.get(a, {}) and a not in times.walks.get(b, {})
+    ]
+    return [pair for pair in pairs if apart(pair) < NEARBY_M]
 
 
 def is_station(title: str, name: str) -> bool:

@@ -13,8 +13,8 @@ from nettworth.onemap import NoAnswer, OneMapError, sign_in, train_journeys
 
 DAY = date(2026, 12, 30)
 BEDOK, TANAH_MERAH, SIMEI = Stop("EW5", "Bedok"), Stop("EW4", "Tanah Merah"), Stop("EW3", "Simei")
-NETWORK = Network({"East West Line": (SIMEI, TANAH_MERAH, BEDOK)}, 30, 180, 240)
-WHERE = {"Simei": (1.343, 103.953), "Tanah Merah": (1.327, 103.946), "Bedok": (1.324, 103.930)}
+NETWORK = Network({"East West Line": (SIMEI, TANAH_MERAH, BEDOK)}, 30, 180, 240, 720)
+WHERE = {"Simei": (1.334, 103.950), "Tanah Merah": (1.327, 103.946), "Bedok": (1.324, 103.930)}
 
 
 def ride(start: str, end: str, seconds: int) -> dict[str, Any]:
@@ -42,6 +42,9 @@ class FakeOneMap:
             self.asked.append(words)
             return {"results": [self._found(stop) for stop in (BEDOK, TANAH_MERAH, SIMEI)]}
         ends = {f"{lat},{lon}": name for name, (lat, lon) in WHERE.items()}
+        if question["routeType"] == "walk":
+            self.asked.append("walk")
+            return {"route_summary": {"total_time": 650}}
         journey = f"{ends[str(question['start'])]} to {ends[str(question['end'])]}"
         self.asked.append(journey)
         legs = self.legs.get(journey.replace(" ", "_"))
@@ -58,15 +61,19 @@ class FakeOneMap:
 GOOD = {
     "Simei_to_Tanah_Merah": [WALK, ride("EW3", "EW4", 199), WALK],
     "Tanah_Merah_to_Bedok": [ride("EW4", "EW5", 149)],
+    "Bedok_to_Tanah_Merah": [ride("EW5", "EW4", 210)],  # not the same as the other way
+    "Tanah_Merah_to_Simei": [ride("EW4", "EW3", 199)],
 }
+RIDES = {"EW3-EW4": 199, "EW4-EW3": 199, "EW4-EW5": 149, "EW5-EW4": 210}
 
 
 def test_every_ride_and_station_is_asked_for_once_and_kept(tmp_path: Path) -> None:
-    onemap, times = FakeOneMap(**GOOD), Times({}, {})
+    onemap, times = FakeOneMap(**GOOD), Times({}, {}, {})
     assert fetch_missing(NETWORK, times, onemap, DAY, ()) == []
-    assert times.rides == {"EW3-EW4": 199, "EW4-EW5": 149}
+    assert times.rides == RIDES
     assert times.stations == {"EW3": WHERE["Simei"], "EW4": WHERE["Tanah Merah"], "EW5": WHERE["Bedok"]}
-    assert len(onemap.asked) == 5
+    assert times.walks == {"Simei": {"Tanah Merah": 650}}  # the only two under 1 km apart
+    assert len(onemap.asked) == 8
 
     save_times(times, tmp_path / "times.json")
     again = load_times(tmp_path / "times.json")
@@ -79,22 +86,22 @@ def test_every_ride_and_station_is_asked_for_once_and_kept(tmp_path: Path) -> No
 def test_a_ride_with_no_usable_time_is_reported_and_the_rest_are_kept() -> None:
     zero = {**GOOD, "Tanah_Merah_to_Bedok": [ride("EW4", "EW5", 0)]}
     past_it = {**GOOD, "Tanah_Merah_to_Bedok": [WALK, ride("EW3", "EW5", 400)]}
-    no_route = {"Simei_to_Tanah_Merah": GOOD["Simei_to_Tanah_Merah"]}
+    no_route = {name: legs for name, legs in GOOD.items() if name != "Tanah_Merah_to_Bedok"}
     for answers in (zero, past_it, no_route):
-        times = Times({}, {})
+        times = Times({}, {}, {})
         assert fetch_missing(NETWORK, times, FakeOneMap(**answers), DAY, ()) == ["EW4-EW5"]
-        assert times.rides == {"EW3-EW4": 199}
+        assert times.rides == {name: one for name, one in RIDES.items() if name != "EW4-EW5"}
 
 
 def test_a_ride_set_by_hand_is_not_asked_for() -> None:
     onemap = FakeOneMap(**GOOD)
-    assert fetch_missing(NETWORK, Times({}, {}), onemap, DAY, {"EW4-EW5"}) == []
-    assert "Tanah Merah to Bedok" not in onemap.asked
+    assert fetch_missing(NETWORK, Times({}, {}, {}), onemap, DAY, {"EW4-EW5"}) == []
+    assert not {"Tanah Merah to Bedok", "Bedok to Tanah Merah"} & set(onemap.asked)
 
 
 def test_a_station_onemap_lists_under_another_code_is_found_by_name() -> None:
-    renamed = Network({"East West Line": (Stop("NS1", "Simei"), BEDOK)}, 30, 180, 240)
-    times = Times({}, {"NS1-EW5": 100})
+    renamed = Network({"East West Line": (Stop("NS1", "Simei"), BEDOK)}, 30, 180, 240, 720)
+    times = Times({}, {"NS1-EW5": 100, "EW5-NS1": 100}, {})
     fetch_missing(renamed, times, FakeOneMap(), DAY, ())
     assert times.stations["NS1"] == WHERE["Simei"]
 
@@ -103,18 +110,18 @@ def test_whatever_was_answered_before_onemap_failed_is_kept() -> None:
     onemap, second_asked = FakeOneMap(**GOOD), Event()
 
     def failing(service: str, question: dict[str, object]) -> Any:
-        if question.get("start") == "1.343,103.953":  # the first ride, from Simei
+        if question.get("start") == "1.334,103.95":  # the first ride, from Simei
             assert second_asked.wait(timeout=10)
             raise OneMapError("too busy")
         if "start" in question:
             second_asked.set()
         return onemap(service, question)
 
-    times = Times({}, {})
+    times = Times({}, {}, {})
     with pytest.raises(OneMapError):
         fetch_missing(NETWORK, times, failing, DAY, ())
     assert len(times.stations) == 3
-    assert times.rides == {"EW4-EW5": 149}
+    assert "EW4-EW5" in times.rides and "EW3-EW4" not in times.rides
 
 
 def test_an_answer_that_is_not_about_trains_is_an_error_not_no_train() -> None:

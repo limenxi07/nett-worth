@@ -8,7 +8,7 @@ from dataclasses import replace
 
 import pytest
 
-from nettworth.mrt_router import Network, Stop, fastest_route, travel_minutes
+from nettworth.mrt_router import END, START, Network, Stop, back, fastest_route, travel_minutes
 
 
 def network(
@@ -24,11 +24,23 @@ def network(
         wait_seconds=180,
         transfer_seconds=240,
         transfer_seconds_at=transfers or {},
+        longest_walk_seconds=720,
     )
 
 
-def minutes(network: Network, rides: dict[str, int], start: str, end: str) -> int | None:
-    names, table = travel_minutes(network, rides)
+def both_ways(rides: dict[str, int]) -> dict[str, int]:
+    """These rides, taking as long the other way unless that is given too."""
+    return {back(ride): seconds for ride, seconds in rides.items()} | rides
+
+
+def minutes(
+    network: Network,
+    rides: dict[str, int],
+    start: str,
+    end: str,
+    walks: dict[str, dict[str, int]] | None = None,
+) -> int | None:
+    names, table = travel_minutes(network, both_ways(rides), walks or {})
     return table[names.index(start)][names.index(end)]
 
 
@@ -40,7 +52,7 @@ def test_one_train_is_one_wait_and_the_rides() -> None:
     assert minutes(ONE_LINE, ONE_LINE_RIDES, "A", "C") == 3 + 2 + 5
 
 
-def test_rides_take_as_long_in_both_directions() -> None:
+def test_trains_run_in_both_directions() -> None:
     assert minutes(ONE_LINE, ONE_LINE_RIDES, "C", "A") == 3 + 5 + 2
 
 
@@ -121,15 +133,17 @@ def test_only_the_total_is_rounded_to_a_whole_minute(ride: int, expected: int) -
 
 def test_a_missing_ride_time_is_an_error_not_a_guess() -> None:
     with pytest.raises(KeyError, match="RedB|RedC"):
-        travel_minutes(ONE_LINE, {"RedA-RedB": 120})
+        travel_minutes(ONE_LINE, both_ways({"RedA-RedB": 120}), {})
 
 
 def test_the_fastest_route_is_every_platform_on_the_way() -> None:
-    assert fastest_route(network(CROSS), CROSS_RIDES, "A", "D") == [
+    assert fastest_route(network(CROSS), both_ways(CROSS_RIDES), {}, "A", "D") == [
+        (START, "A"),
         ("Red", "A"),
         ("Red", "X"),
         ("Blue", "X"),
         ("Blue", "D"),
+        (END, "D"),
     ]
 
 
@@ -147,8 +161,49 @@ def test_two_lines_at_an_interchange_can_have_their_own_transfer_time() -> None:
 # across X from C to A. Bukit Panjang's do this. T-X is ridden in both lists, A-B-C in opposite ways.
 def test_a_line_can_be_listed_twice_for_trains_that_go_different_ways() -> None:
     t, x, a, b, c = (Stop(name, name) for name in "TXABC")
-    loop = Network({"One way": (t, x, a, b, c), "Other way": (t, x, c, b, a)}, 0, 180, 240)
+    loop = Network({"One way": (t, x, a, b, c), "Other way": (t, x, c, b, a)}, 0, 180, 240, 0)
     rides = {"T-X": 60, "X-A": 60, "A-B": 60, "B-C": 60, "X-C": 60}
-    assert len(loop.rides) == 5
+    assert len(loop.rides) == 5 * 2
     assert minutes(loop, rides, "T", "A") == minutes(loop, rides, "T", "C") == 3 + 1 + 1
     assert minutes(loop, rides, "A", "C") == 3 + 1 + 1  # through B, not across X
+
+
+def test_a_line_can_have_its_own_wait() -> None:
+    slow = replace(network(CROSS), wait_seconds_on={"Blue": 600})
+    assert minutes(slow, CROSS_RIDES, "A", "B") == 3 + 2 + 2
+    assert minutes(slow, CROSS_RIDES, "C", "X") == 10 + 5
+    assert minutes(slow, CROSS_RIDES, "A", "D") == (3 + 2) + (4 + 10 + 1)
+
+
+# Red runs A-B-C and Blue runs P-Q. They do not meet, but B is a short walk from P.
+APART = network({"Red": "A B C", "Blue": "P Q"})
+APART_RIDES = {"RedA-RedB": 120, "RedB-RedC": 120, "BlueP-BlueQ": 120}
+
+
+def test_a_journey_can_start_or_end_on_foot_or_need_no_train() -> None:
+    walks = {"B": {"P": 360}, "A": {"B": 240}}
+    assert minutes(APART, APART_RIDES, "A", "P", walks) == (3 + 2) + 6
+    assert minutes(APART, APART_RIDES, "P", "A", walks) == 6 + (3 + 2)
+    assert minutes(APART, APART_RIDES, "A", "B", walks) == 4  # quicker than waiting for a train
+    assert fastest_route(APART, both_ways(APART_RIDES), walks, "A", "P") == [
+        (START, "A"),
+        ("Red", "A"),
+        ("Red", "B"),
+        (END, "P"),
+    ]
+
+
+def test_there_is_no_walk_between_two_trains() -> None:
+    assert minutes(APART, APART_RIDES, "A", "Q", {"B": {"P": 360}}) is None
+
+
+def test_a_walk_longer_than_the_longest_allowed_is_not_used() -> None:
+    walks = {"B": {"P": 721}}
+    assert minutes(APART, APART_RIDES, "B", "P", walks) is None
+    assert minutes(APART, APART_RIDES, "B", "P", {"B": {"P": 720}}) == 12
+
+
+def test_a_train_can_take_longer_one_way_than_the_other() -> None:
+    rides = {"RedA-RedB": 120, "RedB-RedA": 240, "RedB-RedC": 120, "BlueP-BlueQ": 120}
+    assert minutes(APART, rides, "A", "B") == 3 + 2
+    assert minutes(APART, rides, "B", "A") == 3 + 4

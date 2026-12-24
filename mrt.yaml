@@ -1,12 +1,32 @@
 # The MRT and LRT network, for the travel time table. After changing it, run `make stations`: it asks
 # OneMap for any new ride times, then writes the table. How the router works: nettworth/mrt_router.py.
 
-wait_minutes: 3 # for each train boarded, including the first
+# The wait for each train boarded, including the first. These are the average waits in OneMap's own
+# answers for 400 practice journeys on a weekday at 12:00, to the nearest half minute.
+wait_minutes: 3.5
+wait_minutes_on:
+  Circle Line: 3
+  Circle Line from Dhoby Ghaut: 3
+  Changi Airport branch: 3
+  North East Line: 4
+  Thomson-East Coast Line: 4
+  Bukit Panjang LRT by Petir: 4
+  Bukit Panjang LRT by Senja: 4
+  Sengkang LRT east loop: 5.5
+  Sengkang LRT west loop: 5.5
+  Punggol LRT east loop: 4.5
+  Punggol LRT west loop: 5
+
+# Walking to a station nearby can be faster than a train, or join two lines that do not meet. This is
+# the longest such walk, about 1 km. OneMap's walking times are in mrt_times.json.
+longest_walk_minutes: 12
+
 transfer_minutes: 4 # the walk between two lines at an interchange
 
 # Interchanges where that walk is different: what OneMap gave on 24 December 2026, to the nearest
 # minute. At those with 0, the trains share a platform.
-# HarbourFront and Sengkang are left at the usual 4, because OneMap has no walk between their lines.
+# OneMap has no walk between the lines at HarbourFront and Sengkang. Theirs is the middle of the other
+# interchanges that have a walk. It has not been measured.
 transfer_minutes_at:
   Bayfront: 0
   Botanic Gardens: 3
@@ -17,6 +37,7 @@ transfer_minutes_at:
   City Hall: 0
   Dhoby Ghaut: 3
   Expo: 7
+  HarbourFront: 3
   Jurong East: 0
   Little India: 3
   MacPherson: 2
@@ -27,6 +48,7 @@ transfer_minutes_at:
   Promenade: 1
   Punggol: 3
   Raffles Place: 0
+  Sengkang: 3
   Serangoon: 2
   Stevens: 2
   Tampines: 8
@@ -38,18 +60,6 @@ transfer_minutes_between:
   - [Outram Park, East West Line, Thomson-East Coast Line, 1]
 
 stop_seconds: 30 # how long a train pauses at a station, in OneMap's timetable for every line
-
-# Rides OneMap gives no usable time for by themselves, in seconds. Checked on 24 December 2026.
-rides_by_hand:
-  # OneMap finds no route. This is what is left of its Joo Koon to Tuas West Road ride of 494.
-  EW30-EW31: 133
-  # OneMap puts Canberra 0 seconds from Sembawang and 246 from Yishun. The 246 is shared by distance.
-  NS11-NS12: 109
-  NS12-NS13: 137
-  # OneMap's trains pass Teck Lee without stopping, though it opened in 2024. Its ride of 104 from
-  # Sam Kee to Punggol Point is shared equally, less one pause.
-  PW1-PW2: 37
-  PW2-PW3: 37
 
 # Each line in travelling order, as "code name". Lines meet where the names match. A loop that trains
 # go round and round ends where it started. If a line's trains go different ways, it is listed once

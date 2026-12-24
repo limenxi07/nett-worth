@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import Iterator
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from http.client import HTTPConnection
@@ -11,16 +12,44 @@ from typing import Any
 
 import pytest
 
+from nettworth.mrt_by_hand import HandRide, load_hand_rides, save_hand_rides
+from nettworth.mrt_times import Times, save_times
 from nettworth.menu_store import MenuStore, PlaceMenu
 from nettworth.menus import Charges, DishType, Menu, PhotoReading, PricedItem, Stated
 from nettworth.place_type import PlaceType
 from nettworth.raw import photo_file
+from nettworth.review_rides import RideReview
 from nettworth.review_screen import HOST, Refused, Screen, Settings, make_server
 from nettworth.reviews import ReviewStore
 from nettworth.store import ListingStore
 from tests.test_overrides import ESTIMATE, dish, three_mains
 from tests.test_publish import RATES, RULES, Data
 from tests.test_store import row
+
+HAND_RIDE = HandRide("R1-R2", 133, "OneMap finds no route.", "2026-12-20")
+MRT = """
+wait_minutes: 3
+wait_minutes_on: {}
+longest_walk_minutes: 12
+transfer_minutes: 4
+transfer_minutes_at: {}
+transfer_minutes_between: []
+stop_seconds: 30
+lines:
+  Red Line: [R1 Joo Koon, R2 Gul Circle]
+"""
+
+
+def rides_in(folder: Path) -> RideReview:
+    """One ride set by hand, on a line of two stations."""
+    rides = RideReview(
+        folder / "by_hand.yaml", folder / "mrt.yaml", folder / "times.json", folder / "stations.json"
+    )
+    rides.network.write_text(MRT)
+    save_hand_rides(rides.by_hand, [HAND_RIDE])
+    save_times(Times({"R1": (1.33, 103.68), "R2": (1.32, 103.66)}, {}, {}), rides.times)
+    return rides
+
 
 THAI = ["Thai restaurant"]  # a cuisine, so that the place is not asked about it
 JANUARY = "2027-01-05"
@@ -37,14 +66,26 @@ class Review(Data):
             database=self.database, trial={"id-1": None},
             centres={"Test Centre": "069184"}, rules=RULES, rates=RATES,
             overrides=self.overrides, output=self.output, kept=self.kept, photos=(self.raw,),
-            run=self.run,
+            run=self.run, rides=rides_in(folder),
         )  # fmt: skip
         self.screen = Screen(settings, lambda: self.today)
 
     def items(self, *states: str) -> list[dict[str, Any]]:
-        """Items in these states, or the ones listed for the owner."""
+        """Items about places in these states, or the ones listed for the owner."""
         states = states or ("waiting", "changed")
-        return [one for one in self.screen.state()["items"] if one["state"] in states]
+        found = self.screen.state()["items"]
+        return [one for one in found if one["state"] in states and one["kind"] != "ride time"]
+
+    def ride(self) -> dict[str, Any]:
+        [one] = [one for one in self.screen.state()["items"] if one["kind"] == "ride time"]
+        assert isinstance(one, dict)
+        return one
+
+    def ride_minutes(self) -> int:
+        """From one station to the other in the app's travel time table."""
+        minutes = json.loads(self.screen.rides.output.read_text())["minutes"][0][1]
+        assert isinstance(minutes, int)
+        return minutes
 
     def kinds(self) -> list[str]:
         return [str(one["kind"]) for one in self.items()]
@@ -109,6 +150,57 @@ def hide_one(review: Review) -> None:
 
 def places(review: Review) -> dict[str, Any]:
     return {one["id"]: one for one in json.loads(review.output.read_text())["places"]}
+
+
+# Ride times set by hand
+
+
+def test_a_ride_time_set_by_hand_is_listed_with_why_until_the_owner_confirms_it(
+    review: Review,
+) -> None:
+    ride = review.ride()
+    assert (ride["place"], ride["state"]) == ("Joo Koon to Gul Circle", "waiting")
+    facts = dict(ride["evidence"][0]["facts"])
+    assert facts["Line"] == "Red Line"
+    assert facts["Time used"] == "2 min 13 s (133 seconds)"
+    assert facts["Why"] == "OneMap finds no route."
+    review.screen.answer(ride["key"], "right")
+    assert review.ride()["state"] == "answered"
+    assert review.ride_minutes() == 5  # a wait of 3 minutes and the ride
+
+
+def test_the_owners_ride_time_wins_and_goes_into_the_apps_table(review: Review) -> None:
+    review.screen.answer(review.ride()["key"], "seconds", " 300 ")
+    assert review.ride_minutes() == 3 + 5
+    [entry] = review.screen.state()["entries"]
+    assert (entry["place"], entry["says"]) == ("Joo Koon to Gul Circle", ["300 seconds"])
+    assert entry["item"] == review.ride()["key"]
+    [saved] = load_hand_rides(review.screen.rides.by_hand)
+    assert (saved.used, saved.seconds) == (300, 133)
+
+    review.screen.undo(entry["id"])
+    assert review.ride()["state"] == "waiting"
+    assert review.ride_minutes() == 5
+    with pytest.raises(Refused, match="Reload"):
+        review.screen.undo(entry["id"])
+
+
+@pytest.mark.parametrize("typed", ["", "0", "-5", "2.5", "two", "9999"])
+def test_a_ride_time_must_be_whole_seconds(review: Review, typed: str) -> None:
+    with pytest.raises(Refused, match="seconds"):
+        review.screen.answer(review.ride()["key"], "seconds", typed)
+    assert load_hand_rides(review.screen.rides.by_hand) == [HAND_RIDE]
+
+
+def test_a_ride_time_worked_out_again_is_listed_again_but_the_answer_still_wins(
+    review: Review,
+) -> None:
+    review.screen.answer(review.ride()["key"], "seconds", "300")
+    [saved] = load_hand_rides(review.screen.rides.by_hand)
+    newer = replace(saved, seconds=150, date="2027-01-05")
+    save_hand_rides(review.screen.rides.by_hand, [newer])
+    assert review.ride()["state"] == "changed"
+    assert newer.used == 300
 
 
 # Reviewing
@@ -537,7 +629,7 @@ def ask(
 
 def test_the_page_needs_no_login_and_saves_answers(port: int, unclear: Review) -> None:
     assert ask(port, "/")[0] == 200
-    [item] = json.loads(ask(port, "/review-api/state")[1])["items"]
+    item, _ = json.loads(ask(port, "/review-api/state")[1])["items"]
     assert ask(port, f"/review-api/photo/{item['evidence'][0]['photos'][0]}") == (200, b"menu")
     status, body = ask(port, "/review-api/answer", {"key": item["key"], "answer": "nett"})
     assert (status, json.loads(body)["items"][0]["state"]) == (200, "answered")

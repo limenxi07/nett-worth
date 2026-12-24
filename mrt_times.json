@@ -1073,6 +1073,642 @@
   "PW5-PW6": 35,
   "PW6-PW7": 31,
   "PW7-PTC": 82,
-  "BP6-BP13": 53
+  "BP6-BP13": 53,
+  "NS2-NS1": 170,
+  "NS3-NS2": 94,
+  "NS4-NS3": 261,
+  "NS5-NS4": 114,
+  "NS7-NS5": 331,
+  "NS8-NS7": 133,
+  "NS9-NS8": 122,
+  "NS10-NS9": 133,
+  "NS11-NS10": 190,
+  "NS14-NS13": 140,
+  "NS15-NS14": 391,
+  "NS16-NS15": 116,
+  "NS17-NS16": 188,
+  "NS18-NS17": 95,
+  "NS19-NS18": 71,
+  "NS20-NS19": 117,
+  "NS21-NS20": 92,
+  "NS22-NS21": 97,
+  "NS23-NS22": 82,
+  "NS24-NS23": 64,
+  "NS25-NS24": 79,
+  "NS26-NS25": 82,
+  "NS27-NS26": 75,
+  "NS28-NS27": 104,
+  "EW2-EW1": 191,
+  "EW3-EW2": 114,
+  "EW4-EW3": 199,
+  "EW5-EW4": 148,
+  "EW6-EW5": 157,
+  "EW7-EW6": 91,
+  "EW8-EW7": 88,
+  "EW9-EW8": 92,
+  "EW10-EW9": 115,
+  "EW11-EW10": 84,
+  "EW12-EW11": 92,
+  "EW13-EW12": 78,
+  "EW14-EW13": 83,
+  "EW15-EW14": 92,
+  "EW16-EW15": 79,
+  "EW17-EW16": 122,
+  "EW18-EW17": 98,
+  "EW19-EW18": 109,
+  "EW20-EW19": 99,
+  "EW21-EW20": 89,
+  "EW22-EW21": 109,
+  "EW23-EW22": 135,
+  "EW24-EW23": 280,
+  "EW25-EW24": 119,
+  "EW26-EW25": 111,
+  "EW27-EW26": 141,
+  "EW28-EW27": 79,
+  "EW29-EW28": 213,
+  "EW30-EW29": 187,
+  "EW32-EW31": 115,
+  "EW33-EW32": 117,
+  "CG1-EW4": 379,
+  "CG2-CG1": 153,
+  "NE3-NE1": 212,
+  "NE4-NE3": 56,
+  "NE5-NE4": 48,
+  "NE6-NE5": 108,
+  "NE7-NE6": 76,
+  "NE8-NE7": 64,
+  "NE9-NE8": 91,
+  "NE10-NE9": 125,
+  "NE11-NE10": 72,
+  "NE12-NE11": 97,
+  "NE13-NE12": 141,
+  "NE14-NE13": 124,
+  "NE15-NE14": 102,
+  "NE16-NE15": 81,
+  "NE17-NE16": 135,
+  "NE18-NE17": 122,
+  "CC5-CC4": 23,
+  "CC6-CC5": 110,
+  "CC7-CC6": 72,
+  "CC8-CC7": 56,
+  "CC9-CC8": 100,
+  "CC10-CC9": 82,
+  "CC11-CC10": 82,
+  "CC12-CC11": 107,
+  "CC13-CC12": 100,
+  "CC14-CC13": 77,
+  "CC15-CC14": 138,
+  "CC16-CC15": 125,
+  "CC17-CC16": 100,
+  "CC19-CC17": 309,
+  "CC20-CC19": 111,
+  "CC21-CC20": 115,
+  "CC22-CC21": 115,
+  "CC23-CC22": 65,
+  "CC24-CC23": 64,
+  "CC25-CC24": 111,
+  "CC26-CC25": 108,
+  "CC27-CC26": 109,
+  "CC28-CC27": 64,
+  "CC29-CC28": 118,
+  "CC30-CC29": 100,
+  "CC31-CC30": 60,
+  "CC32-CC31": 98,
+  "CC33-CC32": 80,
+  "CC34-CC33": 64,
+  "CC4-CC34": 105,
+  "CC2-CC1": 40,
+  "CC3-CC2": 41,
+  "CC4-CC3": 55,
+  "DT2-DT1": 67,
+  "DT3-DT2": 210,
+  "DT4-DT3": 110,
+  "DT5-DT4": 101,
+  "DT6-DT5": 139,
+  "DT7-DT6": 131,
+  "DT8-DT7": 90,
+  "DT9-DT8": 96,
+  "DT10-DT9": 92,
+  "DT11-DT10": 57,
+  "DT12-DT11": 122,
+  "DT13-DT12": 108,
+  "DT14-DT13": 101,
+  "DT15-DT14": 76,
+  "DT16-DT15": 78,
+  "DT17-DT16": 82,
+  "DT18-DT17": 39,
+  "DT19-DT18": 47,
+  "DT20-DT19": 78,
+  "DT21-DT20": 101,
+  "DT22-DT21": 73,
+  "DT23-DT22": 57,
+  "DT24-DT23": 46,
+  "DT25-DT24": 111,
+  "DT26-DT25": 129,
+  "DT27-DT26": 87,
+  "DT28-DT27": 88,
+  "DT29-DT28": 101,
+  "DT30-DT29": 127,
+  "DT31-DT30": 92,
+  "DT32-DT31": 137,
+  "DT33-DT32": 74,
+  "DT34-DT33": 70,
+  "DT35-DT34": 93,
+  "TE2-TE1": 119,
+  "TE3-TE2": 109,
+  "TE4-TE3": 352,
+  "TE5-TE4": 208,
+  "TE6-TE5": 128,
+  "TE7-TE6": 92,
+  "TE8-TE7": 113,
+  "TE9-TE8": 171,
+  "TE11-TE9": 270,
+  "TE12-TE11": 135,
+  "TE13-TE12": 68,
+  "TE14-TE13": 77,
+  "TE15-TE14": 82,
+  "TE16-TE15": 61,
+  "TE17-TE16": 85,
+  "TE18-TE17": 43,
+  "TE19-TE18": 67,
+  "TE20-TE19": 53,
+  "TE22-TE20": 167,
+  "TE23-TE22": 220,
+  "TE24-TE23": 115,
+  "TE25-TE24": 103,
+  "TE26-TE25": 82,
+  "TE27-TE26": 98,
+  "TE28-TE27": 129,
+  "TE29-TE28": 115,
+  "BP2-BP1": 47,
+  "BP3-BP2": 36,
+  "BP4-BP3": 44,
+  "BP5-BP4": 43,
+  "BP6-BP5": 55,
+  "BP7-BP6": 33,
+  "BP8-BP7": 50,
+  "BP9-BP8": 38,
+  "BP10-BP9": 71,
+  "BP11-BP10": 40,
+  "BP12-BP11": 56,
+  "BP13-BP12": 45,
+  "BP13-BP6": 53,
+  "SE1-STC": 67,
+  "SE2-SE1": 54,
+  "SE3-SE2": 37,
+  "SE4-SE3": 48,
+  "SE5-SE4": 69,
+  "STC-SE5": 82,
+  "SW1-STC": 62,
+  "SW2-SW1": 41,
+  "SW3-SW2": 72,
+  "SW4-SW3": 59,
+  "SW5-SW4": 51,
+  "SW6-SW5": 39,
+  "SW7-SW6": 58,
+  "SW8-SW7": 46,
+  "PE1-PTC": 87,
+  "STC-SW8": 76,
+  "PE2-PE1": 35,
+  "PE3-PE2": 42,
+  "PE4-PE3": 47,
+  "PE5-PE4": 60,
+  "PE6-PE5": 40,
+  "PE7-PE6": 45,
+  "PTC-PE7": 73,
+  "PW1-PTC": 40,
+  "PW4-PW3": 77,
+  "PW5-PW4": 40,
+  "PW6-PW5": 34,
+  "PW7-PW6": 32,
+  "PTC-PW7": 88
+ },
+ "walks": {
+  "Choa Chu Kang": {
+   "South View": 422,
+   "Keat Hong": 795
+  },
+  "Bishan": {
+   "Marymount": 980
+  },
+  "Braddell": {
+   "Toa Payoh": 818,
+   "Caldecott": 723
+  },
+  "Toa Payoh": {
+   "Caldecott": 970
+  },
+  "Novena": {
+   "Newton": 926
+  },
+  "Orchard": {
+   "Somerset": 694,
+   "Orchard Boulevard": 781
+  },
+  "Somerset": {
+   "Dhoby Ghaut": 633,
+   "Great World": 1039
+  },
+  "Dhoby Ghaut": {
+   "City Hall": 776,
+   "Little India": 1179,
+   "Bras Basah": 443,
+   "Rochor": 913,
+   "Fort Canning": 695,
+   "Bencoolen": 419
+  },
+  "City Hall": {
+   "Raffles Place": 1025,
+   "Bugis": 781,
+   "Clarke Quay": 771,
+   "Promenade": 964,
+   "Bras Basah": 458,
+   "Esplanade": 366,
+   "Fort Canning": 967,
+   "Bencoolen": 695
+  },
+  "Raffles Place": {
+   "Marina Bay": 844,
+   "Chinatown": 767,
+   "Clarke Quay": 790,
+   "Bayfront": 1020,
+   "Downtown": 528,
+   "Telok Ayer": 437,
+   "Maxwell": 979,
+   "Shenton Way": 642
+  },
+  "Marina Bay": {
+   "Marina South Pier": 1041,
+   "Tanjong Pagar": 1142,
+   "Prince Edward Road": 1243,
+   "Bayfront": 555,
+   "Downtown": 339,
+   "Telok Ayer": 772,
+   "Shenton Way": 618
+  },
+  "Marina South Pier": {
+   "Gardens by the Bay": 1518
+  },
+  "Simei": {
+   "Upper Changi": 946
+  },
+  "Paya Lebar": {
+   "MacPherson": 809
+  },
+  "Kallang": {
+   "Bendemeer": 999
+  },
+  "Lavender": {
+   "Nicoll Highway": 816,
+   "Jalan Besar": 747,
+   "Bendemeer": 680
+  },
+  "Bugis": {
+   "Little India": 853,
+   "Promenade": 815,
+   "Nicoll Highway": 803,
+   "Bras Basah": 614,
+   "Esplanade": 740,
+   "Rochor": 371,
+   "Bencoolen": 636,
+   "Jalan Besar": 479
+  },
+  "Tanjong Pagar": {
+   "Outram Park": 837,
+   "Chinatown": 832,
+   "Prince Edward Road": 478,
+   "Downtown": 816,
+   "Telok Ayer": 567,
+   "Maxwell": 461,
+   "Shenton Way": 793
+  },
+  "Outram Park": {
+   "Chinatown": 537,
+   "Cantonment": 961,
+   "Maxwell": 611
+  },
+  "Tiong Bahru": {
+   "Havelock": 722
+  },
+  "Commonwealth": {
+   "Buona Vista": 873
+  },
+  "Buona Vista": {
+   "Holland Village": 862,
+   "one-north": 788
+  },
+  "Boon Lay": {
+   "Pioneer": 832
+  },
+  "Expo": {
+   "Upper Changi": 902
+  },
+  "Chinatown": {
+   "Clarke Quay": 508,
+   "Telok Ayer": 339,
+   "Fort Canning": 894,
+   "Maxwell": 427,
+   "Shenton Way": 820
+  },
+  "Clarke Quay": {
+   "Telok Ayer": 776,
+   "Fort Canning": 504,
+   "Maxwell": 845
+  },
+  "Little India": {
+   "Farrer Park": 612,
+   "Rochor": 667,
+   "Bencoolen": 814,
+   "Jalan Besar": 595
+  },
+  "Farrer Park": {
+   "Rochor": 1028,
+   "Jalan Besar": 750
+  },
+  "Boon Keng": {
+   "Bendemeer": 675
+  },
+  "Potong Pasir": {
+   "Woodleigh": 690
+  },
+  "Serangoon": {
+   "Lorong Chuan": 885
+  },
+  "Buangkok": {
+   "Ranggung": 545,
+   "Renjong": 609
+  },
+  "Sengkang": {
+   "Compassvale": 636,
+   "Ranggung": 866,
+   "Cheng Lim": 550,
+   "Farmway": 895,
+   "Renjong": 756
+  },
+  "Punggol": {
+   "Cove": 721,
+   "Damai": 679,
+   "Sam Kee": 473,
+   "Teck Lee": 804,
+   "Nibong": 791,
+   "Sumang": 566,
+   "Soo Teck": 590
+  },
+  "Punggol Coast": {
+   "Sam Kee": 763,
+   "Teck Lee": 458,
+   "Punggol Point": 503,
+   "Samudera": 899
+  },
+  "Promenade": {
+   "Nicoll Highway": 1103,
+   "Esplanade": 741
+  },
+  "Stadium": {
+   "Mountbatten": 814,
+   "Tanjong Rhu": 595
+  },
+  "Mountbatten": {
+   "Dakota": 580
+  },
+  "MacPherson": {
+   "Mattar": 722
+  },
+  "Marymount": {
+   "Upper Thomson": 819
+  },
+  "Botanic Gardens": {
+   "Farrer Road": 879,
+   "Tan Kah Kee": 732
+  },
+  "Farrer Road": {
+   "Tan Kah Kee": 1074
+  },
+  "one-north": {
+   "Kent Ridge": 885
+  },
+  "Labrador Park": {
+   "Telok Blangah": 628
+  },
+  "Keppel": {
+   "Cantonment": 673
+  },
+  "Prince Edward Road": {
+   "Downtown": 917,
+   "Maxwell": 827,
+   "Shenton Way": 889
+  },
+  "Bayfront": {
+   "Downtown": 775
+  },
+  "Bras Basah": {
+   "Esplanade": 529,
+   "Rochor": 762,
+   "Fort Canning": 940,
+   "Bencoolen": 256
+  },
+  "Esplanade": {
+   "Bencoolen": 760
+  },
+  "Bukit Panjang": {
+   "Cashew": 814,
+   "Teck Whye": 705,
+   "Phoenix": 431,
+   "Petir": 346,
+   "Pending": 852,
+   "Jelapang": 879,
+   "Senja": 454
+  },
+  "Cashew": {
+   "Hillview": 723,
+   "Petir": 1007
+  },
+  "Hillview": {
+   "Hume": 706
+  },
+  "Rochor": {
+   "Bencoolen": 627,
+   "Jalan Besar": 319
+  },
+  "Downtown": {
+   "Telok Ayer": 450,
+   "Shenton Way": 292
+  },
+  "Telok Ayer": {
+   "Maxwell": 551,
+   "Shenton Way": 490
+  },
+  "Fort Canning": {
+   "Bencoolen": 947
+  },
+  "Bencoolen": {
+   "Jalan Besar": 787
+  },
+  "Mayflower": {
+   "Bright Hill": 1999
+  },
+  "Bright Hill": {
+   "Upper Thomson": 994
+  },
+  "Napier": {
+   "Orchard Boulevard": 660
+  },
+  "Great World": {
+   "Havelock": 634
+  },
+  "Maxwell": {
+   "Shenton Way": 1002
+  },
+  "Tanjong Katong": {
+   "Marine Parade": 875
+  },
+  "South View": {
+   "Keat Hong": 418
+  },
+  "Keat Hong": {
+   "Teck Whye": 440,
+   "Phoenix": 811
+  },
+  "Teck Whye": {
+   "Phoenix": 407
+  },
+  "Phoenix": {
+   "Petir": 974,
+   "Senja": 804
+  },
+  "Petir": {
+   "Pending": 507,
+   "Bangkit": 720,
+   "Fajar": 736,
+   "Senja": 605
+  },
+  "Pending": {
+   "Bangkit": 358,
+   "Fajar": 851
+  },
+  "Bangkit": {
+   "Fajar": 530,
+   "Segar": 839
+  },
+  "Fajar": {
+   "Segar": 454,
+   "Jelapang": 732,
+   "Senja": 955
+  },
+  "Segar": {
+   "Jelapang": 519,
+   "Senja": 919
+  },
+  "Jelapang": {
+   "Senja": 438
+  },
+  "Compassvale": {
+   "Rumbia": 558,
+   "Bakau": 799,
+   "Cheng Lim": 625,
+   "Cove": 716,
+   "Meridian": 1032
+  },
+  "Rumbia": {
+   "Bakau": 383,
+   "Kangkar": 811,
+   "Cove": 986,
+   "Meridian": 1060,
+   "Coral Edge": 1077
+  },
+  "Bakau": {
+   "Kangkar": 469
+  },
+  "Kangkar": {
+   "Ranggung": 571
+  },
+  "Ranggung": {
+   "Renjong": 790
+  },
+  "Cheng Lim": {
+   "Farmway": 418
+  },
+  "Farmway": {
+   "Kupang": 702,
+   "Tongkang": 847
+  },
+  "Kupang": {
+   "Thanggam": 603,
+   "Fernvale": 894,
+   "Layar": 763
+  },
+  "Thanggam": {
+   "Fernvale": 482,
+   "Layar": 770
+  },
+  "Fernvale": {
+   "Layar": 434
+  },
+  "Layar": {
+   "Tongkang": 566
+  },
+  "Tongkang": {
+   "Renjong": 456
+  },
+  "Cove": {
+   "Meridian": 384,
+   "Coral Edge": 792,
+   "Oasis": 865,
+   "Damai": 695
+  },
+  "Meridian": {
+   "Coral Edge": 430,
+   "Riviera": 774,
+   "Kadaloor": 899,
+   "Oasis": 860,
+   "Damai": 910
+  },
+  "Coral Edge": {
+   "Riviera": 385,
+   "Kadaloor": 874,
+   "Oasis": 930
+  },
+  "Riviera": {
+   "Kadaloor": 549,
+   "Oasis": 908
+  },
+  "Kadaloor": {
+   "Oasis": 416
+  },
+  "Oasis": {
+   "Damai": 443
+  },
+  "Damai": {
+   "Sam Kee": 581,
+   "Teck Lee": 848
+  },
+  "Sam Kee": {
+   "Teck Lee": 357,
+   "Punggol Point": 765,
+   "Samudera": 887,
+   "Nibong": 653,
+   "Sumang": 757,
+   "Soo Teck": 945
+  },
+  "Teck Lee": {
+   "Punggol Point": 456,
+   "Samudera": 704,
+   "Nibong": 636
+  },
+  "Punggol Point": {
+   "Samudera": 462,
+   "Nibong": 828
+  },
+  "Samudera": {
+   "Nibong": 413,
+   "Sumang": 728
+  },
+  "Nibong": {
+   "Sumang": 352,
+   "Soo Teck": 628
+  },
+  "Sumang": {
+   "Soo Teck": 315
+  }
  }
 }

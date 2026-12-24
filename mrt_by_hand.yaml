@@ -1,0 +1,28 @@
+# Ride times between neighbouring stations that OneMap gives no usable time for by itself, in
+# seconds, and why each was chosen. The owner's answers are from `make review`, and win. `seen` is
+# the time the owner was shown. This file is written again at every answer, so comments are lost.
+- ride: EW30-EW31
+  seconds: 133
+  why: OneMap finds no route between these two stations by itself. Its train from Joo Koon to Tuas West
+    Road takes 494 seconds, and this is what is left after the other two rides and two stops of 30 seconds.
+  date: '2026-12-24'
+- ride: NS11-NS12
+  seconds: 109
+  why: OneMap puts Canberra 0 seconds from Sembawang and 246 seconds from Yishun. The 246 is shared between
+    the two rides by distance.
+  date: '2026-12-24'
+- ride: NS12-NS13
+  seconds: 137
+  why: OneMap puts Canberra 0 seconds from Sembawang and 246 seconds from Yishun. The 246 is shared between
+    the two rides by distance.
+  date: '2026-12-24'
+- ride: PW1-PW2
+  seconds: 37
+  why: OneMap's trains pass Teck Lee without stopping, though it opened in 2024. Its ride of 104 seconds
+    from Sam Kee to Punggol Point is shared equally, less one stop of 30 seconds.
+  date: '2026-12-24'
+- ride: PW2-PW3
+  seconds: 37
+  why: OneMap's trains pass Teck Lee without stopping, though it opened in 2024. Its ride of 104 seconds
+    from Sam Kee to Punggol Point is shared equally, less one stop of 30 seconds.
+  date: '2026-12-24'

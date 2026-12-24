@@ -3,9 +3,15 @@
 It works in three steps:
 
 1. Draw the network as a graph. Each point is a platform: one line at one station. Outram Park has
-   three, because changing lines there takes time. Points are joined by rides (to the next station
-   on the same line) and transfers (to another line at the same station), each with its seconds.
-2. From each station, find the shortest time to every platform with Dijkstra's algorithm.
+   three, because changing lines there takes time. Each station also has a point to start from and
+   one to end at. Points are joined, each with its seconds, by
+   - rides, to the next station on the same line,
+   - transfers, to another line at the same station,
+   - boarding, from the start to a platform there, or a walk away at a station nearby, and
+   - leaving, from a platform to the end there, or a walk away at a station nearby.
+   So a journey can begin or finish with a walk between two stations, but never has one between two
+   trains: we have no good time for going out of one station and into another.
+2. From each start, find the shortest time to every point with Dijkstra's algorithm.
 3. Keep the best time for each pair of stations, in whole minutes, so the app only looks it up.
 
 Everything is counted in seconds until the end, so that rounding errors do not add up.
@@ -13,11 +19,14 @@ Everything is counted in seconds until the end, so that rounding errors do not a
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from heapq import heapify, heappop, heappush
-from itertools import pairwise
+from heapq import heappop, heappush
+from itertools import pairwise, permutations
 
 Platform = tuple[str, str]  # a line and a station, such as ("East West Line", "Bedok")
+START, END = "Start", "End"  # the "lines" of the points where journeys start and end
 Graph = dict[Platform, list[tuple[Platform, int]]]  # where you can go next, and the seconds
+# Seconds on foot from a station to others nearby. Each pair is listed once.
+Walks = Mapping[str, Mapping[str, int]]
 
 
 @dataclass(frozen=True)
@@ -34,109 +43,129 @@ class Network:
     stop_seconds: int  # how long a train pauses at each station
     wait_seconds: int  # for each train boarded, including the first
     transfer_seconds: int  # the walk between two lines at an interchange
+    longest_walk_seconds: int  # between two stations
+    wait_seconds_on: Mapping[str, int] = field(default_factory=dict)  # lines where it differs
     transfer_seconds_at: Mapping[str, int] = field(default_factory=dict)  # where it differs
     # Where it differs again for two of the lines there: the station and those lines.
     transfer_seconds_between: Mapping[tuple[str, frozenset[str]], int] = field(default_factory=dict)
 
     @property
     def rides(self) -> list[tuple[Stop, Stop]]:
-        """Every pair of neighbouring stations, once, even if two lines share it."""
-        rides: dict[frozenset[Stop], tuple[Stop, Stop]] = {}
-        for stops in self.lines.values():
-            for pair in pairwise(stops):
-                rides.setdefault(frozenset(pair), pair)
-        return list(rides.values())
+        """Every ride from a station to the next, in both directions: they can take different times.
+
+        Each is listed once, even if two lines share it.
+        """
+        pairs = [pair for stops in self.lines.values() for pair in pairwise(stops)]
+        return list(dict.fromkeys(ride for a, b in pairs for ride in ((a, b), (b, a))))
 
     def transfer_walk(self, station: str, line: str, other: str) -> int:
         usual = self.transfer_seconds_at.get(station, self.transfer_seconds)
         return self.transfer_seconds_between.get((station, frozenset({line, other})), usual)
 
-    @property
-    def boarding_seconds(self) -> int:
+    def wait(self, line: str) -> int:
+        return self.wait_seconds_on.get(line, self.wait_seconds)
+
+    def boarding(self, line: str) -> int:
         """The wait for a train, less one pause.
 
         Every ride below includes a pause, but a journey pauses only between its rides, so each
         train taken would have one pause too many.
         """
-        return self.wait_seconds - self.stop_seconds
+        return self.wait(line) - self.stop_seconds
 
 
 def ride_name(start: Stop, end: Stop) -> str:
     return f"{start.code}-{end.code}"
 
 
+def back(ride: str) -> str:
+    """The same ride the other way."""
+    start, end = ride.split("-")
+    return f"{end}-{start}"
+
+
 def travel_minutes(
-    network: Network, ride_seconds: Mapping[str, int]
+    network: Network, ride_seconds: Mapping[str, int], walk_seconds: Walks
 ) -> tuple[list[str], list[list[int | None]]]:
     """The names of all stations, and a row of minutes from each one to all of them, in that order.
 
-    None means there is no way there by train.
+    None means there is no way there.
     """
-    graph = build_graph(network, ride_seconds)
-    names = list(dict.fromkeys(station for _, station in graph))
+    graph = build_graph(network, ride_seconds, walk_seconds)
+    names = [station for line, station in graph if line == START]
     table = []
     for start in names:
-        seconds, _ = shortest_times(start, graph, network.boarding_seconds)
-        best = {start: 0}
-        # Smallest first, so an interchange keeps its fastest line. No transfer is needed to exit.
-        for (_, station), arrival in sorted(seconds.items(), key=lambda item: item[1]):
-            best.setdefault(station, arrival)
-        table.append([_whole_minutes(best.get(end)) for end in names])
+        seconds, _ = shortest_times((START, start), graph)
+        table.append([_whole_minutes(seconds.get((END, end))) for end in names])
     return names, table
 
 
 def fastest_route(
-    network: Network, ride_seconds: Mapping[str, int], start: str, end: str
+    network: Network, ride_seconds: Mapping[str, int], walk_seconds: Walks, start: str, end: str
 ) -> list[Platform]:
-    """Every platform on the way, from the first to the last. A change of line is a transfer."""
-    graph = build_graph(network, ride_seconds)
-    seconds, came_from = shortest_times(start, graph, network.boarding_seconds)
-    ends = [platform for platform in seconds if platform[1] == end]
-    # Go back from the end to the start, one platform at a time.
-    route = [min(ends, key=lambda platform: seconds[platform])]
+    """Every point on the way, from the start to the end."""
+    graph = build_graph(network, ride_seconds, walk_seconds)
+    _, came_from = shortest_times((START, start), graph)
+    # Go back from the end to the start, one point at a time.
+    route = [(END, end)]
     while route[0] in came_from:
         route.insert(0, came_from[route[0]])
     return route
 
 
-def build_graph(network: Network, ride_seconds: Mapping[str, int]) -> Graph:
-    graph: Graph = {(line, stop.name): [] for line, stops in network.lines.items() for stop in stops}
+def build_graph(network: Network, ride_seconds: Mapping[str, int], walk_seconds: Walks) -> Graph:
+    at: dict[str, list[str]] = {}  # the lines at each station
+    for line, stops in network.lines.items():
+        for stop in stops:
+            if line not in at.setdefault(stop.name, []):  # a loop ends where it started
+                at[stop.name].append(line)
+    graph: Graph = {
+        (line, station): [] for station, lines in at.items() for line in (START, *lines, END)
+    }
 
     # Rides, in both directions.
     for line, stops in network.lines.items():
-        for a, b in pairwise(stops):
-            # Another line may have this ride listed the other way round.
-            name = ride_name(a, b) if ride_name(a, b) in ride_seconds else ride_name(b, a)
-            seconds = ride_seconds[name] + network.stop_seconds
-            graph[line, a.name].append(((line, b.name), seconds))
-            graph[line, b.name].append(((line, a.name), seconds))
+        for one, other in pairwise(stops):
+            for start, end in ((one, other), (other, one)):
+                seconds = ride_seconds[ride_name(start, end)] + network.stop_seconds
+                graph[line, start.name].append(((line, end.name), seconds))
 
     # Transfers: walk to the other line, then wait for its train.
-    for here in graph:
-        for there in graph:
-            if here[1] == there[1] and here[0] != there[0]:
-                walk = network.transfer_walk(here[1], here[0], there[0])
-                graph[here].append((there, walk + network.boarding_seconds))
+    for station, lines in at.items():
+        for line, new in permutations(lines, 2):
+            walk = network.transfer_walk(station, line, new)
+            graph[line, station].append(((new, station), walk + network.boarding(new)))
+
+    # Boarding and leaving: here with no walk, or at a station nearby, in both directions.
+    walks = [(station, station, 0) for station in at]
+    for a, nearby in walk_seconds.items():
+        for b, seconds in nearby.items():
+            if a in at and b in at and seconds <= network.longest_walk_seconds:
+                walks += [(a, b, seconds), (b, a, seconds)]
+    for here, there, walk in walks:
+        graph[START, here].append(((END, there), walk))
+        for line in at[there]:
+            graph[START, here].append(((line, there), walk + network.boarding(line)))
+        for line in at[here]:
+            graph[line, here].append(((END, there), walk))
     return graph
 
 
 def shortest_times(
-    start: str, graph: Graph, boarding_seconds: int
+    start: Platform, graph: Graph
 ) -> tuple[dict[Platform, int], dict[Platform, Platform]]:
-    """Dijkstra's algorithm: the shortest time from a station to every platform it can reach.
+    """Dijkstra's algorithm: the shortest time from one point to every point it can reach.
 
-    Also returns the platform before each one on its fastest route, to work the route out from.
+    Also returns the point before each one on its fastest route, to work the route out from.
 
-    The queue holds platforms we know a way to, and always gives the one with the smallest time.
-    That time is final: any other way there would go through a platform with a larger time, and no
-    ride takes less than nothing. So each platform is settled once, and then we check whether going
-    through it is a faster way to the platforms next to it.
+    The queue holds points we know a way to, and always gives the one with the smallest time. That
+    time is final: any other way there would go through a point with a larger time, and nothing
+    takes less than no time. So each point is settled once, and then we check whether going through
+    it is a faster way to the points next to it.
     """
-    # Start on every line at this station at once, so none of them costs a transfer.
-    best = {platform: boarding_seconds for platform in graph if platform[1] == start}
+    best = {start: 0}
     came_from: dict[Platform, Platform] = {}
-    queue = [(seconds, platform) for platform, seconds in best.items()]
-    heapify(queue)
+    queue = [(0, start)]
     while queue:
         seconds, platform = heappop(queue)
         if seconds > best[platform]:  # we have since found a faster way here
