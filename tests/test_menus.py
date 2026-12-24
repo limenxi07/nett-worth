@@ -109,6 +109,15 @@ def test_photos_that_disagree_use_the_price_most_of_them_show(
     assert printed(menu(*zip(days, newest_first)))["Laksa"] == expected
 
 
+def test_a_tied_price_comes_from_the_photo_other_photos_contradict_less() -> None:
+    built = menu(
+        ("2026-12-12", photo(("Laksa", "1.70"), ("Tart", "3.90"), ("Pie", "4.00"), ("Bun", "1"))),
+        ("2026-12-01", photo(("Laksa", "2.70"), ("Tart", "3.80"), ("Pie", "4.00"))),
+        ("2026-11-20", photo(("Tart", "3.80"), ("Pie", "4.00"), ("Egg", "1.00"))),
+    )  # the newest photo shows more prices, but the others outvote its Tart
+    assert printed(built)["Laksa"] == "2.70"
+
+
 def test_a_website_page_that_changed_last_wins_however_many_disagree() -> None:
     pages = [("2026-12-01", laksa("9.00", *"ab"))]
     pages += [(f"2026-11-0{day}", laksa("8.00", *"cdefgh")) for day in (1, 2)]

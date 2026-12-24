@@ -29,7 +29,9 @@ dish in the same size and version:
 - other ways to write a size or version, such as "Pie (Ala Carte)" and "Pie (A La Carte)", \
 "Laksa (Medium)" and "Laksa (Middle)", or "Wrap (Set)" and "Wrap (Set with Fries)";
 - a shorter name for a dish, if the list has only one dish it could mean. "Trout Wrap (Set)" is \
-"Smoked Trout Wrap (Set)" if no other trout wrap is listed.
+"Smoked Trout Wrap (Set)" if no other trout wrap is listed. The extra words may \
+only say how it is cooked, its brand or its cut. If they name an ingredient or another kind of \
+dish, one place can sell both, so leave them apart: "Kaya Toast" is not "Kaya Cheese Toast".
 For each such group give `same`, the names exactly as listed (two or more), and `name`, the \
 clearest one of them.
 Do not group different sizes or versions ("Latte (Hot)" and "Latte (Iced)"), a set with the dish \

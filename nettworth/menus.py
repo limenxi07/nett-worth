@@ -113,8 +113,8 @@ class Menu:
     promotions: tuple[Promotion, ...] = ()  # from recent photos. Only used beside a website menu
 
 
-# One dish in one photo or page: how many prices that photo or page shows, and the dish.
-_Found = tuple[int, PricedItem]
+# One dish in one photo or page: which photo or page, and the dish.
+_Found = tuple[PhotoReading, PricedItem]
 DatedReading = tuple[str | None, PhotoReading]  # when it was posted or last changed, if known
 
 
@@ -222,12 +222,13 @@ def _combine(
     found: dict[tuple[str, ...], list[_Found]] = {}
     for reading in readings:  # newest first
         for item in reading.items:
-            found.setdefault(same_dish(item.name), []).append((len(reading.items), item))
+            found.setdefault(same_dish(item.name), []).append((reading, item))
 
+    outvoted = _outvoted(found.values())
     items = []
     for same in found.values():
         # A website's newest page is its latest word, but a photo may be blurred or far away.
-        item = same[0][1] if website else _most_agreed(same)
+        item = same[0][1] if website else _most_agreed(same, outvoted)
         described = (one.description for _, one in same if one.description)
         items.append(replace(item, description=item.description or next(described, None)))
 
@@ -240,11 +241,28 @@ def _combine(
     )
 
 
-def _most_agreed(same: Sequence[_Found]) -> PricedItem:
-    """The price most photos give. If tied, use the photo showing the most prices, which is usually
-    the closest one, and then the newest."""
+def _outvoted(dishes: Iterable[Sequence[_Found]]) -> Counter[int]:
+    """How many of each photo's prices lose to one that more photos show, by the photo's id()."""
+    lost: Counter[int] = Counter()
+    for same in dishes:
+        votes = Counter(item.price for _, item in same)
+        most = max(votes.values())
+        lost.update(id(photo) for photo, item in same if votes[item.price] < most)
+    return lost
+
+
+def _most_agreed(same: Sequence[_Found], outvoted: Mapping[int, int]) -> PricedItem:
+    """The price most photos give. If tied, trust the photo with the smallest share of its prices
+    outvoted, then the one showing the most prices, which is usually the closest, and then the
+    newest."""
     votes = Counter(item.price for _, item in same)
-    return max(same, key=lambda one: (votes[one[1].price], one[0]))[1]  # the first if still tied
+
+    def trust(one: _Found) -> tuple[int, float, int]:
+        photo, item = one
+        shown = len(photo.items)
+        return votes[item.price], -outvoted[id(photo)] / shown, shown
+
+    return max(same, key=trust)[1]  # the first, so the newest, if still tied
 
 
 def _dish(item: PricedItem, multiplier: Decimal, charges: Charges) -> Dish:

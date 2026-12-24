@@ -69,3 +69,11 @@ Add nett prices and typical spend to each place.
 - **A lost dish, now fixed:** "Char Siew/Roasted Pork" (either) and "Char Siew + Roasted Pork" (both) at Uncle Louis counted as one dish, which hid 6 prices.
 - **Typical spend changed band at one place:** Bar-Roque Grill went from $50–60 to $40–50, because its tarte flambées ($20–24) are now read as mains.
 - **Evaluation:** every test with a pass mark passed. Real menu photos only just did: 90.4% agreement between Sonnet and Opus against a mark of 90%, down from 91.3% before descriptions were asked for. Where both named a dish alike, 99.1% had the same price (99.8% before). Websites had 98.7% (99.1% before). It is not known whether asking for descriptions caused the drop or it is chance. Check this score again before the menu prompt changes.
+
+**24 December 2026: tied prices, and the default for charges. Both decided by the owner.**
+
+- **Menus that mention no charges keep both added,** marked "est.", because places more often than not charge both.
+- **Tied prices now go to the photo with the better record:** the one with the smallest share of its prices outvoted by other photos. The app does not measure how clear a photo is, and the number of prices in it did not settle Taro Mochi Tart, where both photos show 4. It is now $2.70, which the older photo shows clearly. It was the only price that changed. Ties happen only at Petite Krumbs, for 5 dishes.
+- **This exposed a wrong join.** Once both cost $2.70, "Taro Mochi Tart" was joined to "Taro Mochi Egg Tart", but one photo shows a sign for each. The instructions to the AI are now stricter, and kept them apart in 5 runs of 5.
+- **The cost:** "Black Bean" and "Corn & Black Bean" are no longer joined at James', so 8 prices are listed twice there (99 in all, up from 91). Hiding a real dish is worse than listing one twice.
+- `make eval` was not run again: it tests how photos and pages are read, and neither change affects that.

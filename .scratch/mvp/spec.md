@@ -257,13 +257,13 @@ Rates are set in configuration: 10% service charge, 9% GST. GST applies after se
 
 Round to the nearest cent.
 
-Reason for showing the higher price when unclear: one number is easier to read, and the bill should never be a nasty surprise.
+Reason for showing the higher price when unclear: one number is easier to read, and the bill should never be a nasty surprise. By IRAS's rule below, a menu that mentions no charges should already include GST. The owner kept both charges as the default anyway (24 December 2026), because places more often than not charge both.
 
 Reason for adding no GST where only service charge is mentioned: not every place charges GST, and IRAS lets a food place show prices before GST only if it says they are subject to GST ([IRAS](https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/displaying-and-quoting-prices)).
 
-**One dish under two names:** each photo or page is read by itself, so one dish can come back worded in two ways, such as "Ala Carte" and "A La Carte". An AI is given the place's dish names and says which mean the same dish in the same size. If it finds any, it looks once more at the names left, because one look sometimes misses many. They are joined only if the price is the same. If not, both stay and `make menus` lists them for checking.
+**One dish under two names:** each photo or page is read by itself, so one dish can come back worded in two ways, such as "Ala Carte" and "A La Carte". An AI is given the place's dish names and says which mean the same dish in the same size. If it finds any, it looks once more at the names left, because one look sometimes misses many. A shorter name is joined to a longer one only if the extra words say how it is cooked, its brand or its cut. If they name an ingredient or another kind of dish, both stay. They are joined only if the price is the same. If not, both stay and `make menus` lists them for checking.
 
-Menu selection: use the newest photo with at least 3 priced items, and add items from other photos posted within 90 days of it. If photos show different prices for a dish, use the price most of them show. If that is a tie, use the photo that shows more prices, then the newest. Undated photos are used only when no dated photo qualifies.
+Menu selection: use the newest photo with at least 3 priced items, and add items from other photos posted within 90 days of it. If photos show different prices for a dish, use the price most of them show. If that is a tie, use the photo with the smallest share of its prices outvoted by other photos, then the one that shows more prices, then the newest. Undated photos are used only when no dated photo qualifies.
 
 Reason for not simply using the newest photo: it may be blurred or taken from far away. The cost is that a real price rise shows only once enough new photos have it, or after 90 days.
 
