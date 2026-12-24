@@ -5,11 +5,11 @@ Model: claude-haiku-5-5 for reviews and aircon, claude-sonnet-5-6 for menus. Run
 | AI task | Score | Pass mark | Result |
 |---|---|---|---|
 | Reading generated menus | 100% of 163 prices on clean images, 100% of 167 on distorted ones, kept aside | 95% clean, 85% distorted | Pass |
-| Reading real menu photos | 91.3% agreement on 757 prices in 30 files | 90% agreement | Pass |
-| Reading restaurants' websites | 99.1% agreement on 860 prices in 41 files | 90% agreement | Pass |
+| Reading real menu photos | 90.4% agreement on 747 prices in 30 files | 90% agreement | Pass |
+| Reading restaurants' websites | 98.7% agreement on 868 prices in 41 files | 90% agreement | Pass |
 | Freebie and low-detail reviews | 100% on 20 reviews kept aside | 90% accuracy | Pass |
-| Dish opinions, SemEval-2014 | 93.7% on 269 dishes found, kept aside | 80% accuracy, and 10 points above the baseline | Pass |
-| Dish opinions, DimABSA | 93.2% on 440 dishes found, kept aside | 80% accuracy, and 10 points above the baseline | Pass |
+| Dish opinions, SemEval-2014 | 89.5% on 275 dishes found, kept aside | 80% accuracy, and 10 points above the baseline | Pass |
+| Dish opinions, DimABSA | 93.9% on 443 dishes found, kept aside | 80% accuracy, and 10 points above the baseline | Pass |
 | Dish opinions, trial places | 77.3% agreement on 1346 dish mentions | None | No pass mark |
 | Aircon | 92.3%: 12 of 13 answers right, 7 Unknown | 85% of answers other than Unknown | Pass |
 | Date night | 95%: 19 of 20 places right | 80% of places | Pass |
@@ -51,50 +51,50 @@ This rule was changed on 24 December 2026, after the scores had been seen. Befor
 
 The photos come from the trial places, and were chosen because the first model had already found prices in them. So a menu it cannot read at all is not in this test. Some photos show the same board.
 
-claude-sonnet-5-6 read 742 prices and claude-opus-5-6 read 707. Of the dishes both models named alike, 99.8% have the same price.
+claude-sonnet-5-6 read 720 prices and claude-opus-5-6 read 708. Of the dishes both models named alike, 99.1% have the same price.
 
 | Place | Prices | Agreement |
 |---|---|---|
 | Tian Tian Hainanese Chicken Rice | 27 | 92.6% |
 | Lao Ban Soya Beancurd | 14 | 100% |
-| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 130 | 99.2% |
+| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 134 | 90.3% |
 | Rojak · Popiah & Cockle (#01-56) | 31 | 93.5% |
-| Ah Zhong Roasted Delights | 253 | 84.2% |
-| Petite Krumbs | 33 | 90.9% |
+| Ah Zhong Roasted Delights | 232 | 87.5% |
+| Petite Krumbs | 32 | 93.8% |
 | Lin Da Ma @ Amoy Street Food Centre | 11 | 100% |
-| James’ Quesadillas & Brunch | 158 | 92.4% |
+| James’ Quesadillas & Brunch | 167 | 91% |
 | Izakaya Unatoto Guoco Tower | 6 | 100% |
 | Cenzo: Australian Italian Restaurant & Bar (Club st) | 2 | 100% |
 | Upward Taproom Craft Beer Bar, Club Street (Telok Ayer, Chinatown) | 32 | 100% |
 | The Wired Monkey SG (The Hole) | 33 | 97% |
-| Gong He Guan | 27 | 81.5% |
+| Gong He Guan | 26 | 69.2% |
 
 ### Prices the models read differently
 
-66 in total. This lists up to 20, spread over the files. Neither model is known to be right.
+72 in total. This lists up to 20, spread over the files. Neither model is known to be right.
 
 | Place | File | claude-sonnet-5-6 | claude-opus-5-6 |
 |---|---|---|---|
-| Tian Tian Hainanese Chicken Rice | 39c77c3460b7 | Condiments (Ginger) $0.30 | not read |
-| Rojak · Popiah & Cockle (#01-56) | 9b396b8724b1 | Popiah (Large) $4.00 | not read |
-| Ah Zhong Roasted Delights | f742c64a7fdf | 4 Combo Rice/Noodle (3) $18.00 | not read |
-| Ah Zhong Roasted Delights | f742c64a7fdf | 4 Pcs Wanton + 2 Pcs Dumpling Soup (Small) $3.00 | not read |
-| Ah Zhong Roasted Delights | f742c64a7fdf | Braised Mushroom Chicken Feet (3) $9.00 | not read |
-| Gong He Guan | 4546f974a030 | Yang Zhi Gan Lu $6.80 | not read |
-| Ah Zhong Roasted Delights | 3e8f01b35794 | 4 Combo Rice/Noodle (Small) $12.00 | not read |
-| Ah Zhong Roasted Delights | 3e8f01b35794 | Soy Sauce Chicken Roasted Pork Noodle/Rice (3) $10.00 | not read |
-| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Bacon Quesadilla (Ala Carte) $7.00 |
-| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Bacon Quesadilla (Healthy Choice) $11.50 |
-| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Pork Burrito (Healthy Choice) $11.00 |
-| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Beef Burrito (Garden Salad) $9.00 |
-| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 667af4b89a8c | not read | Liver/Gizzard (Per Plate) $3.00 |
-| Ah Zhong Roasted Delights | 5807fbf9557f | Roasted Duck Roasted Pork Noodle/Rice (3) $10.00 | not read |
-| Ah Zhong Roasted Delights | 5807fbf9557f | Soy Sauce Chicken Roasted Pork Noodle/Rice (2) $8.00 | not read |
-| Ah Zhong Roasted Delights | 5807fbf9557f | Soy Sauce Chicken Roasted Pork Noodle/Rice (5) $15.00 | not read |
-| Ah Zhong Roasted Delights | 5807fbf9557f | Roasted Duck Char Siew Noodle/Rice (3) $10.00 | not read |
-| Ah Zhong Roasted Delights | 5807fbf9557f | Soy Sauce Chicken Char Siew Noodle/Rice (2) $8.00 | not read |
-| Ah Zhong Roasted Delights | 5807fbf9557f | Soy Sauce Chicken Char Siew Noodle/Rice (5) $15.00 | not read |
-| Ah Zhong Roasted Delights | 5807fbf9557f | not read | Roasted Duck (Whole) $50.00 |
+| Tian Tian Hainanese Chicken Rice | 39c77c3460b7 | Cutlery (Additional Pair) $0.10 | not read |
+| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 63d58503e8eb | Chicken + Roasted Pork + Veg Set (With Veg, Small) $10.00 | Chicken + Roasted Pork + Veg Set (Without Veg, Small) $7.00 |
+| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 63d58503e8eb | Chicken + Char Siew + Roasted Pork + Veg Set (With Veg, Large) $15.00 | Chicken + Char Siew + Roasted Pork + Veg Set (Without Veg, Large) $12.00 |
+| Uncle Louis Famous Chicken Rice Maxwell Food Centre | 63d58503e8eb | not read | Chicken + Char Siew + Roasted Pork + Veg Set (Small) $12.00 |
+| Ah Zhong Roasted Delights | f742c64a7fdf | 4 Combo Rice/Noodle (2) $12.00 | not read |
+| Ah Zhong Roasted Delights | f742c64a7fdf | Wanton (2 pcs) and Dumpling (1 pc) Soup $1.50 | not read |
+| Ah Zhong Roasted Delights | f742c64a7fdf | not read | Ipoh Hor Fun/Noodle (Large) $10.00 |
+| Gong He Guan | 4546f974a030 | Rock Melon with Sago and Milk $5.50 | not read |
+| Gong He Guan | 4546f974a030 | Yam Paste with Pumpkin and Ginkgo Nut $5.50 | not read |
+| Ah Zhong Roasted Delights | 3e8f01b35794 | 4 Combo Rice/Noodle (2) $15.00 | not read |
+| Ah Zhong Roasted Delights | 3e8f01b35794 | Wanton Noodle (3) $10.00 | not read |
+| Ah Zhong Roasted Delights | 3e8f01b35794 | Roasted Duck Noodle (1) $5.00 | not read |
+| Ah Zhong Roasted Delights | 3e8f01b35794 | Roasted Duck Noodle (5) $15.00 | not read |
+| Ah Zhong Roasted Delights | 3e8f01b35794 | Soy Sauce Chicken Noodle (3) $10.00 | not read |
+| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Pork Burrito (A La Carte) $6.50 |
+| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Beef Burrito (A La Carte) $6.50 |
+| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Beef Burrito (Healthy Choice) $11.00 |
+| James’ Quesadillas & Brunch | 4d64c0f36d59 | not read | Beef Mexican Rice Bowl / Salad Bowl (A La Carte) $7.50 |
+| The Wired Monkey SG (The Hole) | 5a7c3e601884 | Chuga Soju (Single Bottle) $17.00 | not read |
+| Ah Zhong Roasted Delights | 5807fbf9557f | not read | 4 Combo (1) $12.00 |
 
 ## Reading restaurants' websites
 
@@ -106,30 +106,33 @@ This rule was changed on 24 December 2026, after the scores had been seen. Befor
 
 These are all the menu pages, PDFs and pictures found on the websites of the trial restaurants. There are only a few restaurants, so one unusual menu moves the score a lot.
 
-claude-sonnet-5-6 read 859 prices and claude-opus-5-6 read 853. Of the dishes both models named alike, 100% have the same price.
+claude-sonnet-5-6 read 860 prices and claude-opus-5-6 read 865. Of the dishes both models named alike, 100% have the same price.
 
 | Place | Prices | Agreement |
 |---|---|---|
-| Fortuna - Italian Pizza & Pasta Restaurant | 166 | 99.4% |
+| Fortuna - Italian Pizza & Pasta Restaurant | 168 | 98.2% |
 | Izakaya Unatoto Guoco Tower | 214 | 100% |
-| Bar-Roque Grill | 111 | 99.1% |
-| Shukuu Japanese Izakaya and Bar | 151 | 97.4% |
-| Cenzo: Australian Italian Restaurant & Bar (Club st) | 218 | 99.1% |
+| Bar-Roque Grill | 116 | 95.7% |
+| Shukuu Japanese Izakaya and Bar | 151 | 100% |
+| Cenzo: Australian Italian Restaurant & Bar (Club st) | 219 | 98.6% |
 
 ### Prices the models read differently
 
-8 in total. This lists up to 20, spread over the files. Neither model is known to be right.
+11 in total. This lists up to 20, spread over the files. Neither model is known to be right.
 
 | Place | File | claude-sonnet-5-6 | claude-opus-5-6 |
 |---|---|---|---|
-| Fortuna - Italian Pizza & Pasta Restaurant | 66898484e3fc | not read | Pizza Upgrade to 11 Inches (6 Slices) $10.00 |
-| Bar-Roque Grill | 84fe4fa25bc5 | Premium Sorbet (per scoop) $6.00 | not read |
-| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Sprite $4.50 | not read |
-| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Ginger Ale $4.50 | not read |
-| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Soda $4.50 | not read |
-| Shukuu Japanese Izakaya and Bar | eb9c95c985a7 | Shiitake Skewer $4.50 | not read |
-| Cenzo: Australian Italian Restaurant & Bar (Club st) | dc56bf012a0c | Chef's Menu, per person (Small) $78.00 | not read |
-| Cenzo: Australian Italian Restaurant & Bar (Club st) | dc56bf012a0c | Chef's Menu, per person (Large) $130.00 | not read |
+| Fortuna - Italian Pizza & Pasta Restaurant | 49ae3f6b9bf1 | Juice (Cranberry) $7.00 | not read |
+| Fortuna - Italian Pizza & Pasta Restaurant | 49ae3f6b9bf1 | Juice (Pineapple) $7.00 | not read |
+| Fortuna - Italian Pizza & Pasta Restaurant | 49ae3f6b9bf1 | Juice (Orange) $7.00 | not read |
+| Bar-Roque Grill | faf7ea545f9a | not read | Black Pepper Sauce $5.00 |
+| Bar-Roque Grill | faf7ea545f9a | not read | Mushroom Sauce $5.00 |
+| Bar-Roque Grill | faf7ea545f9a | not read | Red Wine Sauce $5.00 |
+| Bar-Roque Grill | faf7ea545f9a | not read | Blue Cheese Sauce $5.00 |
+| Bar-Roque Grill | faf7ea545f9a | not read | Creamy Horseradish Sauce $5.00 |
+| Cenzo: Australian Italian Restaurant & Bar (Club st) | dc56bf012a0c | not read | Chef's Menu (From, per person) $78.00 |
+| Cenzo: Australian Italian Restaurant & Bar (Club st) | dc56bf012a0c | not read | Chef's Menu (Up to, per person) $130.00 |
+| Cenzo: Australian Italian Restaurant & Bar (Club st) | 18698f0ee36d | not read | Limoncello Cake (Set Lunch Add-on) $6.00 |
 
 ## Freebie and low-detail reviews
 
@@ -182,38 +185,38 @@ The dataset's licence allows academic, non-commercial use and forbids sharing it
 
 | Sentences | How many | Dishes | Found by the AI | AI | Baseline | Always positive | AI, if missed is wrong | Names the AI gave that were not scored |
 |---|---|---|---|---|---|---|---|---|
-| Tuning | 400 | 696 | 69.3% | 92.9% | 59.1% | 73.9% | 64.4% | 35 |
-| Kept aside | 192 | 346 | 77.7% | 93.7% | 65.4% | 74.3% | 72.8% | 28 |
+| Tuning | 400 | 696 | 70.5% | 91.4% | 59.5% | 74.7% | 64.5% | 38 |
+| Kept aside | 192 | 346 | 79.5% | 89.5% | 65.5% | 73.1% | 71.1% | 25 |
 
 ### By right answer, tuning dishes
 
 | Right answer | How many | Found by the AI | AI | Baseline |
 |---|---|---|---|---|
-| positive | 467 | 76.2% | 96.1% | 61.2% |
-| neutral | 104 | 52.9% | 76.4% | 78.2% |
-| negative | 125 | 56.8% | 90.1% | 33.8% |
+| positive | 467 | 78.6% | 94.3% | 61% |
+| neutral | 104 | 52.9% | 72.7% | 80% |
+| negative | 125 | 55.2% | 91.3% | 34.8% |
 
 ### Tuning dishes the AI got wrong or missed
 
-248 of 696. This lists up to 15.
+247 of 696. This lists up to 15.
 
 | Sentence number | Right answer | AI said |
 |---|---|---|
 | 1514 | neutral | not found |
 | 1344 | positive | not found |
-| 1139 | positive | neutral |
 | 1119 | neutral | not found |
 | 1119 | neutral | not found |
 | 3003 | positive | not found |
 | 3003 | positive | not found |
 | 3003 | positive | not found |
 | 3003 | positive | not found |
-| 911 | negative | neutral |
 | 911 | negative | not found |
 | 3004 | neutral | not found |
 | 3693 | positive | not found |
 | 3693 | positive | not found |
 | 3095 | neutral | negative |
+| 447 | positive | neutral |
+| 447 | negative | not found |
 
 ## Dish opinions, DimABSA
 
@@ -229,20 +232,20 @@ The dataset marks which words are about food or drink, so no rule is needed to c
 
 | Sentences | How many | Dishes | Found by the AI | AI | Baseline | Always positive | AI, if missed is wrong | Names the AI gave that were not scored |
 |---|---|---|---|---|---|---|---|---|
-| Tuning | 83 | 121 | 83.5% | 93.1% | 85.1% | 86.1% | 77.7% | 18 |
-| Kept aside | 385 | 564 | 78% | 93.2% | 76.4% | 79.3% | 72.7% | 53 |
+| Tuning | 83 | 121 | 84.3% | 90.2% | 85.3% | 86.3% | 76% | 17 |
+| Kept aside | 385 | 564 | 78.5% | 93.9% | 76.5% | 79.9% | 73.8% | 50 |
 
 ### By right answer, tuning dishes
 
 | Right answer | How many | Found by the AI | AI | Baseline |
 |---|---|---|---|---|
-| positive | 102 | 85.3% | 95.4% | 92% |
-| neutral | 9 | 66.7% | 50% | 33.3% |
+| positive | 102 | 86.3% | 93.2% | 92% |
+| neutral | 9 | 66.7% | 33.3% | 33.3% |
 | negative | 10 | 80% | 100% | 50% |
 
 ### Tuning dishes the AI got wrong or missed
 
-27 of 121. This lists up to 15.
+29 of 121. This lists up to 15.
 
 | Sentence number | Right answer | AI said |
 |---|---|---|
@@ -255,12 +258,12 @@ The dataset marks which words are about food or drink, so no rule is needed to c
 | rest26_asqp_dev_19 | positive | not found |
 | rest26_asqp_dev_24 | neutral | not found |
 | rest26_asqp_dev_35 | positive | not found |
+| rest26_asqp_dev_45 | positive | neutral |
 | rest26_asqp_dev_45 | positive | not found |
+| rest26_asqp_dev_53 | positive | neutral |
+| rest26_asqp_dev_55 | neutral | positive |
 | rest26_asqp_dev_58 | positive | not found |
 | rest26_asqp_dev_67 | positive | not found |
-| rest26_asqp_dev_67 | positive | not found |
-| rest26_asqp_dev_68 | positive | not found |
-| rest26_asqp_dev_89 | neutral | negative |
 
 ## Dish opinions, trial places
 

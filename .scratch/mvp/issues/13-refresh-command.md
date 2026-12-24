@@ -125,3 +125,9 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - With menus, `places.json` is 173 KB for 20 places, or 23 KB compressed. For 200 places expect about ten times that, all loaded before the list appears. Measure it before going live, and consider a separate file for menus.
 - A menu's date is the earlier of when its photos were collected and when `make menus` ran. If reviews are collected and menus are not read again, the menu keeps its old date, but nothing warns that new photos are unread.
 - `unknowns` also names places whose menus were never looked for.
+
+**24 December 2026: notes from ticket 12.**
+
+- `make menus` now also joins dishes listed under two names (`_join_repeats` in `nettworth/read_menus.py`), with 1 or 2 short Sonnet calls for each place whose dish names changed. That is up to 400 for 200 places. The planned call that finds a cuisine from the menu uses the same names, so consider asking both in one call.
+- It prints pairs it did not join because their prices differ. Give the owner that list after a refresh: it can show a misread price.
+- `places.json` is about 200 KB for 20 places, mostly menus. For 200 places, consider loading each menu only when its page is opened.

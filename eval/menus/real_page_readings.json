@@ -88,7 +88,7 @@
      "2.50"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -129,11 +129,11 @@
      "4.50"
     ],
     [
-     "Half-size French Fries",
+     "French Fries (Half-size)",
      "2.50"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "0633617c0604ef99e9c8cd67898c120391dd06d801531a380c9590be80c21250.jpg": {
@@ -181,11 +181,11 @@
   "claude-opus-5-6": {
    "dishes": [
     [
-     "Kabayaki Full",
+     "Kabayaki (Full)",
      "25.50"
     ],
     [
-     "Kabayaki Double",
+     "Kabayaki (Double)",
      "13.90"
     ],
     [
@@ -217,7 +217,7 @@
      "8.50"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -258,7 +258,7 @@
      "8.50"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "070b954336d0c87be56ff726c97778d72e4af299e6c3ef88504f6fb8cc2994a5.jpg": {
@@ -334,7 +334,7 @@
      "30.00"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -371,7 +371,7 @@
      "30.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "08393897f80c6300f47fc2cf838231b526ae211c2d01e6fd1f6155f0581a3de2.jpg": {
@@ -479,7 +479,7 @@
      "3.00"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -532,7 +532,7 @@
      "3.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "0ea808e2dbb65ac04e28c6e5cb8847e07fef81079fa999fa89743b1876d4e539.jpg": {
@@ -596,27 +596,27 @@
      "15.50"
     ],
     [
-     "Ebi Tempura Soba Hot",
+     "Ebi Tempura Soba (Hot)",
      "14.00"
     ],
     [
-     "Soba Hot",
+     "Soba (Hot)",
      "9.50"
     ],
     [
-     "Ebi Tempura Udon Hot",
+     "Ebi Tempura Udon (Hot)",
      "14.00"
     ],
     [
-     "Udon Hot",
+     "Udon (Hot)",
      "9.50"
     ],
     [
-     "Ebi Tempura Soba or Udon Cold",
+     "Ebi Tempura Soba or Udon (Cold)",
      "14.00"
     ],
     [
-     "Soba or Udon Cold",
+     "Soba or Udon (Cold)",
      "9.50"
     ],
     [
@@ -624,7 +624,7 @@
      "14.50"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -669,7 +669,7 @@
      "14.50"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "10a423947760db7538bc1ec5b92c8e4aa9c9f3f661f51321a71ad2d31ed0afc0.jpg": {
@@ -729,15 +729,15 @@
      "19.50"
     ],
     [
-     "Value Set A: Soup + Small Bowl",
+     "Value Set A (Soup + Small Bowl)",
      "5.00"
     ],
     [
-     "Value Set B: Mini Noodle + Small Bowl",
+     "Value Set B (Mini Noodle + Small Bowl)",
      "6.00"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -762,7 +762,7 @@
      "19.50"
     ],
     [
-     "Value Set A (Miso Soup + Small Bowl)",
+     "Value Set A (Soup + Small Bowl)",
      "5.00"
     ],
     [
@@ -770,7 +770,7 @@
      "6.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "18698f0ee36d179a644a407a6e282bd447e2d54497fa6a7b8947aac2dbd0914c.pdf": {
@@ -830,7 +830,7 @@
      "39.00"
     ],
     [
-     "Iberico Pork Belly, Pineapple Chutney & Apple Verjus (Set Lunch Supplement)",
+     "Iberico Pork Belly (Set Lunch Supplement)",
      "5.00"
     ],
     [
@@ -842,7 +842,11 @@
      "10.00"
     ],
     [
-     "Dolce & Caffè (Set Lunch Add-on)",
+     "Gold'n Gaytime (Set Lunch Add-on)",
+     "6.00"
+    ],
+    [
+     "Limoncello Cake (Set Lunch Add-on)",
      "6.00"
     ],
     [
@@ -886,7 +890,7 @@
      "55.00"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -895,7 +899,7 @@
      "39.00"
     ],
     [
-     "Iberico Pork Belly, Pineapple Chutney & Apple Verjus (2 Course Lunch Supplement)",
+     "Iberico Pork Belly (2 Course Lunch Supplement)",
      "5.00"
     ],
     [
@@ -951,7 +955,7 @@
      "55.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "1a4644dab136e395a97aab52268c424aa2b108013308ea510263a09c84577a3a.jpg": {
@@ -961,11 +965,11 @@
   },
   "claude-opus-5-6": {
    "dishes": [],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "1acbd8a0b513467c33c04f62fdbdba2153ffda34af5a0a599195a3df54782ed6.jpg": {
@@ -1113,7 +1117,7 @@
      "128.00"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -1186,7 +1190,7 @@
      "128.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "233094d86103f482384f645632adec1438a3cf26028ae2ef6f871dd7c8774b07.jpg": {
@@ -1196,11 +1200,11 @@
   },
   "claude-opus-5-6": {
    "dishes": [],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "312dbf928230186723e407f35031bc26b6c6d6c93f6c9a3d1a99a9ea715b8916.jpg": {
@@ -1300,12 +1304,12 @@
      "16.50"
     ],
     [
-     "Three-Colored Don",
-     "23.50"
-    ],
-    [
      "Four Colors Jyu",
      "25.50"
+    ],
+    [
+     "Three-Colored Don",
+     "23.50"
     ],
     [
      "Shima Hokke (Set)",
@@ -1372,7 +1376,7 @@
      "4.00"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -1385,7 +1389,7 @@
      "16.50"
     ],
     [
-     "Three-Colored Don (Salmon, Ikura, Scallops)",
+     "Three-Colored Don",
      "23.50"
     ],
     [
@@ -1457,7 +1461,7 @@
      "4.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "410595da72c9e3882387370ff2e5e1e6e6ea1b472351c5f0ad92255dae415eda.jpg": {
@@ -1477,7 +1481,7 @@
      "29.50"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -1486,7 +1490,7 @@
      "29.50"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "471b86f7524a5d8d016bfc7c29b20a09b13b7b074ca275d89d5acaa439f90702.jpg": {
@@ -1496,11 +1500,11 @@
   },
   "claude-opus-5-6": {
    "dishes": [],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "495231a83ca0e6e877b3d5d14c01d71ec03cc4b28c6bd2ac10393e9f5d71d0c6.png": {
@@ -1510,11 +1514,11 @@
   },
   "claude-opus-5-6": {
    "dishes": [],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "49ae3f6b9bf1bea0c278eff20722037e4ed5e3a61fe05d9f75de5071ad333ec6.txt": {
@@ -1950,7 +1954,7 @@
      "25.00"
     ],
     [
-     "Burro & Marmellata",
+     "Burro & Marmellata (Butter & Jam)",
      "25.00"
     ],
     [
@@ -1982,11 +1986,11 @@
      "22.00"
     ],
     [
-     "Prosecco DOC Veneto (Glass)",
+     "Prosecco DOC, Veneto (Glass)",
      "19.00"
     ],
     [
-     "Moscato Piedmont (Glass)",
+     "Moscato, Piedmont (Glass)",
      "19.00"
     ],
     [
@@ -2002,7 +2006,7 @@
      "24.00"
     ],
     [
-     "Rose, Provence France (Glass)",
+     "Rose, Provence (Glass)",
      "24.00"
     ],
     [
@@ -2030,15 +2034,15 @@
      "128.00"
     ],
     [
-     "Bauget-Jouette Champagne Extra Brut, FR (Bottle)",
+     "Bauget-Jouette Champagne Extra Brut, France (Bottle)",
      "148.00"
     ],
     [
-     "Billecart-Salmon La Rose', FR (Bottle)",
+     "Billecart-Salmon La Rose, France (Bottle)",
      "238.00"
     ],
     [
-     "Billecart-Salmon Blanc de Blancs Grand Cru, FR (Bottle)",
+     "Billecart-Salmon Blanc de Blancs Grand Cru, France (Bottle)",
      "238.00"
     ],
     [
@@ -2058,7 +2062,7 @@
      "118.00"
     ],
     [
-     "Fermenting di Sardegna, Sardina (Bottle)",
+     "Fermenting di Sardegna, Sardinia (Bottle)",
      "128.00"
     ],
     [
@@ -2134,7 +2138,7 @@
      "68.00"
     ],
     [
-     "Sauvignon Blanc, Fruits (Half Bottle)",
+     "Sauvignon Blanc (Half Bottle)",
      "68.00"
     ],
     [
@@ -2142,11 +2146,11 @@
      "78.00"
     ],
     [
-     "Billecart-Salmon Champagne Brut, FR (Half Bottle)",
+     "Billecart-Salmon Champagne Brut, France (Half Bottle)",
      "118.00"
     ],
     [
-     "Billecart-Salmon Champagne Rose, FR (Half Bottle)",
+     "Billecart-Salmon Champagne Rose, France (Half Bottle)",
      "128.00"
     ],
     [
@@ -2170,7 +2174,7 @@
      "19.00"
     ],
     [
-     "Tanquarey No. 10",
+     "Tanqueray No. 10",
      "21.00"
     ],
     [
@@ -2214,7 +2218,7 @@
      "15.00"
     ],
     [
-     "Orendain Resposado",
+     "Orendain Reposado",
      "15.00"
     ],
     [
@@ -2266,7 +2270,7 @@
      "15.00"
     ],
     [
-     "Mocktails",
+     "Mocktail",
      "12.00"
     ],
     [
@@ -2294,11 +2298,11 @@
      "8.00"
     ],
     [
-     "Juices",
+     "Juice",
      "7.00"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -2395,7 +2399,7 @@
      "24.00"
     ],
     [
-     "Rose, Provence France (Glass)",
+     "Rosé, Provence, France (Glass)",
      "24.00"
     ],
     [
@@ -2423,19 +2427,19 @@
      "128.00"
     ],
     [
-     "Bauget-Jouette Champagne Extra Brut, FR (Bottle)",
+     "Bauget-Jouette Champagne Extra Brut, France (Bottle)",
      "148.00"
     ],
     [
-     "Billecart-Salmon La Rose, FR (Bottle)",
+     "Billecart-Salmon La Rosé, France (Bottle)",
      "238.00"
     ],
     [
-     "Billecart-Salmon Blanc de Blancs Grand Cru, FR (Bottle)",
+     "Billecart-Salmon Blanc de Blancs Grand Cru, France (Bottle)",
      "238.00"
     ],
     [
-     "Rose, Provence (Bottle)",
+     "Rosé, Provence (Bottle)",
      "108.00"
     ],
     [
@@ -2535,63 +2539,63 @@
      "78.00"
     ],
     [
-     "Billecart-Salmon Champagne Brut, FR (Half Bottle 375ml)",
+     "Billecart-Salmon Champagne Brut, France (Half Bottle 375ml)",
      "118.00"
     ],
     [
-     "Billecart-Salmon Champagne Rose, FR (Half Bottle 375ml)",
+     "Billecart-Salmon Champagne Rosé, France (Half Bottle 375ml)",
      "128.00"
     ],
     [
-     "Beefeater London Dry",
+     "Beefeater London Dry Gin",
      "14.00"
     ],
     [
-     "Bombay Sapphire",
+     "Bombay Sapphire Gin",
      "14.00"
     ],
     [
-     "Bombay Sapphire Premier Cru",
+     "Bombay Sapphire Premier Cru Gin",
      "18.00"
     ],
     [
-     "Hendricks",
+     "Hendrick's Gin",
      "18.00"
     ],
     [
-     "Monkey 47",
+     "Monkey 47 Gin",
      "19.00"
     ],
     [
-     "Tanquaray No. 10",
+     "Tanqueray No. 10 Gin",
      "21.00"
     ],
     [
-     "Sabatini",
+     "Sabatini Gin",
      "21.00"
     ],
     [
-     "Engine",
+     "Engine Gin",
      "18.00"
     ],
     [
-     "Flor de Cana 4Y",
+     "Flor de Caña 4Y Rum",
      "14.00"
     ],
     [
-     "Zacapa",
+     "Zacapa Rum",
      "25.00"
     ],
     [
-     "Diplomatico",
+     "Diplomatico Rum",
      "18.00"
     ],
     [
-     "Bacardi Reserva Ocho",
+     "Bacardi Reserva Ocho Rum",
      "21.00"
     ],
     [
-     "Dictador 12",
+     "Dictador 12 Rum",
      "22.00"
     ],
     [
@@ -2599,59 +2603,59 @@
      "18.00"
     ],
     [
-     "1800 Cristalino",
+     "1800 Cristalino Tequila",
      "23.00"
     ],
     [
-     "Orendain Blanco",
+     "Orendain Blanco Tequila",
      "15.00"
     ],
     [
-     "Orendain Reposado",
+     "Orendain Reposado Tequila",
      "15.00"
     ],
     [
-     "Patron Reposado",
+     "Patron Reposado Tequila",
      "22.00"
     ],
     [
-     "Patron Silver",
+     "Patron Silver Tequila",
      "21.00"
     ],
     [
-     "The Macallan Double Cask 15Y",
+     "The Macallan Double Cask 15Y Whisky",
      "30.00"
     ],
     [
-     "Naked Grouse",
+     "Naked Grouse Whisky",
      "17.00"
     ],
     [
-     "Evan Williams",
+     "Evan Williams Whisky",
      "16.00"
     ],
     [
-     "Balvenie 14Y Caribbean Cask",
+     "Balvenie 14Y Caribbean Cask Whisky",
      "20.00"
     ],
     [
-     "Glenfiddich 12 Years",
+     "Glenfiddich 12 Years Whisky",
      "16.00"
     ],
     [
-     "Jameson",
+     "Jameson Whisky",
      "15.00"
     ],
     [
-     "Laphroaig 10 Years",
+     "Laphroaig 10 Years Whisky",
      "18.00"
     ],
     [
-     "Grey Goose",
+     "Grey Goose Vodka",
      "18.00"
     ],
     [
-     "Belvedere",
+     "Belvedere Vodka",
      "18.00"
     ],
     [
@@ -2659,7 +2663,7 @@
      "15.00"
     ],
     [
-     "Mocktails",
+     "Mocktail",
      "12.00"
     ],
     [
@@ -2687,11 +2691,23 @@
      "8.00"
     ],
     [
-     "Juices (Apple, Cranberry, Pineapple, Orange)",
+     "Juice (Apple)",
+     "7.00"
+    ],
+    [
+     "Juice (Cranberry)",
+     "7.00"
+    ],
+    [
+     "Juice (Pineapple)",
+     "7.00"
+    ],
+    [
+     "Juice (Orange)",
      "7.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "4e590698842c59c4db38291dd7e3b9ac7f80ebd2e5f4a1394bd29c740f92a3ab.jpg": {
@@ -2791,7 +2807,7 @@
      "6.00"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -2832,15 +2848,15 @@
      "18.50"
     ],
     [
-     "Value Set A (Soup + Small Bowl)",
+     "Value Set A",
      "5.00"
     ],
     [
-     "Value Set B (Mini Noodle + Small Bowl)",
+     "Value Set B",
      "6.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "52b6afefdc3d67daf5f68be5d4172f3e1f553407a278dfd0585e0ee9296bac18.jpg": {
@@ -2880,7 +2896,7 @@
      "14.90"
     ],
     [
-     "Hitsumabushi Deluxe",
+     "Hitsumabushi (Deluxe)",
      "23.50"
     ],
     [
@@ -2892,7 +2908,7 @@
      "16.50"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -2917,7 +2933,7 @@
      "16.50"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "56e410452974b83fe07fb915c772e21b7ad5ef772ffcd986a41e6e78464ea75b.pdf": {
@@ -2953,24 +2969,24 @@
      "25.00"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
     [
-     "2 Course Set Lunch Menu",
+     "2 Course Set Lunch",
      "38.00"
     ],
     [
-     "3 Course Set Lunch Menu",
+     "3 Course Set Lunch",
      "48.00"
     ],
     [
-     "Ribeye Black Angus, Fries, Salad & Bearnaise (Set Lunch Add On)",
+     "Ribeye Black Angus (Set Lunch Add-on)",
      "25.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "5b2ba06dc4147162848813c8e14328b8f0a1e2822ba09d0d7914e69578dc6cd4.jpg": {
@@ -3086,7 +3102,7 @@
      "7.50"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -3143,7 +3159,7 @@
      "7.50"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "5b7c5cdff73ded7d82916c930722803eac5ad7b63ba94bdc798ab72f2249e017.jpg": {
@@ -3195,7 +3211,7 @@
      "3.80"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -3220,7 +3236,7 @@
      "3.80"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "66898484e3fc7e9eab896da9f975549289ab739798a4a64acd34d72a68475e3d.txt": {
@@ -3468,15 +3484,15 @@
      "3.00"
     ],
     [
-     "Acqua Panna 750 ml",
+     "Acqua Panna Water (750 ml)",
      "7.00"
     ],
     [
-     "Acqua San Pellegrino 750 ml",
+     "San Pellegrino Water (750 ml)",
      "8.00"
     ],
     [
-     "Yummy Yah Addictive Chilli Oil 100ml",
+     "Yummy Yah Addictive Chilli Oil (100ml)",
      "10.00"
     ],
     [
@@ -3484,19 +3500,19 @@
      "18.00"
     ],
     [
-     "Whipped Ricotta, Hot Honey Dip",
+     "Whipped Ricotta and Hot Honey Dip",
      "8.00"
     ],
     [
-     "Mortadella Mousse & Pistachio Dip",
+     "Mortadella Mousse and Pistachio Dip",
      "8.00"
     ],
     [
-     "Mixed Fried Seafood (Fritto Misto)",
+     "Mixed Fried Seafood",
      "20.00"
     ],
     [
-     "Meatballs in Vodka Sauce (Polpette alla Vodka)",
+     "Meatballs in Vodka Sauce",
      "26.00"
     ],
     [
@@ -3505,6 +3521,247 @@
     ],
     [
      "Cured Tuna Loin",
+     "28.00"
+    ],
+    [
+     "Octopus",
+     "38.00"
+    ],
+    [
+     "Burrata",
+     "24.00"
+    ],
+    [
+     "Caprese",
+     "18.00"
+    ],
+    [
+     "Add Prosciutto to Caprese",
+     "8.00"
+    ],
+    [
+     "Pumpkin Arancini",
+     "20.00"
+    ],
+    [
+     "Fusilloni Arrabbiata",
+     "29.00"
+    ],
+    [
+     "Truffle Trottola",
+     "35.00"
+    ],
+    [
+     "Lasagna",
+     "38.00"
+    ],
+    [
+     "Mafalde",
+     "36.00"
+    ],
+    [
+     "Spaghetti",
+     "39.00"
+    ],
+    [
+     "Linguine",
+     "38.00"
+    ],
+    [
+     "Saffron Risotto",
+     "38.00"
+    ],
+    [
+     "Devil-Style Spicy Chicken",
+     "36.00"
+    ],
+    [
+     "Stuffed Red Pepper",
+     "30.00"
+    ],
+    [
+     "Pork Chop",
+     "46.00"
+    ],
+    [
+     "Fish of the Day",
+     "39.00"
+    ],
+    [
+     "Pick Two Pizza Flavors",
+     "8.00"
+    ],
+    [
+     "Margherita Pizza (4 Slices)",
+     "24.00"
+    ],
+    [
+     "Margherita Pizza (6 Slices)",
+     "29.00"
+    ],
+    [
+     "Diavola Pizza (4 Slices)",
+     "29.00"
+    ],
+    [
+     "Diavola Pizza (6 Slices)",
+     "37.00"
+    ],
+    [
+     "Prosciutto Pizza (4 Slices)",
+     "30.00"
+    ],
+    [
+     "Prosciutto Pizza (6 Slices)",
+     "39.00"
+    ],
+    [
+     "Barbara Pizza (4 Slices)",
+     "35.00"
+    ],
+    [
+     "Barbara Pizza (6 Slices)",
+     "48.00"
+    ],
+    [
+     "Polpettone Pizza (4 Slices)",
+     "29.00"
+    ],
+    [
+     "Polpettone Pizza (6 Slices)",
+     "38.00"
+    ],
+    [
+     "Caponata Pizza (4 Slices)",
+     "22.00"
+    ],
+    [
+     "Mediterranean Pizza (4 Slices)",
+     "34.00"
+    ],
+    [
+     "Mediterranean Pizza (6 Slices)",
+     "46.00"
+    ],
+    [
+     "Not Just 4 Cheeses Pizza (4 Slices)",
+     "34.00"
+    ],
+    [
+     "Not Just 4 Cheeses Pizza (6 Slices)",
+     "46.00"
+    ],
+    [
+     "Cacciatora Pizza (4 Slices)",
+     "34.00"
+    ],
+    [
+     "Cacciatora Pizza (6 Slices)",
+     "46.00"
+    ],
+    [
+     "Tribute to Singapore Pizza (4 Slices)",
+     "34.00"
+    ],
+    [
+     "Tribute to Singapore Pizza (6 Slices)",
+     "46.00"
+    ],
+    [
+     "New Gen Mushrooms Trip Pizza (4 Slices)",
+     "34.00"
+    ],
+    [
+     "New Gen Mushrooms Trip Pizza (6 Slices)",
+     "46.00"
+    ],
+    [
+     "Smoked Margherita Fried & Baked Pizza (4 Slices)",
+     "29.00"
+    ],
+    [
+     "Mortadella Fried & Baked Pizza (4 Slices)",
+     "35.00"
+    ],
+    [
+     "Caesar Salad",
+     "16.00"
+    ],
+    [
+     "Leeks",
+     "18.00"
+    ],
+    [
+     "Broccolini",
+     "18.00"
+    ],
+    [
+     "Truffle Fries",
+     "16.00"
+    ],
+    [
+     "Fortunamisu",
+     "18.00"
+    ],
+    [
+     "Frittelle",
+     "18.00"
+    ],
+    [
+     "Pistachio Cup",
+     "18.00"
+    ],
+    [
+     "Cremino",
+     "18.00"
+    ]
+   ],
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
+  },
+  "claude-sonnet-5-6": {
+   "dishes": [
+    [
+     "Free Flow Purezza Water (Per Person)",
+     "3.00"
+    ],
+    [
+     "Acqua Panna 750ml",
+     "7.00"
+    ],
+    [
+     "Acqua San Pellegrino 750ml",
+     "8.00"
+    ],
+    [
+     "Yummy Yah Addictive Chilli Oil 100ml",
+     "10.00"
+    ],
+    [
+     "Wood Fire Bread, Sicilian EVO, Wild Oregano",
+     "18.00"
+    ],
+    [
+     "Dip: Whipped Ricotta, Hot Honey",
+     "8.00"
+    ],
+    [
+     "Dip: Mortadella Mousse & Pistachio",
+     "8.00"
+    ],
+    [
+     "Fritto Misto",
+     "20.00"
+    ],
+    [
+     "Polpette Alla Vodka",
+     "26.00"
+    ],
+    [
+     "Wagyu Beef Tartare",
+     "32.00"
+    ],
+    [
+     "Tuna Cured Tuna Loin",
      "28.00"
     ],
     [
@@ -3556,28 +3813,20 @@
      "38.00"
     ],
     [
-     "Devil-Style Spicy Half Chicken (Pollo alla Diavola)",
+     "Pollo Alla Diavola",
      "36.00"
     ],
     [
-     "Stuffed Red Pepper (Peperone)",
+     "Peperone",
      "30.00"
     ],
     [
-     "Pork Chop (Maiale)",
+     "Maiale",
      "46.00"
     ],
     [
-     "Fish of the Day (Pesce)",
+     "Pesce",
      "39.00"
-    ],
-    [
-     "Pizza Upgrade to 11 Inches (6 Slices)",
-     "10.00"
-    ],
-    [
-     "Pizza Pick Two Flavors",
-     "8.00"
     ],
     [
      "Margherita Pizza (4 Slices)",
@@ -3602,6 +3851,10 @@
     [
      "Prosciutto Pizza (6 Slices)",
      "39.00"
+    ],
+    [
+     "Pick Two Pizza Flavours (Add-on)",
+     "8.00"
     ],
     [
      "Barbara Pizza (4 Slices)",
@@ -3664,252 +3917,11 @@
      "46.00"
     ],
     [
-     "Smoked Margherita Fried & Baked Pizza",
+     "Smoked Margherita (Fried & Baked)",
      "29.00"
     ],
     [
-     "Mortadella Fried & Baked Pizza",
-     "35.00"
-    ],
-    [
-     "Caesar Salad",
-     "16.00"
-    ],
-    [
-     "Leeks",
-     "18.00"
-    ],
-    [
-     "Broccolini",
-     "18.00"
-    ],
-    [
-     "Truffle Fries",
-     "16.00"
-    ],
-    [
-     "Fortunamisu",
-     "18.00"
-    ],
-    [
-     "Deep Fried Dough with Nutella & Custard (Frittelle)",
-     "18.00"
-    ],
-    [
-     "Pistachio Cup (Coppa al Pistacchio)",
-     "18.00"
-    ],
-    [
-     "Cremino",
-     "18.00"
-    ]
-   ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
-  },
-  "claude-sonnet-5-6": {
-   "dishes": [
-    [
-     "Free Flow Purezza Water (Per Person)",
-     "3.00"
-    ],
-    [
-     "Acqua Panna 750 ml",
-     "7.00"
-    ],
-    [
-     "Acqua San Pellegrino 750 ml",
-     "8.00"
-    ],
-    [
-     "Yummy Yah Addictive Chilli Oil 100ml",
-     "10.00"
-    ],
-    [
-     "Wood Fire Bread, Sicilian Evo, Wild Oregano",
-     "18.00"
-    ],
-    [
-     "Dip: Whipped Ricotta, Hot Honey",
-     "8.00"
-    ],
-    [
-     "Dip: Mortadella Mousse & Pistacchio",
-     "8.00"
-    ],
-    [
-     "Fritto Misto",
-     "20.00"
-    ],
-    [
-     "Polpette alla Vodka",
-     "26.00"
-    ],
-    [
-     "Wagyu Beef Tartare",
-     "32.00"
-    ],
-    [
-     "Tuna Cured Tuna Loin",
-     "28.00"
-    ],
-    [
-     "Octopus",
-     "38.00"
-    ],
-    [
-     "Burrata",
-     "24.00"
-    ],
-    [
-     "Caprese",
-     "18.00"
-    ],
-    [
-     "Add Prosciutto (Caprese)",
-     "8.00"
-    ],
-    [
-     "Pumpkin Arancini",
-     "20.00"
-    ],
-    [
-     "Fusilloni Arrabbiata",
-     "29.00"
-    ],
-    [
-     "Truffle Trottola",
-     "35.00"
-    ],
-    [
-     "Lasagna",
-     "38.00"
-    ],
-    [
-     "Mafalde",
-     "36.00"
-    ],
-    [
-     "Spaghetti",
-     "39.00"
-    ],
-    [
-     "Linguine",
-     "38.00"
-    ],
-    [
-     "Saffron Risotto",
-     "38.00"
-    ],
-    [
-     "Pollo alla Diavola (Half Chicken)",
-     "36.00"
-    ],
-    [
-     "Peperone",
-     "30.00"
-    ],
-    [
-     "Maiale",
-     "46.00"
-    ],
-    [
-     "Pesce",
-     "39.00"
-    ],
-    [
-     "Pick Two Flavors (Pizza Add-on)",
-     "8.00"
-    ],
-    [
-     "Margherita (4 Slices)",
-     "24.00"
-    ],
-    [
-     "Margherita (6 Slices)",
-     "29.00"
-    ],
-    [
-     "Diavola (4 Slices)",
-     "29.00"
-    ],
-    [
-     "Diavola (6 Slices)",
-     "37.00"
-    ],
-    [
-     "Prosciutto (4 Slices)",
-     "30.00"
-    ],
-    [
-     "Prosciutto (6 Slices)",
-     "39.00"
-    ],
-    [
-     "Barbara (4 Slices)",
-     "35.00"
-    ],
-    [
-     "Barbara (6 Slices)",
-     "48.00"
-    ],
-    [
-     "Polpettone (4 Slices)",
-     "29.00"
-    ],
-    [
-     "Polpettone (6 Slices)",
-     "38.00"
-    ],
-    [
-     "Caponata (4 Slices)",
-     "22.00"
-    ],
-    [
-     "Mediterranea (4 Slices)",
-     "34.00"
-    ],
-    [
-     "Mediterranea (6 Slices)",
-     "46.00"
-    ],
-    [
-     "Not Just 4 Cheeses (4 Slices)",
-     "34.00"
-    ],
-    [
-     "Not Just 4 Cheeses (6 Slices)",
-     "46.00"
-    ],
-    [
-     "Cacciatora (4 Slices)",
-     "34.00"
-    ],
-    [
-     "Cacciatora (6 Slices)",
-     "46.00"
-    ],
-    [
-     "Tribute to Singapore (4 Slices)",
-     "34.00"
-    ],
-    [
-     "Tribute to Singapore (6 Slices)",
-     "46.00"
-    ],
-    [
-     "New Gen Mushrooms Trip (4 Slices)",
-     "34.00"
-    ],
-    [
-     "New Gen Mushrooms Trip (6 Slices)",
-     "46.00"
-    ],
-    [
-     "Fried & Baked Smoked Margherita",
-     "29.00"
-    ],
-    [
-     "Fried & Baked Mortadella",
+     "Mortadella (Fried & Baked)",
      "35.00"
     ],
     [
@@ -3937,7 +3949,7 @@
      "18.00"
     ],
     [
-     "Coppa al Pistacchio",
+     "Coppa Al Pistacchio",
      "18.00"
     ],
     [
@@ -3945,7 +3957,7 @@
      "18.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "76bd97f75db4a8a0b7fee189158e87e628947bd636e70f1ddd035d1e689efe41.jpg": {
@@ -3955,11 +3967,11 @@
   },
   "claude-opus-5-6": {
    "dishes": [],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "84fe4fa25bc5d505b3332311a443975897d4972263e8c38f2da65fe37c38aafe.pdf": {
@@ -4195,7 +4207,7 @@
      "24.00"
     ],
     [
-     "Spinach Salad",
+     "Spinach Salad (V)",
      "24.00"
     ],
     [
@@ -4203,7 +4215,7 @@
      "26.00"
     ],
     [
-     "Caesar Salad (Starter)",
+     "Caesar Salad",
      "26.00"
     ],
     [
@@ -4283,11 +4295,11 @@
      "5.00"
     ],
     [
-     "Foie Gras (Top Up)",
+     "Foie Gras (Beef Top Up)",
      "18.00"
     ],
     [
-     "Bone Marrow (Top Up)",
+     "Bone Marrow (Beef Top Up)",
      "30.00"
     ],
     [
@@ -4307,11 +4319,11 @@
      "40.00"
     ],
     [
-     "Raviole Royan (Main)",
+     "Raviole Royan (V)",
      "32.00"
     ],
     [
-     "Tiger Prawns Linguine",
+     "Tiger Prawns",
      "38.00"
     ],
     [
@@ -4335,7 +4347,7 @@
      "14.00"
     ],
     [
-     "Raviole Royan (Side)",
+     "Raviole \"Royan\" (Side)",
      "16.00"
     ],
     [
@@ -4387,7 +4399,7 @@
      "6.00"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -4396,11 +4408,11 @@
      "20.00"
     ],
     [
-     "Alsatian Tarte Flambée (Veggie)",
+     "Alsatian Tarte Flambée (Cheesy)",
      "22.00"
     ],
     [
-     "Alsatian Tarte Flambée (Cheesy)",
+     "Alsatian Tarte Flambée (Veggie)",
      "22.00"
     ],
     [
@@ -4412,11 +4424,15 @@
      "24.00"
     ],
     [
-     "Yellowfin Tuna",
+     "Caesar Salad",
      "26.00"
     ],
     [
-     "Caesar Salad (Starter)",
+     "Red Snapper",
+     "26.00"
+    ],
+    [
+     "Yellowfin Tuna",
      "26.00"
     ],
     [
@@ -4424,31 +4440,27 @@
      "32.00"
     ],
     [
-     "Red Snapper",
-     "26.00"
-    ],
-    [
      "Camembert Cheese",
      "24.00"
-    ],
-    [
-     "Tomato Soup",
-     "18.00"
     ],
     [
      "Bone Marrow",
      "30.00"
     ],
     [
+     "Tomato Soup",
+     "18.00"
+    ],
+    [
      "Burgundy Snails",
      "24.00"
     ],
     [
-     "Housemade Charcuterie Platter (To Share)",
+     "Charcuterie Platter (To Share)",
      "88.00"
     ],
     [
-     "Housemade Charcuterie Platter (Half)",
+     "Charcuterie Platter (Half)",
      "48.00"
     ],
     [
@@ -4468,11 +4480,11 @@
      "158.00"
     ],
     [
-     "Beef Platter (Flank Wagyu, Tenderloin Wagyu MB5, Ribeye Black Angus)",
+     "Beef Platter",
      "178.00"
     ],
     [
-     "Beef Wellington Mushroom & Spinach, Red Wine Jus",
+     "Beef Wellington",
      "58.00"
     ],
     [
@@ -4488,23 +4500,23 @@
      "56.00"
     ],
     [
-     "Tartare Black Angus 180g & Fries",
+     "Black Angus Tartare 180g & Fries",
      "42.00"
     ],
     [
-     "Sauce",
+     "Choice of Sauce",
      "5.00"
     ],
     [
-     "Foie Gras Top-up",
+     "Foie Gras (Beef Top-up)",
      "18.00"
     ],
     [
-     "Bone Marrow Top-up",
+     "Bone Marrow (Beef Top-up)",
      "30.00"
     ],
     [
-     "Wagyu Patty Burger (200g), Morbier Cheese, Baby Romaine, Fries",
+     "Wagyu Burger",
      "36.00"
     ],
     [
@@ -4524,7 +4536,7 @@
      "32.00"
     ],
     [
-     "Tiger Prawns Linguine",
+     "Tiger Prawns",
      "38.00"
     ],
     [
@@ -4552,7 +4564,7 @@
      "16.00"
     ],
     [
-     "Caesar Salad (Side Dish)",
+     "Caesar Salad (Side)",
      "16.00"
     ],
     [
@@ -4572,7 +4584,7 @@
      "18.00"
     ],
     [
-     "Selection of French Matured Cheese with Chutney and Crackers",
+     "French Matured Cheese Selection",
      "26.00"
     ],
     [
@@ -4596,15 +4608,11 @@
      "22.00"
     ],
     [
-     "Premium Ice Cream (per scoop)",
-     "6.00"
-    ],
-    [
-     "Premium Sorbet (per scoop)",
+     "Premium Ice Cream & Sorbet (per scoop)",
      "6.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "889180ecb03b64b07d3b6a4fe77e0e1ea398b7a7479d359f4724499fac4cee18.jpg": {
@@ -4648,7 +4656,7 @@
   "claude-opus-5-6": {
    "dishes": [
     [
-     "Yebisu Beer (can 350ml)",
+     "YEBISU Beer (can 350ml)",
      "9.80"
     ],
     [
@@ -4680,7 +4688,7 @@
      "9.80"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -4689,7 +4697,7 @@
      "9.80"
     ],
     [
-     "High Ball (Whisky with soda)",
+     "High Ball",
      "9.80"
     ],
     [
@@ -4717,7 +4725,7 @@
      "9.80"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "9291517ac3d8ea1201511f0ea031ad6d15aae738134c7e04a05e67c358e0891a.jpg": {
@@ -4805,67 +4813,67 @@
   "claude-opus-5-6": {
    "dishes": [
     [
-     "Iichiko [Barley] (Glass)",
+     "Iichiko (Glass)",
      "9.80"
     ],
     [
-     "Iichiko [Barley] (Bottle)",
+     "Iichiko (Bottle)",
      "98.00"
     ],
     [
-     "Nakana-ka [Barley] (Glass)",
+     "Nakana-ka (Glass)",
      "12.80"
     ],
     [
-     "Nakana-ka [Barley] (Bottle)",
+     "Nakana-ka (Bottle)",
      "128.00"
     ],
     [
-     "Hyakunen-no-kodoku [Barley] (Glass)",
+     "Hyakunen-no-kodoku (Glass)",
      "9.80"
     ],
     [
-     "Hyakunen-no-kodoku [Barley] (Bottle)",
+     "Hyakunen-no-kodoku (Bottle)",
      "98.00"
     ],
     [
-     "Tomino Hozan [Sweet Potato] (Glass)",
+     "Tomino Hozan (Glass)",
      "12.80"
     ],
     [
-     "Tomino Hozan [Sweet Potato] (Bottle)",
+     "Tomino Hozan (Bottle)",
      "128.00"
     ],
     [
-     "Kawagoe [Sweet Potato] (Glass)",
+     "Kawagoe (Glass)",
      "12.80"
     ],
     [
-     "Kawagoe [Sweet Potato] (Bottle)",
+     "Kawagoe (Bottle)",
      "128.00"
     ],
     [
-     "Sato Kuro [Sweet Potato] (Glass)",
+     "Sato Kuro (Glass)",
      "12.80"
     ],
     [
-     "Sato Kuro [Sweet Potato] (Bottle)",
+     "Sato Kuro (Bottle)",
      "128.00"
     ],
     [
-     "Rento [Brown Sugar] (Glass)",
+     "Rento (Glass)",
      "9.80"
     ],
     [
-     "Rento [Brown Sugar] (Bottle)",
+     "Rento (Bottle)",
      "98.00"
     ],
     [
-     "Tantakatan [Shiso] (Glass)",
+     "Tantakatan (Glass)",
      "9.80"
     ],
     [
-     "Tantakatan [Shiso] (Bottle)",
+     "Tantakatan (Bottle)",
      "98.00"
     ],
     [
@@ -4881,72 +4889,72 @@
      "2.00"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
     [
-     "Iichiko [Barley] (Glass)",
+     "Iichiko (Glass)",
      "9.80"
     ],
     [
-     "Iichiko [Barley] (Bottle)",
+     "Iichiko (Bottle)",
      "98.00"
     ],
     [
-     "Nakana-ka [Barley] (Glass)",
+     "Nakana-ka (Glass)",
      "12.80"
     ],
     [
-     "Nakana-ka [Barley] (Bottle)",
+     "Nakana-ka (Bottle)",
      "128.00"
     ],
     [
-     "Hyakunen-no-kodoku [Barley] (Glass)",
+     "Hyakunen-no-kodoku (Glass)",
      "9.80"
     ],
     [
-     "Hyakunen-no-kodoku [Barley] (Bottle)",
+     "Hyakunen-no-kodoku (Bottle)",
      "98.00"
     ],
     [
-     "Tomino Hozan [Sweet Potato] (Glass)",
+     "Tomino Hozan (Glass)",
      "12.80"
     ],
     [
-     "Tomino Hozan [Sweet Potato] (Bottle)",
+     "Tomino Hozan (Bottle)",
      "128.00"
     ],
     [
-     "Kawagoe [Sweet Potato] (Glass)",
+     "Kawagoe (Glass)",
      "12.80"
     ],
     [
-     "Kawagoe [Sweet Potato] (Bottle)",
+     "Kawagoe (Bottle)",
      "128.00"
     ],
     [
-     "Sato Kuro [Sweet Potato] (Glass)",
+     "Sato Kuro (Glass)",
      "12.80"
     ],
     [
-     "Sato Kuro [Sweet Potato] (Bottle)",
+     "Sato Kuro (Bottle)",
      "128.00"
     ],
     [
-     "Rento [Brown Sugar] (Glass)",
+     "Rento (Glass)",
      "9.80"
     ],
     [
-     "Rento [Brown Sugar] (Bottle)",
+     "Rento (Bottle)",
      "98.00"
     ],
     [
-     "Tantakatan [Shiso] (Glass)",
+     "Tantakatan (Glass)",
      "9.80"
     ],
     [
-     "Tantakatan [Shiso] (Bottle)",
+     "Tantakatan (Bottle)",
      "98.00"
     ],
     [
@@ -4962,7 +4970,7 @@
      "2.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "9a34e111f20ec8d0c4b590b07241f22496a567220e99b2a0e7d7b89b6f494731.jpg": {
@@ -5006,7 +5014,7 @@
      "9.90"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -5027,7 +5035,7 @@
      "9.90"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "9ab276ddf546f4ba45372d43bb3f6ce11df1bfc8295489414c1c825de5a42710.jpg": {
@@ -5127,7 +5135,7 @@
      "8.50"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -5176,7 +5184,7 @@
      "8.50"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "a04a860e0bb3934f52ff448952e9e6cefc2753a927d57f38cd897a3b5f03317c.jpg": {
@@ -5186,11 +5194,11 @@
   },
   "claude-opus-5-6": {
    "dishes": [],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "a39f992f66edc00b92bdc282a570dc5eeca4fca3af7e40c397ac4c5b7e4a33fe.jpg": {
@@ -5242,7 +5250,7 @@
      "4.50"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -5267,7 +5275,7 @@
      "4.50"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "a8d9fed9c303e2518e5ddfc0b5e937f2b6d95389e92c70b97c211cde28fb9173.png": {
@@ -5277,11 +5285,11 @@
   },
   "claude-opus-5-6": {
    "dishes": [],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "a94991d1ea2d7da8db336b02bbaf3cf9c05fd1b7f23193de97aab262e82cd258.jpg": {
@@ -5291,11 +5299,11 @@
   },
   "claude-opus-5-6": {
    "dishes": [],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "b0d477228be98c8b8c1d847c895426a1ad841a9b604a4f8e92ba47dcbd04c1ea.txt": {
@@ -5305,11 +5313,11 @@
   },
   "claude-opus-5-6": {
    "dishes": [],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "b517f860c3f4ecddfd1201dcf00c73adf80384ebb6b215ef4d4ab9822001f13c.pdf": {
@@ -6369,7 +6377,7 @@
      "108.00"
     ],
     [
-     "Ornellaia 'Le Serre Nuove dell' Ornellaia'",
+     "Ornellaia 'Le Serre Nuove dell'Ornellaia'",
      "168.00"
     ],
     [
@@ -6529,7 +6537,7 @@
      "19.00"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -6630,11 +6638,11 @@
      "6.00"
     ],
     [
-     "Purezza Water, Still or Sparkling (Free Flow)",
+     "Purezza Water (Still or Sparkling)",
      "2.00"
     ],
     [
-     "Warm Water (Free Flow)",
+     "Warm Water",
      "1.00"
     ],
     [
@@ -6978,7 +6986,7 @@
      "108.00"
     ],
     [
-     "Ornellaia 'Le Serre Nuove dell'Ornellaia'",
+     "Ornellaia 'Le Serre Nuove dell' Ornellaia'",
      "168.00"
     ],
     [
@@ -7002,7 +7010,7 @@
      "17.00"
     ],
     [
-     "Nikka from the Barrel",
+     "Nikka From The Barrel",
      "18.00"
     ],
     [
@@ -7138,7 +7146,7 @@
      "19.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "b8bfb2b6c571f62c51f8529f4f6f5a4be394f27584e583ba26bc776457b93143.jpg": {
@@ -7214,7 +7222,7 @@
      "9.80"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -7251,7 +7259,7 @@
      "9.80"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "c5692fc4474cf0eb9f3b2dccb2eea7627a2613a02bbda26ef8fd8e834b96549c.txt": {
@@ -7327,7 +7335,7 @@
      "10.00"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -7336,19 +7344,19 @@
      "39.90"
     ],
     [
-     "Prosecco (House Wine)",
+     "House Prosecco",
      "10.00"
     ],
     [
-     "White Wine (House Wine)",
+     "House White Wine",
      "10.00"
     ],
     [
-     "Red Wine (House Wine)",
+     "House Red Wine",
      "10.00"
     ],
     [
-     "Menabrea (House Beer)",
+     "Menabrea House Beer",
      "8.00"
     ],
     [
@@ -7368,7 +7376,7 @@
      "10.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "d5ff10b275329d671cb6a35b20b56e61a770c6b5a648e71472477e244e2c35ea.jpg": {
@@ -7516,7 +7524,7 @@
      "6.00"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -7581,15 +7589,15 @@
      "4.00"
     ],
     [
-     "Value Set A (Miso Soup + Small Bowl)",
+     "Value Set A",
      "5.00"
     ],
     [
-     "Value Set B (Mini Noodle + Small Bowl)",
+     "Value Set B",
      "6.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "dc56bf012a0ca47c68f1ba3151a7cd08dcf9e17239d31ea98667d1ac76a75cd3.pdf": {
@@ -7793,7 +7801,15 @@
   "claude-opus-5-6": {
    "dishes": [
     [
-     "Sourdough, Seaweed Butter",
+     "Chef's Menu (From, per person)",
+     "78.00"
+    ],
+    [
+     "Chef's Menu (Up to, per person)",
+     "130.00"
+    ],
+    [
+     "Sourdough",
      "4.00"
     ],
     [
@@ -7801,11 +7817,11 @@
      "8.00"
     ],
     [
-     "Coffin Bay Oysters, Spiced Amalfi Lemon Ice",
+     "Coffin Bay Oysters",
      "6.00"
     ],
     [
-     "Lamb Skewer, Herb Emulsion & Mint Jelly",
+     "Lamb Skewer",
      "6.00"
     ],
     [
@@ -7813,51 +7829,51 @@
      "8.00"
     ],
     [
-     "Porchetta Croquettes, Mustard & Crispy Ears",
+     "Porchetta Croquettes",
      "6.00"
     ],
     [
-     "Red Prawn Tartare, Smoked Buttermilk & Ikura",
+     "Red Prawn Tartare",
      "32.00"
     ],
     [
-     "Octopus, White Bean Puree, Beef Fat Potatoes & Peppers",
+     "Octopus",
      "34.00"
     ],
     [
-     "Hot Beef Carpaccio, Smoked Cordyceps, Bone Broth",
+     "Hot Beef Carpaccio",
      "25.00"
     ],
     [
-     "Burrata, Maple Glazed Carrot & Spiced Nuts",
+     "Burrata",
      "28.00"
     ],
     [
-     "Bone Marrow Frico - Potato Pancake, Confit Egg & Crispy Tendon",
+     "Bone Marrow Frico",
      "28.00"
     ],
     [
-     "Jeju Black Pork Tenderloin, Tonnato Sauce, Pickled Celery & Fennel",
+     "Jeju Black Pork Tenderloin",
      "25.00"
     ],
     [
-     "Pappardelle, Wild Boar Ragu & Guanciale Crumb",
+     "Pappardelle",
      "32.00"
     ],
     [
-     "Orecchiette, Pork Sausage & Broccoli",
+     "Orecchiette",
      "32.00"
     ],
     [
-     "Gramigna, Pistachio Pesto & Burrata",
+     "Gramigna",
      "30.00"
     ],
     [
-     "Linguine, Zucchini, Pecorino & Basil",
+     "Linguine",
      "28.00"
     ],
     [
-     "Campanelle, Slipper Lobster, Crab & Chilli",
+     "Campanelle",
      "35.00"
     ],
     [
@@ -7865,11 +7881,11 @@
      "42.00"
     ],
     [
-     "Caserecce Cacio e Pepe (2 - 3 pax)",
+     "Caserecce Cacio e Pepe (2-3 pax)",
      "68.00"
     ],
     [
-     "Mafaldine Frutti di Mare, Rock Lobster, Prawn & Clams (2 - 3 pax)",
+     "Mafaldine Frutti di Mare (2-3 pax)",
      "88.00"
     ],
     [
@@ -7877,11 +7893,11 @@
      "108.00"
     ],
     [
-     "Murray Cod, Pickled Mussels & Tomato",
+     "Murray Cod",
      "52.00"
     ],
     [
-     "Roasted Half Chicken & Lemon Herb Aioli",
+     "Roasted Half Chicken",
      "38.00"
     ],
     [
@@ -7889,11 +7905,11 @@
      "62.00"
     ],
     [
-     "Iberico Pork Rib Eye 350g & Apple Pork Verjus",
+     "Iberico Pork Rib Eye 350g",
      "52.00"
     ],
     [
-     "Lambchetta, Burnt Onion Puree",
+     "Lambchetta",
      "48.00"
     ],
     [
@@ -7901,11 +7917,11 @@
      "16.00"
     ],
     [
-     "Confit Cabbage, Macadamia & Wakame Oil",
+     "Confit Cabbage",
      "16.00"
     ],
     [
-     "Beef Fat Potatoes, Roasted Garlic & Rosemary",
+     "Beef Fat Potatoes",
      "16.00"
     ],
     [
@@ -7985,18 +8001,10 @@
      "22.00"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
-    [
-     "Chef's Menu, per person (Small)",
-     "78.00"
-    ],
-    [
-     "Chef's Menu, per person (Large)",
-     "130.00"
-    ],
     [
      "Sourdough, Seaweed Butter (per person)",
      "4.00"
@@ -8038,11 +8046,11 @@
      "28.00"
     ],
     [
-     "Bone Marrow Frico - Potato Pancake, Confit Egg & Crispy Tendon",
+     "Bone Marrow Frico",
      "28.00"
     ],
     [
-     "Jeju Black Pork Tenderloin, Tonnato Sauce, Pickled Celery & Fennel",
+     "Jeju Black Pork Tenderloin",
      "25.00"
     ],
     [
@@ -8070,11 +8078,11 @@
      "42.00"
     ],
     [
-     "Caserecce Cacio e Pepe, Served from a 24 Month Parmesan Wheel (2-3 pax)",
+     "Caserecce Cacio e Pepe (2-3 pax)",
      "68.00"
     ],
     [
-     "Mafaldine Frutti di Mare, Rock Lobster, Prawn & Clams (2-3 pax)",
+     "Mafaldine Frutti di Mare (2-3 pax)",
      "88.00"
     ],
     [
@@ -8142,11 +8150,11 @@
      "20.00"
     ],
     [
-     "Kopke, Fine Ruby Port",
+     "Kopke Fine Ruby Port",
      "12.00"
     ],
     [
-     "Kopke, 20 Year Old Tawny Port",
+     "Kopke 20 Year Old Tawny Port",
      "14.00"
     ],
     [
@@ -8190,7 +8198,7 @@
      "22.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "ea002932ccabf04f086708dbd4859842d2f9c9c02d19df660ec346ffb0fc93c7.pdf": {
@@ -8214,24 +8222,24 @@
      "68.00"
     ],
     [
-     "2 Hours Free Flow Drinks (Per Person)",
+     "Free Flow Drinks (2 Hours, Per Person)",
      "55.00"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
     [
-     "Weekend Set Lunch (per person)",
+     "Weekend Set Lunch (per person, min. 2 pax)",
      "68.00"
     ],
     [
-     "Free Flow Drinks, 2 Hours (per person)",
+     "Free Flow Drinks (2 hours, per person)",
      "55.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "eb9c95c985a70f0cbeddc87eb01b2a59a7dc3d46133acf83a33ed5e86b7fe5d8.pdf": {
@@ -8879,12 +8887,12 @@
      "18.00"
     ],
     [
-     "Sake of the Week (720ml Bottle)",
-     "118.00"
-    ],
-    [
      "Sake of the Week (1.8L Bottle)",
      "268.00"
+    ],
+    [
+     "Sake of the Week (720ml Bottle)",
+     "118.00"
     ],
     [
      "Sake of the Week (Standard, 360ml)",
@@ -8923,7 +8931,7 @@
      "12.00"
     ],
     [
-     "Sake Sampler (2 Sake 25ml)",
+     "Sake Sampler",
      "9.00"
     ],
     [
@@ -8955,35 +8963,35 @@
      "12.00"
     ],
     [
-     "Nikka From The Barrel (30ml)",
+     "Nikka From The Barrel Whisky (30ml)",
      "16.00"
     ],
     [
-     "Nikka From The Barrel (500ml Bottle)",
+     "Nikka From The Barrel Whisky (500ml Bottle)",
      "168.00"
     ],
     [
-     "Nikka Coffey Malt (30ml)",
+     "Nikka Coffey Malt Whisky (30ml)",
      "16.00"
     ],
     [
-     "Nikka Coffey Malt (Bottle)",
+     "Nikka Coffey Malt Whisky (Bottle)",
      "238.00"
     ],
     [
-     "Nikka Coffey Grain (30ml)",
+     "Nikka Coffey Grain Whisky (30ml)",
      "16.00"
     ],
     [
-     "Nikka Coffey Grain (Bottle)",
+     "Nikka Coffey Grain Whisky (Bottle)",
      "238.00"
     ],
     [
-     "Chita (45ml)",
+     "Chita Whisky (45ml)",
      "16.00"
     ],
     [
-     "Chita (Bottle)",
+     "Chita Whisky (Bottle)",
      "178.00"
     ],
     [
@@ -9111,7 +9119,23 @@
      "5.00"
     ],
     [
-     "Coke / Coke Light / Sprite / Ginger Ale / Soda",
+     "Coke",
+     "4.50"
+    ],
+    [
+     "Coke Light",
+     "4.50"
+    ],
+    [
+     "Sprite",
+     "4.50"
+    ],
+    [
+     "Ginger Ale",
+     "4.50"
+    ],
+    [
+     "Soda",
      "4.50"
     ],
     [
@@ -9275,7 +9299,7 @@
      "12.00"
     ],
     [
-     "Hotate Metaiyaki",
+     "Hotate Mentaiyaki",
      "21.00"
     ],
     [
@@ -9439,44 +9463,44 @@
      "4.50"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
     [
-     "Kinpira Renkon (Stir-fried Sesame Lotus Root)",
+     "Kinpira Renkon",
      "8.00"
     ],
     [
-     "Pitan Tofu (Century Egg Tofu)",
+     "Pitan Tofu",
      "9.00"
     ],
     [
-     "Ika Geso Tatsuta-Age (Fried Squid Legs)",
+     "Ika Geso Tatsuta-Age",
      "14.00"
     ],
     [
-     "Yaki Tara Chippu (Grilled Dried Cod Fish Bites)",
+     "Yaki Tara Chippu",
      "10.00"
     ],
     [
-     "Yaki Hamachi Kama (Grilled Yellowtail Collar)",
+     "Yaki Hamachi Kama",
      "21.00"
     ],
     [
-     "Tori Katsu Kuro Kare Don (Chicken Cutlet Black Curry Mini Don)",
+     "Tori Katsu Kuro Kare Don",
      "13.00"
     ],
     [
-     "Chirashi Don (Mixed Sashimi Cubes Mini Don)",
+     "Chirashi Don",
      "18.00"
     ],
     [
-     "Sake of the Week (720ml Bottle)",
+     "Sake of the Week (720ml Bottle, from)",
      "118.00"
     ],
     [
-     "Sake of the Week (1.8L Bottle)",
+     "Sake of the Week (1.8L Bottle, from)",
      "268.00"
     ],
     [
@@ -9516,7 +9540,7 @@
      "12.00"
     ],
     [
-     "Sake Sampler (2 Sake, 25ml)",
+     "Sake Sampler",
      "9.00"
     ],
     [
@@ -9572,11 +9596,11 @@
      "238.00"
     ],
     [
-     "Chita Whisky (45ml)",
+     "Chita (45ml)",
      "16.00"
     ],
     [
-     "Chita Whisky (Bottle)",
+     "Chita (Bottle)",
      "178.00"
     ],
     [
@@ -9584,7 +9608,7 @@
      "12.00"
     ],
     [
-     "Akebono Umeshu White Label (720ml Bottle)",
+     "Akebono Umeshu White Label (Bottle)",
      "118.00"
     ],
     [
@@ -9592,7 +9616,7 @@
      "12.00"
     ],
     [
-     "Sawanotsuru Aged Umeshu (720ml Bottle)",
+     "Sawanotsuru Aged Umeshu (Bottle)",
      "118.00"
     ],
     [
@@ -9600,7 +9624,7 @@
      "13.00"
     ],
     [
-     "Umenoyado Yuzushu (720ml Bottle)",
+     "Umenoyado Yuzushu (Bottle)",
      "128.00"
     ],
     [
@@ -9752,11 +9776,11 @@
      "7.00"
     ],
     [
-     "Tsukemono (Assorted Pickles)",
+     "Tsukemono",
      "7.00"
     ],
     [
-     "Ika Shiokara (Fermented Squid)",
+     "Ika Shiokara",
      "8.00"
     ],
     [
@@ -9764,11 +9788,11 @@
      "10.00"
     ],
     [
-     "Reba Shoyuzuke (Marinated Chicken Liver)",
+     "Reba Shoyuzuke",
      "9.00"
     ],
     [
-     "Ankimo Ponzu (Monkfish Liver)",
+     "Ankimo Ponzu",
      "14.00"
     ],
     [
@@ -9848,15 +9872,15 @@
      "24.00"
     ],
     [
-     "Gyuniku Jaga (Beef Potato Stew)",
+     "Gyuniku Jaga",
      "12.00"
     ],
     [
-     "Gindara Misoyaki (Miso Cod Fish)",
+     "Gindara Misoyaki",
      "22.00"
     ],
     [
-     "Kaki no Sakamushi (Sake-cooked Oysters)",
+     "Kaki No Sakamushi",
      "16.00"
     ],
     [
@@ -9884,15 +9908,15 @@
      "12.00"
     ],
     [
-     "Hotate Mentaiyaki (Torched Scallops)",
+     "Hotate Metaiyaki",
      "21.00"
     ],
     [
-     "Kawa Ebi (Fried River Shrimps)",
+     "Kawa Ebi",
      "10.00"
     ],
     [
-     "Kaki Fry (Breaded Oysters)",
+     "Kaki Fry",
      "13.00"
     ],
     [
@@ -9900,11 +9924,11 @@
      "9.00"
     ],
     [
-     "Gobo Age (Fried Burdock Root)",
+     "Gobo Age",
      "10.00"
     ],
     [
-     "Tori Kawa Ponzu (Chicken Skin)",
+     "Tori Kawa Ponzu",
      "12.00"
     ],
     [
@@ -9912,7 +9936,7 @@
      "13.00"
     ],
     [
-     "Tempura Moriawase (Assorted Tempura)",
+     "Tempura Moriawase",
      "18.00"
     ],
     [
@@ -9932,7 +9956,7 @@
      "5.00"
     ],
     [
-     "Tebasaki (Chicken Wings Skewer)",
+     "Tebasaki (Chicken Wing Skewer)",
      "5.00"
     ],
     [
@@ -9952,31 +9976,31 @@
      "6.00"
     ],
     [
-     "Short Rib",
+     "Short Rib Skewer",
      "9.00"
     ],
     [
-     "Harami (Beef Skirt)",
+     "Harami Skewer",
      "8.50"
     ],
     [
-     "Wagyu Shio (A4 Miyazaki 100g)",
+     "Wagyu Shio",
      "35.00"
     ],
     [
-     "Gyu Tan (Beef Tongue)",
+     "Gyu Tan",
      "18.00"
     ],
     [
-     "Hokke Yaki (Grilled Atka Mackerel)",
+     "Hokke Yaki",
      "22.00"
     ],
     [
-     "Tontoro (Black Pork Collar Skewer)",
+     "Tontoro Skewer",
      "6.50"
     ],
     [
-     "Bara (Pork Belly Skewer)",
+     "Bara Skewer",
      "6.50"
     ],
     [
@@ -9992,19 +10016,19 @@
      "9.00"
     ],
     [
-     "Nasu Miso (Brinjal Skewer)",
+     "Nasu Miso Skewer",
      "5.00"
     ],
     [
-     "Shiitake Skewer",
+     "Shitake Skewer",
      "4.50"
     ],
     [
-     "Shishito (Green Peppers Skewer)",
+     "Shishito Skewer",
      "5.00"
     ],
     [
-     "Ei Hire (Dried Stingray Fin)",
+     "Ei Hire",
      "13.00"
     ],
     [
@@ -10044,11 +10068,11 @@
      "6.00"
     ],
     [
-     "Onigiri (Sour Plum / Cod Roe)",
+     "Onigiri",
      "4.50"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "f36eb2b878307e447a6fbd2d8ab6ce57619037bf6baaa6a4753faacd15e248c5.jpg": {
@@ -10156,7 +10180,7 @@
      "3.00"
     ],
     [
-     "Matcha Warabimochi & Ice Cream With Black Honey",
+     "Matcha Warabimochi & Ice Cream with Black Honey",
      "7.80"
     ],
     [
@@ -10172,7 +10196,7 @@
      "3.80"
     ]
    ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
   },
   "claude-sonnet-5-6": {
    "dishes": [
@@ -10233,7 +10257,7 @@
      "3.80"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  },
  "faf7ea545f9aef8cd5215e8fb1c688311d1e75e9f335235a1c28b248290ec5f6.pdf": {
@@ -10481,35 +10505,39 @@
   "claude-opus-5-6": {
    "dishes": [
     [
-     "Alsatian Tarte Flambée (Classic)",
+     "Classic Tarte Flambée",
      "20.00"
     ],
     [
-     "Alsatian Tarte Flambée (Veggie)",
+     "Cheesy Tarte Flambée",
      "22.00"
     ],
     [
-     "Alsatian Tarte Flambée (Cheesy)",
+     "Snails Tarte Flambée",
+     "24.00"
+    ],
+    [
+     "Veggie Tarte Flambée",
      "22.00"
     ],
     [
-     "Alsatian Tarte Flambée (Coppa)",
+     "Coppa Tarte Flambée",
      "24.00"
     ],
     [
-     "Alsatian Tarte Flambée (Snails)",
+     "Spinach Salad (V)",
      "24.00"
-    ],
-    [
-     "Spinach Salad",
-     "24.00"
-    ],
-    [
-     "Yellow Fin Tuna",
-     "26.00"
     ],
     [
      "Ceasar Salad (Starter)",
+     "26.00"
+    ],
+    [
+     "Red Snapper",
+     "26.00"
+    ],
+    [
+     "Yellow Fin Tuna",
      "26.00"
     ],
     [
@@ -10517,20 +10545,16 @@
      "32.00"
     ],
     [
-     "Red Snapper",
-     "26.00"
-    ],
-    [
      "Camembert Cheese",
      "22.00"
     ],
     [
-     "Tomato Soup",
-     "18.00"
-    ],
-    [
      "Bone Marrow",
      "30.00"
+    ],
+    [
+     "Tomato Soup",
+     "18.00"
     ],
     [
      "Burgundy Snails",
@@ -10561,7 +10585,7 @@
      "158.00"
     ],
     [
-     "Beef Platter, Hanger, Tenderloin, Ribeye",
+     "Beef Platter",
      "168.00"
     ],
     [
@@ -10585,19 +10609,39 @@
      "42.00"
     ],
     [
-     "Sauce",
+     "Béarnaise Sauce",
      "5.00"
     ],
     [
-     "Foie Gras (Top Up)",
+     "Black Pepper Sauce",
+     "5.00"
+    ],
+    [
+     "Mushroom Sauce",
+     "5.00"
+    ],
+    [
+     "Red Wine Sauce",
+     "5.00"
+    ],
+    [
+     "Blue Cheese Sauce",
+     "5.00"
+    ],
+    [
+     "Creamy Horseradish Sauce",
+     "5.00"
+    ],
+    [
+     "Foie Gras (Beef Top-up)",
      "18.00"
     ],
     [
-     "Bone Marrow (Top Up)",
+     "Bone Marrow (Beef Top-up)",
      "30.00"
     ],
     [
-     "Wagyu Patty Burger (200g)",
+     "Wagyu Burger",
      "36.00"
     ],
     [
@@ -10613,236 +10657,11 @@
      "40.00"
     ],
     [
-     "Raviole Royan (Main)",
+     "Raviole Royan (V) (Main)",
      "32.00"
     ],
     [
      "Tigers Prawns",
-     "38.00"
-    ],
-    [
-     "Grilled Tuna Steak",
-     "40.00"
-    ],
-    [
-     "Seabass & Prawns",
-     "42.00"
-    ],
-    [
-     "French Fries",
-     "12.00"
-    ],
-    [
-     "House Sauerkraut",
-     "14.00"
-    ],
-    [
-     "Mesclun & Balsamic Dressing",
-     "14.00"
-    ],
-    [
-     "Crispy Polenta",
-     "16.00"
-    ],
-    [
-     "Raviole Royan (Side)",
-     "16.00"
-    ],
-    [
-     "Ceasar Salad (Side)",
-     "16.00"
-    ],
-    [
-     "Smoked Broccoli & Garlic",
-     "16.00"
-    ],
-    [
-     "Creamy Baby Spinach",
-     "16.00"
-    ],
-    [
-     "Gratin Dauphinois",
-     "18.00"
-    ],
-    [
-     "Truffle Mashed Potato",
-     "18.00"
-    ],
-    [
-     "Roasted Mushrooms",
-     "20.00"
-    ],
-    [
-     "Selection of French Matured Cheese",
-     "26.00"
-    ],
-    [
-     "Créme Brûlée",
-     "16.00"
-    ],
-    [
-     "Pavlova",
-     "18.00"
-    ],
-    [
-     "Basque Cheesecake",
-     "20.00"
-    ],
-    [
-     "Chocolate Fondant",
-     "20.00"
-    ],
-    [
-     "Mini Madeleine to Share",
-     "22.00"
-    ],
-    [
-     "Premium Ice Cream & Sorbet (Per Scoop)",
-     "6.00"
-    ]
-   ],
-   "made_from": "6aba7c595cb00f02399ac7a2201e69c0e7cca267aa7301e12da8c769f8e0262b"
-  },
-  "claude-sonnet-5-6": {
-   "dishes": [
-    [
-     "Alsatian Tarte Flambée (Classic)",
-     "20.00"
-    ],
-    [
-     "Alsatian Tarte Flambée (Cheesy)",
-     "22.00"
-    ],
-    [
-     "Alsatian Tarte Flambée (Snails)",
-     "24.00"
-    ],
-    [
-     "Alsatian Tarte Flambée (Veggie)",
-     "22.00"
-    ],
-    [
-     "Alsatian Tarte Flambée (Coppa)",
-     "24.00"
-    ],
-    [
-     "Spinach Salad (V)",
-     "24.00"
-    ],
-    [
-     "Ceasar Salad (Starter)",
-     "26.00"
-    ],
-    [
-     "Red Snapper Ceviche",
-     "26.00"
-    ],
-    [
-     "Yellow Fin Tuna",
-     "26.00"
-    ],
-    [
-     "Grilled Octopus",
-     "32.00"
-    ],
-    [
-     "Camembert Cheese",
-     "22.00"
-    ],
-    [
-     "Bone Marrow",
-     "30.00"
-    ],
-    [
-     "Tomato Soup",
-     "18.00"
-    ],
-    [
-     "Burgundy Snails",
-     "24.00"
-    ],
-    [
-     "Housemade Charcuterie Platter (To Share)",
-     "88.00"
-    ],
-    [
-     "Housemade Charcuterie Platter (Half)",
-     "48.00"
-    ],
-    [
-     "Pork Rillettes",
-     "18.00"
-    ],
-    [
-     "Dry Sausage Platter",
-     "22.00"
-    ],
-    [
-     "Country Duck Terrine",
-     "18.00"
-    ],
-    [
-     "Tomahawk / Cote de Boeuf (per kg)",
-     "158.00"
-    ],
-    [
-     "Beef Platter, Hanger, Tenderloin, Ribeye",
-     "168.00"
-    ],
-    [
-     "Beef Wellington Mushroom & Spinach, Red Wine Jus",
-     "55.00"
-    ],
-    [
-     "Hanging Tender Wagyu 200g",
-     "54.00"
-    ],
-    [
-     "Ribeye Black Angus 250g",
-     "65.00"
-    ],
-    [
-     "Tenderloin Black Angus 220g",
-     "58.00"
-    ],
-    [
-     "Tartare Black Angus 180g & Fries",
-     "42.00"
-    ],
-    [
-     "Sauce",
-     "5.00"
-    ],
-    [
-     "Foie Gras (Beef Top Up)",
-     "18.00"
-    ],
-    [
-     "Bone Marrow (Beef Top Up)",
-     "30.00"
-    ],
-    [
-     "Wagyu Patty Burger (200g), Morbier Cheese, Baby Romaine, Fries",
-     "36.00"
-    ],
-    [
-     "Roasted Chicken Breast",
-     "38.00"
-    ],
-    [
-     "Lamb Couscous 4 Ways",
-     "40.00"
-    ],
-    [
-     "Alsatian Choucroute 5 Ways",
-     "40.00"
-    ],
-    [
-     "Raviole Royan (V)",
-     "32.00"
-    ],
-    [
-     "Tigers Prawns Linguine",
      "38.00"
     ],
     [
@@ -10898,7 +10717,7 @@
      "20.00"
     ],
     [
-     "Selection of French Matured Cheese with Chutney and Crackers",
+     "Selection of French Matured Cheese",
      "26.00"
     ],
     [
@@ -10922,11 +10741,244 @@
      "22.00"
     ],
     [
-     "Premium Ice Cream & Sorbet (per scoop)",
+     "Premium Ice Cream (per scoop)",
+     "6.00"
+    ],
+    [
+     "Premium Sorbet (per scoop)",
      "6.00"
     ]
    ],
-   "made_from": "b67d68371903100fd747e26ffc6e44367739d2b07eb462bcb0ff416ec75217d0"
+   "made_from": "38a0a73a39ce846512dc0c78a29ffcf32fe03d93b0826157015f390f18cac6c7"
+  },
+  "claude-sonnet-5-6": {
+   "dishes": [
+    [
+     "Tarte Flambée Classic",
+     "20.00"
+    ],
+    [
+     "Tarte Flambée Cheesy",
+     "22.00"
+    ],
+    [
+     "Tarte Flambée Snails",
+     "24.00"
+    ],
+    [
+     "Tarte Flambée Veggie",
+     "22.00"
+    ],
+    [
+     "Tarte Flambée Coppa",
+     "24.00"
+    ],
+    [
+     "Spinach Salad (V)",
+     "24.00"
+    ],
+    [
+     "Ceasar Salad",
+     "26.00"
+    ],
+    [
+     "Red Snapper",
+     "26.00"
+    ],
+    [
+     "Yellow Fin Tuna",
+     "26.00"
+    ],
+    [
+     "Grilled Octopus",
+     "32.00"
+    ],
+    [
+     "Camembert Cheese",
+     "22.00"
+    ],
+    [
+     "Bone Marrow",
+     "30.00"
+    ],
+    [
+     "Tomato Soup",
+     "18.00"
+    ],
+    [
+     "Burgundy Snails",
+     "24.00"
+    ],
+    [
+     "Charcuterie Platter (To Share)",
+     "88.00"
+    ],
+    [
+     "Charcuterie Platter (Half)",
+     "48.00"
+    ],
+    [
+     "Pork Rillettes",
+     "18.00"
+    ],
+    [
+     "Dry Sausage Platter",
+     "22.00"
+    ],
+    [
+     "Country Duck Terrine",
+     "18.00"
+    ],
+    [
+     "Tomahawk / Cote de Boeuf (per kg)",
+     "158.00"
+    ],
+    [
+     "Beef Platter",
+     "168.00"
+    ],
+    [
+     "Beef Wellington",
+     "55.00"
+    ],
+    [
+     "Hanging Tender Wagyu (200g)",
+     "54.00"
+    ],
+    [
+     "Ribeye Black Angus (250g)",
+     "65.00"
+    ],
+    [
+     "Tenderloin Black Angus (220g)",
+     "58.00"
+    ],
+    [
+     "Tartare Black Angus (180g) & Fries",
+     "42.00"
+    ],
+    [
+     "Sauce",
+     "5.00"
+    ],
+    [
+     "Foie Gras Top-up",
+     "18.00"
+    ],
+    [
+     "Bone Marrow Top-up",
+     "30.00"
+    ],
+    [
+     "Wagyu Burger (200g)",
+     "36.00"
+    ],
+    [
+     "Roasted Chicken Breast",
+     "38.00"
+    ],
+    [
+     "Lamb Couscous 4 Ways",
+     "40.00"
+    ],
+    [
+     "Alsatian Choucroute 5 Ways",
+     "40.00"
+    ],
+    [
+     "Raviole Royan (V)",
+     "32.00"
+    ],
+    [
+     "Tiger Prawns",
+     "38.00"
+    ],
+    [
+     "Grilled Tuna Steak",
+     "40.00"
+    ],
+    [
+     "Seabass & Prawns",
+     "42.00"
+    ],
+    [
+     "French Fries",
+     "12.00"
+    ],
+    [
+     "House Sauerkraut",
+     "14.00"
+    ],
+    [
+     "Mesclun & Balsamic Dressing",
+     "14.00"
+    ],
+    [
+     "Crispy Polenta",
+     "16.00"
+    ],
+    [
+     "Raviole \"Royan\" (Side)",
+     "16.00"
+    ],
+    [
+     "Ceasar Salad (Side Dish)",
+     "16.00"
+    ],
+    [
+     "Smoked Broccoli & Garlic",
+     "16.00"
+    ],
+    [
+     "Creamy Baby Spinach",
+     "16.00"
+    ],
+    [
+     "Gratin Dauphinois",
+     "18.00"
+    ],
+    [
+     "Truffle Mashed Potato",
+     "18.00"
+    ],
+    [
+     "Roasted Mushrooms",
+     "20.00"
+    ],
+    [
+     "French Matured Cheese Selection",
+     "26.00"
+    ],
+    [
+     "Crème Brûlée",
+     "16.00"
+    ],
+    [
+     "Pavlova",
+     "18.00"
+    ],
+    [
+     "Basque Cheesecake",
+     "20.00"
+    ],
+    [
+     "Chocolate Fondant",
+     "20.00"
+    ],
+    [
+     "Mini Madeleines to Share",
+     "22.00"
+    ],
+    [
+     "Premium Ice Cream (per scoop)",
+     "6.00"
+    ],
+    [
+     "Sorbet (per scoop)",
+     "6.00"
+    ]
+   ],
+   "made_from": "dea742859927cb89f27a2ea78818a1f033e12b183a56744bd8c6e2c08a1785e2"
   }
  }
 }
