@@ -579,6 +579,30 @@ def test_only_the_photos_that_waiting_items_need_are_kept(
     assert any(BAR in photo for photo in kept_photos(world))
 
 
+def test_answers_given_while_a_refresh_runs_are_used_when_it_ends(world: World) -> None:
+    world.rows[1] = {**world.rows[1], "latitude": HERE[0] + 0.002}  # far from its postal code
+    start = world.start
+
+    def answer_then_start(*asked: Any, **more: Any) -> str:
+        world.settings.overrides.write_text(f"- {{place_id: {CAFE}, date: 2027-01-05, hide: false}}")
+        return start(*asked, **more)
+
+    world.start = answer_then_start  # type: ignore[method-assign]
+    assert world.refresh().keys() == {STALL, CAFE, BAR}
+
+
+def test_photos_for_review_outlast_a_refresh_that_never_finishes(world: World) -> None:
+    world.refresh()
+    all_calls = len(world.asked)
+    stopped = World(world.folder / "stopped")
+    stopped.folder.mkdir()
+    stopped.calls_left = all_calls - 1  # after the menus are read, but before the end
+    with pytest.raises(AIError):
+        stopped.refresh()
+    delete_if_old(stopped.settings.raw, LATER)
+    assert kept_photos(stopped) == {f"r-{one}-menu" for one in (CAFE, BAR)}
+
+
 def test_kept_photos_are_never_committed() -> None:
     photo = photo_file(KEPT, "photo")
     done = subprocess.run(["git", "check-ignore", "-q", str(photo)], cwd=module.ROOT)

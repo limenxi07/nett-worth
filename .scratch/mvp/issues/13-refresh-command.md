@@ -197,3 +197,9 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - Before the run, have at least one real correction, made by the owner. With none, there is nothing to check.
 - After it, `app/public/data/places.json` must still have each corrected value, and hidden places must still be missing.
 - Read any "NEEDS ATTENTION" lines about corrections with no effect, and tell the owner.
+
+**24 December 2026: notes from ticket 28.** A refresh now copies the photos that waiting items need to `data/review`, before it deletes the rest. This was only tested on invented data, so also check on the first full run:
+
+- The last lines say how many items wait, and `make review` lists that many, with their photos.
+- `data/raw/refresh` is gone, and `data/review/photos` has only those photos.
+- Answers given before the run still apply, and a menu link given by the owner was read.

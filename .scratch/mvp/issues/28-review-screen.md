@@ -1,6 +1,6 @@
 # 28. Review screen for the owner, only on their Mac
 
-Status: ready-for-agent
+Status: done
 Blocked by: 14
 Slice: 1
 Spec: `.scratch/mvp/spec.md`, story 14, 6.4, 6.14
@@ -22,22 +22,22 @@ One command, such as `make review`, opens a screen that lists what the app could
 
 *Reviewing*
 
-- [ ] Lists every item of the five kinds above, grouped by kind in that order, with how many are left
-- [ ] Answering an item saves it at once and takes it off the list. Closing the screen loses nothing. Tested
-- [ ] An answer can be found again, changed or undone
-- [ ] Confirming a menu's charges works out its nett prices and typical spend again, and removes "est." from them. Tested
-- [ ] Replaces `cuisine_review.yaml`, keeping any answers already in it. A cuisine is never set in two places
+- [x] Lists every item of the five kinds above, grouped by kind in that order, with how many are left
+- [x] Answering an item saves it at once and takes it off the list. Closing the screen loses nothing. Tested
+- [x] An answer can be found again, changed or undone
+- [x] Confirming a menu's charges works out its nett prices and typical spend again, and removes "est." from them. Tested
+- [x] Replaces `cuisine_review.yaml`, keeping any answers already in it. A cuisine is never set in two places
 
 *Dates*
 
-- [ ] Shows when the list was last updated, when each item's data was collected, and when the owner last answered it
-- [ ] If the data behind an answer changes, such as a newer menu, the answer still applies, but the item is listed again as "Changed since you checked" with both dates. Tested
+- [x] Shows when the list was last updated, when each item's data was collected, and when the owner last answered it
+- [x] If the data behind an answer changes, such as a newer menu, the answer still applies, but the item is listed again as "Changed since you checked" with both dates. Tested
 
 *Privacy*
 
-- [ ] Opens only on this Mac, at 127.0.0.1, and needs no login
-- [ ] The build fails if any part of the screen or its evidence is in `app/dist`. Tested
-- [ ] A successful refresh keeps only the photos that waiting items need, and deletes each one once its item is answered. They are never committed. Tested
+- [x] Opens only on this Mac, at 127.0.0.1, and needs no login
+- [x] The build fails if any part of the screen or its evidence is in `app/dist`. Tested
+- [x] A successful refresh keeps only the photos that waiting items need, and deletes each one once its item is answered. They are never committed. Tested
 
 ## Comments
 
@@ -58,3 +58,40 @@ One command, such as `make review`, opens a screen that lists what the app could
 - **Not covered yet:** a link to a menu for a place with none. `menu.website` has no effect without a menu.
 
 **24 December 2026: the owner will make corrections on this screen,** not by typing in `overrides.yaml`. The five kinds of item cover only what the app could not settle. Before building, ask whether the owner also needs to look up any place and correct a mistake that the app did not notice, such as a wrong address.
+
+**24 December 2026: built.** `make review` opens it at http://127.0.0.1:8128.
+
+*Decided by the owner before building*
+
+- **Any place:** the screen can also look up any place and correct its name, address, place type, cuisines, charges, dish names and nett prices, or hide it or a dish. Rarer fields are typed in `overrides.yaml`.
+- **Menu links:** the next `make refresh` (or `make menus`, for trial places) reads the link for prices. If it cannot be read, the app links to it.
+
+*How it works*
+
+- Items are worked out from SQLite each time, never stored. An answer is an entry in `overrides.yaml` with an `item`: what was asked, the date of the data, and a `mark`, a short code made from the data the answer depends on. A different mark later means "Changed since you checked". A newer date alone does not.
+- Saving writes the file, checks it and runs what `make places` runs. If anything is wrong, the old file is put back.
+- While a refresh is unfinished, answers are only saved, and the refresh publishes them when it ends. A menu link given after it has started reading menus waits for the next refresh.
+- "Same dish" is saved as `same_as`, not `hide`. The row is left out only while the other dish is on the menu, so a later menu that lists the dish once cannot lose it.
+- Two entries can now correct the same dish, but not the same field of it.
+- Photos for waiting items are copied to `data/review` as soon as the menus are read, and deleted once answered. If the owner hides a place, the photos of its other items are kept in case it is shown again.
+- The page refuses requests from other websites. The build fails if the page's own address, `/review-api/`, any photo, or any field not marked Shown is in `app/dist`.
+
+*Results*
+
+- On the trial data it lists 17 items: 3 charges, 6 pairs of similar dishes, 3 places with no menu and 5 with no cuisine. This ticket expected 5 pairs.
+- `cuisine_review.yaml` had no answers in it, so there were none to keep.
+- Tried by hand in the browser on a copy of the trial data with one invented hidden place, on a desktop and at 375 px. No real answer was given.
+- A code review found mistakes that the first tests had missed, now fixed and tested. The worst: choosing the first price of a pair could remove the dish from the app after a later menu.
+
+*Not verified*
+
+- No real `make refresh` has run with this, only invented data. See ticket 13.
+- No real menu link has been read.
+
+*Known limits*
+
+- Correcting an address does not move the pin on the map.
+- An answered item's photo is gone, so undoing the answer brings the item back without it. The screen says so.
+- A price from the owner's link still says "From the place's website" in the app, even if the link is to another site.
+- A linked page that shows at least 3 clear prices is read by itself. Otherwise its links are followed, as on any website.
+- Promotions cannot be corrected on the screen.

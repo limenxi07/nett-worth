@@ -272,6 +272,17 @@ def test_the_owners_link_to_a_menu_is_read_instead_of_the_website_or_photos(
     assert opened == [menu_link]
 
 
+def test_prices_from_an_old_link_are_not_said_to_be_from_a_new_one(tmp_path: Path) -> None:
+    ai = FakeAI({"%PDF menu": MENU})
+    run(tmp_path, ai, web=website(), menu_link=f"{SITE}/a.pdf")
+    saved = run(tmp_path, ai, web=website(refuses=True), menu_link=f"{SITE}/b.pdf").menu("cafe")
+    assert saved and saved.menu is None
+    # But a link that worked before may only be slow.
+    run(tmp_path, ai, web=website(), menu_link=f"{SITE}/a.pdf")
+    saved = run(tmp_path, ai, web=website(refuses=True), menu_link=f"{SITE}/a.pdf").menu("cafe")
+    assert saved and saved.menu and saved.menu.website == f"{SITE}/a.pdf"
+
+
 def board(dishes: int) -> dict[str, Any]:
     """A menu photo with the first few dishes of MENU_OF_10."""
     return {**NOTHING, "items": MENU_OF_10["items"][:dishes]}

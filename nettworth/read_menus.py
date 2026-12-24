@@ -310,7 +310,8 @@ def _read_websites(
     todo: list[_FoundPage] = []
     for place, (pages, all_opened) in zip(places, found, strict=True):
         done = store.pages_read(place.place_id)
-        if all_opened:  # if not, a missing page may only be slow, so keep what was read last time
+        # If not, a missing page may only be slow, so keep what was read there last time.
+        if all_opened or _has_moved(place, store):
             store.forget_pages(place.place_id, done.keys() - {page.url for page in pages})
         for position, page in enumerate(pages):
             made_from = made_from_hash(
@@ -333,6 +334,15 @@ def _read_websites(
     for place, (pages, _) in zip(places, found, strict=True):
         for page in pages:
             store.date_page(place.place_id, page.url, page.updated, today.isoformat())
+
+
+def _has_moved(place: MenuPlace, store: MenuStore) -> bool:
+    """Whether the stored pages came from another address than the one to read now."""
+    saved = store.menu(place.place_id)
+    last = saved.menu.website if saved and saved.menu else None
+    if place.menu_link:
+        return last != place.menu_link
+    return last not in (None, place.website)
 
 
 def _find_pages(place: MenuPlace, fetch: Fetch) -> tuple[list[MenuPage], bool]:

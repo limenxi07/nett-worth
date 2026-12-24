@@ -26,6 +26,7 @@
   main { padding: 0 max(1rem, 50vw - 30rem) 6rem; }
   h2 { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline;
     margin: 2rem 0 0.25rem; font-size: 1.15rem; }
+  h2 span { white-space: nowrap; }
   h2 span, .soft { font-size: 0.875rem; font-weight: 400; color: var(--soft); }
   h3 { margin: 0; font-size: 1.05rem; }
   h4 { margin: 0; font-size: 0.95rem; }
@@ -109,6 +110,7 @@
   let changing = null; // the entry whose item is open under Answers
   let chosen = null; // the place open under Any place
   let search = "", dishSearch = "";
+  const unsaved = new Map(); // what was typed under Any place, because each save draws it again
 
   /** Makes an element. Words are only ever added as text, never as HTML. */
   function el(tag, props = {}, ...children) {
@@ -141,14 +143,17 @@
   }
 
   let saving = false;
-  async function send(action, body) {
+  async function send(action, body, saved) {
     if (saving) return;
     saving = true;
     try {
       state = await ask(action, body);
       changing = null;
+      unsaved.delete(saved);
       if (chosen) chosen = await ask(`place?id=${encodeURIComponent(chosen.id)}`);
-      say(state.refreshing ? "Saved. The refresh will use it." : "Saved. It goes online at the next make deploy.");
+      const when = state.refreshing ? "The refresh will use it, but may read a menu link only next time."
+        : "It goes online at the next make deploy.";
+      say(["Saved.", ...state.notes, when].join(" "));
       render();
     } catch (error) {
       say(error instanceof TypeError ? "Not saved. Is make review still running?" : error.message, true);
@@ -230,7 +235,7 @@
   }
 
   function renderReview() {
-    const listed = state.items.filter((item) => item.state !== "answered");
+    const listed = state.items.filter((item) => ["waiting", "changed"].includes(item.state));
     $('[data-tab="review"]').textContent = `To review (${listed.length})`;
     $("#review").replaceChildren(...state.kinds.flatMap((kind) => {
       const [title, question] = KINDS[kind];
@@ -275,6 +280,7 @@
   // Any place
 
   async function openPlace(id) {
+    if (chosen?.id !== id) unsaved.clear();
     try {
       chosen = await ask(`place?id=${encodeURIComponent(id)}`);
       dishSearch = "";
@@ -288,9 +294,12 @@
     const corrected = (dish ? dish.corrected : chosen.corrected).includes(name);
     const about = { place_id: chosen.id, field: name, dish: dish ? dish.dish : "" };
     control.setAttribute("aria-label", dish ? `${words} of ${dish.dish}` : words);
+    const key = JSON.stringify([about.dish, name]);
+    if (unsaved.has(key)) control.value = unsaved.get(key);
+    control.addEventListener("input", () => unsaved.set(key, control.value));
     return [control,
-      button("Save", () => send("correct", { ...about, value: control.value.trim() })),
-      corrected ? button("Undo", () => send("correct", { ...about, value: null }), { className: "plain" }) : null];
+      button("Save", () => send("correct", { ...about, value: control.value.trim() }, key)),
+      corrected ? button("Undo", () => send("correct", { ...about, value: null }, key), { className: "plain" }) : null];
   }
   const text = (value, props = {}) => el("input", { value: value ?? "", ...props });
   const choice = (value, options) =>
@@ -301,7 +310,8 @@
     return el("div", { className: "field" },
       field("Name", "name", text(dish.name), dish),
       field("Nett price", "nett_price", text(dish.nett_price, { className: "price", inputMode: "decimal" }), dish),
-      button(dish.hide ? "Show again" : "Hide", () => send("correct", hide), { aria: { label: `${dish.hide ? "Show" : "Hide"} ${dish.dish}` } }));
+      button(dish.hide ? "Show again" : "Hide", () => send("correct", hide), { aria: { label: `${dish.hide ? "Show" : "Hide"} ${dish.dish}` } }),
+      dish.same_as ? el("span", { className: "soft" }, `You said this is ${dish.same_as}`) : null);
   }
 
   function placeForm() {

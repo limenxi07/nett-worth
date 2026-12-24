@@ -21,7 +21,7 @@ from urllib.parse import parse_qs, urlparse
 
 from nettworth.areas import load_areas
 from nettworth.corrections import correct_menu
-from nettworth.cuisines import MOST_LABELS, CuisineRules, load_cuisine_rules
+from nettworth.cuisines import MOST_LABELS, CuisineRules, find_cuisines, load_cuisine_rules
 from nettworth.label_store import LabelStore
 from nettworth.listings import Listing
 from nettworth.menu_store import MenuStore
@@ -29,14 +29,13 @@ from nettworth.menus import Charges, Rates, load_rates, same_dish
 from nettworth.override_file import DISHES, Entry, add_answer, entry_id, save_entries
 from nettworth.override_file import set_dish, set_field
 from nettworth.overrides import Overrides, load_entries
-from nettworth.place_facts import found_cuisines, tidy_address
+from nettworth.place_facts import found_cuisines, tidy_address, with_postal_code
 from nettworth.place_type import PlaceType, place_type
 from nettworth.public_fields import REVIEW_SCREEN
 from nettworth.publish import OUTPUT, OVERRIDES, ROOT, load_trial, publish_current
 from nettworth.raw import RAW
 from nettworth.refresh_run import FOLDER
-from nettworth.review_items import Item, Kind, find_items, last_collected
-from nettworth.review_items import needed_photos, with_postal_code
+from nettworth.review_items import Item, Kind, find_items, last_collected, needed_photos
 from nettworth.review_photos import KEPT, delete_unneeded, find_photo
 from nettworth.reviews import ReviewStore
 from nettworth.store import ListingStore
@@ -77,6 +76,7 @@ class Screen:
 
     def __init__(self, settings: Settings, today: Callable[[], date] = date.today) -> None:
         self._settings, self._today = settings, today
+        self.notes: list[str] = []  # what to check about the last thing saved
 
     def state(self) -> dict[str, Any]:
         items, entries = self._items(), self._entries()
@@ -84,6 +84,7 @@ class Screen:
         return {
             "updated": last_collected(self._centres(), self._settings.database),
             "refreshing": self._refreshing(),
+            "notes": self.notes,
             "kinds": list(Kind),
             "items": [self._shown(one) for one in items],
             "entries": [
@@ -108,6 +109,7 @@ class Screen:
         entry = {**self._new_entry(listing), "item": item.record}
         entry |= _changes(item, listing, answer, typed.strip())
         self._save(add_answer(self._entries(), entry))
+        self._check_spelling(entry["change"]["cuisines"] if answer == "cuisines" else "")
 
     def undo(self, entry: str) -> None:
         entries = self._entries()
@@ -115,6 +117,7 @@ class Screen:
         if len(left) == len(entries):
             raise Refused("This answer has changed since. Reload the page.")
         self._save(left)
+        self.notes = []
 
     def correct(self, place_id: str, field: str, value: Any, dish: str = "") -> None:
         """Correct one field of a place or dish, or go back to what the app finds, with None."""
@@ -123,11 +126,14 @@ class Screen:
             raise Refused("There is no such place or field.")
         if field == "cuisines" and value is not None:
             _check_cuisines(value)
+        if field == "menu.charges" and value not in (None, *CHARGES.values()):
+            raise Refused("Choose what the menu says about charges, not an estimate.")
         entries, new = self._entries(), self._new_entry(listing)
         if dish:
             self._save(set_dish(entries, new, dish, field, value))
         else:
             self._save(set_field(entries, new, field, value))
+        self._check_spelling(value if field == "cuisines" and value else "")
 
     def place(self, place_id: str) -> dict[str, Any]:
         """The fields of one place that can be corrected here, as the app shows them now."""
@@ -172,6 +178,7 @@ class Screen:
                     "name": change.get("name", one.name),
                     "nett_price": f"{change.get('nett_price', one.nett):.2f}",
                     "hide": change.get("hide", False),
+                    "same_as": change.get("same_as"),
                     "corrected": [field for field in DISH_FIELDS if field in change],
                 }
                 for one in (menu.dishes if menu else ())
@@ -184,6 +191,12 @@ class Screen:
             return None  # never a path to another file
         file = self._photo_file(photo)
         return file.read_bytes() if file else None
+
+    def _check_spelling(self, cuisines: str) -> None:
+        """A cuisine that cuisines.yaml does not have may be right, or a typing mistake."""
+        names = [] if cuisines == "none" else [one.strip() for one in cuisines.split(",")]
+        new = find_cuisines((), (), self._settings.rules, menu=[one for one in names if one]).new
+        self.notes = [f"New cuisine: {one}. Is it spelled right?" for one in new]
 
     def _items(self) -> list[Item]:
         one = self._settings
@@ -294,9 +307,9 @@ def _changes(item: Item, listing: Listing, answer: str, typed: str) -> Entry:
         case Kind.PAIR, ("first" | "second"):
             repeat, chosen = item.dishes
             if answer == "second":
-                return {"change": {DISHES: {repeat: {"hide": True}}}}
+                return {"change": {DISHES: {repeat: {"same_as": chosen}}}}
             # Keep the right price's own row, so that it still follows the menu's charges.
-            return {"change": {DISHES: {chosen: {"hide": True}, repeat: {"name": chosen}}}}
+            return {"change": {DISHES: {chosen: {"same_as": repeat}, repeat: {"name": chosen}}}}
         case Kind.NO_MENU, "link":
             return {"change": {"menu.website": typed}}
         case Kind.CUISINE, "cuisines":
@@ -337,6 +350,8 @@ def _describe(entry: Mapping[str, Any]) -> list[str]:
 def _describe_field(field: str, value: Any) -> str:
     if field == "hide":
         return "hidden" if value else "shown"
+    if field == "same_as":
+        return f"the same dish as {value}"
     words = field.removeprefix("menu.").replace("_", " ").replace("website", "menu link")
     return f"{words}: {value}"
 

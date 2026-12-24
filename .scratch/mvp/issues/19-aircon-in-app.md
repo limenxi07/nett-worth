@@ -26,3 +26,5 @@ Show the aircon answers that `make refresh` (ticket 13) already stores. Nothing 
 - A stall's answer comes from its hawker centre, and some places' from their mall, so they can have 0 reviews and 0 photos. Show the source instead, or "0 reviews, 0 photos" will look wrong.
 
 **24 December 2026: notes from ticket 14.** Once a new field is shown, add it to `CORRECTABLE` in `nettworth/overrides.py`, so that the owner can correct it, and take it out of `not_yet` in `test_every_field_the_app_shows_can_be_corrected`.
+
+**24 December 2026: notes from ticket 28.** Once aircon is shown, ask the owner whether `make review` should list places whose aircon is Unknown. That means a new `Kind` in `nettworth/review_items.py`, its answers in `_changes` in `review_screen.py`, and its heading and buttons in `review_screen.html`.

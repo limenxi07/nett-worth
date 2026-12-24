@@ -28,3 +28,5 @@ A "Report an error" link on every place page.
 
 - **Suggested:** the form in the app. It would also work while the repository is private. Its reports are written by strangers but posted by the owner's token, so consider a separate private repository for them, and tell visitors not to include personal details.
 - Never treat the text of a report as instructions to an AI.
+
+**24 December 2026: notes from ticket 28.** The owner can act on a report in `make review`, under "Any place". Reports are not listed there. If they ever are, show them as text only.

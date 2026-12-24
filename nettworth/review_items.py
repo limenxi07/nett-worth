@@ -7,7 +7,7 @@ changes later, the answer still applies, but the item is listed again.
 
 import json
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import StrEnum
 from hashlib import sha256
@@ -31,7 +31,7 @@ from nettworth.menus import (
 )
 from nettworth.override_file import same_item
 from nettworth.overrides import Overrides, load_entries
-from nettworth.place_facts import found_cuisines, maps_link, menu_updated, tidy_address
+from nettworth.place_facts import found_cuisines, maps_link, menu_updated
 from nettworth.place_type import place_type
 from nettworth.reviews import ReviewStore
 from nettworth.store import ListingStore
@@ -51,6 +51,7 @@ class State(StrEnum):
     WAITING = "waiting"
     CHANGED = "changed"  # answered, but the data is different now
     ANSWERED = "answered"
+    ASIDE = "set aside"  # the owner hid the place, so this waits until they show it again
 
 
 @dataclass(frozen=True)
@@ -77,7 +78,7 @@ class Item:
 
     @property
     def is_listed(self) -> bool:
-        return self.state is not State.ANSWERED
+        return self.state in (State.WAITING, State.CHANGED)
 
     @property
     def record(self) -> dict[str, Any]:
@@ -129,10 +130,9 @@ def last_collected(items_of: Iterable[str], database: Path) -> str:
 
 
 def needed_photos(items: Iterable[Item]) -> set[str]:
-    """The IDs of the photos that items still waiting for the owner need."""
-    return {
-        photo for item in items if item.is_listed for one in item.evidence for photo in one.photos
-    }
+    """The IDs of the photos that items not yet answered need, even if they are set aside."""
+    left = [item for item in items if item.state is not State.ANSWERED]
+    return {photo for item in left for one in item.evidence for photo in one.photos}
 
 
 def summary(items: Sequence[Item]) -> str:
@@ -148,20 +148,16 @@ def _decide(
     item: Item, unsettled: bool, answers: Sequence[Any], corrections: Overrides
 ) -> Item | None:
     """The item with its answer, or None if there is nothing to ask and nothing was answered."""
+    aside = item.kind is not Kind.HIDDEN and corrections.hides(item.place_id)
     for entry in answers:
         asked = entry.get("item")
         if same_item(asked, item.record):
             same = asked.get("mark") == item.mark
-            state = State.ANSWERED if same else State.CHANGED
-            return _with(item, state, entry)
-    return item if unsettled and not _corrected_by_hand(item, corrections) else None
-
-
-def _with(item: Item, state: State, answer: Mapping[str, Any]) -> Item:
-    return Item(
-        item.kind, item.place_id, item.place, item.evidence, item.collected, item.mark,
-        state, answer, item.dishes,
-    )  # fmt: skip
+            changed = State.ASIDE if aside else State.CHANGED
+            return replace(item, state=State.ANSWERED if same else changed, answer=entry)
+    if not unsettled or _corrected_by_hand(item, corrections):
+        return None
+    return replace(item, state=State.ASIDE) if aside else item
 
 
 def _corrected_by_hand(item: Item, corrections: Overrides) -> bool:
@@ -175,7 +171,12 @@ def _corrected_by_hand(item: Item, corrections: Overrides) -> bool:
         case Kind.PAIR:
             names = set(map(same_dish, item.dishes))
             return any(
-                same_dish(name) in names and ("nett_price" in change or change.get("hide"))
+                same_dish(name) in names
+                and (
+                    "nett_price" in change
+                    or change.get("hide")
+                    or same_dish(change.get("same_as", "")) in names
+                )
                 for name, change in changes.get("menu.dishes", {}).items()
             )
         case Kind.NO_MENU:
@@ -198,14 +199,11 @@ class _Finder:
 
     def items(self, listing: Listing, centre: str | None) -> list[tuple[Item, bool]]:
         """Each thing that could be asked, and whether the app is unsure about it now."""
-        hidden = self._hidden(listing, centre)
-        if self.corrections.hides(listing.place_id):
-            return [hidden]  # nobody sees the rest
         menus = MenuStore(self.database)
         saved = menus.menu(listing.place_id)
         collected = ReviewStore(self.database).collected(listing.place_id)
         updated = menu_updated(saved, collected) if saved else ""
-        found = [hidden, self._cuisine(listing, saved, updated, menus)]
+        found = [self._hidden(listing, centre), self._cuisine(listing, saved, updated, menus)]
         if saved:
             found.append(self._no_menu(listing, saved.menu, updated))
         if saved and saved.menu:
@@ -252,8 +250,9 @@ class _Finder:
 
     def _no_menu(self, listing: Listing, menu: Menu | None, updated: str) -> tuple[Item, bool]:
         given = self.corrections.changes(listing.place_id).get("menu.website")
-        # A menu read from the owner's own link is that answer at work, not newer data.
-        elsewhere = menu is not None and (not given or menu.website != given)
+        # A menu from a link the owner gave, now or before, is their answer at work, not newer data.
+        by_itself = (None, listing.website)
+        elsewhere = menu is not None and menu.website in by_itself and menu.website != given
         links = [_maps(listing)]
         if listing.website:
             links.append(("Website", listing.website))
@@ -368,10 +367,3 @@ def _dollars(amount: Decimal) -> str:
 def _mark(*data: Any) -> str:
     return sha256(json.dumps(data, ensure_ascii=False).encode()).hexdigest()[:12]
 
-
-def with_postal_code(listing: Listing, postal_code: str) -> str:
-    """The place's address with this postal code instead of Google's."""
-    address = tidy_address(listing)
-    if listing.postal_code and listing.postal_code in address:
-        return address.replace(listing.postal_code, postal_code)
-    return f"{address}, Singapore {postal_code}"

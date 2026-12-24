@@ -93,6 +93,8 @@ def find_menu_pages(website: str, fetch: Fetch, is_menu: bool = False) -> list[M
             chosen = list(pictures)[:pictures_left]
             pictures_left -= len(chosen)
             pages += _open_pictures(chosen, fetch)
+        if is_menu and url == website and len(PRICE.findall(text)) >= FEWEST_PRICES:
+            break  # this is the menu. Its links may lead to another outlet's
         if _host(url) != _host(website):
             continue  # a menu on another site: go no further there
         for target, words in reader.links:

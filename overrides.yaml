@@ -19,6 +19,7 @@
 #       Margherita Pizza: {nett_price: 24.50, description: none}
 #       Lemon Mode Tart: {name: Lemon Mochi Tart}
 #       Old Set Lunch: {hide: true}
+#       Beer on Tap: {same_as: Beer by Tap}   # leave this one out while the other is on the menu
 #
 # - place_id: ChIJMdlUdEcZ2jERWCdZrF5aCnY
 #   date: 2026-12-24

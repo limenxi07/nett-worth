@@ -56,7 +56,7 @@ from nettworth.review_batches import (
     plan_batches,
     save_dates,
 )
-from nettworth.review_items import find_items, needed_photos, summary
+from nettworth.review_items import Item, find_items, needed_photos, summary
 from nettworth.review_photos import KEPT, delete_unneeded, keep_photos
 from nettworth.reviews import ReviewStore
 from nettworth.reviews_plus import calculate
@@ -227,12 +227,16 @@ def refresh(outside: Outside, settings: Settings, today: date) -> None:
     collect_batches(
         run, names, outside.reviews, outside.download, reviews, raw, settings.apify_usd
     )
+    corrections = Overrides(settings.overrides)  # again, for links given since it started
     with _quietly(settings.log):
         _analyse(run.places, listings, outside, corrections, settings, today)
     if unfinished := _unfinished(run.places, listings, outside, settings):
         raise RefreshError("\n".join(["Some labels are missing:", *unfinished]))
     save_dates(run, reviews)
 
+    corrections = Overrides(settings.overrides)  # again, for answers given since it started
+    hidden = corrections.hidden(run.places, failed_checks)
+    shown = {place_id: centre for place_id, centre in run.places.items() if place_id not in hidden}
     _publish(shown, outside.build, settings, today)
     ListingStore(settings.database).save_published(run.places, failed_checks)
     after = _published(settings.output)
@@ -244,13 +248,17 @@ def refresh(outside: Outside, settings: Settings, today: date) -> None:
 
 def _keep_for_review(places: Places, settings: Settings) -> str:
     """Keep only the photos that the owner needs to look at. Returns how many items wait."""
-    centres = {centre.name: centre.postal_code for centre in settings.areas.hawker_centres}
-    items = find_items(
-        places, centres, settings.database, settings.cuisines, settings.rates, settings.overrides
-    )
+    items = _review_items(places, settings)
     keep_photos(needed_photos(items), settings.raw, settings.kept)
     delete_unneeded(needed_photos(items), settings.kept)
     return summary(items)
+
+
+def _review_items(places: Places, settings: Settings) -> list[Item]:
+    centres = {centre.name: centre.postal_code for centre in settings.areas.hawker_centres}
+    return find_items(
+        places, centres, settings.database, settings.cuisines, settings.rates, settings.overrides
+    )
 
 
 def _published(file: Path) -> dict[str, dict[str, Any]]:
@@ -348,6 +356,8 @@ def _analyse(
         [menu_place(listings[one], centre, corrections) for one, centre in places.items()],
         small, outside.reader, namer, outside.fetch, settings.rates, menus, raw, today,
     )  # fmt: skip
+    # Now, not only at the end, because a run that is never finished is deleted after 7 days.
+    keep_photos(needed_photos(_review_items(places, settings)), raw, settings.kept)
     read_menu_cuisines(places, namer.ask, namer.version, menus)
     read_stall_numbers(
         _without_number(places, listings), small.ask_about_file, small.version,

@@ -199,6 +199,32 @@ def test_similar_names_are_one_dish_at_its_right_price_or_two(
     assert review.kinds() == []
 
 
+@pytest.mark.parametrize("answer", ["first", "second"])
+@pytest.mark.parametrize("left", [("Beer by Tap",), ("Beer on Tap",)])
+def test_one_dish_stays_if_a_later_menu_has_it_once(
+    review: Review, answer: str, left: tuple[str]
+) -> None:
+    """The next menu may have the same price for both, so that they are joined, or drop one."""
+    pair(review)
+    review.answer("two names", answer)
+    review.menu(Menu((dish(left[0], "12", "14.39"),), Charges.ADDED, "2027-01-01", None))
+    assert [one["nett_price"] for one in review.publish()[0]["menu"]["dishes"]] == [14.39]
+
+
+def test_answering_about_a_dish_keeps_what_the_owner_typed_about_it(review: Review) -> None:
+    pair(review)
+    review.overrides.write_text(
+        "- {place_id: id-1, date: 2026-12-21, change: {menu.dishes: "
+        "{Beer by Tap: {description: A lager, type: Drink}}}}\n"
+    )
+    review.answer("two names", "first")
+    kept = review.shown()["menu"]["dishes"][0]
+    assert (kept["name"], kept["description"], kept["type"]) == ("Beer on Tap", "A lager", "Drink")
+    review.screen.correct("id-1", "nett_price", "20", dish="Beer by Tap")
+    review.answer("two names", "two")
+    assert review.shown()["menu"]["dishes"][0]["nett_price"] == 20.0
+
+
 def test_a_hidden_place_shows_both_postal_codes_and_can_be_corrected(review: Review) -> None:
     hide_one(review)
     [item] = [one for one in review.items() if one["kind"] == "hidden"]
@@ -212,6 +238,13 @@ def test_a_hidden_place_shows_both_postal_codes_and_can_be_corrected(review: Rev
         review.answer("hidden", "postal code", "69184")
     review.answer("hidden", "postal code", "069184")
     assert places(review)["id-1"]["address"] == "1 Test St, #01-10, Singapore 069184"
+
+
+def test_a_postal_code_is_added_if_google_has_none(review: Review) -> None:
+    review.listings(row(address="5 Test St, Singapore", complete_address={"postal_code": ""}))
+    ListingStore(review.database).save_published({"id-1": None}, {"id-1": "Google gives none"})
+    review.answer("hidden", "postal code", "069184")
+    assert review.shown()["address"] == "5 Test St, Singapore 069184"
 
 
 def test_a_hidden_place_can_be_shown_anyway_or_kept_hidden(review: Review) -> None:
@@ -231,6 +264,18 @@ def test_a_link_to_a_menu_is_shown_in_the_app(review: Review) -> None:
     review.answer("no menu", "link", "https://menu.example/a.pdf")
     menu = review.shown()["menu"]
     assert (menu["dishes"], menu["website"]) == ([], "https://menu.example/a.pdf")
+    assert review.kinds() == []
+
+
+def test_a_link_that_was_read_can_be_changed(review: Review) -> None:
+    review.listings(row(categories=THAI, category=THAI[0]))
+    review.menu(None)
+    review.answer("no menu", "link", "https://menu.example/a")
+    review.menu(Menu(three_mains().dishes, Charges.NETT, None, "https://menu.example/a"))
+    review.answer("no menu", "link", "https://menu.example/b")
+    assert review.kinds() == []
+    assert review.shown()["menu"]["website"] == "https://menu.example/a"  # where the prices are from
+    review.answer("no menu", "none")
     assert review.kinds() == []
 
 
@@ -266,6 +311,11 @@ def test_what_the_owner_typed_in_the_file_is_kept_and_not_asked_again(unclear: R
     left = unclear.overrides.read_text()
     assert left.startswith("# My notes\n") and "9 Test Rd" not in left
     assert "# Seen on the door\n- {place_id: id-1" in left
+
+    indented = "  # Mine\n  - place_id: id-1\n    date: 2026-12-20  # a Sunday\n    change: {name: A}\n"
+    unclear.overrides.write_text(indented)
+    unclear.answer("charges", "nett")
+    assert unclear.overrides.read_text().startswith(indented)
 
     unclear.overrides.write_text("[{place_id: id-1, date: 2026-12-21, change: {menu.charges: GST added}}]")
     assert unclear.kinds() == []
@@ -347,6 +397,14 @@ def test_photos_are_deleted_once_their_item_is_answered(unclear: Review) -> None
     assert trial.exists()
 
 
+def test_hiding_a_place_keeps_the_photos_of_what_was_not_answered(unclear: Review) -> None:
+    unclear.reading("menu", *MAINS)
+    unclear.screen.correct("id-1", "hide", True)
+    assert unclear.items() == []
+    unclear.screen.correct("id-1", "hide", None)
+    assert unclear.items()[0]["evidence"][0]["photos"] == ["menu"]
+
+
 def test_an_undone_answer_says_that_its_photo_is_gone(unclear: Review) -> None:
     unclear.reading("menu", *MAINS)
     unclear.answer("charges", "nett")
@@ -403,7 +461,7 @@ def test_any_place_can_be_corrected_without_being_asked(unclear: Review) -> None
     assert form["corrected"] == ["name", "address", "place_type", "cuisines"]
     assert form["dishes"][0] == {
         "dish": "Laksa", "name": "Curry Laksa", "nett_price": "12.50", "hide": False,
-        "corrected": ["name", "nett_price"],
+        "same_as": None, "corrected": ["name", "nett_price"],
     }  # fmt: skip
 
     correct("id-1", "nett_price", None, dish="Laksa")
@@ -429,6 +487,21 @@ def test_a_place_can_be_hidden_and_shown_again(review: Review) -> None:
     assert places(review).keys() == {"id-1"}
     review.screen.correct("id-2", "hide", None)
     assert places(review).keys() == {"id-1", "id-2"}
+
+
+def test_charges_cannot_be_settled_as_an_estimate(unclear: Review) -> None:
+    with pytest.raises(Refused, match="what the menu says"):
+        unclear.screen.correct("id-1", "menu.charges", "Charges estimated")
+    assert unclear.kinds() == ["charges"]
+
+
+def test_says_if_a_correction_did_not_work_as_typed(review: Review) -> None:
+    review.listings(row(categories=THAI))
+    review.menu(three_mains())
+    review.screen.correct("id-1", "cuisines", "Frnech")
+    assert review.screen.notes == ["New cuisine: Frnech. Is it spelled right?"]
+    review.screen.correct("id-1", "cuisines", "teochew")
+    assert review.screen.notes == []
 
 
 def test_other_fields_cannot_be_corrected_here(unclear: Review) -> None:

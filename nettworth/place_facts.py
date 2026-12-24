@@ -34,6 +34,14 @@ def tidy_address(listing: Listing) -> str:
     return re.sub(r",\s*(?=,|$)", "", without_name)
 
 
+def with_postal_code(listing: Listing, postal_code: str) -> str:
+    """The place's address with this postal code, whether or not Google gives another."""
+    address = tidy_address(listing)
+    if listing.postal_code and listing.postal_code in address:
+        return address.replace(listing.postal_code, postal_code)
+    return f"{re.sub(r',? *Singapore$', '', address)}, Singapore {postal_code}"
+
+
 def maps_link(listing: Listing) -> str:
     """A link in the form Google documents, because scraped ones are long and vary in form."""
     query = {"api": 1, "query": listing.name, "query_place_id": listing.place_id}

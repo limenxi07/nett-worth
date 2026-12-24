@@ -150,6 +150,10 @@ LINK = ("a link that starts with https://", _link)
 PRICE = ("a price in dollars, such as 8.50", _price)
 HOURS = ('times such as 11:00-14:30, 18:00-02:00, or "closed"', _opening)
 
+# Settings of a dish that are not fields of the app. "same_as" names another dish that this one is,
+# so this row is left out while the other is on the menu.
+DISH_SETTINGS = {"hide": YES_NO, "same_as": TEXT}
+
 # Every field that can be corrected: what to type, and how it is read. The names are the ones in
 # `public_fields.py`. The place's ID is not here, because it says which place is corrected.
 CORRECTABLE: dict[str, tuple[str, Read]] = {
@@ -319,16 +323,25 @@ def _value(kind: tuple[str, Read], shown_as: str, typed: Any, wrong: list[str]) 
 
 
 def _read_dishes(field: str, typed: Any, dishes: Dishes, wrong: list[str]) -> None:
-    """Add the changes to each dish to `dishes`, which has the ones from earlier entries."""
+    """Add the changes to each dish to `dishes`, which has the ones from earlier entries. Two entries
+    can correct one dish, but not the same field of it."""
     if not isinstance(typed, dict) or not all(isinstance(one, dict) for one in typed.values()):
         wrong.append(f"{field} must be dish names, each with its own fields")
         return
+    here: set[Any] = set()
     for name, changes in typed.items():
-        if same_dish(str(name)) in map(same_dish, dishes):
+        dish = same_dish(str(name))
+        if dish in here:
             wrong.append(f"{field} {name} is corrected twice")
-        dishes[str(name)] = {
-            key: _value(YES_NO, f"{field} {name} hide", value, wrong)
-            if key == "hide"
-            else _read_field(f"{field}.{key}", f"{field} {name} {key}", value, wrong)
-            for key, value in changes.items()
-        }
+        here.add(dish)
+        known = next((one for one in dishes if same_dish(one) == dish), str(name))
+        fields = dishes.setdefault(known, {})
+        for key, value in changes.items():
+            shown_as = f"{field} {name} {key}"
+            if key in fields:
+                wrong.append(f"{shown_as} is corrected twice")
+            fields[key] = (
+                _value(DISH_SETTINGS[key], shown_as, value, wrong)
+                if key in DISH_SETTINGS
+                else _read_field(f"{field}.{key}", shown_as, value, wrong)
+            )

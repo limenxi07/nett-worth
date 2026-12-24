@@ -1,6 +1,7 @@
 """Changes `overrides.yaml` for the review screen, and leaves what the owner typed as it is."""
 
 import json
+import textwrap
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from hashlib import sha256
@@ -10,7 +11,7 @@ from typing import Any
 import yaml
 
 from nettworth.menus import same_dish
-from nettworth.overrides import LISTS, load_entries, parse
+from nettworth.overrides import DISH_SETTINGS, LISTS, load_entries, parse
 
 Entry = dict[str, Any]
 DISHES = "menu.dishes"
@@ -24,8 +25,10 @@ def entry_id(entry: Mapping[str, Any]) -> str:
 def save_entries(file: Path, entries: Sequence[Entry]) -> None:
     """Write these entries. Any that is already in the file keeps its text, comments included."""
     text = file.read_text(encoding="utf-8") if file.exists() else ""
-    head, blocks = _split(text, load_entries(file))
-    parts = [blocks.get(entry_id(one)) or _dump(one) for one in entries]
+    head, blocks, indent = _split(text, load_entries(file))
+    parts = [
+        blocks.get(entry_id(one)) or textwrap.indent(_dump(one), indent) for one in entries
+    ]
     new = head + "".join(parts)
     if not _holds(new, entries):  # the owner's layout cannot be mixed with this one, such as "[]"
         new = head + "".join(map(_dump, entries))
@@ -34,24 +37,26 @@ def save_entries(file: Path, entries: Sequence[Entry]) -> None:
     staged.replace(file)  # in one step, so a crash cannot leave half a file
 
 
-def _split(text: str, entries: Sequence[Entry]) -> tuple[str, dict[str, str]]:
-    """The comments at the top, and the text of each entry with the comments right above it."""
+def _split(text: str, entries: Sequence[Entry]) -> tuple[str, dict[str, str], str]:
+    """The comments at the top, the text of each entry with the comments right above it, and the
+    spaces before each "-"."""
     lines = text.splitlines(keepends=True)
     if lines and not lines[-1].endswith("\n"):
         lines[-1] += "\n"
     node = yaml.compose(text)
     starts = [one.start_mark.line for one in node.value] if node else []
     for number, start in enumerate(starts[1:], 1):
-        while lines[start - 1].startswith("#"):
+        while lines[start - 1].lstrip().startswith("#"):
             start -= 1
         starts[number] = start
     first = starts[0] if starts else len(lines)
-    head = "".join(line for line in lines[:first] if line.startswith("#") or not line.strip())
+    head = "".join(line for line in lines[:first] if line.strip()[:1] in ("#", ""))
     blocks = {
         entry_id(entry): "".join(lines[start:end])
         for entry, start, end in zip(entries, starts, [*starts[1:], len(lines)], strict=False)
     }
-    return head, blocks
+    indent = lines[first][: -len(lines[first].lstrip())] if starts else ""
+    return head, blocks, indent
 
 
 def _dump(entry: Entry) -> str:
@@ -90,15 +95,14 @@ def _without(entry: Entry, answer: Entry) -> Entry | None:
     left = deepcopy(entry)
     if "hide" in answer:
         left.pop("hide", None)
-    change = left.get("change") or {}
-    for field, value in (answer.get("change") or {}).items():
-        if field in LISTS and field in change:
-            taken = {same_dish(str(name)) for name in value}
-            change[field] = {
-                name: one for name, one in change[field].items() if same_dish(str(name)) not in taken
-            }
-        if field not in LISTS or not change.get(field):
-            change.pop(field, None)
+    paths = [["change", field] for field in answer.get("change", {}) if field not in LISTS]
+    for dish, fields in answer.get("change", {}).get(DISHES, {}).items():
+        paths += [["change", DISHES, dish, field] for field in fields]
+    for dish in answer["item"].get("dishes", ()):  # the answer says which of these are shown
+        paths += [["change", DISHES, dish, setting] for setting in DISH_SETTINGS]
+    for path in paths:
+        if _get(left, path) is not None:
+            _put(left, path, None)
     return entry if left == entry else _if_not_empty(left)
 
 
@@ -119,9 +123,8 @@ def set_dish(
 
 
 def _set(entries: Sequence[Entry], new: Entry, path: Sequence[str], value: Any) -> list[Entry]:
-    home = path[:3]  # a field, or a dish, whose own fields must all be in one entry
     for number, entry in enumerate(entries):
-        if entry["place_id"] == new["place_id"] and _get(entry, home) is not None:
+        if entry["place_id"] == new["place_id"] and _get(entry, path) is not None:
             changed = _if_not_empty({**_put(deepcopy(entry), path, value), "date": new["date"]})
             return [*entries[:number], *([changed] if changed else []), *entries[number + 1 :]]
     return list(entries) if value is None else [*entries, _put(deepcopy(new), path, value)]
