@@ -95,3 +95,5 @@ One command, such as `make review`, opens a screen that lists what the app could
 - A price from the owner's link still says "From the place's website" in the app, even if the link is to another site.
 - A linked page that shows at least 3 clear prices is read by itself. Otherwise its links are followed, as on any website.
 - Promotions cannot be corrected on the screen.
+
+**24 December 2026: a file to double-click.** The owner asked for this instead of a terminal command. `Open review screen.command`, in the project folder, runs `make review`, or opens the page if it is already running. The Terminal window it opens must stay open while the screen is used.
