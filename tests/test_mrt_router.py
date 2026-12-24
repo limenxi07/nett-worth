@@ -4,9 +4,11 @@ Each expected time is worked out by hand in the test. Unless a test says otherwi
 3 minutes, a transfer walk is 4 minutes, and trains do not pause at stations.
 """
 
+from dataclasses import replace
+
 import pytest
 
-from nettworth.mrt_router import Network, Stop, fastest_trains, travel_minutes
+from nettworth.mrt_router import Network, Stop, fastest_route, travel_minutes
 
 
 def network(
@@ -118,16 +120,35 @@ def test_only_the_total_is_rounded_to_a_whole_minute(ride: int, expected: int) -
 
 
 def test_a_missing_ride_time_is_an_error_not_a_guess() -> None:
-    with pytest.raises(KeyError, match="RedB-RedC"):
+    with pytest.raises(KeyError, match="RedB|RedC"):
         travel_minutes(ONE_LINE, {"RedA-RedB": 120})
 
 
-def test_the_fastest_route_is_given_as_the_trains_to_take() -> None:
-    red, blue = "Red", "Blue"
-    assert fastest_trains(network(CROSS), CROSS_RIDES, "A", "D") == [
-        ((red, "A"), (red, "X")),
-        ((blue, "X"), (blue, "D")),
+def test_the_fastest_route_is_every_platform_on_the_way() -> None:
+    assert fastest_route(network(CROSS), CROSS_RIDES, "A", "D") == [
+        ("Red", "A"),
+        ("Red", "X"),
+        ("Blue", "X"),
+        ("Blue", "D"),
     ]
-    assert fastest_trains(network(CROSS), CROSS_RIDES, "A", "B") == [((red, "A"), (red, "B"))]
-    apart = network({"Red": "A B", "Blue": "C D"})
-    assert fastest_trains(apart, {"RedA-RedB": 120, "BlueC-BlueD": 120}, "A", "D") == []
+
+
+def test_two_lines_at_an_interchange_can_have_their_own_transfer_time() -> None:
+    three = replace(
+        network({**CROSS, "Green": "E X"}, transfers={"X": 540}),
+        transfer_seconds_between={("X", frozenset({"Red", "Blue"})): 60},
+    )
+    rides = {**CROSS_RIDES, "GreenE-GreenX": 120}
+    assert minutes(three, rides, "A", "D") == minutes(three, rides, "D", "A") == 5 + (1 + 3 + 1)
+    assert minutes(three, rides, "A", "E") == 5 + (9 + 3 + 2)
+
+
+# Trains from T go up to X, then round the loop A-B-C one way or the other, and never straight
+# across X from C to A. Bukit Panjang's do this. T-X is ridden in both lists, A-B-C in opposite ways.
+def test_a_line_can_be_listed_twice_for_trains_that_go_different_ways() -> None:
+    t, x, a, b, c = (Stop(name, name) for name in "TXABC")
+    loop = Network({"One way": (t, x, a, b, c), "Other way": (t, x, c, b, a)}, 0, 180, 240)
+    rides = {"T-X": 60, "X-A": 60, "A-B": 60, "B-C": 60, "X-C": 60}
+    assert len(loop.rides) == 5
+    assert minutes(loop, rides, "T", "A") == minutes(loop, rides, "T", "C") == 3 + 1 + 1
+    assert minutes(loop, rides, "A", "C") == 3 + 1 + 1  # through B, not across X

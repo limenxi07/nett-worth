@@ -328,8 +328,8 @@ Reason for not deducting points: any penalty size would be arbitrary, and one mi
 ### 6.11 MRT router
 The router is written for this project rather than taken from a library, and is a main talking point for the portfolio.
 
-- **Graph:** one node per station and line, so an interchange such as Outram Park has several. Edges are rides between neighbouring stations and transfers between lines at the same station. MRT and LRT are included.
-- **Weights:** ride times come from OneMap once per neighbouring pair (a few hundred requests instead of tens of thousands). Trains pause 30 seconds at each station they pass through, as in OneMap's timetable. Transfer walking times are set per interchange from what OneMap gives, defaulting to 4 minutes. Waiting is 3 minutes per train boarded, set in configuration.
+- **Graph:** one node per station and line, so an interchange such as Outram Park has several. Edges are rides between neighbouring stations and transfers between lines at the same station. MRT and LRT are included. Where a line's trains go different ways, such as the Circle Line's from Dhoby Ghaut, each way counts as a line, so going between them needs a change.
+- **Weights:** ride times come from OneMap once per neighbouring pair (a few hundred requests instead of tens of thousands). Trains pause 30 seconds at each station they pass through, as in OneMap's timetable. Transfer walking times are set per interchange from what OneMap gives, or for two of its lines where they differ a lot, defaulting to 4 minutes. Waiting is 3 minutes per train boarded, set in configuration.
 - **Algorithm:** Dijkstra with a priority queue, run once from each station when the data is built. Starting at an interchange tries every line there, with no transfer charged.
 - **Output:** a compact station-to-station table of whole minutes. The app only looks times up and never runs the search.
 - **Rebuild:** only when the station network or settings change.
@@ -339,7 +339,7 @@ Speed targets:
 - The table is under 100 KB when downloaded.
 - Working out and sorting times for 200 places takes under 50 ms on a mid-range phone, once the two live OneMap answers have arrived.
 
-Accuracy target: on 100 random station pairs, at least 90% are within 5 minutes of OneMap's fastest rail-only time for a weekday 12:00 departure, with the same first wait added to both. OneMap's own answer is not always its fastest. So where the router is over 5 minutes faster, OneMap's trains are also timed on the router's route, and the faster of the two counts. The report shows the score against OneMap's own answers too. The owner agreed this on 24 December 2026, after the router got 88% against those alone.
+Accuracy target: on 100 random station pairs, at least 90% are within 5 minutes of OneMap's fastest rail-only time for a weekday 12:00 departure, with the same first wait added to both. OneMap's own answer is not always its fastest. So where the router is over 5 minutes faster, OneMap is also asked for each train and change on the router's route, and the faster of the two counts. The report shows the score against OneMap's own answers too. The owner agreed this on 24 December 2026, after the router got 88% against those alone.
 
 ### 6.12 Place type, cuisine and categories
 

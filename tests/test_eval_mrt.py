@@ -73,12 +73,14 @@ def test_different_random_pairs_are_compared_and_ones_without_trains_are_replace
             raise NoAnswer("404")
         return {"plan": {"itineraries": [DIRECT]}}
 
-    found = compare(TABLE, ask, DAY, 3, lambda start, end: None, count=6, seed=1)
+    found, replaced = compare(TABLE, ask, DAY, 3, lambda start, end: None, count=6, seed=1)
+    assert replaced > 0
     pairs = {(one.start, one.end) for one in found}
     assert len(pairs) == 6
     assert all(start not in (end, "A") for start, end in pairs)
     assert {(one.ours, one.onemap) for one in found} == {(15, 18 + 3)}
-    assert found == compare(TABLE, ask, DAY, 3, lambda start, end: None, count=6, seed=1)
+    again = compare(TABLE, ask, DAY, 3, lambda start, end: None, count=6, seed=1)
+    assert again == (found, replaced)
 
 
 @pytest.mark.parametrize(
@@ -98,37 +100,61 @@ def test_the_routers_route_is_timed_only_if_it_is_much_faster(
         return timed
 
     ask = answers(lambda question: [journey(("SUBWAY", BEDOK, BUGIS, onemap_train))])
-    [one] = compare(TABLE, ask, DAY, 3, time_route, count=1, seed=1)
+    [one], _ = compare(TABLE, ask, DAY, 3, time_route, count=1, seed=1)
     assert one.onemap == onemap_train + 3
     assert one.fastest == fastest
 
 
-# Red runs A-X and Blue runs X-D. The router's route changes at X, with a 4 minute walk.
-ROUTE = Network({"Red": (Stop("R1", "A"), Stop("R2", "X")), "Blue": (Stop("B1", "X"), Stop("B2", "D"))},
-                stop_seconds=30, wait_seconds=180, transfer_seconds=240)  # fmt: skip
-WHERE = {"R1": (1.0, 1.0), "R2": (2.0, 2.0), "B1": (3.0, 3.0), "B2": (4.0, 4.0)}
+# Red runs A-W-X and Blue runs X-Y-D. The router's route changes at X. Its own ride, walk and wait
+# times are set to something silly, to show that only OneMap's are used.
+ROUTE = Network(
+    {
+        "Red": (Stop("R1", "A"), Stop("R2", "W"), Stop("R3", "X")),
+        "Blue": (Stop("B1", "X"), Stop("B2", "Y"), Stop("B3", "D")),
+    },
+    stop_seconds=0,
+    wait_seconds=180,
+    transfer_seconds=6000,
+)
+RIDES = {"R1-R2": 1, "R2-R3": 1, "B1-B2": 1, "B2-B3": 1}
+WHERE = {code: (float(i), 0.0) for i, code in enumerate(["R1", "R2", "R3", "B1", "B2", "B3"])}
 
 
-def train(start: str, end: str, minutes: int) -> dict[str, Any]:
-    leg = {"transitLeg": True, "duration": minutes * 60}
-    return {"legs": [{**leg, "from": {"stopCode": start}, "to": {"stopCode": end}}]}
+def train(start: str, end: str, leaves: int, arrives: int) -> dict[str, Any]:
+    return {
+        "transitLeg": True,
+        "from": {"stopCode": start},
+        "to": {"stopCode": end},
+        "startTime": leaves * 60_000,
+        "endTime": arrives * 60_000,
+        "duration": (arrives - leaves) * 60,
+    }
 
 
-def test_the_routers_route_is_onemaps_trains_with_the_routers_walks_and_waits() -> None:
-    trains = {"1.0,1.0": train("R1", "R2", 9), "3.0,3.0": train("B1", "B2", 6)}
-    ask = answers(lambda question: [trains[question["start"]]])
-    rides = {"R1-R2": 60, "B1-B2": 60}
-    assert route_minutes(ROUTE, rides, WHERE, ask, DAY, "A", "D") == (3 + 9) + (4 + 3 + 6)
+def test_the_routers_route_is_timed_only_with_onemaps_trains_and_changes() -> None:
+    walk = {"transitLeg": False, "duration": 120}
+    legs = {
+        ("0.0,0.0", "2.0,0.0"): [train("R1", "R3", 0, 9)],
+        ("3.0,0.0", "5.0,0.0"): [train("B1", "B3", 0, 6)],
+        # Around the change, from the stop before it to the stop after it: 5 minutes at X.
+        ("1.0,0.0", "4.0,0.0"): [train("R2", "R3", 0, 4), walk, train("B1", "B2", 9, 12)],
+    }
 
-    trains["3.0,3.0"] = train("B1", "somewhere else", 6)  # so OneMap has no such train
-    assert route_minutes(ROUTE, rides, WHERE, ask, DAY, "A", "D") is None
+    def ask(service: str, question: dict[str, object]) -> Any:
+        ends = (str(question["start"]), str(question["end"]))
+        return {"plan": {"itineraries": [{"legs": legs[ends]}]}}
+
+    assert route_minutes(ROUTE, RIDES, WHERE, ask, DAY, "A", "D") == 3 + 9 + 5 + 6
+
+    legs["1.0,0.0", "4.0,0.0"] = [walk]  # OneMap does not change there
+    assert route_minutes(ROUTE, RIDES, WHERE, ask, DAY, "A", "D") is None
 
 
 @pytest.mark.parametrize(("far_off", "verdict"), [(10, "Passed"), (11, "Failed")])
 def test_90_in_100_must_be_within_5_minutes_of_onemaps_fastest(far_off: int, verdict: str) -> None:
     close = [Comparison("A", "B", 20, 25.0)] * (97 - far_off)
     settled = [Comparison("E", "F", 20, 30.0, 21.0)] * 3
-    text = report(close + settled + [Comparison("C", "D", 20, 25.1)] * far_off, DAY)
+    text = report(close + settled + [Comparison("C", "D", 20, 25.1)] * far_off, 2, DAY)
     assert f"**{verdict}:** {100 - far_off} of 100" in text
     assert f"{97 - far_off} of 100" in text  # against OneMap's own answers alone
     assert "C to D" in text and "E to F" in text and "A to B" not in text

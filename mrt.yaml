@@ -5,7 +5,7 @@ wait_minutes: 3 # for each train boarded, including the first
 transfer_minutes: 4 # the walk between two lines at an interchange
 
 # Interchanges where that walk is different: what OneMap gave on 24 December 2026, to the nearest
-# minute, averaged where more than two lines meet. At those with 0, the trains share a platform.
+# minute. At those with 0, the trains share a platform.
 # HarbourFront and Sengkang are left at the usual 4, because OneMap has no walk between their lines.
 transfer_minutes_at:
   Bayfront: 0
@@ -20,8 +20,9 @@ transfer_minutes_at:
   Jurong East: 0
   Little India: 3
   MacPherson: 2
-  Marina Bay: 6 # 1 between the North South and Circle lines, but 9 to the Thomson-East Coast Line
+  Marina Bay: 9
   Newton: 2
+  Outram Park: 6
   Paya Lebar: 2
   Promenade: 1
   Punggol: 3
@@ -31,6 +32,10 @@ transfer_minutes_at:
   Tampines: 8
   Tanah Merah: 0
   Woodlands: 5
+# Where two of the lines at an interchange are much closer to each other than to the rest.
+transfer_minutes_between:
+  - [Marina Bay, North South Line, Circle Line, 1]
+  - [Outram Park, East West Line, Thomson-East Coast Line, 1]
 
 stop_seconds: 30 # how long a train pauses at a station, in OneMap's timetable for every line
 
@@ -46,8 +51,11 @@ rides_by_hand:
   PW1-PW2: 37
   PW2-PW3: 37
 
-# Each line in travelling order, as "code name". A loop ends at the station where it closes. Lines
-# meet where the names match. Left out because they are not open: Bukit Brown (CC18), Mount Pleasant
+# Each line in travelling order, as "code name". Lines meet where the names match. A loop that trains
+# go round and round ends where it started. If a line's trains go different ways, it is listed once
+# for each way, because going from one to the other needs a change of train.
+#
+# Left out because they are not open: Bukit Brown (CC18), Mount Pleasant
 # (TE10) and Marina South (TE21). Bedok South, Xilin and Sungei Bedok open on 26 December 2026: add
 # them once OneMap has their trains.
 lines:
@@ -136,9 +144,6 @@ lines:
     - NE17 Punggol
     - NE18 Punggol Coast
   Circle Line:
-    - CC1 Dhoby Ghaut
-    - CC2 Bras Basah
-    - CC3 Esplanade
     - CC4 Promenade
     - CC5 Nicoll Highway
     - CC6 Stadium
@@ -170,6 +175,38 @@ lines:
     - CC33 Marina Bay
     - CC34 Bayfront
     - CC4 Promenade
+  Circle Line from Dhoby Ghaut:
+    - CC1 Dhoby Ghaut
+    - CC2 Bras Basah
+    - CC3 Esplanade
+    - CC4 Promenade
+    - CC5 Nicoll Highway
+    - CC6 Stadium
+    - CC7 Mountbatten
+    - CC8 Dakota
+    - CC9 Paya Lebar
+    - CC10 MacPherson
+    - CC11 Tai Seng
+    - CC12 Bartley
+    - CC13 Serangoon
+    - CC14 Lorong Chuan
+    - CC15 Bishan
+    - CC16 Marymount
+    - CC17 Caldecott
+    - CC19 Botanic Gardens
+    - CC20 Farrer Road
+    - CC21 Holland Village
+    - CC22 Buona Vista
+    - CC23 one-north
+    - CC24 Kent Ridge
+    - CC25 Haw Par Villa
+    - CC26 Pasir Panjang
+    - CC27 Labrador Park
+    - CC28 Telok Blangah
+    - CC29 HarbourFront
+    - CC30 Keppel
+    - CC31 Cantonment
+    - CC32 Prince Edward Road
   Downtown Line:
     - DT1 Bukit Panjang
     - DT2 Cashew
@@ -234,7 +271,7 @@ lines:
     - TE27 Marine Terrace
     - TE28 Siglap
     - TE29 Bayshore
-  Bukit Panjang LRT:
+  Bukit Panjang LRT by Petir:
     - BP1 Choa Chu Kang
     - BP2 South View
     - BP3 Keat Hong
@@ -248,7 +285,20 @@ lines:
     - BP11 Segar
     - BP12 Jelapang
     - BP13 Senja
+  Bukit Panjang LRT by Senja:
+    - BP1 Choa Chu Kang
+    - BP2 South View
+    - BP3 Keat Hong
+    - BP4 Teck Whye
+    - BP5 Phoenix
     - BP6 Bukit Panjang
+    - BP13 Senja
+    - BP12 Jelapang
+    - BP11 Segar
+    - BP10 Fajar
+    - BP9 Bangkit
+    - BP8 Pending
+    - BP7 Petir
   Sengkang LRT east loop:
     - STC Sengkang
     - SE1 Compassvale

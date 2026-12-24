@@ -15,6 +15,7 @@ SETTINGS = """
 wait_minutes: 3
 transfer_minutes: 4
 transfer_minutes_at: {{{at}}}
+transfer_minutes_between: [{between}]
 stop_seconds: 30
 rides_by_hand: {{{by_hand}}}
 lines:
@@ -23,9 +24,9 @@ lines:
 """
 
 
-def written(folder: Path, at: str = "", by_hand: str = "") -> Path:
+def written(folder: Path, at: str = "", by_hand: str = "", between: str = "") -> Path:
     path = folder / "mrt.yaml"
-    path.write_text(SETTINGS.format(at=at, by_hand=by_hand))
+    path.write_text(SETTINGS.format(at=at, by_hand=by_hand, between=between))
     return path
 
 
@@ -37,12 +38,26 @@ def test_the_network_and_its_settings_are_read_from_the_file(tmp_path: Path) -> 
     assert minutes[names.index("one-north")][names.index("Bayfront")] == (3 + 2) + (6 + 3 + 1)
 
 
-@pytest.mark.parametrize(("at", "by_hand"), [("Marina Bya: 6", ""), ("", "R1-R3: 120")])
+def test_two_lines_can_have_their_own_transfer_time(tmp_path: Path) -> None:
+    network, _ = load_network(written(tmp_path, between="[Marina Bay, Blue, Red, 1]"))
+    names, minutes = travel_minutes(network, {"R1-R2": 120, "B1-B2": 60})
+    assert minutes[names.index("one-north")][names.index("Bayfront")] == (3 + 2) + (1 + 3 + 1)
+
+
+@pytest.mark.parametrize(
+    "setting",
+    [
+        {"at": "Marina Bya: 6"},
+        {"by_hand": "R1-R3: 120"},
+        {"between": "[Marina Bay, Red, Green, 1]"},
+        {"between": "[Bayfront, Red, Blue, 1]"},
+    ],
+)
 def test_a_setting_for_something_not_on_the_network_is_an_error(
-    tmp_path: Path, at: str, by_hand: str
+    tmp_path: Path, setting: dict[str, str]
 ) -> None:
-    with pytest.raises(ValueError, match="Marina Bya|R1-R3"):
-        load_network(written(tmp_path, at, by_hand))
+    with pytest.raises(ValueError, match="Marina Bya|R1-R3|Green|Bayfront"):
+        load_network(written(tmp_path, **setting))
 
 
 @pytest.fixture(scope="module")
@@ -80,3 +95,21 @@ def test_every_station_can_reach_every_other_in_whole_minutes(real: str) -> None
 def test_every_station_is_in_singapore(real: str) -> None:
     for station in json.loads(real)["stations"]:
         assert 1.2 < station["lat"] < 1.5 and 103.6 < station["lon"] < 104.1
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "minutes"),
+    [
+        # Trains from Dhoby Ghaut do not go to Bayfront: change at Promenade. OneMap's trains and
+        # change take 9 to 10 minutes, and the first wait is 3.
+        ("Bras Basah", "Marina Bay", 13),
+        # Trains go round the Bukit Panjang loop, not across it: 7.5 minutes, and a wait of 3.
+        ("Petir", "Senja", 11),
+    ],
+)
+def test_trains_run_only_where_they_really_do(
+    real: str, start: str, end: str, minutes: int
+) -> None:
+    data = json.loads(real)
+    names = [station["name"] for station in data["stations"]]
+    assert abs(data["minutes"][names.index(start)][names.index(end)] - minutes) <= 1

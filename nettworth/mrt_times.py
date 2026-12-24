@@ -1,6 +1,6 @@
 """Gets each station's location and each ride's time from OneMap once, and saves them.
 
-They are in mrt_times.json, which is committed, so building the table needs no internet or account.
+They are in mrt_times.json, which is committed, so OneMap is asked only about what is new.
 """
 
 import json
@@ -35,7 +35,7 @@ def save_times(times: Times, path: Path) -> None:
 
 
 def fetch_missing(
-    network: Network, times: Times, ask: Ask, day: date, by_hand: Iterable[str] = ()
+    network: Network, times: Times, ask: Ask, day: date, by_hand: Iterable[str]
 ) -> list[str]:
     """Add to `times` whatever this network needs that is not saved yet.
 
@@ -46,35 +46,36 @@ def fetch_missing(
     known = {*times.rides, *by_hand}
     new_rides = [ride for ride in network.rides if ride_name(*ride) not in known]
 
-    def seconds(ride: tuple[Stop, Stop]) -> int | None:
-        return train_seconds(ask, times.stations, *ride, day)
+    # Each answer is saved as it arrives, so if OneMap fails, the next run carries on from there.
+    def add_station(stop: Stop) -> None:
+        times.stations[stop.code] = _locate(ask, stop)
+
+    def add_ride(ride: tuple[Stop, Stop]) -> None:
+        seconds = train_seconds(ask, times.stations, *ride, day)
+        if seconds:  # 0 cannot be right
+            times.rides[ride_name(*ride)] = seconds
 
     with ThreadPoolExecutor(AT_ONCE) as pool:
-        # Results are kept as they arrive, so if OneMap fails, the next run carries on from there.
-        for stop, point in zip(new_stops, pool.map(lambda stop: _locate(ask, stop), new_stops)):
-            times.stations[stop.code] = point
-        unusable = []
-        for ride, found in zip(new_rides, pool.map(seconds, new_rides)):
-            if found:
-                times.rides[ride_name(*ride)] = found
-            else:  # none, or 0 seconds, which cannot be right
-                unusable.append(ride_name(*ride))
-    return unusable
+        list(pool.map(add_station, new_stops))
+        list(pool.map(add_ride, new_rides))
+    return [name for name in (ride_name(*ride) for ride in new_rides) if name not in times.rides]
+
+
+def is_station(title: str, name: str) -> bool:
+    """Whether OneMap's title, such as "BEDOK MRT STATION", is for the station with this name."""
+    return title in (f"{name.upper()} MRT STATION", f"{name.upper()} LRT STATION")
 
 
 def _locate(ask: Ask, stop: Stop) -> Point:
     """OneMap lists stations as "CITY HALL MRT STATION (EW13 / NS25)"."""
-    name = stop.name.upper()
-    for words in (
-        f"{name} STATION ({stop.code})",
-        # Jurong East is listed only under the code of a line that is not open yet.
-        f"{name} STATION",
-    ):
-        for place, point in search(ask, words):
-            title, _, codes = place["SEARCHVAL"].partition(" (")
-            right_code = stop.code in codes.rstrip(")").split(" / ") or stop.code not in words
-            if title in (f"{name} MRT STATION", f"{name} LRT STATION") and right_code:
-                return point
+    for place, point in search(ask, f"{stop.name} STATION ({stop.code})"):
+        title, _, codes = place["SEARCHVAL"].partition(" (")
+        if is_station(title, stop.name) and stop.code in codes.rstrip(")").split(" / "):
+            return point
+    # Jurong East is listed only under the code of a line that is not open yet, so try the name.
+    for place, point in search(ask, f"{stop.name} STATION"):
+        if is_station(place["SEARCHVAL"].partition(" (")[0], stop.name):
+            return point
     raise ValueError(f"OneMap does not know {stop.name} ({stop.code}). Check mrt.yaml.")
 
 

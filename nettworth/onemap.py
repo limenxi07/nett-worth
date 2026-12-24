@@ -31,18 +31,19 @@ class NoAnswer(OneMapError):
 
 
 def sign_in(email: str, password: str, send: Send | None = None) -> Ask:
-    """Signs in at the first question, so a wrong password shows up early."""
+    """Signs in once, at the first question, so a wrong password shows up early."""
     send = send or _send
-    token, signing_in = "", Lock()  # questions may be asked at the same time
+    token: str | None = None
+    signing_in = Lock()  # questions may be asked at the same time
 
     def ask(service: str, question: dict[str, object]) -> Any:
         nonlocal token
         with signing_in:
-            if not token:
+            if token is None:
                 account = {"email": email, "password": password}
                 token = send(f"{ONEMAP}/auth/post/getToken", account, {}).get("access_token", "")
-                if not token:
-                    raise OneMapError("OneMap did not accept ONEMAP_EMAIL and ONEMAP_PASSWORD.")
+            if not token:
+                raise OneMapError("OneMap did not accept ONEMAP_EMAIL and ONEMAP_PASSWORD.")
         address = f"{ONEMAP}/{service}?{urlencode(question)}"
         return send(address, None, {"Authorization": token})
 
@@ -77,7 +78,9 @@ def train_journeys(ask: Ask, start: Point, end: Point, day: date) -> list[Any]:
         answer = ask("public/routingsvc/route", question)
     except NoAnswer:
         return []
-    journeys: list[Any] = answer.get("plan", {}).get("itineraries", [])
+    if "plan" not in answer:
+        raise OneMapError(f"OneMap refused the journey: {str(answer)[:200]}")
+    journeys: list[Any] = answer["plan"]["itineraries"]
     return journeys
 
 

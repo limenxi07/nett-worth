@@ -49,11 +49,21 @@ def load_network(path: Path) -> tuple[Network, dict[str, int]]:
         transfer_seconds_at={
             name: minutes * 60 for name, minutes in data["transfer_minutes_at"].items()
         },
+        transfer_seconds_between={
+            (name, frozenset({line, other})): minutes * 60
+            for name, line, other, minutes in data["transfer_minutes_between"]
+        },
     )
     by_hand: dict[str, int] = data["rides_by_hand"]
-    names = {stop.name for stops in network.lines.values() for stop in stops}
+    platforms = {(line, stop.name) for line, stops in network.lines.items() for stop in stops}
+    names = {name for _, name in platforms}
     rides = {ride_name(*ride) for ride in network.rides}
-    unknown = [*(network.transfer_seconds_at.keys() - names), *(by_hand.keys() - rides)]
+    between = {(line, name) for name, lines in network.transfer_seconds_between for line in lines}
+    unknown = [
+        *(network.transfer_seconds_at.keys() - names),
+        *(between - platforms),
+        *(by_hand.keys() - rides),
+    ]
     if unknown:
         raise ValueError(f"{path.name} has settings for {unknown}, which are not on any line.")
     return network, by_hand

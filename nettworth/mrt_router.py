@@ -14,7 +14,7 @@ Everything is counted in seconds until the end, so that rounding errors do not a
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from heapq import heapify, heappop, heappush
-from itertools import groupby, pairwise
+from itertools import pairwise
 
 Platform = tuple[str, str]  # a line and a station, such as ("East West Line", "Bedok")
 Graph = dict[Platform, list[tuple[Platform, int]]]  # where you can go next, and the seconds
@@ -28,16 +28,28 @@ class Stop:
 
 @dataclass(frozen=True)
 class Network:
-    lines: Mapping[str, tuple[Stop, ...]]  # in travelling order. A loop ends where it closes.
+    # Each line is a way trains run without anyone changing. If a line's trains go different ways, it
+    # is here once for each. A loop that trains go round and round ends where it started.
+    lines: Mapping[str, tuple[Stop, ...]]
     stop_seconds: int  # how long a train pauses at each station
     wait_seconds: int  # for each train boarded, including the first
     transfer_seconds: int  # the walk between two lines at an interchange
     transfer_seconds_at: Mapping[str, int] = field(default_factory=dict)  # where it differs
+    # Where it differs again for two of the lines there: the station and those lines.
+    transfer_seconds_between: Mapping[tuple[str, frozenset[str]], int] = field(default_factory=dict)
 
     @property
     def rides(self) -> list[tuple[Stop, Stop]]:
-        """Every pair of neighbouring stations."""
-        return [pair for stops in self.lines.values() for pair in pairwise(stops)]
+        """Every pair of neighbouring stations, once, even if two lines share it."""
+        rides: dict[frozenset[Stop], tuple[Stop, Stop]] = {}
+        for stops in self.lines.values():
+            for pair in pairwise(stops):
+                rides.setdefault(frozenset(pair), pair)
+        return list(rides.values())
+
+    def transfer_walk(self, station: str, line: str, other: str) -> int:
+        usual = self.transfer_seconds_at.get(station, self.transfer_seconds)
+        return self.transfer_seconds_between.get((station, frozenset({line, other})), usual)
 
     @property
     def boarding_seconds(self) -> int:
@@ -73,22 +85,18 @@ def travel_minutes(
     return names, table
 
 
-def fastest_trains(
+def fastest_route(
     network: Network, ride_seconds: Mapping[str, int], start: str, end: str
-) -> list[tuple[Platform, Platform]]:
-    """The trains to take, each as the platforms to board and leave at. Empty if there is no way."""
+) -> list[Platform]:
+    """Every platform on the way, from the first to the last. A change of line is a transfer."""
     graph = build_graph(network, ride_seconds)
     seconds, came_from = shortest_times(start, graph, network.boarding_seconds)
     ends = [platform for platform in seconds if platform[1] == end]
-    if not ends:
-        return []
-    # Walk back from the end to the start, one platform at a time.
+    # Go back from the end to the start, one platform at a time.
     route = [min(ends, key=lambda platform: seconds[platform])]
     while route[0] in came_from:
         route.insert(0, came_from[route[0]])
-    # Each line used is one train.
-    trains = [list(platforms) for _, platforms in groupby(route, key=lambda platform: platform[0])]
-    return [(platforms[0], platforms[-1]) for platforms in trains]
+    return route
 
 
 def build_graph(network: Network, ride_seconds: Mapping[str, int]) -> Graph:
@@ -97,7 +105,9 @@ def build_graph(network: Network, ride_seconds: Mapping[str, int]) -> Graph:
     # Rides, in both directions.
     for line, stops in network.lines.items():
         for a, b in pairwise(stops):
-            seconds = ride_seconds[ride_name(a, b)] + network.stop_seconds
+            # Another line may have this ride listed the other way round.
+            name = ride_name(a, b) if ride_name(a, b) in ride_seconds else ride_name(b, a)
+            seconds = ride_seconds[name] + network.stop_seconds
             graph[line, a.name].append(((line, b.name), seconds))
             graph[line, b.name].append(((line, a.name), seconds))
 
@@ -105,7 +115,7 @@ def build_graph(network: Network, ride_seconds: Mapping[str, int]) -> Graph:
     for here in graph:
         for there in graph:
             if here[1] == there[1] and here[0] != there[0]:
-                walk = network.transfer_seconds_at.get(here[1], network.transfer_seconds)
+                walk = network.transfer_walk(here[1], here[0], there[0])
                 graph[here].append((there, walk + network.boarding_seconds))
     return graph
 
