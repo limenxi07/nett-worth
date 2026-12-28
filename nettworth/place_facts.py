@@ -34,6 +34,12 @@ def tidy_address(listing: Listing) -> str:
     return re.sub(r",\s*(?=,|$)", "", without_name)
 
 
+def postal_code_in(address: str) -> str | None:
+    """The postal code at the end of this address, where Google and the owner write it."""
+    found = re.findall(r"\b\d{6}\b", address)
+    return found[-1] if found else None
+
+
 def with_postal_code(listing: Listing, postal_code: str) -> str:
     """The place's address with this postal code, whether or not Google gives another."""
     address = tidy_address(listing)

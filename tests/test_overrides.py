@@ -7,9 +7,11 @@ from typing import Any
 
 import pytest
 
+from nettworth.cdc_vouchers import Merchant
 from nettworth.menus import Charges, Dish, DishType, Menu, Promotion
 from nettworth.overrides import CORRECTABLE
 from nettworth.public_fields import FIELDS, Visibility, problems
+from nettworth.review_topics import Topics, Vouchers
 from nettworth.reviews import ReviewStore
 from nettworth.reviews_plus import Label
 from nettworth.spend import Source, Spend
@@ -119,6 +121,30 @@ def test_changes_reviews_plus_and_spend(data: Data) -> None:
     assert place["reviews_plus"]["order_this"] == ["Laksa", "Satay"]
     assert place["reviews_plus"]["rating"] == 5.0
     assert place["spend"]["band"] == "$40–50"
+
+
+def test_a_corrected_voucher_answer_drops_the_reviews_behind_the_old_one(data: Data) -> None:
+    data.listings(row())
+    data.official_list(Merchant("OTHER", "069111", None))
+    data.review(1, Label.COUNTED, Topics(vouchers=Vouchers.ACCEPTED))
+    correct(data, "cdc_vouchers.answer: On official list")
+    assert data.publish()[0]["cdc_vouchers"] == {
+        "answer": "On official list",
+        "review_count": 0,
+        "date": "2026-12-24",  # the day the list was fetched, not the day of the review
+    }
+    assert problems(data.output.parent) == []
+
+    correct(data, "cdc_vouchers.answer: Reviews say no\ncdc_vouchers.review_count: 3")
+    vouchers = data.publish()[0]["cdc_vouchers"]
+    assert (vouchers["answer"], vouchers["review_count"]) == ("Reviews say no", 3)
+
+
+def test_a_voucher_answer_must_be_one_the_app_can_show(data: Data) -> None:
+    data.listings(row())
+    correct(data, "cdc_vouchers.answer: Not accepted")
+    with pytest.raises(SystemExit, match="cdc_vouchers.answer must be"):
+        data.publish()
 
 
 def test_corrected_charges_work_out_nett_prices_and_spend_again(data: Data) -> None:
@@ -370,7 +396,7 @@ def test_nearest_stations_must_be_1_or_2_real_ones_with_minutes(data: Data, type
 
 def test_every_field_the_app_shows_can_be_corrected() -> None:
     """A later ticket that shows a new field must make it correctable too."""
-    not_yet = {"date_night", "aircon", "cdc_vouchers", "peak_times"}
+    not_yet = {"date_night", "aircon", "peak_times"}
     shown = {
         # Stations are corrected together, because a walk means nothing without its station.
         "nearest_stations" if field.startswith("nearest_stations.") else field

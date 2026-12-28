@@ -10,7 +10,7 @@ from nettworth.review_topics import Vouchers
 TODAY = date(2026, 12, 28)
 CHECKED = "2026-12-24"
 YES, NO = Vouchers.ACCEPTED, Vouchers.NOT_ACCEPTED
-NOT_FOUND = VoucherAnswer(Answer.NOT_FOUND, None, CHECKED)
+NOT_FOUND = VoucherAnswer(Answer.NOT_FOUND, 0, CHECKED)
 
 
 def listed(
@@ -112,7 +112,7 @@ def test_other_floors_and_numbers_are_other_units(google: str, official: str) ->
 
 def test_the_official_list_comes_before_reviews() -> None:
     found = decide_vouchers(True, CHECKED, [("2026-12-01", NO)], TODAY)
-    assert found == VoucherAnswer(Answer.ON_LIST, None, CHECKED)
+    assert found == VoucherAnswer(Answer.ON_LIST, 0, CHECKED)
 
 
 @pytest.mark.parametrize(("said", "answer"), [(YES, Answer.REVIEWS_YES), (NO, Answer.REVIEWS_NO)])

@@ -65,7 +65,7 @@ def main() -> None:
     try:
         count = update_merchants(fetch_list, store, date.today())
     except MerchantListError as error:
-        sys.exit(f"{error}\nThe app keeps the list from {store.checked() or 'no day yet'}.")
+        sys.exit(f"{error}\nNothing was changed.")
     print(f"{count:,} merchants are on the official list. Now run `make places`.")
 
 

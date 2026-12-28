@@ -15,6 +15,7 @@ from typing import Any
 
 import yaml
 
+from nettworth.cdc_vouchers import Answer
 from nettworth.hours import DAYS
 from nettworth.menus import Charges, DishType, same_dish, to_cent
 from nettworth.place_type import PlaceType
@@ -161,6 +162,7 @@ YES_NO = ("true or false", _yes_no)
 DATE = ("a date such as 2026-12-24", _day)
 DATE_OR_NONE = ('a date such as 2026-12-24, or "none"', _or_none(_day))
 LINK = ("a link that starts with https://", _link)
+COUNT = ("a whole number from 0 to 1000", _number(0, 1000, int))
 PRICE = ("a price in dollars, such as 8.50", _price)
 HOURS = ('times such as 11:00-14:30, 18:00-02:00, or "closed"', _opening)
 
@@ -213,6 +215,9 @@ CORRECTABLE: dict[str, tuple[str, Read]] = {
     "spend.source": _one_of(Source),
     "spend.may_have_changed": YES_NO,
     "spend.updated": DATE,
+    "cdc_vouchers.answer": _one_of(Answer),
+    "cdc_vouchers.review_count": COUNT,
+    "cdc_vouchers.date": DATE,
 }
 
 

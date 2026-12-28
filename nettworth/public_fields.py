@@ -84,7 +84,7 @@ FIELDS: dict[str, Visibility] = {
     "aircon.photos": SHOWN,
     "aircon.updated": SHOWN,
     "cdc_vouchers.answer": SHOWN,
-    "cdc_vouchers.reviews": SHOWN,
+    "cdc_vouchers.review_count": SHOWN,
     "cdc_vouchers.date": SHOWN,
     "peak_times.busiest": SHOWN,
     "peak_times.updated": SHOWN,

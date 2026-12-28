@@ -38,7 +38,7 @@ class Answer(StrEnum):
 @dataclass(frozen=True)
 class VoucherAnswer:
     answer: Answer
-    reviews: int | None  # how many reviews say so, if the answer is from reviews
+    reviews: int  # how many say so. 0 if the answer is from the list
     date: str  # of the newest of those reviews, or the day the list was fetched
 
 
@@ -56,7 +56,7 @@ def decide_vouchers(
 ) -> VoucherAnswer:
     """What the app says. `reviews` has the date of each of the place's reviews and what it says."""
     if is_on_list:
-        return VoucherAnswer(Answer.ON_LIST, None, checked)
+        return VoucherAnswer(Answer.ON_LIST, 0, checked)
     oldest = a_year_before(today).isoformat()
     recent = [(day, said) for day, said in reviews if day >= oldest]
     yes = [day for day, said in recent if said is Vouchers.ACCEPTED]
@@ -65,7 +65,7 @@ def decide_vouchers(
         return VoucherAnswer(Answer.REVIEWS_YES, len(yes), max(yes))
     if no and not yes:
         return VoucherAnswer(Answer.REVIEWS_NO, len(no), max(no))
-    return VoucherAnswer(Answer.NOT_FOUND, None, checked)
+    return VoucherAnswer(Answer.NOT_FOUND, 0, checked)
 
 
 def on_list(

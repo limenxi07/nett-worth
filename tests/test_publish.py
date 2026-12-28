@@ -9,16 +9,18 @@ from typing import Any
 
 import pytest
 
+from nettworth.cdc_vouchers import Merchant
 from nettworth.cuisines import CuisineRules
 from nettworth.dish_store import DishStore
 from nettworth.dishes import Opinion
 from nettworth.label_store import LabelStore
 from nettworth.menu_store import MenuStore, PlaceMenu
 from nettworth.menus import Charges, Dish, DishType, Kind, Menu, Promotion, Rates
+from nettworth.merchant_list import MerchantStore
 from nettworth.place_type import PlaceType
 from nettworth.public_fields import problems
 from nettworth.publish import publish
-from nettworth.review_topics import Category, Topics
+from nettworth.review_topics import Category, Topics, Vouchers
 from nettworth.reviews import Review, ReviewStore
 from nettworth.reviews_plus import Label
 from nettworth.spend import Source, Spend
@@ -66,6 +68,10 @@ class Data:
         reviews = {f"r{number}": one for number, one in enumerate(said)}
         store.save("id-1", reviews, dict.fromkeys(reviews, ""))
         store.save_names("id-1", "", same or {})
+
+    def official_list(self, *merchants: Merchant) -> None:
+        """Store the CDC voucher list as it was on 24 December 2026."""
+        MerchantStore(self.database).replace(list(merchants), date(2026, 12, 24))
 
     def menu(self, menu: Menu | None, spend: Spend | None = None) -> None:
         """Store what `make menus` worked out on 24 December 2026."""
@@ -122,6 +128,7 @@ def test_publishes_the_basics_of_a_place(data: Data) -> None:
         "reviews_plus": None,
         "menu": None,
         "spend": None,
+        "cdc_vouchers": None,
     }
 
 
@@ -272,6 +279,63 @@ def test_not_enough_dish_mentions_needs_every_counted_review_to_be_read(data: Da
 
     data.reviews(*[Label.COUNTED] * 4)  # three new ones, which nobody has read for dishes
     assert data.publish()[0]["reviews_plus"]["order_this"] is None
+
+
+ELSEWHERE = Merchant("TEST NOODLES", "069184", None)
+
+
+def test_a_place_on_the_official_voucher_list_says_when_it_was_checked(data: Data) -> None:
+    data.listings(row())
+    data.official_list(ELSEWHERE, Merchant("TEST NOODLES PTE LTD", "069111", "#01-01"))
+    assert data.publish()[0]["cdc_vouchers"] == {
+        "answer": "On official list",
+        "review_count": 0,
+        "date": "2026-12-24",
+    }
+    assert problems(data.output.parent) == []
+
+
+def test_reviews_say_if_a_place_not_on_the_list_takes_vouchers(data: Data) -> None:
+    """Even a review that Reviews+ leaves out, because it can still know this."""
+    data.listings(row())
+    data.official_list(ELSEWHERE)
+    data.review(1, Label.COUNTED, Topics(vouchers=Vouchers.ACCEPTED))
+    data.review(2, Label.LOW_DETAIL, Topics(vouchers=Vouchers.ACCEPTED))
+    data.review(3, Label.COUNTED, Topics())
+    assert data.publish()[0]["cdc_vouchers"] == {
+        "answer": "Reviews say yes",
+        "review_count": 2,
+        "date": "2026-12-02",
+    }
+
+
+def test_a_place_that_nothing_mentions_is_only_not_found_on_the_list(data: Data) -> None:
+    data.listings(row())
+    data.official_list(ELSEWHERE)
+    assert data.publish()[0]["cdc_vouchers"] == {
+        "answer": "Not found on official list",
+        "review_count": 0,
+        "date": "2026-12-24",
+    }
+
+
+def test_the_official_list_is_searched_for_the_corrected_place(data: Data) -> None:
+    data.listings(row())
+    data.official_list(Merchant("BETTER NOODLES", "069184", "#01-09"))
+    data.overrides.write_text(
+        "- place_id: id-1\n  date: 2026-12-24\n  change:\n    name: Better Noodles\n"
+        '    address: "1 Kadayanallur St, Singapore 069184"\n    unit_number: "#01-09"\n',
+        encoding="utf-8",
+    )
+    assert data.publish()[0]["cdc_vouchers"]["answer"] == "On official list"
+
+
+def test_vouchers_are_unknown_until_the_list_is_fetched(
+    data: Data, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data.listings(row())
+    assert data.publish()[0]["cdc_vouchers"] is None
+    assert "CDC vouchers at 1 place: Test Noodles" in capsys.readouterr().out
 
 
 def dish(

@@ -9,6 +9,7 @@ from typing import Any
 
 import yaml
 
+from nettworth.cdc_vouchers import decide_vouchers, on_list
 from nettworth.categories import find_categories
 from nettworth.corrections import correct_menu, correct_row
 from nettworth.cuisines import CuisineRules, find_cuisines, load_cuisine_rules
@@ -18,6 +19,7 @@ from nettworth.hours import opening_hours
 from nettworth.label_store import LabelStore
 from nettworth.listings import Listing
 from nettworth.menu_store import MenuStore
+from nettworth.merchant_list import MerchantStore
 from nettworth.menus import Dish, Menu, Rates, load_rates
 from nettworth.overrides import Overrides
 from nettworth.place_facts import (
@@ -25,6 +27,7 @@ from nettworth.place_facts import (
     found_cuisines,
     maps_link,
     menu_updated,
+    postal_code_in,
     tidy_address,
     unit_in,
 )
@@ -95,7 +98,7 @@ def publish(
 
     reviews, labels, menus = ReviewStore(database), LabelStore(database), MenuStore(database)
     dishes, signs = DishStore(database), StallNumberStore(database)
-    walks = StationWalkStore(database)
+    walks, merchants = StationWalkStore(database), MerchantStore(database)
     rows: list[dict[str, Any]] = []
     new_cuisines: list[str] = []
     corrections = Overrides(overrides)
@@ -120,6 +123,15 @@ def publish(
         new_cuisines += [f"{label} ({listing.name})" for label in cuisines.new]
         lat, lon = location(listing, changes)
         address = changes.get("address") or tidy_address(listing)
+        unit_number = unit_in(address) or signs.number(place_id)
+        postal_code = postal_code_in(address) or listing.postal_code
+        is_on_list = on_list(
+            changes.get("name", listing.name),
+            postal_code,
+            changes.get("unit_number", unit_number),
+            hawker_centre,
+            merchants.at(postal_code),
+        )
         rows.append(
             {
                 "id": place_id,
@@ -132,7 +144,7 @@ def publish(
                     saved.menu.dishes if saved and saved.menu else (),
                 ),
                 "address": address,
-                "unit_number": unit_in(address) or signs.number(place_id),
+                "unit_number": unit_number,
                 "lat": lat,
                 "lon": lon,
                 "google_maps": maps_link(listing),
@@ -145,6 +157,10 @@ def publish(
                 # None means the menu was never looked for ("Unknown"), not "No menu found".
                 "menu": _menu(saved.menu, updated) if saved else None,
                 "spend": _spend(saved.spend, updated, listing) if saved else None,
+                # None means the official list was never fetched ("Unknown").
+                "cdc_vouchers": _vouchers(
+                    place_id, is_on_list, merchants.checked(), reviews, labels, changes, today
+                ),
             }
         )
         ignored += correct_row(rows[-1], changes)
@@ -238,6 +254,30 @@ def _spend(spend: Spend | None, menu_updated: str, listing: Listing) -> dict[str
         "may_have_changed": spend.may_have_changed,
         "updated": listing.collected if spend.source is Source.GOOGLE else menu_updated,
     }
+
+
+def _vouchers(
+    place_id: str,
+    is_on_list: bool,
+    checked: str | None,
+    reviews: ReviewStore,
+    labels: LabelStore,
+    changes: Mapping[str, Any],
+    today: date,
+) -> dict[str, Any] | None:
+    """Whether the place takes CDC vouchers. `checked` is the day the official list was fetched.
+
+    Every stored review is used, not only those Reviews+ counts, because a short one can still know.
+    """
+    if not checked:
+        return None
+    topics = labels.topics(place_id)
+    said = [(row[1], topics[row[0]].vouchers) for row in reviews.reviews(place_id) if row[0] in topics]
+    found = decide_vouchers(is_on_list, checked, said, today)
+    corrected = changes.get("cdc_vouchers.answer", found.answer)
+    if corrected != found.answer:  # what was found does not support the owner's answer
+        return {"answer": corrected, "review_count": 0, "date": checked}
+    return {"answer": found.answer, "review_count": found.reviews, "date": found.date}
 
 
 def _priced(dish: Dish) -> dict[str, Any]:

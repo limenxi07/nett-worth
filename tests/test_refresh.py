@@ -1,5 +1,6 @@
 """Seam: a whole `make refresh` on invented data, with no internet, AI or Apify."""
 
+import gzip
 import json
 import sqlite3
 import subprocess
@@ -94,6 +95,8 @@ class World:
         self.points = [HERE]
         self.walks = 0
         self.walk_error: Exception | None = None
+        self.merchants = [{"name": "Cafe", "address": "#01-01", "postalCode": "048616"}]
+        self.list_error: Exception | None = None
 
     @staticmethod
     def make_reviews(place_id: str, count: int, newest: date, name: str = "r") -> list[Review]:
@@ -195,6 +198,11 @@ class World:
         self.walks += 1
         return 240
 
+    def official_list(self) -> bytes:
+        if self.list_error:
+            raise self.list_error
+        return gzip.compress(json.dumps({"locations": self.merchants}).encode())
+
     def build(self) -> None:
         self.builds += 1
         assert self.settings.output.exists()
@@ -205,7 +213,7 @@ class World:
         model = Model(self.ask, self.ask_about_file, "model-1")
         outside = Outside(
             self.collect_listings, self, lambda link: b"photo", model, model, model, self.fetch,
-            lambda postal_code: list(self.points), self.walk, self.build,
+            lambda postal_code: list(self.points), self.walk, self.official_list, self.build,
         )  # fmt: skip
         refresh(outside, self.settings, today)
         return self.published()
@@ -248,6 +256,34 @@ def test_every_place_gets_its_nearest_stations_once(world: World) -> None:
     assert [one["walking_minutes"] for one in places[CAFE]["nearest_stations"]] == [4, 4]
     world.refresh()
     assert world.walks == 2  # all 3 places are at one spot
+
+
+def test_every_refresh_fetches_the_official_voucher_list_again(
+    world: World, capsys: pytest.CaptureFixture[str]
+) -> None:
+    places = world.refresh()
+    assert places[CAFE]["cdc_vouchers"]["answer"] == "On official list"
+    assert places[BAR]["cdc_vouchers"]["answer"] == "Not found on official list"
+
+    capsys.readouterr()
+    again = date(2027, 1, 5)
+    assert world.refresh(again)[CAFE]["cdc_vouchers"]["date"] == "2027-01-05"
+    assert "0 changed" in capsys.readouterr().out  # a new date is not a change
+
+    world.merchants[0]["name"] = "Somewhere Else"
+    assert world.refresh(again)[CAFE]["cdc_vouchers"]["answer"] == "Not found on official list"
+
+
+def test_the_last_voucher_list_is_kept_if_the_site_refuses(
+    world: World, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world.refresh()
+    world.list_error = OSError("HTTP Error 403: Forbidden")
+    vouchers = world.refresh(date(2027, 1, 5))[CAFE]["cdc_vouchers"]
+    assert (vouchers["answer"], vouchers["date"]) == ("On official list", START.isoformat())
+    printed = capsys.readouterr().out
+    assert "NEEDS ATTENTION: The official voucher list could not be read" in printed
+    assert "403" in printed
 
 
 def test_onemap_failing_stops_before_spending(world: World) -> None:

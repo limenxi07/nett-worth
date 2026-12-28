@@ -39,6 +39,12 @@ from nettworth.listings import Listing
 from nettworth.menu_cuisines import read_menu_cuisines, unread_menus
 from nettworth.menu_store import MenuStore
 from nettworth.menus import Rates, load_rates
+from nettworth.merchant_list import (
+    MerchantListError,
+    MerchantStore,
+    fetch_list,
+    update_merchants,
+)
 from nettworth.onemap import OneMapError, sign_in, walking_seconds
 from nettworth.online_menu import Fetch, fetch_page
 from nettworth.overrides import Overrides
@@ -79,7 +85,7 @@ ROOT = Path(__file__).parent.parent
 LOG = ROOT / "data" / "refresh_log.txt"
 SECRETS = ("APIFY_TOKEN", "ONEMAP_EMAIL", "ONEMAP_PASSWORD")
 MOST_LOST_PERCENT = 20
-DATES = ("basics_updated", "updated")  # these change at every refresh, even if nothing else does
+DATES = ("basics_updated", "updated", "date")  # these change at every refresh, even if nothing else does
 SHOWN_FROM_LOG = ("AI call", "calls done", "Checking ", "Not joined", "Skipped")
 USES = ("review_model", "menu_model", "dish_name_model")  # in ai.yaml
 # What is stored for a file the AI cannot read, by the first field of each question's schema.
@@ -112,6 +118,7 @@ class Outside:
     fetch: Fetch
     locate: Locate
     walk: Walk
+    official_list: Callable[[], bytes]  # of places that take CDC vouchers
     build: Callable[[], None]  # builds the app from the data file, or raises
 
 
@@ -169,6 +176,7 @@ def main() -> None:
                 walking_seconds,
                 sign_in(os.environ["ONEMAP_EMAIL"], os.environ["ONEMAP_PASSWORD"]),
             ),
+            official_list=fetch_list,
             build=_build_app,
         )
         refresh(outside, settings, date.today())
@@ -255,13 +263,30 @@ def refresh(outside: Outside, settings: Settings, today: date) -> None:
     corrections = Overrides(settings.overrides)  # again, for answers given since it started
     hidden = corrections.hidden(run.places, failed_checks)
     shown = {place_id: centre for place_id, centre in run.places.items() if place_id not in hidden}
+    voucher_warning = _update_voucher_list(outside.official_list, settings, today)
     _publish(shown, outside.build, settings, today)
     ListingStore(settings.database).save_published(run.places, failed_checks)
     after = _published(settings.output)
     print(_summary(before, after, run, hidden, listings, reviews, today))
     print(_keep_for_review(run.places, settings))
+    if voucher_warning:
+        print(voucher_warning)
     delete_run(raw)  # only now, because everything in it is labelled and published
     print("The raw reviews and photos are deleted. Run `make deploy` to put the data online.")
+
+
+def _update_voucher_list(
+    fetch: Callable[[], bytes], settings: Settings, today: date
+) -> str | None:
+    """Fetch the official list. If that fails, the last one is used, and the app shows its date."""
+    store = MerchantStore(settings.database)
+    try:
+        update_merchants(fetch, store, today)
+    except MerchantListError as error:
+        last = store.checked()
+        used = f"The list from {last} was used" if last else "CDC vouchers show Unknown"
+        return f"NEEDS ATTENTION: {error}\n{used}. Try `make vouchers`, then `make places`."
+    return None
 
 
 def _keep_for_review(places: Places, settings: Settings) -> str:
