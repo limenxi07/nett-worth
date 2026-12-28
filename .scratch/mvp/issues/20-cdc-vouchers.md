@@ -59,7 +59,7 @@ Other people's apps and GitHub projects reuse the list. That is not permission.
 **What the list gives,** seen with a few ordinary searches in a browser, with nothing downloaded or saved:
 
 - 25,719 hawkers and heartland merchants, with supermarkets listed separately. Each has a name, a street address, usually a unit number, a postal code and a voucher type. Some are also marked for budget meals.
-- Coverage of the 20 trial places, from 6 searches. Four of the 5 Maxwell Food Centre stalls are listed: Lao Ban Soya Beancurd, Uncle Louis, Rojak Popiah & Cockle, and Ah Zhong. Tian Tian is not found. Only 4 merchants were found for 7 Maxwell Road (Amoy Street Food Centre), none of them ours. Nothing was found on Craig Road or Club Street, where 4 of our restaurants, cafes and bars are. The other 8 places were not searched for. So expect it to help mostly with hawker stalls.
+- Coverage of the 20 trial places, from 8 searches. Four of the 5 Maxwell Food Centre stalls are listed: Lao Ban Soya Beancurd, Uncle Louis, Rojak Popiah & Cockle, and Ah Zhong. Tian Tian is not found. Only 4 merchants were found for 7 Maxwell Road (Amoy Street Food Centre), none of them ours. Nothing was found on Craig Road or Club Street, where 4 of our restaurants, cafes and bars are. The other 8 places were not searched for. So expect it to help mostly with hawker stalls.
 - The site's own search is not reliable for this: searching for the postal code 069184 found nothing, though 69 merchants matched the street name.
 
 **For whoever builds the matching:**
