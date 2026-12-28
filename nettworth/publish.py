@@ -146,7 +146,7 @@ def publish(
                 # None means the menu was never looked for ("Unknown"), not "No menu found".
                 "menu": _menu(saved.menu, updated) if saved else None,
                 "spend": _spend(saved.spend, updated, listing) if saved else None,
-                "peak_times": _peak_times(listing, reviews, labels),
+                "peak_times": _peak_times(listing, reviews, labels, changes),
             }
         )
         ignored += correct_row(rows[-1], changes)
@@ -243,21 +243,23 @@ def _spend(spend: Spend | None, menu_updated: str, listing: Listing) -> dict[str
 
 
 def _peak_times(
-    listing: Listing, reviews: ReviewStore, labels: LabelStore
+    listing: Listing, reviews: ReviewStore, labels: LabelStore, changes: Mapping[str, Any]
 ) -> dict[str, Any] | None:
     """When the place is crowded. Nothing in either list means "Unknown".
 
     None also means "Unknown", because some reviews were never collected or read. Every stored review
-    is used, not only the ones Reviews+ counts, because spec story 7 does not leave any out.
+    is used, not only the ones Reviews+ counts (spec 6.9). They are used only if there are no busiest
+    days, so the owner's corrections are needed here already.
     """
-    if busiest := busiest_days(listing.popular_times):
+    if busiest := changes.get("peak_times.busiest", busiest_days(listing.popular_times)):
         return {"busiest": busiest, "queue_mealtimes": [], "updated": listing.collected}
     collected, topics = reviews.collected(listing.place_id), labels.topics(listing.place_id)
-    mealtimes = queue_mealtimes(topics.values())
+    mealtimes = changes.get("peak_times.queue_mealtimes", queue_mealtimes(topics.values()))
     unread = any(one[0] not in topics for one in reviews.reviews(listing.place_id))
-    if not collected or (unread and not mealtimes):
+    if not mealtimes and (unread or not collected):
         return None
-    return {"busiest": [], "queue_mealtimes": mealtimes, "updated": collected}
+    updated = collected or listing.collected  # the owner can answer before any review is collected
+    return {"busiest": [], "queue_mealtimes": mealtimes, "updated": updated}
 
 
 def _priced(dish: Dish) -> dict[str, Any]:

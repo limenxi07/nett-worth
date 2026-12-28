@@ -1,6 +1,6 @@
 """The peak-time rules (spec 6.9). All figures are invented: no listing so far has popular times."""
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 
 import pytest
 
@@ -20,7 +20,7 @@ BREAKFAST, LUNCH, TEA, DINNER, SUPPER = MEALTIMES
         ((22, 23, 0, 1, 2, 3, 4), SUPPER),  # past midnight
     ],
 )
-def test_an_hour_takes_the_mealtime_it_starts_in(hours: range, expected: Queue) -> None:
+def test_an_hour_takes_the_mealtime_it_starts_in(hours: Iterable[int], expected: Queue) -> None:
     assert {mealtime(hour) for hour in hours} == {expected}
 
 

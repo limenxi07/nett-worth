@@ -1,6 +1,7 @@
 """Seam: a whole `make places` run, with corrections the owner typed in `overrides.yaml`."""
 
 from dataclasses import replace
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -10,6 +11,7 @@ import pytest
 from nettworth.menus import Charges, Dish, DishType, Menu, Promotion
 from nettworth.overrides import CORRECTABLE
 from nettworth.public_fields import FIELDS, Visibility, problems
+from nettworth.review_topics import Queue, Topics
 from nettworth.reviews import ReviewStore
 from nettworth.reviews_plus import Label
 from nettworth.spend import Source, Spend
@@ -127,7 +129,7 @@ def test_changes_peak_times(data: Data) -> None:
     assert data.publish()[0]["peak_times"]["busiest"] == ["Fri, lunch (12–2 pm) and dinner (7–8 pm)"]
     correct(data, 'peak_times.busiest: ["Sat, tea (3-4 pm)", "Sun, supper (11 pm-1 am, 2-3 am)"]')
     assert len(data.publish()[0]["peak_times"]["busiest"]) == 2
-    correct(data, "peak_times.busiest: none\npeak_times.queue_mealtimes: Lunch, Dinner")
+    correct(data, "peak_times.busiest: none\npeak_times.queue_mealtimes: Dinner, Lunch, Lunch")
     peak_times = data.publish()[0]["peak_times"]
     assert (peak_times["busiest"], peak_times["queue_mealtimes"]) == ([], ["Lunch", "Dinner"])
     assert problems(data.output.parent) == []
@@ -139,6 +141,8 @@ def test_changes_peak_times(data: Data) -> None:
         "busiest: Friday lunch",
         "busiest: Fri, lunch (12-2 pm), Sat, lunch (12-2 pm)",  # two days need a list
         'busiest: ["Fri, lunch (1-2 pm)", "Sat, lunch (1-2 pm)", "Sun, lunch (1-2 pm)"]',
+        'busiest: ["Fri, lunch (1-2 pm)", "Fri, dinner (7-8 pm)"]',
+        "busiest: Fri, lunch (12-14 pm)",
         "busiest: []",
         "queue_mealtimes: Brunch",
         "queue_mealtimes: No time given",
@@ -149,6 +153,21 @@ def test_peak_times_must_be_written_as_the_app_shows_them(data: Data, typed: str
     correct(data, f"peak_times.{typed}")
     with pytest.raises(SystemExit, match="peak_times.* must be"):
         data.publish()
+
+
+def test_reviews_give_peak_times_only_if_the_corrected_busiest_days_are_none(data: Data) -> None:
+    data.listings(row(popular_times=None))
+    for number in (1, 2, 3):
+        data.review(number, Label.COUNTED, Topics(queues=(Queue.TEA,)))
+    ReviewStore(data.database).save_collected("id-1", date(2026, 12, 22))
+    correct(data, "peak_times.busiest: Sat, dinner (7-8 pm)")
+    peak_times = data.publish()[0]["peak_times"]
+    assert (peak_times["busiest"], peak_times["queue_mealtimes"]) == (["Sat, dinner (7–8 pm)"], [])
+
+    data.listings(row())  # now it has popular times, which the owner says are wrong
+    correct(data, "peak_times.busiest: none")
+    peak_times = data.publish()[0]["peak_times"]
+    assert (peak_times["busiest"], peak_times["queue_mealtimes"]) == ([], ["Tea"])
 
 
 def test_corrected_charges_work_out_nett_prices_and_spend_again(data: Data) -> None:

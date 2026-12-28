@@ -19,7 +19,7 @@ export function PeakTimes({ peakTimes }: { peakTimes: Found | null }) {
           </ul>
         </>
       ) : null}
-      {/* Both show only if the owner corrected one of them. */}
+      {/* Both show only if the owner typed in these mealtimes. */}
       {queue_mealtimes.length > 0 ? (
         <p>Reviews mention queues at {AND.format(queue_mealtimes.map((meal) => meal.toLowerCase()))}</p>
       ) : null}

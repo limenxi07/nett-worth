@@ -31,7 +31,8 @@ LISTS = ("menu.dishes", "menu.promotions")  # corrected one dish at a time, by i
 BANDS = {band(Decimal(figure)) for figure in range(0, 101, 10)}
 OPENING = re.compile(r"([01]\d|2[0-3]):([0-5]\d)-(([01]\d|2[0-3]):([0-5]\d)|24:00)")
 # A day's peak times as `peak_times.py` writes them: "Fri, lunch (12–2 pm) and dinner (7–8 pm)"
-_SPAN = r"\d{1,2}( [ap]m)?–\d{1,2} [ap]m"
+_HOUR = r"(1[0-2]|[1-9])"
+_SPAN = rf"{_HOUR}( [ap]m)?–{_HOUR} [ap]m"
 _MEAL = rf"({'|'.join(MEALTIMES).lower()}) \({_SPAN}(, {_SPAN})*\)"
 PEAK_DAY = re.compile(rf"({'|'.join(day[:3] for day in DAYS)}), {_MEAL}((, {_MEAL})* and {_MEAL})?")
 
@@ -127,20 +128,23 @@ def _opening(typed: Any) -> list[tuple[str, str]]:
 
 
 def _peak_days(typed: Any) -> list[str]:
-    """One day, or a list of up to 2. "none" gives an empty list."""
+    """One day, or a list of up to 2 different ones. "none" gives an empty list."""
     if _is_none(typed):
         return []
     days = [_text(day).replace("-", "–") for day in (typed if isinstance(typed, list) else [typed])]
     if not 1 <= len(days) <= DAYS_SHOWN or not all(map(PEAK_DAY.fullmatch, days)):
         raise ValueError
+    if len({day[:3] for day in days}) < len(days):
+        raise ValueError
     return days
 
 
 def _mealtimes(typed: Any) -> list[Queue]:
-    mealtimes = [Queue(name) for name in _names(typed)]
+    """In the order of the day, whatever order they are typed in."""
+    mealtimes = {Queue(name) for name in _names(typed)}
     if Queue.NO_TIME in mealtimes:
         raise ValueError
-    return mealtimes
+    return [meal for meal in MEALTIMES if meal in mealtimes]
 
 
 def _stations(typed: Any) -> list[dict[str, Any]]:

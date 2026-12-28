@@ -41,11 +41,13 @@ Show busy periods from popular times, falling back to review mentions. The queue
   - A day with no peak hour is left out, so there may be only one.
   - Every stored review counts, as for aircon, not only the ones Reviews+ uses. In the trial it makes no difference to any answer.
 - **"Last updated"** is the day the listing was collected for popular times, or the day the reviews were collected otherwise. A place shows it even when the answer is "Unknown", because that is when it was last checked.
-- If some reviews were never read for queues, `make places` prints "NEEDS ATTENTION".
-- **Corrections:** `peak_times.busiest`, `peak_times.queue_mealtimes` and `peak_times.updated`. If the owner corrects one of the first two and the other has an answer, the app shows both.
+- If some reviews were never collected or read for queues, and the others give no answer, `make places` prints "NEEDS ATTENTION". If the others do give a mealtime, it is shown without a warning, as dishes are, though another mealtime could be missing. `make refresh` does not publish with a label missing.
+- **Corrections:** `peak_times.busiest`, `peak_times.queue_mealtimes` and `peak_times.updated`. Corrected busiest days replace what reviews say, and "none" brings it back. If the owner types mealtimes for a place that has busiest days, the app shows both, so that no correction is lost silently.
 
 **Not verified: popular times on real data.** Every test of them uses invented figures. What is known:
 
 - The scraper's source (v1.32.0) writes `popular_times` as day, then hour from 0 to 23, then 0 to 100. `Listing.popular_times` keeps that as it is.
 - Its own sample pages, from places outside Singapore, have days that run from 6 am to 11 pm. One place that is open all night has days that start at midnight instead.
 - **Known limit:** the scraper does not keep the order of the hours, so the app cannot tell whether 1 am listed under Friday means early Friday or the night of Friday. It assumes the night of Friday. This matters only for places with a peak after midnight. Check it if a listing ever has popular times.
+
+**28 December 2026: reviewed, against the spec and against the project's standards.** The rules had no bugs. Fixed: corrected busiest days now replace what reviews say, corrections no longer accept impossible hours or one day twice, and three notes that said more than the code does. Left as it is: `busiest` holds finished lines of text, not separate hours, because that is all the app needs. If ticket 23 or 27 needs hours, change `nettworth/peak_times.py`.

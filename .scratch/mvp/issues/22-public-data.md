@@ -21,4 +21,4 @@ Publish the derived data with a schema and a plain-language guide.
 
 ## Comments
 
-**28 December 2026: notes from ticket 21.** `peak_times.busiest` is a list of up to 2 finished lines, busiest first, such as "Fri, lunch (12–2 pm)". `peak_times.queue_mealtimes` is a list of mealtimes at which at least 3 reviews mention queues, used only if there are no popular times. If both are empty, the answer is Unknown. `peak_times` is null if the reviews were not all read. The guide must say that these are usual times, never live.
+**28 December 2026: notes from ticket 21.** `peak_times.busiest` is a list of up to 2 finished lines, busiest first, such as "Fri, lunch (12–2 pm)". `peak_times.queue_mealtimes` is a list of mealtimes at which at least 3 reviews mention queues, used only if there are no popular times. If both are empty, the answer is Unknown. `peak_times` is null, which also means Unknown, if there are no popular times and reviews that were never collected or read could still give an answer. The guide must say that these are usual times, never live.

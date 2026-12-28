@@ -26,6 +26,7 @@ The words this project uses, in code, tests and the app. Rules are in `.scratch/
 - **Partial**: the aircon answer for a place with both an air-conditioned room and other seating, such as tables outdoors.
 - **Date night**: the tag for a place where at least 2 of the newest 60 reviews suggest a date, with words such as "romantic" or "anniversary". Hawker places are not assessed.
 - **Popular times**: how busy Google says each hour of each day usually is, from 0 to 100. None of the first 662 listings had them.
+- **Peak times**: when a place is usually crowded: its two busiest days from popular times, or the mealtimes at which reviews mention queues. Never live.
 - **Peak hour**: an hour at least 80% as busy as the place's busiest hour in the week.
 - **Mealtime**: Breakfast, Lunch, Tea, Dinner or Supper. An hour belongs to the one it starts in, so 5 pm is Tea.
 - **Refresh**: one run of `make refresh`, which updates every place. A run that stops is carried on by the next one, for up to 7 days.
