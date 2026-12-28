@@ -40,10 +40,8 @@ Show the aircon answers that `make refresh` (ticket 13) already stores. Nothing 
 - **A corrected answer drops the evidence count,** because those reviews and photos do not support it. `Yes` and `No` can be typed in `overrides.yaml` without quotes.
 - **`make places` now names any place whose aircon was never worked out,** as it does for menus and dishes. Unknown after looking is not named.
 
-Decisions for the owner to confirm:
-
-- **The filter offers Yes, Partial and No, and any of them will do.** Someone who wants an air-conditioned room taps Yes and Partial. The spec does not say whether Partial counts as having aircon.
-- **The list does not show aircon,** only the place's page.
+- **The filter offers Yes and No, and Yes finds Partial places too.** The owner decided this on 28 December 2026. The first version had Partial as a choice of its own. The place's page still says Partial.
+- **The list does not show aircon,** only the place's page. The spec does not ask for more.
 
 Surprise: the build's privacy check refuses any field named `photos`, so the counts are `aircon.review_count` and `aircon.photo_count`, not the names listed earlier. The check was not loosened.
 

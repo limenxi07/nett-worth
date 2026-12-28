@@ -11,7 +11,7 @@ interface Props {
 }
 
 const PLACE_TYPES: Place["place_type"][] = ["Hawker", "Restaurant", "Cafe", "Bar"];
-const AIRCON: Query["aircon"] = ["Yes", "Partial", "No"];
+const AIRCON: Query["aircon"] = ["Yes", "No"];
 const SPENDS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 const MINUTES = [5, 10, 15, 20, 30, 45, 60];
 const RATINGS = [3, 3.5, 4, 4.5];

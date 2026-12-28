@@ -174,7 +174,7 @@ test("open now leaves out closed places, and those with unknown hours", () => {
   expect(find(samples, { openNow: true })).toEqual({ names: ["open"], unknown: 1 });
 });
 
-test("a place with any of the chosen aircon answers is found, and Unknown is unknown", () => {
+test("choosing aircon finds Partial places too, and Unknown is unknown", () => {
   const samples = {
     yes: cooled("Yes"),
     partial: cooled("Partial"),
@@ -182,9 +182,9 @@ test("a place with any of the chosen aircon answers is found, and Unknown is unk
     unknown: cooled("Unknown"),
     unread: {},
   };
-  expect(find(samples, { aircon: ["Yes"] })).toEqual({ names: ["yes"], unknown: 2 });
-  expect(find(samples, { aircon: ["Yes", "Partial"] })).toEqual({ names: ["yes", "partial"], unknown: 2 });
+  expect(find(samples, { aircon: ["Yes"] })).toEqual({ names: ["yes", "partial"], unknown: 2 });
   expect(find(samples, { aircon: ["No"] })).toEqual({ names: ["no"], unknown: 2 });
+  expect(find(samples, { aircon: ["Yes", "No"] })).toEqual({ names: ["yes", "partial", "no"], unknown: 2 });
 });
 
 test("filters combine, and a place that one rules out is not counted as unknown", () => {

@@ -109,7 +109,8 @@ Data is collected automatically. Anything the system cannot establish is shown a
 ### 10. Filter and sort
 - Filters: cuisine, place type, date night, highest spend band, maximum travel time, minimum rating, aircon, CDC vouchers, open now.
 - The cuisine filter lists Coffee, Matcha, Desserts and Drinks (alcohol) first, then every cuisine that at least one place has, most common first.
-- Cuisine, place type and aircon (Yes, Partial, No) allow several choices at once; a place matching any of them is shown.
+- Cuisine, place type and aircon (Yes or No) allow several choices at once; a place matching any of them is shown.
+- The aircon filter's Yes also finds Partial places, because they have an air-conditioned room.
 - Filters combine, and the result count updates without reloading the page.
 - Sorts by travel time, rating or price. Price sorts by spend band, because the exact figure is internal; equal bands are ordered by travel time. Places with missing values come last. Equal ratings are ordered by number of counted reviews, highest first.
 - A place with an unknown value is hidden when that filter is on. The app says how many were hidden for that reason.

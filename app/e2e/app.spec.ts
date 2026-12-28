@@ -827,16 +827,15 @@ test("cuisines to choose from are in order, and several can be chosen", async ({
   await expect(names(page)).toHaveText(["Late Bar", "Swiss Chalet"]);
 });
 
-test("aircon answers can be chosen, with other filters, and unknown ones are counted", async ({ page }) => {
+test("aircon can be chosen, with other filters, and unknown ones are counted", async ({ page }) => {
   const partial = place("partial", "Terrace Cafe", { place_type: "Cafe", aircon: aircon({ answer: "Partial" }) });
   await openApp(page, "/", [...SAMPLES, partial]);
   await openFilters(page);
   const choices = filters(page).getByRole("group", { name: "Aircon" });
-  await expect(choices.locator("label")).toHaveText(["Yes", "Partial", "No"]);
+  await expect(choices.locator("label")).toHaveText(["Yes", "No"]);
   await choices.getByRole("checkbox", { name: "Yes" }).tap();
-  await choices.getByRole("checkbox", { name: "Partial" }).tap();
   const status = filters(page).getByRole("status");
-  await expect(status).toContainText("2 places");
+  await expect(status).toContainText("2 places"); // one is Partial
   await expect(status).toContainText("1 more is hidden"); // Mystery Cafe
   await filters(page).getByRole("checkbox", { name: "Cafe" }).tap();
   await expect(status).toContainText("1 place");

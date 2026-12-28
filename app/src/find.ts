@@ -2,7 +2,7 @@
 // browser, because the MCP connector will use it too and must give the same places in the same order.
 
 import { isOpen } from "./hours";
-import type { Aircon, Place } from "./places";
+import type { Place } from "./places";
 import type { Journey } from "./travel";
 
 export const SORTS = ["travel time", "rating", "price"] as const;
@@ -16,7 +16,7 @@ export interface Query {
   spendUnder: number | null; // dollars: 20 finds the bands up to "$10–20"
   maxMinutes: number | null;
   minRating: number | null;
-  aircon: Exclude<Aircon["answer"], "Unknown">[]; // any of these will do
+  aircon: ("Yes" | "No")[]; // any of these will do. "Yes" finds Partial places too
   openNow: boolean;
   sort: Sort;
 }
@@ -127,7 +127,7 @@ function answersTo(query: Query, place: Place, minutes: number, now: Date): (boo
   }
   if (aircon.length) {
     const answer = place.aircon?.answer ?? "Unknown";
-    answers.push(answer === "Unknown" ? "unknown" : aircon.includes(answer));
+    answers.push(answer === "Unknown" ? "unknown" : aircon.includes(answer === "No" ? "No" : "Yes"));
   }
   if (openNow) answers.push(place.hours ? isOpen(place.hours, now) : "unknown");
   return answers;
