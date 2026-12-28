@@ -1,7 +1,8 @@
 """Applies the owner's corrections, which `overrides.py` reads, to a place.
 
 Corrected charges, dishes and place types are used before nett prices and typical spend are worked
-out. Any other field replaces what was found.
+out. A corrected name, address or unit number is the one looked for on the official voucher
+list. Any other field replaces what was found.
 """
 
 from collections.abc import Callable, Iterable, Mapping

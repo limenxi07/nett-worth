@@ -500,14 +500,16 @@ for (const [changes, words] of [
   [{}, "On official list List checked 18 December 2026"],
   [
     { answer: "Reviews say yes", review_count: 2 },
-    "Reviews say yes From 2 reviews, the latest on 18 December 2026. Not found on official list",
+    "Reviews say yes From 2 reviews, the latest on 18 December 2026",
   ],
   [
     { answer: "Reviews say no", review_count: 1 },
-    "Reviews say no From 1 review, the latest on 18 December 2026. Not found on official list",
+    "Reviews say no From 1 review, the latest on 18 December 2026",
   ],
   [{ answer: "Not found on official list" }, `Not found on official list ${MAY_STILL} List checked 18 December 2026`],
-  [{ answer: "Reviews say yes" }, "Reviews say yes"], // the owner's answer, with no reviews behind it
+  // The owner's answers
+  [{ answer: "Reviews say yes", date: null }, "Reviews say yes"],
+  [{ answer: "Reviews say no", review_count: 3, date: null }, "Reviews say no From 3 reviews"]
 ] as [Partial<Vouchers>, string][]) {
   test(`CDC vouchers can be: ${words}`, async ({ page }) => {
     await openBar(page, { cdc_vouchers: vouchers(changes) });

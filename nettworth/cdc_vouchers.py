@@ -17,13 +17,14 @@ EXTRAS = (
     r"\(.*?\)",  # "(Maxwell)", "(#01-56)"
     r"\s(@|-|–)\s?.*",  # "@ Maxwell Food Centre", "- Maxwell"
     r"#\w+-\w+",  # a unit number
-    r"\b(pte\.?|private) (ltd|limited)\b",
+    r"\b(pte\.?|private) ?(ltd|limited)\b",
     r"[\u3400-\u9fff]+",  # Chinese, because the list has none
 )
 
 
-# The floor, if it is given, and the number, such as 10, K2 or ST10. "#01-NA" has no number.
-UNIT = re.compile(r"(?:\b(\w?\d+) ?[- ] ?)?\b((?:k|st)?\d+)(?!\d|-na)")
+# The floor, if it is given, and the number, such as 10, K2 or ST10. "#01-NA" has no number. A letter
+# after the number, as in "57A", is ignored.
+UNIT = re.compile(r"(?:\b(\w?\d+) ?[- ] ?)?\b([a-z]{0,2})(\d+)(?!\d|-[a-z])")
 
 
 class Answer(StrEnum):
@@ -79,7 +80,7 @@ def on_list(
     here = [merchant for merchant in merchants if merchant.postal_code == postal_code]
     tidy = _tidy(name, hawker_centre)
     return any(
-        _alike(tidy, _tidy(merchant.name, hawker_centre))
+        (_same(name, merchant.name) or _alike(tidy, _tidy(merchant.name, hawker_centre)))
         and _can_be_same_unit(unit_number, merchant.unit_number)
         for merchant in here
     )
@@ -103,7 +104,7 @@ def _units(written: str) -> list[tuple[str, str]]:
     floor = ""
     for found in UNIT.finditer(written.lower()):
         floor = found[1] or floor  # "/11" is on the same floor
-        units.append((floor, found[2].lstrip("0")))
+        units.append((floor, found[2] + found[3].lstrip("0")))
     return units
 
 
@@ -117,6 +118,11 @@ def _tidy(name: str, hawker_centre: str | None) -> str:
 def _letters(text: str) -> str:
     """Only letters and numbers, with one space between words."""
     return " ".join(re.sub(r"[^\w\s]", "", re.sub(r"[-_/]", " ", text)).split())
+
+
+def _same(one: str, other: str) -> bool:
+    """Whether the names are the same as written, before `_tidy` takes "(Maxwell)" out of only one."""
+    return _letters(one.lower()) == _letters(other.lower())
 
 
 def _alike(one: str, other: str) -> bool:

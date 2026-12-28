@@ -9,8 +9,8 @@ from typing import Any
 
 import yaml
 
-from nettworth.cdc_vouchers import decide_vouchers, on_list
 from nettworth.categories import find_categories
+from nettworth.cdc_vouchers import Answer, decide_vouchers, on_list
 from nettworth.corrections import correct_menu, correct_row
 from nettworth.cuisines import CuisineRules, find_cuisines, load_cuisine_rules
 from nettworth.dish_store import DishStore
@@ -19,8 +19,8 @@ from nettworth.hours import opening_hours
 from nettworth.label_store import LabelStore
 from nettworth.listings import Listing
 from nettworth.menu_store import MenuStore
-from nettworth.merchant_list import MerchantStore
 from nettworth.menus import Dish, Menu, Rates, load_rates
+from nettworth.merchant_list import MerchantStore
 from nettworth.overrides import Overrides
 from nettworth.place_facts import (
     counted_topics,
@@ -276,7 +276,8 @@ def _vouchers(
     found = decide_vouchers(is_on_list, checked, said, today)
     corrected = changes.get("cdc_vouchers.answer", found.answer)
     if corrected != found.answer:  # what was found does not support the owner's answer
-        return {"answer": corrected, "review_count": 0, "date": checked}
+        by_list = corrected in (Answer.ON_LIST, Answer.NOT_FOUND)
+        return {"answer": corrected, "review_count": 0, "date": checked if by_list else None}
     return {"answer": found.answer, "review_count": found.reviews, "date": found.date}
 
 

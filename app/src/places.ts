@@ -65,8 +65,9 @@ export interface Spend {
 
 export interface Vouchers {
   answer: "On official list" | "Reviews say yes" | "Reviews say no" | "Not found on official list";
-  review_count: number; // how many reviews say so. 0 if the answer is from the list
-  date: string; // of the latest of those reviews, or the day the list was checked
+  review_count: number; // how many reviews say so. 0 if it is from the list or the owner
+  // Of the latest of those reviews, or the day the list was checked. null if the owner says what reviews say
+  date: string | null;
 }
 
 export interface Place {

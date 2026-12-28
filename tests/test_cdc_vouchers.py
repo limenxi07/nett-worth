@@ -44,6 +44,8 @@ def test_names_must_be_at_least_85_percent_alike() -> None:
     ("name", "merchant"),
     [
         ("Poh Guan Bakery", "POH GUAN BAKERY PTE LTD"),
+        ("Mei", "MEI PTE.LTD."),
+        ("Fortune Popiah (Maxwell)", "FORTUNE POPIAH MAXWELL"),
         ("Poh Guan Bakery", "POH GUAN BAKERY PTE. LTD."),
         ("Poh Guan Bakery", "POH GUAN BAKERY PRIVATE LIMITED"),
         ("Rojak · Popiah & Cockle (#01-56)", "ROJAK. POPIAH & COCKLE"),
@@ -92,6 +94,8 @@ def test_a_unit_number_that_only_one_side_has_is_ignored() -> None:
         ("Stall 5 & 6", "#01-06"),
         ("#01-05 & #K1-04", "#K1-04"),
         ("#B1 - 03", "#B1-03"),
+        ("#01-K1", "#01-K01"),
+        ("#01-NIL", "#01-28"),  # says only that there is none
         ("#01 26", "#01-26"),
         ("#01-K2", "#01-K2"),
         ("#B1-ST10", "#B1-ST10"),
@@ -104,7 +108,7 @@ def test_the_same_unit_can_be_written_in_several_ways(google: str, official: str
 
 @pytest.mark.parametrize(
     ("google", "official"),
-    [("#01-28", "#02-28"), ("#B1-03", "#01-03"), ("Stall 25", "#01-26"), ("#01-K2", "#01-02"), ("#B1-ST10", "#B1-10")],
+    [("#01-28", "#02-28"), ("#B1-03", "#01-03"), ("Stall 25", "#01-26"), ("#01-K2", "#01-02"), ("#B1-ST10", "#B1-10"), ("#01-S2", "#01-S9"), ("#01-MR2", "#01-MR4")],
 )
 def test_other_floors_and_numbers_are_other_units(google: str, official: str) -> None:
     assert not listed("Test Noodles", "TEST NOODLES", units=(google, official))

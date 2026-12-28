@@ -217,7 +217,7 @@ CORRECTABLE: dict[str, tuple[str, Read]] = {
     "spend.updated": DATE,
     "cdc_vouchers.answer": _one_of(Answer),
     "cdc_vouchers.review_count": COUNT,
-    "cdc_vouchers.date": DATE,
+    "cdc_vouchers.date": DATE_OR_NONE,
 }
 
 

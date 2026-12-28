@@ -22,6 +22,8 @@ from nettworth.place_facts import unit_in
 ROOT = Path(__file__).parent.parent
 LIST = "https://prd-tmp.cdn.gowhere.gov.sg/assets/cdcvouchersgowhere/data.gzip"
 
+FEWEST_LEFT_PERCENT = 50  # of the last list. With fewer, part of the new one must be missing
+
 
 class MerchantListError(Exception):
     pass
@@ -54,6 +56,10 @@ class MerchantStore:
         )
         return [Merchant(*row) for row in rows]
 
+    def count(self) -> int:
+        total: int = self._db.execute("SELECT count(*) FROM cdc_merchants").fetchone()[0]
+        return total
+
     def checked(self) -> str | None:
         """The day the list was fetched, or None if it never was."""
         day: str | None = self._db.execute("SELECT max(checked) FROM cdc_merchants").fetchone()[0]
@@ -81,11 +87,17 @@ def update_merchants(fetch: Callable[[], bytes], store: MerchantStore, today: da
         merchants = [
             Merchant(one["name"], one["postalCode"], unit_in(one["address"]))
             for one in json.loads(gzip.decompress(fetch()))["locations"]
+            if one["name"] and one["postalCode"]
         ]
     except (OSError, HTTPException, EOFError, zlib.error, ValueError, KeyError, TypeError) as error:
         raise MerchantListError(f"The official voucher list could not be read: {error}") from error
     if not merchants:
         raise MerchantListError("The official voucher list is empty, so something is wrong.")
+    if len(merchants) * 100 < store.count() * FEWEST_LEFT_PERCENT:
+        raise MerchantListError(
+            f"The official voucher list has {len(merchants):,} merchants, and the last one had "
+            f"{store.count():,}, so something is wrong."
+        )
     store.replace(merchants, today)
     return len(merchants)
 

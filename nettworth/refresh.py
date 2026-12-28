@@ -85,7 +85,7 @@ ROOT = Path(__file__).parent.parent
 LOG = ROOT / "data" / "refresh_log.txt"
 SECRETS = ("APIFY_TOKEN", "ONEMAP_EMAIL", "ONEMAP_PASSWORD")
 MOST_LOST_PERCENT = 20
-DATES = ("basics_updated", "updated", "date")  # these change at every refresh, even if nothing else does
+DATES = ("basics_updated", "updated", "date")  # these can change at any refresh, even if nothing else does
 SHOWN_FROM_LOG = ("AI call", "calls done", "Checking ", "Not joined", "Skipped")
 USES = ("review_model", "menu_model", "dish_name_model")  # in ai.yaml
 # What is stored for a file the AI cannot read, by the first field of each question's schema.

@@ -25,18 +25,18 @@ export function VoucherAnswer({ vouchers }: { vouchers: Vouchers | null }) {
 
 /** What the answer is based on. Being missing from the list never means a place does not take them. */
 function Basis({ answer, review_count, date }: Vouchers) {
-  const day = LONG_DATE.format(new Date(date));
+  const day = date && LONG_DATE.format(new Date(date));
   if (answer === "Reviews say yes" || answer === "Reviews say no") {
     if (review_count === 0) return null; // the owner's own answer
     const reviews = `${review_count} review${review_count === 1 ? "" : "s"}`;
-    return <p>{`From ${reviews}, the latest on ${day}. Not found on official list`}</p>;
+    return <p>{`From ${reviews}${day ? `, the latest on ${day}` : ""}`}</p>;
   }
   return (
     <>
       {answer === "On official list" ? null : (
         <p>It may still take them. Look for a CDC Vouchers sticker, or ask</p>
       )}
-      <p className="updated">List checked {day}</p>
+      {day ? <p className="updated">List checked {day}</p> : null}
     </>
   );
 }

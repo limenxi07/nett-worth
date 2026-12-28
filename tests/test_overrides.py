@@ -137,7 +137,8 @@ def test_a_corrected_voucher_answer_drops_the_reviews_behind_the_old_one(data: D
 
     correct(data, "cdc_vouchers.answer: Reviews say no\ncdc_vouchers.review_count: 3")
     vouchers = data.publish()[0]["cdc_vouchers"]
-    assert (vouchers["answer"], vouchers["review_count"]) == ("Reviews say no", 3)
+    # Nobody knows when those reviews were written, so it does not give the list's date.
+    assert vouchers == {"answer": "Reviews say no", "review_count": 3, "date": None}
 
 
 def test_a_voucher_answer_must_be_one_the_app_can_show(data: Data) -> None:

@@ -14,7 +14,7 @@ from nettworth.merchant_list import MerchantListError, MerchantStore, update_mer
 TODAY = date(2026, 12, 28)
 
 
-def merchant(name: str = "TEST NOODLES", unit: str = " #01-01,", **changes: Any) -> dict[str, Any]:
+def merchant(name: str | None = "TEST NOODLES", unit: str = " #01-01,", **changes: Any) -> dict[str, Any]:
     """One merchant, as the list writes it."""
     return {
         "id": "merchant_1",
@@ -53,6 +53,19 @@ def test_a_new_list_replaces_the_old_one(store: MerchantStore) -> None:
     update_merchants(lambda: file(merchant("NEW")), store, date(2027, 1, 28))
     assert [one.name for one in store.at("069111")] == ["NEW"]
     assert store.checked() == "2027-01-28"
+
+
+def test_a_merchant_with_no_name_or_postal_code_is_left_out(store: MerchantStore) -> None:
+    gaps = (merchant(name=None), merchant(postalCode=None))
+    assert update_merchants(lambda: file(merchant(), *gaps), store, TODAY) == 1
+
+
+def test_a_list_that_lost_over_half_its_merchants_is_not_believed(store: MerchantStore) -> None:
+    update_merchants(lambda: file(*[merchant()] * 4), store, TODAY)
+    with pytest.raises(MerchantListError, match="1 merchants, and the last one had 4"):
+        update_merchants(lambda: file(merchant()), store, date(2027, 1, 28))
+    assert (len(store.at("069111")), store.checked()) == (4, "2026-12-28")
+    assert update_merchants(lambda: file(*[merchant()] * 2), store, TODAY) == 2
 
 
 def refused() -> bytes:
