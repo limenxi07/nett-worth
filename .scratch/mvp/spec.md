@@ -98,7 +98,7 @@ Data is collected automatically. Anything the system cannot establish is shown a
   2. "Reviews say yes" or "Reviews say no", with the count and most recent date, if reviews from the last 12 months mention it and agree.
   3. "Not found on official list", including when reviews disagree.
 - Never says "Not accepted" on the basis of a missing match alone.
-- The CDC filter includes "On official list" and "Reviews say yes", each keeping its own label.
+- The CDC filter includes "On official list" and "Reviews say yes", each keeping its own label. "Not found on official list" counts as unknown.
 
 ### 9. See the basics
 - Shows name, place type (Hawker, Restaurant, Bar or Cafe), cuisine (one or more, any in the world), any categories (Coffee, Matcha, Desserts, Drinks), address with unit number where known, and a Google Maps link.
@@ -213,7 +213,7 @@ Areas are defined in `areas.yaml`, so adding one needs configuration, not new co
 | Newest reviews and their photos | An Apify Google Maps reviews scraper on the free plan, sorted newest first |
 | Restaurants' menus, cafes' and bars' menus where the website lists at least twice as many dishes as photos, and any place's menu where no photo shows one | The place's own website, from the link on its Google listing |
 | Google price range, e.g. "$10–20" | Apify, only where the menu gives no range |
-| CDC voucher merchants | CDC Vouchers GoWhere public list |
+| CDC voucher merchants | CDC Vouchers GoWhere public list, with GovTech's permission |
 | Addresses, walking and feeder-bus routes, ride times between neighbouring stations | OneMap API |
 | Station locations | OneMap API. It has them with line codes, so LTA DataMall and its key are not needed |
 | Reading reviews and photos | **Trial:** Claude Code (`claude -p`) on the owner's Pro plan, using a small model with image support, set in configuration by name, so it is always the latest version. **After the trial:** the same, for all 200 places. The owner chose this on 24 December 2026. A small model first picks the photos that show a price, and only those are read for menus |
@@ -307,6 +307,11 @@ Reason for not simply using the newest photo: it may be blurred or taken from fa
 
 ### 6.8 CDC matching
 Match on the same postal code and a similar name (at least 85% similarity after removing words such as "Pte Ltd"). Where the unit number exists in both sources, it must also match.
+
+- Brackets, unit numbers, the hawker centre's name, Chinese characters, and anything after "@" or a dash are also removed from names, because the list does not write them the same way. A name with nothing else in it is compared whole.
+- A place with several unit numbers matches if any of them does. "Stall 25" matches "#01-25".
+- Reviews are used even if Reviews+ does not count them.
+- The list is fetched at every refresh. If that fails, the last one is used, with the date it was fetched.
 
 ### 6.9 Peak hours
 A peak hour is one at 80% or more of that place's busiest hour in the week. Popular times come by the hour, so an hour that spans two mealtimes takes the one it starts in: 5 pm is Tea and 9 pm is Dinner.
@@ -408,7 +413,7 @@ The 60-stall limit in section 4 still counts only stalls in the three named hawk
 | Spend | Source | From menu; From menu, no drink prices; From Google, charges unknown | Shown |
 | Spend | Prices may have changed | Warning, or nothing | Shown |
 | Practical | Aircon | Yes, No, Partial, Unknown, with evidence count | Shown |
-| Practical | CDC vouchers | On official list, Reviews say yes, Reviews say no, Not found on official list, with date | Shown |
+| Practical | CDC vouchers | On official list, Reviews say yes, Reviews say no, Not found on official list; or Unknown if the list was never fetched. With date and review count | Shown |
 | Practical | Peak times | Two busiest days with hours and mealtimes; a mealtime mentioned in reviews; or Unknown | Shown |
 
 Worked out live and not stored: travel time and route, and Open now, Closed or Unknown.
@@ -473,7 +478,7 @@ Checked on 24 December 2026. Details are in `eval/slice-0.md`.
 - The gosom scraper works on the owner's Mac and returns popular times without signing in. Popular times are reported to be often missing. **Scraper confirmed; popular times false:** none of 662 listings has them.
 - Enough places have recent, readable menu photos. **Confirmed for hawker stalls, false for restaurants,** which need their websites.
 - AI cost stays within US$10 for the first load. **False at paid prices:** about US$25 to US$57. No charge on the Pro plan.
-- The GoWhere list can be fetched and reused under its terms. **Still open:** ticket 20.
+- The GoWhere list can be fetched and reused under its terms. **Unclear from the terms, settled by permission:** on 28 December 2026 the owner confirmed that GovTech allows this app to use it (ticket 20).
 - OneMap returns usable ride times for neighbouring stations, for a few hundred requests in one day. **Confirmed 24 December 2026:** about 860 requests, once. Five rides are set by hand in `mrt_by_hand.yaml`.
 - The SemEval-2014 dataset can be downloaded and used under its terms. **Confirmed 24 December 2026:** academic, non-commercial use only, and no sharing.
 

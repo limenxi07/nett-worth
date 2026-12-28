@@ -104,6 +104,7 @@ function Loaded({ places, table }: Data) {
             found={found}
             journeys={journeys}
             sort={query.sort}
+            showVouchers={query.cdcVouchers}
             onSort={(sort) => setQuery({ ...query, sort })}
             onClear={() => changeFilters({ ...EVERYTHING, sort: query.sort })}
             group={group}

@@ -1,10 +1,10 @@
 # 20. Show and filter by CDC vouchers
 
-Status: needs-info
+Status: ready-for-agent
 Blocked by: 13, 18
 Slice: 3
 Spec: `.scratch/mvp/spec.md`, stories 8 and 10, 6.8
-Needs from owner: How to check CDC vouchers separately (see below)
+Needs from owner: None
 
 **Remind the owner before starting:** on 24 December 2026 they asked to handle checking for CDC vouchers separately, and to be reminded here. Agree how it should be checked before building.
 
@@ -77,3 +77,5 @@ Other people's apps and GitHub projects reuse the list. That is not permission.
 4. Leave CDC vouchers out of the first version.
 
 Tickets 22 and 27 are blocked by this one. If the owner chooses to wait for a reply, decide whether those may go ahead without it.
+
+**28 December 2026: the owner's answer.** GovTech has given the owner permission to use its official tool, and the owner wants CDC vouchers in the first version. So the list is the source, and none of the four choices above is needed. This was taken to cover fetching the list, showing the result in the public app and linking to the site.

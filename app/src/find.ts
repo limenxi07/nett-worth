@@ -16,6 +16,7 @@ export interface Query {
   spendUnder: number | null; // dollars: 20 finds the bands up to "$10–20"
   maxMinutes: number | null;
   minRating: number | null;
+  cdcVouchers: boolean; // on the official list, or reviews say yes
   openNow: boolean;
   sort: Sort;
 }
@@ -27,6 +28,7 @@ export const EVERYTHING: Query = {
   spendUnder: null,
   maxMinutes: null,
   minRating: null,
+  cdcVouchers: false,
   openNow: false,
   sort: "travel time",
 };
@@ -111,7 +113,7 @@ function plain(text: string): string {
 /** Whether a place passes each filter that is on. */
 function answersTo(query: Query, place: Place, minutes: number, now: Date): (boolean | "unknown")[] {
   const answers: (boolean | "unknown")[] = [];
-  const { cuisines, placeTypes, spendUnder, maxMinutes, minRating, openNow } = query;
+  const { cuisines, placeTypes, spendUnder, maxMinutes, minRating, cdcVouchers, openNow } = query;
   if (cuisines.length) answers.push(hasCuisine(place, cuisines));
   if (placeTypes.length) answers.push(placeTypes.includes(place.place_type));
   if (spendUnder !== null) {
@@ -123,6 +125,7 @@ function answersTo(query: Query, place: Place, minutes: number, now: Date): (boo
     const rating = place.reviews_plus?.rating ?? null;
     answers.push(rating === null ? "unknown" : rating >= minRating);
   }
+  if (cdcVouchers) answers.push(takesVouchers(place));
   if (openNow) answers.push(place.hours ? isOpen(place.hours, now) : "unknown");
   return answers;
 }
@@ -153,4 +156,10 @@ function sorted(nearestFirst: Place[], sort: Sort): Place[] {
 function lowestSpend({ spend }: Place): number | null {
   if (!spend?.band) return null;
   return spend.band.startsWith("Under") ? 0 : Number(/\d+/.exec(spend.band)![0]);
+}
+
+/** A place missing from the official list may still take vouchers, so that is unknown, not no. */
+function takesVouchers({ cdc_vouchers }: Place): boolean | "unknown" {
+  if (!cdc_vouchers || cdc_vouchers.answer === "Not found on official list") return "unknown";
+  return cdc_vouchers.answer !== "Reviews say no";
 }

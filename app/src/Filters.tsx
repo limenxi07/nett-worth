@@ -43,6 +43,11 @@ export function Filters({ query, cuisines, found, onChange }: Props) {
         <h2 id="filters-heading">Filters</h2>
         <div className="choices">
           <Choice label="Open now" checked={query.openNow} onChange={(openNow) => change({ openNow })} />
+          <Choice
+            label="CDC vouchers"
+            checked={query.cdcVouchers}
+            onChange={(cdcVouchers) => change({ cdcVouchers })}
+          />
         </div>
         <Choices
           title="Place type"

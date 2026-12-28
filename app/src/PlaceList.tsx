@@ -10,6 +10,7 @@ interface Props {
   found: Found;
   journeys: Map<string, Journey>; // by place ID
   sort: Sort;
+  showVouchers: boolean; // so that each place says why the voucher filter found it
   onSort: (sort: Sort) => void;
   onClear: () => void; // the search and every filter
   group: string[] | undefined; // the IDs to show, if a group pin was tapped
@@ -17,7 +18,7 @@ interface Props {
   now: Date;
 }
 
-export function PlaceList({ found, journeys, sort, onSort, onClear, group, onShowAll, now }: Props) {
+export function PlaceList({ found, journeys, sort, showVouchers, onSort, onClear, group, onShowAll, now }: Props) {
   const shown = group ? found.places.filter((place) => group.includes(place.id)) : found.places;
   return (
     <>
@@ -61,6 +62,9 @@ export function PlaceList({ found, journeys, sort, onSort, onClear, group, onSho
               <span className="facts">
                 Reviews+ {ratingOf(place)} · Spend {spendOf(place)}
               </span>
+              {showVouchers && place.cdc_vouchers ? (
+                <span className="facts">CDC vouchers: {place.cdc_vouchers.answer}</span>
+              ) : null}
               <span className="travel">
                 <Minutes journey={journeys.get(place.id)!} /> · {journeys.get(place.id)!.route}
               </span>

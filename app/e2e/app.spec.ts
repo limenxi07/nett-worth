@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { DAYS, type Hours, type Menu, type Place, type ReviewsPlus, type Spend } from "../src/places";
+import { DAYS, type Hours, type Menu, type Place, type ReviewsPlus, type Spend, type Vouchers } from "../src/places";
 
 // Invented places. The clock is set to a Tuesday, 1 am in Singapore.
 const NOW = new Date("2026-12-22T01:00:00+08:00");
@@ -45,6 +45,13 @@ const spend = (changes: Partial<Spend>): Spend => ({
   ...changes,
 });
 
+const vouchers = (changes: Partial<Vouchers>): Vouchers => ({
+  answer: "On official list",
+  review_count: 0,
+  date: "2026-12-18",
+  ...changes,
+});
+
 const place = (id: string, name: string, changes: Partial<Place>): Place => ({
   id,
   name,
@@ -65,6 +72,7 @@ const place = (id: string, name: string, changes: Partial<Place>): Place => ({
   reviews_plus: null,
   menu: null,
   spend: null,
+  cdc_vouchers: null,
   ...changes,
 });
 
@@ -76,6 +84,7 @@ const LATE_BAR = place("late", "Late Bar", {
   reviews_plus: reviewsPlus({}),
   menu: menu({}),
   spend: spend({}),
+  cdc_vouchers: vouchers({}),
 });
 const NOODLES = place("noodles", "Test Noodles", {
   place_type: "Hawker",
@@ -486,6 +495,37 @@ test("a menu nobody has looked for is Unknown, not missing", async ({ page }) =>
   await expect(menuOf(page)).not.toContainText(/No menu found|last updated/);
 });
 
+const MAY_STILL = "It may still take them. Look for a CDC Vouchers sticker, or ask";
+for (const [changes, words] of [
+  [{}, "On official list List checked 18 December 2026"],
+  [
+    { answer: "Reviews say yes", review_count: 2 },
+    "Reviews say yes From 2 reviews, the latest on 18 December 2026. Not found on official list",
+  ],
+  [
+    { answer: "Reviews say no", review_count: 1 },
+    "Reviews say no From 1 review, the latest on 18 December 2026. Not found on official list",
+  ],
+  [{ answer: "Not found on official list" }, `Not found on official list ${MAY_STILL} List checked 18 December 2026`],
+  [{ answer: "Reviews say yes" }, "Reviews say yes"], // the owner's answer, with no reviews behind it
+] as [Partial<Vouchers>, string][]) {
+  test(`CDC vouchers can be: ${words}`, async ({ page }) => {
+    await openBar(page, { cdc_vouchers: vouchers(changes) });
+    const section = page.getByRole("region", { name: "CDC vouchers" });
+    await expect(section).toHaveText(`CDC vouchers ${words} CDC Vouchers GoWhere`, { useInnerText: true });
+    await expect(section.getByRole("link")).toHaveAttribute("href", "https://www.gowhere.gov.sg/cdcvouchers");
+    await expect(section).not.toContainText(/not accepted/i);
+    await expectNoSidewaysScrolling(page);
+  });
+}
+
+test("CDC vouchers are Unknown if the official list was never fetched", async ({ page }) => {
+  await openBar(page, { cdc_vouchers: null });
+  await expect(page.getByRole("region", { name: "CDC vouchers" })).toHaveText("CDC vouchers Unknown", {
+    useInnerText: true,
+  });
+});
+
 test("the map credits OneMap, as its terms require", async ({ page }) => {
   await openApp(page);
   await expect(map(page).getByRole("link", { name: "OneMap" })).toBeVisible();
@@ -496,7 +536,7 @@ test("the map credits OneMap, as its terms require", async ({ page }) => {
 test("details from later slices are left out", async ({ page }) => {
   await openApp(page, "/#/places/late");
   await expect(page.getByRole("article")).toBeVisible();
-  await expect(page.locator("body")).not.toContainText(/aircon|voucher|date night/i);
+  await expect(page.locator("body")).not.toContainText(/aircon|date night/i);
 });
 
 test("says so if the places cannot be loaded", async ({ page }) => {
@@ -777,6 +817,26 @@ test("cuisines to choose from are in order, and several can be chosen", async ({
   await expect(names(page)).toHaveText(["Late Bar", "Swiss Chalet"]);
 });
 
+test("filtering by CDC vouchers says why each place is there", async ({ page }) => {
+  const reviewed = place("reviewed", "Kopi Corner", {
+    cdc_vouchers: vouchers({ answer: "Reviews say yes", review_count: 1 }),
+  });
+  const missing = place("missing", "Missing Cafe", {
+    cdc_vouchers: vouchers({ answer: "Not found on official list" }),
+  });
+  await openApp(page, "/", [LATE_BAR, reviewed, missing]);
+  await expect(list(page).first()).not.toContainText("CDC");
+  await openFilters(page);
+  await filters(page).getByRole("checkbox", { name: "CDC vouchers" }).tap();
+  await expect(filters(page).getByRole("status")).toContainText("1 more is hidden");
+  await filters(page).getByRole("button", { name: "Done" }).tap();
+  await expect(list(page).filter({ hasText: "Late Bar" })).toContainText("CDC vouchers: On official list");
+  await expect(list(page).filter({ hasText: "Kopi Corner" })).toContainText("CDC vouchers: Reviews say yes");
+  await expect(names(page)).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Filters (1)" })).toBeVisible();
+  await expectNoSidewaysScrolling(page);
+});
+
 test("open now follows the time, and the open place keeps its pin", async ({ page }) => {
   await openApp(page, "/", SAMPLES);
   await openFilters(page);
@@ -883,5 +943,5 @@ test("filters that need later slices are not offered", async ({ page }) => {
   await openApp(page);
   await openFilters(page);
   await expect(filters(page)).toContainText("Place type");
-  await expect(filters(page)).not.toContainText(/aircon|voucher|CDC|date night/i);
+  await expect(filters(page)).not.toContainText(/aircon|date night/i);
 });

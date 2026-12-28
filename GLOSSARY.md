@@ -24,6 +24,7 @@ The words this project uses, in code, tests and the app. Rules are in `.scratch/
 - **Typical spend**: the nett cost of a typical meal for one person, shown as one $10 band, e.g. "$10–20". For a Restaurant it is the average (mean) main plus the average drink. For any other place type it is the average main alone. Alcohol counts only at a Bar.
 - **Aircon evidence**: one review or photo that says or shows whether a place has aircon. One is enough for an answer, but not to contradict what is usual for its hawker centre or mall.
 - **Partial**: the aircon answer for a place with both an air-conditioned room and other seating, such as tables outdoors.
+- **Official list**: the hawkers and shops that take CDC vouchers, from CDC Vouchers GoWhere. One entry on it is a **merchant**. A place that is not found on it may still take them.
 - **Date night**: the tag for a place where at least 2 of the newest 60 reviews suggest a date, with words such as "romantic" or "anniversary". Hawker places are not assessed.
 - **Refresh**: one run of `make refresh`, which updates every place. A run that stops is carried on by the next one, for up to 7 days.
 - **Top-up**: fetching the newest 100 reviews of a place with fewer than 50 counted ones, with Apify credit left over.

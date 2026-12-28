@@ -63,6 +63,12 @@ export interface Spend {
   updated: string;
 }
 
+export interface Vouchers {
+  answer: "On official list" | "Reviews say yes" | "Reviews say no" | "Not found on official list";
+  review_count: number; // how many reviews say so. 0 if the answer is from the list
+  date: string; // of the latest of those reviews, or the day the list was checked
+}
+
 export interface Place {
   id: string;
   name: string;
@@ -81,6 +87,7 @@ export interface Place {
   reviews_plus: ReviewsPlus | null; // null means Unknown
   menu: Menu | null; // null means Unknown, because nobody has looked for one
   spend: Spend | null; // null means Unknown, for the same reason
+  cdc_vouchers: Vouchers | null; // null means Unknown, because the official list was never fetched
 }
 
 /** Places have links, so the back button works and a place can be shared. */

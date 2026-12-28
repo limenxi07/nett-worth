@@ -21,6 +21,7 @@
 - Label the reviews with AI and print Reviews+ for the trial places: `make ratings` (needs Claude Code signed in to the Pro plan; model set in `ai.yaml`)
 - Find dishes to order and to skip at the trial places: `make dishes` (run `make ratings` first; about 40 AI calls on the Pro plan, then only what changed)
 - Label what the trial places' reviews and photos say about aircon, CDC vouchers, queues, cuisines and categories, and decide aircon: `make labels` (about 340 AI calls on the Pro plan the first time, then only what changed)
+- Fetch the official list of places that take CDC vouchers, then `make places`: `make vouchers` (no AI, no login). `make refresh` does it too. GovTech gave the owner permission to use the list. If the site refuses, leave it: the last list is kept, and the app shows its date
 - Collect the 20 aircon test places' reviews and photos: `make aircon-test-places` (spends Apify credit; ask the owner first. Never improve a prompt to suit these places)
 - Decide from their reviews which trial places suit a date night: `make date-night` (no AI)
 - Collect the 20 date night test places' reviews: `make date-night-test-places` (spends Apify credit; ask the owner first. Never change the rule to suit these places)

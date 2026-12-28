@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { cuisineChoices, EVERYTHING, findPlaces, type Query } from "./find";
-import type { Hours, Menu, Place, ReviewsPlus, Spend } from "./places";
+import type { Hours, Menu, Place, ReviewsPlus, Spend, Vouchers } from "./places";
 import type { Journey } from "./travel";
 
 const NOW = new Date("2026-12-21T12:00:00+08:00"); // a Monday
@@ -37,6 +37,7 @@ const place = (name: string, { minutes: _, ...changes }: Sample = {}): Place => 
   reviews_plus: null,
   menu: null,
   spend: null,
+  cdc_vouchers: null,
   ...changes,
 });
 
@@ -56,6 +57,10 @@ const rated = (rating: number | null, counted = 50, dishes: Partial<ReviewsPlus>
 
 const costs = (band: string | null): Sample => ({
   spend: { band, estimated: false, source: null, may_have_changed: false, updated: "2026-12-22" } satisfies Spend,
+});
+
+const vouchers = (answer: Vouchers["answer"]): Sample => ({
+  cdc_vouchers: { answer, review_count: 0, date: "2026-12-24" },
 });
 
 const monday = (...times: Hours["monday"]): Sample => ({
@@ -167,6 +172,17 @@ test("open now leaves out closed places, and those with unknown hours", () => {
     unknown: {},
   };
   expect(find(samples, { openNow: true })).toEqual({ names: ["open"], unknown: 1 });
+});
+
+test("CDC vouchers finds places on the list or that reviews say yes to, and not found is unknown", () => {
+  const samples = {
+    onList: vouchers("On official list"),
+    reviewsYes: vouchers("Reviews say yes"),
+    reviewsNo: vouchers("Reviews say no"),
+    notFound: vouchers("Not found on official list"),
+    unread: {},
+  };
+  expect(find(samples, { cdcVouchers: true })).toEqual({ names: ["onList", "reviewsYes"], unknown: 2 });
 });
 
 test("filters combine, and a place that one rules out is not counted as unknown", () => {
