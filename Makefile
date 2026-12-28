@@ -1,4 +1,4 @@
-.PHONY: walks stations stations-check stations-tuning refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
+.PHONY: vouchers walks stations stations-check stations-tuning refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
 
 install:
 	uv sync
@@ -90,6 +90,11 @@ places: tidy-raw
 # in .env). `make refresh` does this too. Run it after correcting a place's location, then `make places`.
 walks:
 	uv run --env-file .env python -m nettworth.find_walks
+
+# Fetch the official list of hawkers and shops that take CDC vouchers. `make refresh` does this too.
+# Then run `make places`.
+vouchers:
+	uv run python -m nettworth.merchant_list
 
 # Work out the minutes between all MRT and LRT stations, for the app. Run it after changing mrt.yaml,
 # or mrt_by_hand.yaml or mrt_transfers.yaml by hand. It asks OneMap

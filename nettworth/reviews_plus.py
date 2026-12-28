@@ -60,7 +60,7 @@ def calculate(reviews: Iterable[LabelledReview], today: date) -> ReviewsPlus:
     used = [review for review in newest_first if review.label is Label.COUNTED][:NEWEST_USED]
     # A freebie review is already left out of the mean. It also sets a warning, but takes no
     # points off: any penalty would be arbitrary, and one false review could hurt a stall.
-    a_year_ago = _a_year_before(today).isoformat()
+    a_year_ago = a_year_before(today).isoformat()
     return ReviewsPlus(
         rating=_mean([review.stars for review in used])
         if len(used) >= FEWEST_FOR_A_RATING
@@ -91,7 +91,7 @@ def _mean(stars: list[int]) -> float:
     return float(exact.quantize(Decimal("0.1"), ROUND_HALF_UP))
 
 
-def _a_year_before(day: date) -> date:
+def a_year_before(day: date) -> date:
     if (day.month, day.day) == (2, 29):
         day = day.replace(day=28)
     return day.replace(year=day.year - 1)
