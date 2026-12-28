@@ -130,6 +130,8 @@ def correct_row(row: dict[str, Any], changes: Mapping[str, Any]) -> list[str]:
             # The next refresh reads it. Until then it is only shown if there are no prices, because
             # these did not come from it.
             no_effect = bool(inside["dishes"]) and inside["website"] != value
+        elif field == "date_night":  # no Hawker place can have the tag
+            no_effect = bool(value) and row["place_type"] == PlaceType.HAWKER
         else:
             no_effect = inside is None or (group == "menu" and not inside["dishes"])
         if no_effect:

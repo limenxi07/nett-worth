@@ -88,6 +88,11 @@ def _yes_no(typed: Any) -> bool:
     return typed
 
 
+def _tag(typed: Any) -> bool | None:
+    """True, or None for no tag, because the app's data only ever says that a place has it."""
+    return True if _yes_no(typed) else None
+
+
 def _aircon(typed: Any) -> Aircon:
     """YAML reads Yes and No as true and false, unless they are in quotes."""
     if isinstance(typed, bool):
@@ -211,6 +216,8 @@ CORRECTABLE: dict[str, tuple[str, Read]] = {
     "place_type": _one_of(PlaceType),
     "cuisines": NAMES,
     "categories": (f'any of {", ".join(Category)}, or "none"', _categories),
+    # The app says the tag is "Based on what reviews say".
+    "date_night": ("true if its reviews suggest a date night, or false for no tag", _tag),
     "address": ('text, in quotes if it has a "#"', _address),
     "unit_number": TEXT_OR_NONE,
     "lat": ("a latitude in Singapore, such as 1.2804", _number(1.1, 1.5)),

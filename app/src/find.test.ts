@@ -26,6 +26,7 @@ const place = (name: string, { minutes: _, ...changes }: Sample = {}): Place => 
   place_type: "Restaurant",
   cuisines: null,
   categories: [],
+  date_night: null,
   address: "",
   unit_number: null,
   lat: 1.28,
@@ -202,6 +203,13 @@ test("CDC vouchers finds places on the list or that reviews say yes to, and not 
     unread: {},
   };
   expect(find(samples, { cdcVouchers: true })).toEqual({ names: ["onList", "reviewsYes"], unknown: 2 });
+});
+
+test("date night finds only tagged places, and one with no tag is never unknown", () => {
+  const samples = { tagged: { date_night: true }, untagged: {} } satisfies Record<string, Sample>;
+  expect(find(samples, { dateNight: true })).toEqual({ names: ["tagged"], unknown: 0 });
+  // Not even if something else about it is unknown.
+  expect(find(samples, { dateNight: true, openNow: true })).toEqual({ names: [], unknown: 1 });
 });
 
 test("filters combine, and a place that one rules out is not counted as unknown", () => {

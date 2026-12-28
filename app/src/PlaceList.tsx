@@ -1,4 +1,5 @@
 import { Categories } from "./Categories";
+import { DateNightTag } from "./DateNightTag";
 import { countOf, Unknown } from "./Filters";
 import { type Found, type Sort, SORTS } from "./find";
 import { OpenStatus } from "./OpenStatus";
@@ -69,6 +70,7 @@ export function PlaceList({ found, journeys, sort, showVouchers, onSort, onClear
                 <Minutes journey={journeys.get(place.id)!} /> · {journeys.get(place.id)!.route}
               </span>
               <Categories categories={place.categories} />
+              <DateNightTag date_night={place.date_night} />
             </a>
           </li>
         ))}

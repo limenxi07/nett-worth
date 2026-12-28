@@ -18,6 +18,7 @@ export interface Query {
   minRating: number | null;
   aircon: ("Yes" | "No")[]; // any of these will do. "Yes" finds Partial places too
   cdcVouchers: boolean; // on the official list, or reviews say yes
+  dateNight: boolean; // has the tag
   openNow: boolean;
   sort: Sort;
 }
@@ -31,6 +32,7 @@ export const EVERYTHING: Query = {
   minRating: null,
   aircon: [],
   cdcVouchers: false,
+  dateNight: false,
   openNow: false,
   sort: "travel time",
 };
@@ -115,7 +117,7 @@ function plain(text: string): string {
 /** Whether a place passes each filter that is on. */
 function answersTo(query: Query, place: Place, minutes: number, now: Date): (boolean | "unknown")[] {
   const answers: (boolean | "unknown")[] = [];
-  const { cuisines, placeTypes, spendUnder, maxMinutes, minRating, aircon, cdcVouchers, openNow } = query;
+  const { cuisines, placeTypes, spendUnder, maxMinutes, minRating, aircon, cdcVouchers, dateNight, openNow } = query;
   if (cuisines.length) answers.push(hasCuisine(place, cuisines));
   if (placeTypes.length) answers.push(placeTypes.includes(place.place_type));
   if (spendUnder !== null) {
@@ -132,6 +134,8 @@ function answersTo(query: Query, place: Place, minutes: number, now: Date): (boo
     answers.push(answer === "Unknown" ? "unknown" : aircon.includes(answer === "No" ? "No" : "Yes"));
   }
   if (cdcVouchers) answers.push(takesVouchers(place));
+  // The data does not say why a place has no tag, so it is only left out, never counted as unknown.
+  if (dateNight) answers.push(place.date_night === true);
   if (openNow) answers.push(place.hours ? isOpen(place.hours, now) : "unknown");
   return answers;
 }
