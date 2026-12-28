@@ -88,6 +88,7 @@ FIELDS: dict[str, Visibility] = {
     "cdc_vouchers.review_count": SHOWN,
     "cdc_vouchers.date": SHOWN,
     "peak_times.busiest": SHOWN,
+    "peak_times.queue_mealtimes": SHOWN,
     "peak_times.updated": SHOWN,
 }
 # The travel time table is not about places, so it has its own list.

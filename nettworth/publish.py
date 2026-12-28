@@ -23,6 +23,7 @@ from nettworth.menu_store import MenuStore
 from nettworth.menus import Dish, Menu, Rates, load_rates
 from nettworth.merchant_list import MerchantStore
 from nettworth.overrides import Overrides
+from nettworth.peak_times import busiest_days, queue_mealtimes
 from nettworth.place_facts import (
     aircon_evidence,
     counted_topics,
@@ -165,6 +166,7 @@ def publish(
                 "cdc_vouchers": _vouchers(
                     place_id, is_on_list, merchants.checked(), reviews, labels, changes, today
                 ),
+                "peak_times": _peak_times(listing, reviews, labels, changes),
             }
         )
         ignored += correct_row(rows[-1], changes)
@@ -316,6 +318,26 @@ def _vouchers(
         by_list = corrected in (Answer.ON_LIST, Answer.NOT_FOUND)
         return {"answer": corrected, "review_count": 0, "date": checked if by_list else None}
     return {"answer": found.answer, "review_count": found.reviews, "date": found.date}
+
+
+def _peak_times(
+    listing: Listing, reviews: ReviewStore, labels: LabelStore, changes: Mapping[str, Any]
+) -> dict[str, Any] | None:
+    """When the place is crowded. Nothing in either list means "Unknown".
+
+    None also means "Unknown", because some reviews were never collected or read. Every stored review
+    is used, not only the ones Reviews+ counts (spec 6.9). They are used only if there are no busiest
+    days, so the owner's corrections are needed here already.
+    """
+    if busiest := changes.get("peak_times.busiest", busiest_days(listing.popular_times)):
+        return {"busiest": busiest, "queue_mealtimes": [], "updated": listing.collected}
+    collected, topics = reviews.collected(listing.place_id), labels.topics(listing.place_id)
+    mealtimes = changes.get("peak_times.queue_mealtimes", queue_mealtimes(topics.values()))
+    unread = any(one[0] not in topics for one in reviews.reviews(listing.place_id))
+    if not mealtimes and (unread or not collected):
+        return None
+    updated = collected or listing.collected  # the owner can answer before any review is collected
+    return {"busiest": [], "queue_mealtimes": mealtimes, "updated": updated}
 
 
 def _priced(dish: Dish) -> dict[str, Any]:

@@ -39,6 +39,7 @@ const place = (name: string, { minutes: _, ...changes }: Sample = {}): Place => 
   spend: null,
   aircon: null,
   cdc_vouchers: null,
+  peak_times: null,
   ...changes,
 });
 

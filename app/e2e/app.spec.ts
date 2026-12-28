@@ -4,6 +4,7 @@ import {
   DAYS,
   type Hours,
   type Menu,
+  type PeakTimes,
   type Place,
   type ReviewsPlus,
   type Spend,
@@ -92,6 +93,7 @@ const place = (id: string, name: string, changes: Partial<Place>): Place => ({
   spend: null,
   aircon: null,
   cdc_vouchers: null,
+  peak_times: null,
   ...changes,
 });
 
@@ -585,6 +587,49 @@ test("CDC vouchers are Unknown if the official list was never fetched", async ({
   await expect(page.getByRole("region", { name: "CDC vouchers" })).toHaveText("CDC vouchers Unknown", {
     useInnerText: true,
   });
+});
+
+const peakTimes = (changes: Partial<PeakTimes>): PeakTimes => ({
+  busiest: [],
+  queue_mealtimes: [],
+  updated: "2026-12-18",
+  ...changes,
+});
+const peakTimesOf = (page: Page) => page.getByRole("region", { name: "Peak times" });
+
+test("peak times show the two busiest days, and never as live", async ({ page }) => {
+  const busiest = ["Fri, lunch (11 am–1 pm, 2–3 pm) and dinner (7–9 pm)", "Sat, supper (10 pm–1 am)"];
+  await openBar(page, { peak_times: peakTimes({ busiest }) });
+  await expect(peakTimesOf(page).getByRole("list", { name: "Usually busiest" }).getByRole("listitem")).toHaveText(busiest);
+  await expect(peakTimesOf(page)).toContainText("Peak times last updated 18 December 2026");
+  await expect(peakTimesOf(page)).not.toContainText(/unknown|queues|live|now/i);
+  await expectNoSidewaysScrolling(page);
+});
+
+for (const [mealtimes, words] of [
+  [["Lunch"], "lunch"],
+  [["Lunch", "Dinner"], "lunch and dinner"],
+  [["Breakfast", "Lunch", "Supper"], "breakfast, lunch and supper"],
+] as [PeakTimes["queue_mealtimes"], string][]) {
+  test(`peak times can come from reviews that mention queues at ${words}`, async ({ page }) => {
+    await openBar(page, { peak_times: peakTimes({ queue_mealtimes: mealtimes }) });
+    await expect(peakTimesOf(page)).toHaveText(
+      `Peak times Reviews mention queues at ${words} Peak times last updated 18 December 2026`,
+      { useInnerText: true },
+    );
+  });
+}
+
+test("peak times are Unknown if nothing says when, with the date it was checked", async ({ page }) => {
+  await openBar(page, { peak_times: peakTimes({}) });
+  await expect(peakTimesOf(page)).toHaveText("Peak times Unknown Peak times last updated 18 December 2026", {
+    useInnerText: true,
+  });
+});
+
+test("peak times nobody has looked for are Unknown, with no date", async ({ page }) => {
+  await openBar(page, { peak_times: null });
+  await expect(peakTimesOf(page)).toHaveText("Peak times Unknown", { useInnerText: true });
 });
 
 test("the map credits OneMap, as its terms require", async ({ page }) => {

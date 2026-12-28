@@ -326,6 +326,10 @@ A peak hour is one at 80% or more of that place's busiest hour in the week. Popu
 | Dinner | 5:30 pm to 9:29 pm |
 | Supper | 9:30 pm to 4:59 am |
 
+- **Busiest days:** a day is as busy as its busiest hour. If two are the same, the one busier over the whole day comes first. A day with no peak hour is left out, so there may be only one.
+- **After midnight:** hours before 5 am count as the end of the day Google lists them under, e.g. "Fri, supper (10 pm–1 am)".
+- **Reviews:** used only if there are no popular times. Every stored review counts, even one that Reviews+ leaves out, because it can still say truly that there was a queue.
+
 ### 6.10 Reviews+: which reviews count
 A review is excluded, whatever its star rating, if it is:
 
@@ -417,7 +421,7 @@ The 60-stall limit in section 4 still counts only stalls in the three named hawk
 | Practical | Aircon | Yes, No, Partial, Unknown, with evidence count | Shown |
 | Practical | Aircon source | Usual for its hawker centre, Usual for its mall, or nothing if its own reviews and photos decided or it is Unknown | Shown |
 | Practical | CDC vouchers | On official list, Reviews say yes, Reviews say no, Not found on official list; or Unknown if the list was never fetched. With date and review count | Shown |
-| Practical | Peak times | Two busiest days with hours and mealtimes; a mealtime mentioned in reviews; or Unknown | Shown |
+| Practical | Peak times | Two busiest days with hours and mealtimes; mealtimes at which at least 3 reviews mention queues; or Unknown | Shown |
 
 Worked out live and not stored: travel time and route, and Open now, Closed or Unknown.
 

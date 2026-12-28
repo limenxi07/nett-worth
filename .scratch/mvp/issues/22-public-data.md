@@ -22,3 +22,5 @@ Publish the derived data with a schema and a plain-language guide.
 ## Comments
 
 **28 December 2026: notes from ticket 20.** `cdc_vouchers.answer` comes from GovTech's CDC Vouchers GoWhere list, used with permission given to the owner, not under an open licence. Say so in the data description, so that nobody thinks they may copy it onwards. `cdc_vouchers.date` is the day the list was fetched, or the date of the latest review if the answer is from reviews. "Not found on official list" does not mean "Not accepted".
+
+**28 December 2026: notes from ticket 21.** `peak_times.busiest` is a list of up to 2 finished lines, busiest first, such as "Fri, lunch (12–2 pm)". `peak_times.queue_mealtimes` is a list of mealtimes at which at least 3 reviews mention queues, used only if there are no popular times. If both are empty, the answer is Unknown. `peak_times` is null, which also means Unknown, if there are no popular times and reviews that were never collected or read could still give an answer. The guide must say that these are usual times, never live.

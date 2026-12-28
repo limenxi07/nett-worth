@@ -26,6 +26,7 @@ def unknowns(places: Sequence[dict[str, Any]]) -> list[str]:
     no_walks = [one["name"] for one in places if one["nearest_stations"] is None]
     no_aircon = [one["name"] for one in places if one["aircon"] is None]
     no_vouchers = [one["name"] for one in places if one["cdc_vouchers"] is None]
+    no_peaks = [one["name"] for one in places if one["peak_times"] is None]
     lines = []
     if unrated:
         lines.append(f"  Reviews+ at {_list(unrated)}. {_fix('make reviews` and `make ratings')}")
@@ -40,6 +41,8 @@ def unknowns(places: Sequence[dict[str, Any]]) -> list[str]:
     if no_vouchers:
         fix = "Run `make vouchers`, then `make places`."
         lines.append(f"  CDC vouchers at {_list(no_vouchers)}. {fix}")
+    if no_peaks:
+        lines.append(f"  Peak times at {_list(no_peaks)}. {_fix('make reviews` and `make labels')}")
     if not lines:
         return ["No place shows Unknown because a step was not run."]
     return ["NEEDS ATTENTION: the app shows Unknown for", *lines]

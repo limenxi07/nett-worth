@@ -5,6 +5,7 @@ import { LONG_DATE } from "./dates";
 import { formatTimes, today } from "./hours";
 import { NettMenu } from "./NettMenu";
 import { OpenStatus } from "./OpenStatus";
+import { PeakTimes } from "./PeakTimes";
 import { DAYS, type Hours, type Place } from "./places";
 import { Ratings } from "./Ratings";
 import type { Journey, Start } from "./travel";
@@ -60,6 +61,7 @@ export function PlaceDetails({ place, journey, start, now }: Props) {
       </p>
       <AirconAnswer aircon={place.aircon} />
       <VoucherAnswer vouchers={place.cdc_vouchers} />
+      <PeakTimes peakTimes={place.peak_times} />
       {/* Last, because it can be very long. */}
       <NettMenu menu={place.menu} googleMaps={place.google_maps} now={now} />
     </article>

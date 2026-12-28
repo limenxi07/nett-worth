@@ -19,11 +19,12 @@ def run(
     no_walks: tuple[str, ...] = (),
     no_aircon: tuple[str, ...] = (),
     no_vouchers: tuple[str, ...] = (),
+    no_peaks: tuple[str, ...] = (),
     **places: dict[str, list[str] | None] | None,
 ) -> None:
     """`no_menu` names the places whose menus were never read, `no_walks` those with no stations,
-    `no_aircon` those whose aircon was never decided, and `no_vouchers` those not looked for on the
-    official voucher list."""
+    `no_aircon` those whose aircon was never decided, `no_vouchers` those not looked for on the
+    official voucher list, and `no_peaks` those whose reviews were never read for queues."""
     file = folder / "places.json"
     rows: list[dict[str, Any]] = [
         {
@@ -33,6 +34,7 @@ def run(
             "nearest_stations": None if name in no_walks else [],
             "aircon": None if name in no_aircon else {"answer": "Unknown"},
             "cdc_vouchers": None if name in no_vouchers else {},
+            "peak_times": None if name in no_peaks else {"busiest": []},
         }
         for name, found in places.items()
     ]
@@ -44,7 +46,10 @@ def run(
 def test_names_each_place_and_the_command_that_fixes_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    run(tmp_path, monkeypatch, ("Gamma",), ("Beta",), ("Delta",), ("Delta",), Alpha=None, Beta=UNREAD, Gamma=READ, Delta=UNREAD)
+    run(
+        tmp_path, monkeypatch, ("Gamma",), ("Beta",), ("Delta",), ("Delta",), ("Gamma",),
+        Alpha=None, Beta=UNREAD, Gamma=READ, Delta=UNREAD,
+    )  # fmt: skip
     assert capsys.readouterr().out.splitlines() == [
         "NEEDS ATTENTION: the app shows Unknown for",
         "  Reviews+ at 1 place: Alpha. "
@@ -59,6 +64,9 @@ def test_names_each_place_and_the_command_that_fixes_it(
         "  Aircon at 1 place: Delta. "
         "Run `make refresh`, or for a trial place `make labels`, then `make places`.",
         "  CDC vouchers at 1 place: Delta. Run `make vouchers`, then `make places`.",
+        "  Peak times at 1 place: Gamma. "
+        "Run `make refresh`, or for a trial place `make reviews` and `make labels`, "
+        "then `make places`.",
     ]
 
 

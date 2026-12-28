@@ -21,7 +21,7 @@ from nettworth.merchant_list import MerchantStore
 from nettworth.place_type import PlaceType
 from nettworth.public_fields import problems
 from nettworth.publish import publish
-from nettworth.review_topics import Category, Topics, Vouchers
+from nettworth.review_topics import Category, Queue, Topics, Vouchers
 from nettworth.reviews import Photo, Review, ReviewStore
 from nettworth.reviews_plus import Label
 from nettworth.spend import Source, Spend
@@ -139,6 +139,11 @@ def test_publishes_the_basics_of_a_place(data: Data) -> None:
         "spend": None,
         "aircon": None,
         "cdc_vouchers": None,
+        "peak_times": {
+            "busiest": ["Mon, lunch (12–1 pm)"],
+            "queue_mealtimes": [],
+            "updated": "2026-12-23",
+        },
     }
 
 
@@ -217,6 +222,54 @@ def test_nothing_internal_is_published(data: Data) -> None:
     data.publish()
     assert problems(data.output.parent) == []
     assert "REVIEW" not in data.output.read_text()
+
+
+def queues_at(data: Data, *mealtimes: Queue, label: Label = Label.COUNTED) -> None:
+    """Store one review for each of these, collected on 22 December 2026."""
+    for number, queue in enumerate(mealtimes, start=1):
+        data.review(number, label, Topics(queues=(queue,)))
+    ReviewStore(data.database).save_collected("id-1", date(2026, 12, 22))
+
+
+def test_popular_times_come_before_what_reviews_say(data: Data) -> None:
+    data.listings(row(popular_times={"Friday": {"12": 100, "13": 85}, "Saturday": {"19": 90}}))
+    queues_at(data, *[Queue.TEA] * 3)
+    assert data.publish()[0]["peak_times"] == {
+        "busiest": ["Fri, lunch (12–2 pm)", "Sat, dinner (7–8 pm)"],
+        "queue_mealtimes": [],
+        "updated": "2026-12-23",  # when the listing was collected
+    }
+    assert problems(data.output.parent) == []
+
+
+# A review left out of the rating can still say truly that there was a queue.
+@pytest.mark.parametrize("label", [Label.COUNTED, Label.FREEBIE])
+def test_without_popular_times_3_reviews_can_give_a_mealtime(data: Data, label: Label) -> None:
+    data.listings(row(popular_times=None))
+    queues_at(data, *[Queue.LUNCH] * 3, Queue.DINNER, label=label)
+    assert data.publish()[0]["peak_times"] == {
+        "busiest": [],
+        "queue_mealtimes": ["Lunch"],
+        "updated": "2026-12-22",  # when the reviews were collected
+    }
+    assert problems(data.output.parent) == []
+
+
+def test_peak_times_nobody_mentions_are_not_the_same_as_never_looking(
+    data: Data, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data.listings(row(popular_times=None))
+    assert data.publish()[0]["peak_times"] is None
+    assert "Peak times at 1 place: Test Noodles" in capsys.readouterr().out
+
+    queues_at(data, Queue.LUNCH, Queue.LUNCH, Queue.NO_TIME)
+    unknown = {"busiest": [], "queue_mealtimes": [], "updated": "2026-12-22"}
+    assert data.publish()[0]["peak_times"] == unknown
+    assert "Peak times at" not in capsys.readouterr().out
+
+    unread = Review("new", "id-1", "2026-12-21", 5, "TEXT", "", "en", ())
+    ReviewStore(data.database).save_reviews([unread])
+    assert data.publish()[0]["peak_times"] is None
 
 
 LIKED, NEUTRAL, DISLIKED = Opinion.POSITIVE, Opinion.NEUTRAL, Opinion.NEGATIVE

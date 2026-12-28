@@ -28,3 +28,5 @@ Add a public, read-only connector that uses the shared module from ticket 18.
 **28 December 2026: notes from ticket 19.** For "aircon place", ask `findPlaces` for `aircon: ["Yes"]`, which finds Partial places too. Partial means an air-conditioned room and other seats, such as tables outside. When giving an answer, say if `aircon.source` is set: it is then only what is usual for the hawker centre or mall.
 
 **28 December 2026: notes from ticket 20.** `cdcVouchers` in `Query` finds "On official list" and "Reviews say yes". Give each place's answer in words, so an assistant never reads "Not found on official list" as "Not accepted".
+
+**28 December 2026: notes from ticket 21.** `get_place` returns `peak_times` as ticket 22 describes it. It has no filter. The tool's description must not call it live, or an assistant may answer "is it crowded now?" with it.
