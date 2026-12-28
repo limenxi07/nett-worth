@@ -208,7 +208,7 @@ test("CDC vouchers finds places on the list or that reviews say yes to, and not 
 test("date night finds only tagged places, and one with no tag is never unknown", () => {
   const samples = { tagged: { date_night: true }, untagged: {} } satisfies Record<string, Sample>;
   expect(find(samples, { dateNight: true })).toEqual({ names: ["tagged"], unknown: 0 });
-  // Not even if something else about it is unknown.
+  // The 1 is the tagged place, whose hours are unknown. The untagged one is ruled out.
   expect(find(samples, { dateNight: true, openNow: true })).toEqual({ names: [], unknown: 1 });
 });
 

@@ -30,3 +30,5 @@ Add a public, read-only connector that uses the shared module from ticket 18.
 **28 December 2026: notes from ticket 20.** `cdcVouchers` in `Query` finds "On official list" and "Reviews say yes". Give each place's answer in words, so an assistant never reads "Not found on official list" as "Not accepted".
 
 **28 December 2026: notes from ticket 21.** `get_place` returns `peak_times` as ticket 22 describes it. It has no filter. The tool's description must not call it live, or an assistant may answer "is it crowded now?" with it.
+
+**29 December 2026: notes from ticket 26.** `dateNight: true` in `Query` finds only places with the tag. Untagged places are left out and never counted in `unknown`. The tools must not say that a place without the tag is unsuitable or was not assessed, so `get_place` should say nothing about date night when `date_night` is `null`, or its description must explain it as ticket 22 does.

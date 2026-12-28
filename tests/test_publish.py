@@ -495,8 +495,13 @@ def test_a_place_with_no_date_night_answer_is_named(
     data.listings(row(categories=["Thai restaurant"]))
     data.publish({"id-1": None})
     assert "Places with no date night answer: 1 (Test Noodles)." in capsys.readouterr().out
+    data.date_night(DateNight.NOT_ASSESSED)  # it was a Hawker place, but its type was corrected
+    data.publish({"id-1": None})
+    assert "Places with no date night answer: 1 (Test Noodles)." in capsys.readouterr().out
     data.date_night(DateNight.NO)
     data.publish({"id-1": None})
+    assert "Places with no date night answer: 0." in capsys.readouterr().out
+    data.publish()  # a Hawker place needs none
     assert "Places with no date night answer: 0." in capsys.readouterr().out
 
 

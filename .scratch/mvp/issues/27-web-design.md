@@ -37,3 +37,5 @@ Give the app a considered look of its own, once every detail and filter is on sc
 **28 December 2026: notes from ticket 20.** `VoucherAnswer.tsx` sits after aircon. The words "It may still take them" must stay with "Not found on official list". While the voucher filter is on, each place in the list has one more line.
 
 **28 December 2026: notes from ticket 21.** "Peak times" says "Unknown" at all 20 trial places, and will at most others, so it should take little room when it does. With popular times it can be long: "Fri, lunch (11 am–1 pm, 2–3 pm) and dinner (7–9 pm)".
+
+**29 December 2026: notes from ticket 26.** The "Date night" tag, with its note "Based on what reviews say", is in `DateNightTag.tsx`. It is under the categories, in the list and on the place page. Keep the note with the tag, and keep the tag apart from the place type and the categories. A place with no tag must show nothing, not a greyed-out tag. Only 1 of the 20 trial places has it, so design a filter result of 1 place too. Its filter is beside "Open now" and "CDC vouchers".

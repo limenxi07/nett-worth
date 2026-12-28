@@ -190,13 +190,14 @@ def publish(
     print(f"Reviews with no label: {_total(no_label)}. `make ratings` labels the trial places'.")
     unread = [(name, len(set(reviews.counted(one)) - dishes.read(one).keys())) for one, name in ids]
     print(f"Counted reviews not read for dishes: {_total(unread)}. `make dishes` reads the trial places'.")
-    # The app and its data must not tell these from places with no tag, so only the owner is told.
-    unasked = [
-        (row["name"], int(not nights.answer(row["id"])))
+    # The app shows a place nobody has assessed as it does one with no tag, so only this says which.
+    # One whose type was Hawker until the owner corrected it is assessed at the next refresh.
+    unassessed = [
+        (row["name"], int(_assessed(row["id"], nights) in (None, DateNight.NOT_ASSESSED)))
         for row in rows
         if row["place_type"] != PlaceType.HAWKER
     ]
-    print(f"Places with no date night answer: {_total(unasked)}. `make date-night` decides the trial places'.")
+    print(f"Places with no date night answer: {_total(unassessed)}. `make date-night` decides the trial places'.")
     if new_cuisines:
         print("New cuisine labels to check and add to cuisines.yaml:", *new_cuisines, sep="\n  ")
     print("\n".join(unknowns(rows)))
@@ -219,9 +220,14 @@ def _date_night(place_id: str, its_type: PlaceType, nights: DateNightStore) -> b
     Never False, which would say the place is unsuitable. How many reviews suggest a date night is
     Internal: never add it. `its_type` is the corrected one, as no Hawker place can have the tag.
     """
-    stored = nights.answer(place_id)
-    tagged = stored is not None and stored[0] is DateNight.YES and its_type != PlaceType.HAWKER
+    tagged = _assessed(place_id, nights) is DateNight.YES and its_type != PlaceType.HAWKER
     return True if tagged else None
+
+
+def _assessed(place_id: str, nights: DateNightStore) -> DateNight | None:
+    """The stored answer without its count, which is Internal."""
+    stored = nights.answer(place_id)
+    return stored[0] if stored else None
 
 
 def _reviews_plus(
