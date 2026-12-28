@@ -91,6 +91,7 @@ FIELDS: dict[str, Visibility] = {
     "peak_times.queue_mealtimes": SHOWN,
     "peak_times.updated": SHOWN,
 }
+SCHEMA = "schema.json"  # describes places.json, so its own fields are the ones it describes
 # The travel time table is not about places, so it has its own list.
 TRAVEL_TABLE = "stations.json"
 TRAVEL_TABLE_FIELDS = {"stations.name", "stations.lat", "stations.lon", "minutes"}
@@ -115,7 +116,13 @@ def problems(folder: Path) -> list[str]:
     found = [] if files else [f"{folder} has no files to check"]
     for path in files:
         name = path.relative_to(folder)
-        if path.suffix == ".json":
+        if path.name == SCHEMA:
+            text = path.read_text(encoding="utf-8")
+            described = [one.removeprefix("places.") for one in schema_fields(json.loads(text))]
+            wrong = [(one, problem) for one in described if (problem := _problem(one, False))]
+            found += [f"{name}: {one or 'the file'} is {problem}" for one, problem in wrong]
+            found += [f"{name}: names {one}, an Internal field" for one in _internal_names_in(text)]
+        elif path.suffix == ".json":
             data = json.loads(path.read_text(encoding="utf-8"))
             for field, empty in sorted(set(_fields(data))):
                 if path.name == TRAVEL_TABLE and field in TRAVEL_TABLE_FIELDS:
@@ -124,13 +131,27 @@ def problems(folder: Path) -> list[str]:
                     found.append(f"{name}: {field} is {problem}")
         elif path.suffix in CODE:
             text = path.read_text(encoding="utf-8")
-            inside = [one for one in sorted(INTERNAL_NAMES) if re.search(rf"\b{one}\b", text)]
-            found += [f"{name}: {one} is an Internal field" for one in inside]
+            found += [f"{name}: {one} is an Internal field" for one in _internal_names_in(text)]
             if REVIEW_SCREEN in text:
                 found.append(f"{name}: has part of the review screen")
         else:  # such as a photo or database. Add its type here only with a way to check it.
             found.append(f"{name}: files of this type are not checked, so cannot be public")
     return found
+
+
+def schema_fields(schema: dict[str, Any], path: str = "") -> Iterator[str]:
+    """The path of every field a JSON Schema describes, such as "places.hours.monday"."""
+    if "properties" in schema:
+        for name, inside in schema["properties"].items():
+            yield from schema_fields(inside, f"{path}.{name}" if path else name)
+    elif "items" in schema:
+        yield from schema_fields(schema["items"], path)
+    else:
+        yield path
+
+
+def _internal_names_in(text: str) -> list[str]:
+    return [one for one in sorted(INTERNAL_NAMES) if re.search(rf"\b{one}\b", text)]
 
 
 def _problem(field: str, empty: bool) -> str | None:

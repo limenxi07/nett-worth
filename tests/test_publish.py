@@ -20,6 +20,7 @@ from nettworth.menus import Charges, Dish, DishType, Kind, Menu, Promotion, Rate
 from nettworth.merchant_list import MerchantStore
 from nettworth.place_type import PlaceType
 from nettworth.public_fields import problems
+from nettworth.public_schema import mistakes
 from nettworth.publish import publish
 from nettworth.review_topics import Category, Queue, Topics, Vouchers
 from nettworth.reviews import Photo, Review, ReviewStore
@@ -30,6 +31,7 @@ from nettworth.station_walks import StationWalkStore
 from nettworth.store import ListingStore
 from tests.test_store import row, write
 
+SCHEMA = Path(__file__).parent.parent / "app" / "public" / "data" / "schema.json"
 RULES = CuisineRules({}, {"Teochew": "Chinese"}, frozenset({"Chinese"}), frozenset())
 RATES = Rates(Decimal("0.10"), Decimal("0.09"))
 TRIAL = {"id-1": "Test Food Centre"}  # place ID to hawker centre
@@ -97,7 +99,9 @@ class Data:
             self.output,
             date(2026, 12, 24),
         )
-        found: list[dict[str, Any]] = json.loads(self.output.read_text())["places"]
+        data = json.loads(self.output.read_text())
+        assert list(mistakes(data, json.loads(SCHEMA.read_text()))) == []
+        found: list[dict[str, Any]] = data["places"]
         return found
 
 
@@ -212,7 +216,7 @@ def test_the_menu_can_give_a_category(data: Data) -> None:
         for name in ("Ale", "Lager", "Stout", "Porter", "Pilsner")
     )
     menu = Menu(beers, Charges.ASSUMED_NETT, None, None)
-    MenuStore(data.database).save_menu("id-1", PlaceMenu(PlaceType.HAWKER, menu, None, "2026"))
+    MenuStore(data.database).save_menu("id-1", PlaceMenu(PlaceType.HAWKER, menu, None, "2026-12-24"))
     assert data.publish()[0]["categories"] == ["Drinks"]
 
 

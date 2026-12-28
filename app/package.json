@@ -7,7 +7,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run src server",
     "test:browser": "playwright test",
-    "build": "tsc --noEmit && vite build && cd .. && uv run python -m nettworth.public_fields app/dist && uv run python -m nettworth.private_fields && uv run python -m nettworth.unknowns app/dist/data/places.json"
+    "build": "tsc --noEmit && vite build && cd .. && uv run python -m nettworth.public_fields app/dist && uv run python -m nettworth.public_schema app/dist/data && uv run python -m nettworth.private_fields && uv run python -m nettworth.unknowns app/dist/data/places.json"
   },
   "dependencies": {
     "maplibre-gl": "^6.23.1",

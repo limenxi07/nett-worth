@@ -1,12 +1,14 @@
 """Seam: a folder of files about to go public in, what must not be there out (spec 6.4 and 6.14)."""
 
 import json
+import shutil
+import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from nettworth.public_fields import FIELDS, Visibility, problems
+from nettworth.public_fields import FIELDS, Visibility, main, problems
 
 ROOT = Path(__file__).parent.parent
 PLACE: dict[str, Any] = {
@@ -29,18 +31,51 @@ def test_shown_fields_can_be_public(tmp_path: Path) -> None:
     assert problems(site(tmp_path, PLACE)) == []
 
 
-@pytest.mark.parametrize(
-    "extra",
-    [
-        {"exclusion_tallies": {"blank": 3}},
-        {"exclusion_tallies": None},  # even with nothing in it
-        {"spend": {"band": "$10–20", "exact_spend": 12.5}},
-        {"menu": {"dishes": [{"name": "Laksa", "printed_price": 5}]}},
-    ],
-)
-def test_an_internal_field_is_a_problem(tmp_path: Path, extra: dict[str, Any]) -> None:
-    [problem] = problems(site(tmp_path, {**PLACE, **extra}))
-    assert "Internal" in problem and "places.json" in problem
+INTERNAL = [name for name, visibility in FIELDS.items() if visibility is Visibility.INTERNAL]
+
+
+@pytest.mark.parametrize("field", INTERNAL)
+def test_every_internal_field_stops_the_build_wherever_it_is(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field: str
+) -> None:
+    *groups, name = field.split(".")
+    monkeypatch.setattr(sys, "argv", ["public_fields", str(tmp_path)])
+
+    def stops_the_build(file: str, content: str) -> None:
+        site(tmp_path, PLACE)
+        main()  # nothing is wrong yet
+        (tmp_path / file).write_text(content)
+        with pytest.raises(SystemExit, match=rf"{file}.*{name}.* Internal field"):
+            main()
+        shutil.rmtree(tmp_path / "data")
+        (tmp_path / file).unlink(missing_ok=True)
+
+    values: tuple[Any, ...] = (3, None, [])  # even with nothing in it
+    for value in values:
+        inside: Any = {name: value}
+        described: Any = {"properties": {name: {"type": "number"}}}
+        for group in reversed(groups):
+            inside = {group: [inside]}
+            described = {"properties": {group: {"items": described}}}
+        stops_the_build("data/places.json", json.dumps({"places": [{**PLACE, **inside}]}))
+    stops_the_build("data/schema.json", json.dumps(described))
+    stops_the_build("llms.txt", f"- `{name}`: a number")
+    stops_the_build("app.js", f'const a=[{{"{name}":12.5}}]')
+
+
+def test_the_schema_can_only_describe_shown_fields(tmp_path: Path) -> None:
+    folder = site(tmp_path, PLACE)
+    place: dict[str, Any] = {"properties": {"name": {}, "hours": {"properties": {"monday": {}}}}}
+    schema = {"properties": {"places": {"items": place}}}
+    (folder / "data" / "schema.json").write_text(json.dumps(schema))
+    assert problems(folder) == []
+    place["properties"]["reviewer"] = {}
+    (folder / "data" / "schema.json").write_text(json.dumps(schema))
+    [problem] = problems(folder)
+    assert "reviewer is not on the list" in problem
+    (folder / "data" / "schema.json").write_text(json.dumps({"reviewer": "Someone"}))
+    [problem] = problems(folder)
+    assert "schema.json" in problem
 
 
 @pytest.mark.parametrize(

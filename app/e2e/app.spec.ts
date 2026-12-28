@@ -1069,3 +1069,15 @@ test("filters that need later slices are not offered", async ({ page }) => {
   await expect(filters(page)).toContainText("Place type");
   await expect(filters(page)).not.toContainText(/date night/i);
 });
+
+test("the files for AI agents are served as themselves, not as the app's page", async ({ request }) => {
+  const guide = await request.get("/llms.txt");
+  expect(guide.headers()["content-type"]).toContain("text/plain");
+  expect(await guide.text()).toMatch(/^# Nett Worth\n/);
+  const schema = await request.get("/data/schema.json");
+  expect(schema.headers()["content-type"]).toContain("application/json");
+  expect((await schema.json()).title).toBe("Nett Worth places");
+  const data = await request.get("/data/places.json");
+  expect(data.headers()["content-type"]).toContain("application/json");
+  expect((await data.json()).places.length).toBeGreaterThan(0);
+});
