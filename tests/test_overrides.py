@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from nettworth.aircon import Aircon
 from nettworth.menus import Charges, Dish, DishType, Menu, Promotion
 from nettworth.overrides import CORRECTABLE
 from nettworth.public_fields import FIELDS, Visibility, problems
@@ -121,6 +122,35 @@ def test_changes_reviews_plus_and_spend(data: Data) -> None:
     assert place["reviews_plus"]["order_this"] == ["Laksa", "Satay"]
     assert place["reviews_plus"]["rating"] == 5.0
     assert place["spend"]["band"] == "$40–50"
+
+
+def test_a_corrected_aircon_answer_drops_the_evidence_for_the_old_one(data: Data) -> None:
+    data.listings(row())
+    data.aircon(Aircon.YES, (Aircon.YES, Aircon.YES))
+    correct(data, "aircon.answer: no\naircon.updated: 2026-12-28")
+    assert data.publish()[0]["aircon"] == {
+        "answer": "No",
+        "review_count": 0,
+        "photo_count": 0,
+        "source": None,
+        "updated": "2026-12-28",
+    }
+    assert problems(data.output.parent) == []
+
+    correct(data, "aircon.answer: Yes")  # the same answer, so its evidence still holds
+    assert data.publish()[0]["aircon"]["photo_count"] == 2
+
+    correct(data, "aircon.answer: Partial\naircon.review_count: 3")
+    aircon = data.publish()[0]["aircon"]
+    assert (aircon["answer"], aircon["review_count"], aircon["photo_count"]) == ("Partial", 3, 0)
+
+
+@pytest.mark.parametrize("typed", ["answer: Maybe", "review_count: -1", "photo_count: two", "source: a mall"])
+def test_aircon_corrections_must_be_ones_the_app_can_show(data: Data, typed: str) -> None:
+    data.listings(row())
+    correct(data, f"aircon.{typed}")
+    with pytest.raises(SystemExit, match="aircon.* must be"):
+        data.publish()
 
 
 def test_changes_peak_times(data: Data) -> None:
@@ -419,7 +449,7 @@ def test_nearest_stations_must_be_1_or_2_real_ones_with_minutes(data: Data, type
 
 def test_every_field_the_app_shows_can_be_corrected() -> None:
     """A later ticket that shows a new field must make it correctable too."""
-    not_yet = {"date_night", "aircon", "cdc_vouchers"}
+    not_yet = {"date_night", "cdc_vouchers"}
     shown = {
         # Stations are corrected together, because a walk means nothing without its station.
         "nearest_stations" if field.startswith("nearest_stations.") else field

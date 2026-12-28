@@ -32,4 +32,6 @@ Give the app a considered look of its own, once every detail and filter is on sc
 
 **24 December 2026: notes from ticket 18.** The list now shows Reviews+, spend, travel time and open now for each place, in plain text. The search box, sort and filters are plain too. With 200 places there will be many more cuisines to choose from, so the filter box will be long. "Unknown" spend and "not enough data" take as much room as real values. The list does not say if spend came from Google or has no drink prices.
 
+**28 December 2026: notes from ticket 19.** Aircon is a section between opening hours and the menu. Vouchers and peak times will be beside it, so these short answers could share one block.
+
 **28 December 2026: notes from ticket 21.** "Peak times" says "Unknown" at all 20 trial places, and will at most others, so it should take little room when it does. With popular times it can be long: "Fri, lunch (11 am–1 pm, 2–3 pm) and dinner (7–9 pm)".

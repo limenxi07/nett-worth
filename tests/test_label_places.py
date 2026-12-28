@@ -102,14 +102,14 @@ def test_decides_aircon_from_reviews_and_photos_and_stores_the_evidence_count(
 ) -> None:
     ai = FakeAI(cold={"aircon": "Yes"}, room="Yes")
     store = run(tmp_path, ai, "cold", "Nice", photos=("room", "food"))
-    assert store.answer("place-1") == AirconAnswer(Aircon.YES, reviews=1, photos=1)
+    assert store.answer("place-1") == (AirconAnswer(Aircon.YES, reviews=1, photos=1), "2026-12-24")
     assert store.photo_aircon("place-1") == {"room": Aircon.YES, "food": Aircon.UNKNOWN}
     assert "1 of 1 places have an aircon answer" in capsys.readouterr().out
 
 
 def test_a_place_without_evidence_uses_the_default_for_its_building(tmp_path: Path) -> None:
     store = run(tmp_path, FakeAI(), "Nice", default=Aircon.NO)
-    assert store.answer("place-1") == AirconAnswer(Aircon.NO, reviews=0, photos=0)
+    assert store.answer("place-1") == (AirconAnswer(Aircon.NO, reviews=0, photos=0), "2026-12-24")
 
 
 def test_blank_reviews_are_labelled_without_the_ai(tmp_path: Path) -> None:

@@ -12,6 +12,7 @@ from typing import Any
 
 import pytest
 
+from nettworth.aircon import Aircon
 from nettworth.mrt_by_hand import SetTime, load_set_times, rides_by_hand, save_set_times
 from nettworth.mrt_times import Times, save_times
 from nettworth.menu_store import MenuStore, PlaceMenu
@@ -471,6 +472,47 @@ def test_a_place_can_have_no_menu_or_no_cuisine(review: Review) -> None:
     review.answer("no cuisine", "none")
     assert review.kinds() == []
     assert (review.shown()["cuisines"], review.shown()["menu"]["website"]) == (None, None)
+
+
+@pytest.mark.parametrize("answer", ["Yes", "No", "Partial"])
+def test_the_owner_can_say_if_a_place_has_aircon(review: Review, answer: str) -> None:
+    review.listings(row(categories=THAI))
+    review.aircon(Aircon.UNKNOWN)
+    review.today = date(2026, 12, 28)
+    review.answer("unknown aircon", answer)
+    assert review.kinds() == []
+    aircon = review.shown()["aircon"]
+    assert (aircon["answer"], aircon["updated"]) == (answer, "2026-12-28")
+    assert f"aircon: {answer}" in review.screen.state()["entries"][0]["says"]
+
+
+def test_unknown_aircon_says_why_and_is_asked_again_only_if_an_answer_is_found(review: Review) -> None:
+    review.listings(row(categories=THAI))
+    review.aircon(Aircon.UNKNOWN)
+    [item] = review.items()
+    assert item["evidence"][0]["facts"] == (("Reviews and photos", "None of them says"),)
+    review.aircon(Aircon.UNKNOWN, (Aircon.YES, Aircon.NO))
+    [item] = review.items()
+    assert item["evidence"][0]["facts"] == (("Reviews and photos", "2 photos disagree"),)
+
+    review.answer("unknown aircon", "Partial")
+    review.aircon(Aircon.UNKNOWN, (Aircon.YES, Aircon.NO, Aircon.NO))
+    assert review.kinds() == []  # still Unknown without the owner's answer
+
+    review.aircon(Aircon.YES, (Aircon.YES,) * 4)
+    [item] = review.items("changed")
+    assert item["evidence"][0]["facts"] == (("Found since", "Yes, from 4 photos"),)
+    assert review.publish()[0]["aircon"]["answer"] == "Partial"  # it applies until it is changed
+
+
+def test_aircon_is_asked_about_only_if_it_was_looked_for_and_not_found(review: Review) -> None:
+    review.listings(row(categories=THAI))
+    assert review.kinds() == []  # `make places` names the step that was not run
+    review.aircon(Aircon.NO)  # usual for its building
+    assert review.kinds() == []
+    review.aircon(Aircon.UNKNOWN)
+    review.overrides.write_text("- {place_id: id-1, date: 2026-12-24, change: {aircon.answer: Yes}}\n")
+    assert review.kinds() == []
 
 
 def test_cuisines_are_saved_as_a_correction(review: Review) -> None:

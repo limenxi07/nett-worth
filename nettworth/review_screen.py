@@ -120,7 +120,7 @@ class Screen:
             raise Refused("This item is no longer there. Reload the page.")
         listing = self._places()[item.place_id]
         entry = {**self._new_entry(listing), "item": item.record}
-        entry |= _changes(item, listing, answer, typed.strip())
+        entry |= _changes(item, listing, answer, typed.strip(), self._today())
         self._save(add_answer(self._entries(), entry))
         self._check_spelling(entry["change"]["cuisines"] if answer == "cuisines" else "")
 
@@ -313,7 +313,7 @@ def _name(entry: Entry, places: Mapping[str, Listing]) -> str:
     return place.name if place else str(entry.get("name") or entry["place_id"])
 
 
-def _changes(item: Item, listing: Listing, answer: str, typed: str) -> Entry:
+def _changes(item: Item, listing: Listing, answer: str, typed: str, today: date) -> Entry:
     """What this answer adds to the entry. An answer may change nothing in the app."""
     match item.kind, answer:
         case Kind.CHARGES, ("nett" | "both" | "service" | "gst"):
@@ -337,6 +337,8 @@ def _changes(item: Item, listing: Listing, answer: str, typed: str) -> Entry:
             return {"change": {"cuisines": typed}}
         case Kind.CUISINE, "none":
             return {"change": {"cuisines": "none"}}
+        case Kind.AIRCON, ("Yes" | "No" | "Partial"):
+            return {"change": {"aircon.answer": answer, "aircon.updated": today}}
         case (Kind.PAIR, "two") | (Kind.NO_MENU, "none"):
             return {}
     raise Refused("That is not an answer to this item.")
@@ -372,7 +374,8 @@ def _describe_field(field: str, value: Any) -> str:
         return "hidden" if value else "shown"
     if field == "same_as":
         return f"the same dish as {value}"
-    words = field.removeprefix("menu.").replace("_", " ").replace("website", "menu link")
+    words = field.removeprefix("menu.").removesuffix(".answer").replace(".", " ")
+    words = words.replace("_", " ").replace("website", "menu link")
     return f"{words}: {value}"
 
 

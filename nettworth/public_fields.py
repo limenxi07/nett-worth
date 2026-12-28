@@ -80,8 +80,9 @@ FIELDS: dict[str, Visibility] = {
     "spend.updated": SHOWN,
     # Practical
     "aircon.answer": SHOWN,
-    "aircon.reviews": SHOWN,
-    "aircon.photos": SHOWN,
+    "aircon.review_count": SHOWN,
+    "aircon.photo_count": SHOWN,  # not "photos", which private_fields.py refuses
+    "aircon.source": SHOWN,
     "aircon.updated": SHOWN,
     "cdc_vouchers.answer": SHOWN,
     "cdc_vouchers.reviews": SHOWN,

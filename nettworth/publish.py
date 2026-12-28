@@ -9,6 +9,7 @@ from typing import Any
 
 import yaml
 
+from nettworth.aircon import Aircon, AirconSource, decide_aircon
 from nettworth.categories import find_categories
 from nettworth.corrections import correct_menu, correct_row
 from nettworth.cuisines import CuisineRules, find_cuisines, load_cuisine_rules
@@ -22,6 +23,7 @@ from nettworth.menus import Dish, Menu, Rates, load_rates
 from nettworth.overrides import Overrides
 from nettworth.peak_times import busiest_days, queue_mealtimes
 from nettworth.place_facts import (
+    aircon_evidence,
     counted_topics,
     found_cuisines,
     maps_link,
@@ -146,6 +148,8 @@ def publish(
                 # None means the menu was never looked for ("Unknown"), not "No menu found".
                 "menu": _menu(saved.menu, updated) if saved else None,
                 "spend": _spend(saved.spend, updated, listing) if saved else None,
+                # None means nobody has worked it out. The app shows "Unknown" for that too.
+                "aircon": _aircon(place_id, hawker_centre, reviews, labels, changes),
                 "peak_times": _peak_times(listing, reviews, labels, changes),
             }
         )
@@ -239,6 +243,39 @@ def _spend(spend: Spend | None, menu_updated: str, listing: Listing) -> dict[str
         "source": spend.source,
         "may_have_changed": spend.may_have_changed,
         "updated": listing.collected if spend.source is Source.GOOGLE else menu_updated,
+    }
+
+
+def _aircon(
+    place_id: str,
+    hawker_centre: str | None,
+    reviews: ReviewStore,
+    labels: LabelStore,
+    changes: Mapping[str, Any],
+) -> dict[str, Any] | None:
+    """The stored answer, and whether it is only what is usual for the building.
+
+    It is if the evidence it was worked out from gives another answer, or none. Only hawker centres
+    and malls have a usual answer. If there is newer evidence, this cannot tell, so says nothing.
+    """
+    stored = labels.answer(place_id)
+    if not stored:
+        return None
+    found, updated = stored
+    corrected = changes.get("aircon.answer", found.answer)
+    if corrected != found.answer:  # what was found does not support the owner's answer
+        nothing = {"review_count": 0, "photo_count": 0, "source": None}
+        return {**nothing, "answer": corrected, "updated": updated}
+    own = decide_aircon(*aircon_evidence(place_id, reviews, labels))
+    same_evidence = (own.reviews, own.photos) == (found.reviews, found.photos)
+    from_building = same_evidence and found.answer not in (own.answer, Aircon.UNKNOWN)
+    usual = AirconSource.HAWKER_CENTRE if hawker_centre else AirconSource.MALL
+    return {
+        "answer": found.answer,
+        "review_count": found.reviews,
+        "photo_count": found.photos,
+        "source": usual if from_building else None,
+        "updated": updated,
     }
 
 
