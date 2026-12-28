@@ -76,6 +76,33 @@ def test_a_different_unit_number_is_a_different_stall() -> None:
     assert not listed(*names, units=("#01-10/11", "#01-07"))
 
 
+@pytest.mark.parametrize(
+    ("name", "merchant"),
+    [
+        ("Nylon Coffee SG", "NYLON COFFEE ROASTERS"),  # 78% alike
+        ("Po’s Muah Chee by TauNai", "PO'S MUAH CHEE"),  # one contains the other
+        ("Flakyhaus", "FLAKYHAUS TOWNER ROAD"),
+        ("TuanTuanYuanYuan", "TUAN TUAN YUAN YUAN DESSERTS"),  # whatever the spaces
+    ],
+)
+def test_the_same_unit_number_allows_a_less_similar_name(name: str, merchant: str) -> None:
+    assert listed(name, merchant, units=("#01-40", "#01-40"))
+    assert not listed(name, merchant, units=("#01-40", None))
+    assert not listed(name, merchant, units=(None, None))
+    assert not listed(name, merchant, units=("#01-40", "#01-41"))
+
+
+@pytest.mark.parametrize(
+    ("name", "merchant"),
+    [
+        ("Soon Lee Vegetarian", "SOON LEE YOU TIAO"),  # 67% alike, so perhaps a new tenant
+        ("Kopi", "KOPITIAM WESTERN GRILL"),  # too short to say which place it is
+    ],
+)
+def test_the_same_unit_number_is_not_enough_alone(name: str, merchant: str) -> None:
+    assert not listed(name, merchant, units=("#01-09", "#01-09"))
+
+
 def test_a_unit_number_that_only_one_side_has_is_ignored() -> None:
     names = ("Marina South Delicious Food", "MARINA SOUTH DELICIOUS FOOD")
     assert listed(*names, units=(None, "#01-35"))

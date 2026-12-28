@@ -15,7 +15,7 @@ Match places to the official CDC voucher list and use recent reviews as a second
 ## Acceptance criteria
 
 - [x] The GoWhere terms are checked and recorded first; if reuse is not allowed, stop and ask the owner
-- [x] Matches need the same postal code and at least 85% name similarity, and the same unit number where both have one. Unit tested
+- [x] Matches need the same postal code and at least 85% name similarity, and the same unit number where both have one. If the unit number is the same, 70% is enough, or one name containing the other (changed by the owner on 28 December 2026). Unit tested
 - [x] Shows "On official list" with the date checked, then "Reviews say yes" or "Reviews say no" with count and latest date, then "Not found on official list"
 - [x] Only reviews from the last 12 months count, and disagreement gives "Not found on official list"
 - [x] Never says "Not accepted" because of a missing match
@@ -112,3 +112,11 @@ Known limits:
 - Vouchers cannot buy alcohol. The app does not say so. No trial place on the list is a bar.
 
 Not verified: the fetch inside a real `make refresh`, because only the owner starts that. It is tested with an invented list, and `make vouchers`, which uses the same code, was run on the real one.
+
+**28 December 2026: a gentler name rule for the same unit number.** The owner asked why so many matches were missed, and whether map location could help. The figures above are from before this change.
+
+- Map location was tried on all 662 listings, and not built. Within 150 m it adds 1 match, "Good Day", whose postal code differs between the sources. The missed ones already share a postal code and unit number, and 24,764 of the 25,719 merchants share their exact coordinates with another.
+- The names are the cause: one side often has extra words. So the owner agreed that, where the postal code and unit number both match, 70% is enough, or one name containing the other.
+- This finds 22 more, 111 in all. By their names, all 22 look like the same business. The other 11 are still "Not found": some look like a new tenant ("Soon Lee Vegetarian" and "SOON LEE YOU TIAO"), and some are named only in Chinese by Google. None of the 20 trial places changed.
+- Risk: a new stall in the same unit, selling similar food under a similar name, would be called "On official list". Of 62,805 random pairs of different stalls at one postal code, 173 have names this alike.
+- The rule was chosen by looking at these 33 pairs, so it may do a little worse on new places.

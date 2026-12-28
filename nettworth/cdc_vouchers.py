@@ -12,6 +12,8 @@ from nettworth.review_topics import Vouchers
 from nettworth.reviews_plus import a_year_before
 
 FEWEST_PERCENT_ALIKE = 85
+FEWEST_PERCENT_IN_SAME_UNIT = 70  # less, because the unit number already points to the place
+SHORTEST_INSIDE = 5  # letters and numbers. A shorter name could be inside many others
 # Parts of a name that do not say which place it is. The names are in lower case by then.
 EXTRAS = (
     r"\(.*?\)",  # "(Maxwell)", "(#01-56)"
@@ -78,19 +80,28 @@ def on_list(
 ) -> bool:
     """Whether any of these merchants is this place."""
     here = [merchant for merchant in merchants if merchant.postal_code == postal_code]
-    tidy = _tidy(name, hawker_centre)
-    return any(
-        (_same(name, merchant.name) or _alike(tidy, _tidy(merchant.name, hawker_centre)))
-        and _can_be_same_unit(unit_number, merchant.unit_number)
-        for merchant in here
-    )
+    return any(_is_same_place(name, unit_number, merchant, hawker_centre) for merchant in here)
 
 
-def _can_be_same_unit(one: str | None, other: str | None) -> bool:
-    """Whether the unit numbers agree, as far as both say. One place can have several."""
+def _is_same_place(
+    name: str, unit_number: str | None, merchant: Merchant, hawker_centre: str | None
+) -> bool:
+    """Whether this merchant is the place, if they have the same postal code."""
+    same_unit = _same_unit(unit_number, merchant.unit_number)
+    if same_unit is False:
+        return False
+    one, other = _tidy(name, hawker_centre), _tidy(merchant.name, hawker_centre)
+    alike = _percent_alike(one, other)
+    if same_unit and (alike >= FEWEST_PERCENT_IN_SAME_UNIT or _one_inside_other(one, other)):
+        return True
+    return alike >= FEWEST_PERCENT_ALIKE or _same(name, merchant.name)
+
+
+def _same_unit(one: str | None, other: str | None) -> bool | None:
+    """Whether the unit numbers agree, or None if either side has none. One place can have several."""
     units, others = _units(one or ""), _units(other or "")
     if not units or not others:
-        return True
+        return None
     return any(
         number == other_number and (not floor or not other_floor or floor == other_floor)
         for floor, number in units
@@ -125,6 +136,12 @@ def _same(one: str, other: str) -> bool:
     return _letters(one.lower()) == _letters(other.lower())
 
 
-def _alike(one: str, other: str) -> bool:
+def _one_inside_other(one: str, other: str) -> bool:
+    """Whether "pos muah chee" and "pos muah chee by taunai" share all of the shorter name."""
+    shorter, longer = sorted((one.replace(" ", ""), other.replace(" ", "")), key=len)
+    return len(shorter) >= SHORTEST_INSIDE and shorter in longer
+
+
+def _percent_alike(one: str, other: str) -> float:
     """Counts the letters the names share in the same order, out of all the letters in both."""
-    return SequenceMatcher(None, one, other, autojunk=False).ratio() * 100 >= FEWEST_PERCENT_ALIKE
+    return SequenceMatcher(None, one, other, autojunk=False).ratio() * 100

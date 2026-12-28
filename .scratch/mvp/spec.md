@@ -310,6 +310,7 @@ Reason for not simply using the newest photo: it may be blurred or taken from fa
 Match on the same postal code and a similar name (at least 85% similarity after removing words such as "Pte Ltd"). Where the unit number exists in both sources, it must also match.
 
 - Brackets, unit numbers, the hawker centre's name, Chinese characters, and anything after "@" or a dash are also removed from names, because the list does not write them the same way. A name with nothing else in it is compared whole.
+- Where the postal code and unit number both match, a name also matches if it is at least 70% similar, or if one name contains the other. The shorter one must have at least 5 letters or numbers. The two sources often name one stall differently, such as "Po's Muah Chee by TauNai" and "PO'S MUAH CHEE".
 - A place with several unit numbers matches if any of them does. "Stall 25" matches "#01-25".
 - Reviews are used even if Reviews+ does not count them.
 - The list is fetched at every refresh. If that fails, the last one is used, with the date it was fetched.
