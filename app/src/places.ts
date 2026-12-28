@@ -63,6 +63,15 @@ export interface Spend {
   updated: string;
 }
 
+export interface Aircon {
+  answer: "Yes" | "No" | "Partial" | "Unknown";
+  review_count: number; // how many reviews and photos were evidence, whatever they said
+  photo_count: number;
+  // Set if the answer is only what is usual for the building, because the evidence is not enough
+  source: "Usual for its hawker centre" | "Usual for its mall" | null;
+  updated: string;
+}
+
 export interface Place {
   id: string;
   name: string;
@@ -81,6 +90,7 @@ export interface Place {
   reviews_plus: ReviewsPlus | null; // null means Unknown
   menu: Menu | null; // null means Unknown, because nobody has looked for one
   spend: Spend | null; // null means Unknown, for the same reason
+  aircon: Aircon | null; // null means Unknown, because nobody has worked it out
 }
 
 /** Places have links, so the back button works and a place can be shared. */

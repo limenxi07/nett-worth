@@ -20,7 +20,6 @@ from nettworth.apify import ApifyError, RunFailed
 from nettworth.areas import Areas, Circle, HawkerCentre
 from nettworth.collect_reviews import OverBudget
 from nettworth.cuisines import CuisineRules
-from nettworth.label_store import LabelStore
 from nettworth.menus import Rates
 from nettworth.onemap import OneMapError, Point
 from nettworth.online_menu import Fetched as FetchedPage
@@ -232,8 +231,7 @@ def test_publishes_every_place_with_everything_found(
     assert [dish["name"] for dish in cafe["menu"]["dishes"]] == ["Laksa", "Satay", "Rojak"]
     assert places[STALL]["unit_number"] == "#01-23"  # its address has none, but its sign does
     assert problems(world.settings.output.parent) == []
-    labels = LabelStore(world.settings.database)
-    assert labels.answer(STALL) is not None  # stored, though not shown yet
+    assert places[STALL]["aircon"]["source"] == "Usual for its hawker centre"
     assert world.builds == 1
 
     printed = capsys.readouterr().out

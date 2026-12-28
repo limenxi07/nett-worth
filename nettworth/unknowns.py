@@ -24,6 +24,7 @@ def unknowns(places: Sequence[dict[str, Any]]) -> list[str]:
     unread = [one["name"] for one in rated if one["reviews_plus"]["order_this"] is None]
     no_menu = [one["name"] for one in places if one["menu"] is None]
     no_walks = [one["name"] for one in places if one["nearest_stations"] is None]
+    no_aircon = [one["name"] for one in places if one["aircon"] is None]
     lines = []
     if unrated:
         lines.append(f"  Reviews+ at {_list(unrated)}. {_fix('make reviews` and `make ratings')}")
@@ -33,8 +34,10 @@ def unknowns(places: Sequence[dict[str, Any]]) -> list[str]:
         lines.append(f"  Menus at {_list(no_menu)}. {_fix('make menus')}")
     if no_walks:
         lines.append(f"  Nearest stations at {_list(no_walks)}. {_fix('make walks')}")
+    if no_aircon:
+        lines.append(f"  Aircon at {_list(no_aircon)}. {_fix('make labels')}")
     if not lines:
-        return ["No place shows Unknown for Reviews+, dishes, menus or nearest stations."]
+        return ["No place shows Unknown because a step was not run."]
     return ["NEEDS ATTENTION: the app shows Unknown for", *lines]
 
 

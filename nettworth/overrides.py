@@ -15,6 +15,7 @@ from typing import Any
 
 import yaml
 
+from nettworth.aircon import Aircon, AirconSource
 from nettworth.hours import DAYS
 from nettworth.menus import Charges, DishType, same_dish, to_cent
 from nettworth.place_type import PlaceType
@@ -78,6 +79,13 @@ def _yes_no(typed: Any) -> bool:
     if not isinstance(typed, bool):
         raise ValueError
     return typed
+
+
+def _aircon(typed: Any) -> Aircon:
+    """YAML reads Yes and No as true and false, unless they are in quotes."""
+    if isinstance(typed, bool):
+        return Aircon.YES if typed else Aircon.NO
+    return Aircon(typed)
 
 
 def _day(typed: Any) -> str:
@@ -161,6 +169,7 @@ YES_NO = ("true or false", _yes_no)
 DATE = ("a date such as 2026-12-24", _day)
 DATE_OR_NONE = ('a date such as 2026-12-24, or "none"', _or_none(_day))
 LINK = ("a link that starts with https://", _link)
+COUNT = ("a whole number from 0 to 1000", _number(0, 1000, int))
 PRICE = ("a price in dollars, such as 8.50", _price)
 HOURS = ('times such as 11:00-14:30, 18:00-02:00, or "closed"', _opening)
 
@@ -213,6 +222,11 @@ CORRECTABLE: dict[str, tuple[str, Read]] = {
     "spend.source": _one_of(Source),
     "spend.may_have_changed": YES_NO,
     "spend.updated": DATE,
+    "aircon.answer": (_one_of(Aircon)[0], _aircon),
+    "aircon.review_count": COUNT,
+    "aircon.photo_count": COUNT,
+    "aircon.source": (f'{_one_of(AirconSource)[0]}, or "none"', _or_none(AirconSource)),
+    "aircon.updated": DATE,
 }
 
 

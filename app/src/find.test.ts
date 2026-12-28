@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { cuisineChoices, EVERYTHING, findPlaces, type Query } from "./find";
-import type { Hours, Menu, Place, ReviewsPlus, Spend } from "./places";
+import type { Aircon, Hours, Menu, Place, ReviewsPlus, Spend } from "./places";
 import type { Journey } from "./travel";
 
 const NOW = new Date("2026-12-21T12:00:00+08:00"); // a Monday
@@ -37,6 +37,7 @@ const place = (name: string, { minutes: _, ...changes }: Sample = {}): Place => 
   reviews_plus: null,
   menu: null,
   spend: null,
+  aircon: null,
   ...changes,
 });
 
@@ -56,6 +57,10 @@ const rated = (rating: number | null, counted = 50, dishes: Partial<ReviewsPlus>
 
 const costs = (band: string | null): Sample => ({
   spend: { band, estimated: false, source: null, may_have_changed: false, updated: "2026-12-22" } satisfies Spend,
+});
+
+const cooled = (answer: Aircon["answer"]): Sample => ({
+  aircon: { answer, review_count: 1, photo_count: 0, source: null, updated: "2026-12-24" },
 });
 
 const monday = (...times: Hours["monday"]): Sample => ({
@@ -167,6 +172,19 @@ test("open now leaves out closed places, and those with unknown hours", () => {
     unknown: {},
   };
   expect(find(samples, { openNow: true })).toEqual({ names: ["open"], unknown: 1 });
+});
+
+test("a place with any of the chosen aircon answers is found, and Unknown is unknown", () => {
+  const samples = {
+    yes: cooled("Yes"),
+    partial: cooled("Partial"),
+    no: cooled("No"),
+    unknown: cooled("Unknown"),
+    unread: {},
+  };
+  expect(find(samples, { aircon: ["Yes"] })).toEqual({ names: ["yes"], unknown: 2 });
+  expect(find(samples, { aircon: ["Yes", "Partial"] })).toEqual({ names: ["yes", "partial"], unknown: 2 });
+  expect(find(samples, { aircon: ["No"] })).toEqual({ names: ["no"], unknown: 2 });
 });
 
 test("filters combine, and a place that one rules out is not counted as unknown", () => {

@@ -2,7 +2,7 @@
 // browser, because the MCP connector will use it too and must give the same places in the same order.
 
 import { isOpen } from "./hours";
-import type { Place } from "./places";
+import type { Aircon, Place } from "./places";
 import type { Journey } from "./travel";
 
 export const SORTS = ["travel time", "rating", "price"] as const;
@@ -16,6 +16,7 @@ export interface Query {
   spendUnder: number | null; // dollars: 20 finds the bands up to "$10–20"
   maxMinutes: number | null;
   minRating: number | null;
+  aircon: Exclude<Aircon["answer"], "Unknown">[]; // any of these will do
   openNow: boolean;
   sort: Sort;
 }
@@ -27,6 +28,7 @@ export const EVERYTHING: Query = {
   spendUnder: null,
   maxMinutes: null,
   minRating: null,
+  aircon: [],
   openNow: false,
   sort: "travel time",
 };
@@ -111,7 +113,7 @@ function plain(text: string): string {
 /** Whether a place passes each filter that is on. */
 function answersTo(query: Query, place: Place, minutes: number, now: Date): (boolean | "unknown")[] {
   const answers: (boolean | "unknown")[] = [];
-  const { cuisines, placeTypes, spendUnder, maxMinutes, minRating, openNow } = query;
+  const { cuisines, placeTypes, spendUnder, maxMinutes, minRating, aircon, openNow } = query;
   if (cuisines.length) answers.push(hasCuisine(place, cuisines));
   if (placeTypes.length) answers.push(placeTypes.includes(place.place_type));
   if (spendUnder !== null) {
@@ -122,6 +124,10 @@ function answersTo(query: Query, place: Place, minutes: number, now: Date): (boo
   if (minRating !== null) {
     const rating = place.reviews_plus?.rating ?? null;
     answers.push(rating === null ? "unknown" : rating >= minRating);
+  }
+  if (aircon.length) {
+    const answer = place.aircon?.answer ?? "Unknown";
+    answers.push(answer === "Unknown" ? "unknown" : aircon.includes(answer));
   }
   if (openNow) answers.push(place.hours ? isOpen(place.hours, now) : "unknown");
   return answers;

@@ -3,6 +3,7 @@
 import re
 from urllib.parse import urlencode
 
+from nettworth.aircon import Evidence
 from nettworth.cuisines import CuisineRules, Cuisines, find_cuisines
 from nettworth.label_store import LabelStore
 from nettworth.listings import Listing
@@ -63,6 +64,20 @@ def counted_topics(place_id: str, reviews: ReviewStore, labels: LabelStore) -> l
     """What each counted review says, if it was read."""
     topics = labels.topics(place_id)
     return [topics[one] for one in reviews.counted(place_id) if one in topics]
+
+
+def aircon_evidence(
+    place_id: str, reviews: ReviewStore, labels: LabelStore
+) -> tuple[list[Evidence], list[Evidence]]:
+    """What each review and each photo says about aircon.
+
+    Dates come from the records, because labels outlast the raw files.
+    """
+    said, shown = labels.topics(place_id), labels.photo_aircon(place_id)
+    return (
+        [Evidence(row[1], said[row[0]].aircon) for row in reviews.reviews(place_id) if row[0] in said],
+        [Evidence(day, shown[one]) for one, day in reviews.photos(place_id) if one in shown],
+    )
 
 
 def found_cuisines(

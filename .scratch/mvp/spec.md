@@ -84,7 +84,7 @@ Data is collected automatically. Anything the system cannot establish is shown a
 
 ### 6. Know if there is aircon
 - Shows Yes, No, Partial or Unknown, using both review text and photos, by the rules in section 6.7.
-- Shows the evidence count, e.g. "3 reviews, 2 photos".
+- Shows the evidence count, e.g. "3 reviews, 2 photos". If the answer is only what is usual for the building, it says "Usual for its hawker centre" or "Usual for its mall" instead.
 
 ### 7. Know when it is crowded
 - Where popular-times data exists, shows the two busiest days with their peak hours and mealtimes, e.g. "Fri, lunch (12–2 pm)".
@@ -109,7 +109,7 @@ Data is collected automatically. Anything the system cannot establish is shown a
 ### 10. Filter and sort
 - Filters: cuisine, place type, date night, highest spend band, maximum travel time, minimum rating, aircon, CDC vouchers, open now.
 - The cuisine filter lists Coffee, Matcha, Desserts and Drinks (alcohol) first, then every cuisine that at least one place has, most common first.
-- Cuisine and place type allow several choices at once; a place matching any of them is shown.
+- Cuisine, place type and aircon (Yes, Partial, No) allow several choices at once; a place matching any of them is shown.
 - Filters combine, and the result count updates without reloading the page.
 - Sorts by travel time, rating or price. Price sorts by spend band, because the exact figure is internal; equal bands are ordered by travel time. Places with missing values come last. Equal ratings are ordered by number of counted reviews, highest first.
 - A place with an unknown value is hidden when that filter is on. The app says how many were hidden for that reason.
@@ -408,6 +408,7 @@ The 60-stall limit in section 4 still counts only stalls in the three named hawk
 | Spend | Source | From menu; From menu, no drink prices; From Google, charges unknown | Shown |
 | Spend | Prices may have changed | Warning, or nothing | Shown |
 | Practical | Aircon | Yes, No, Partial, Unknown, with evidence count | Shown |
+| Practical | Aircon source | Usual for its hawker centre, Usual for its mall, or nothing if its own reviews and photos decided | Shown |
 | Practical | CDC vouchers | On official list, Reviews say yes, Reviews say no, Not found on official list, with date | Shown |
 | Practical | Peak times | Two busiest days with hours and mealtimes; a mealtime mentioned in reviews; or Unknown | Shown |
 
