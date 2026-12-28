@@ -586,11 +586,12 @@ def kept_photos(world: World) -> set[str]:
 def test_only_the_photos_that_waiting_items_need_are_kept(
     world: World, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The cafe's and bar's menus do not mention charges. The stall's is assumed nett."""
+    """The cafe's and bar's menus do not mention charges, and nothing says if they have aircon. The
+    stall's menu is assumed nett, and it has what is usual for its centre."""
     world.refresh()
     assert kept_photos(world) == {f"r-{one}-menu" for one in (CAFE, BAR)}
     assert raw_files(world) == []
-    assert "2 items wait for your answer. Run `make review`." in capsys.readouterr().out
+    assert "4 items wait for your answer. Run `make review`." in capsys.readouterr().out
 
     world.settings.overrides.write_text(
         f"- {{place_id: {CAFE}, date: 2027-01-05, change: {{menu.charges: GST added}}}}"

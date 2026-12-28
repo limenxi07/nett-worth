@@ -118,6 +118,7 @@
     "two names": ["Similar dishes with different prices", "Are these the same dish? If so, which price is right?"],
     "no menu": ["No menu found", "Is there a menu online?"],
     "no cuisine": ["No cuisine", "What cuisine is this?"],
+    "unknown aircon": ["Aircon unknown", "Does it have aircon where people eat? Partial means some seats have it and others do not. Skip any you do not know."],
     "ride time": ["Train ride times set by hand", "OneMap has no usable time for these. Is this about how long the train takes, from leaving one station to reaching the next?"],
     "walk between trains": ["Walks between trains", "About how long is the walk from one platform to the other, without the wait? Your time is used both ways."],
   };
@@ -210,6 +211,8 @@
         return [typed(item, "link", "Link to the menu", "Use this link", "https://"), pick("none", "There is none")];
       case "no cuisine":
         return [typed(item, "cuisines", "Cuisines", "Save", "Such as French, Japanese"), pick("none", "None fits")];
+      case "unknown aircon":
+        return [pick("Yes", "Yes"), pick("No", "No"), pick("Partial", "Partial")];
       case "ride time":
       case "walk between trains":
         return [pick("right", "This is right"), typed(item, "seconds", "Seconds", "Use this time", "Seconds, such as 120")];

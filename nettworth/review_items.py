@@ -14,6 +14,7 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
+from nettworth.aircon import Aircon
 from nettworth.cuisines import CuisineRules
 from nettworth.label_store import LabelStore
 from nettworth.listings import Listing
@@ -45,6 +46,7 @@ class Kind(StrEnum):
     PAIR = "two names"
     NO_MENU = "no menu"
     CUISINE = "no cuisine"
+    AIRCON = "unknown aircon"
 
 
 class State(StrEnum):
@@ -183,6 +185,8 @@ def _corrected_by_hand(item: Item, corrections: Overrides) -> bool:
             return "menu.website" in changes
         case Kind.CUISINE:
             return "cuisines" in changes
+        case Kind.AIRCON:
+            return "aircon.answer" in changes
 
 
 @dataclass(frozen=True)
@@ -204,6 +208,7 @@ class _Finder:
         collected = ReviewStore(self.database).collected(listing.place_id)
         updated = menu_updated(saved, collected) if saved else ""
         found = [self._hidden(listing, centre), self._cuisine(listing, saved, updated, menus)]
+        found += self._aircon(listing, collected or listing.collected)
         if saved:
             found.append(self._no_menu(listing, saved.menu, updated))
         if saved and saved.menu:
@@ -247,6 +252,25 @@ class _Finder:
             self._item(Kind.CUISINE, listing, (evidence,), date, _mark(found, dishes)),
             not found,
         )
+
+    def _aircon(self, listing: Listing, collected: str) -> list[tuple[Item, bool]]:
+        """Nothing to ask if nobody has worked it out. `make places` names those places instead."""
+        stored = LabelStore(self.database).answer(listing.place_id)
+        if not stored:
+            return []
+        found, _ = stored
+        unknown = found.answer is Aircon.UNKNOWN
+        counts = [(found.reviews, "review"), (found.photos, "photo")]
+        pieces = " and ".join(f"{n} {what}{'s' * (n > 1)}" for n, what in counts if n)
+        if unknown:
+            fact = ("Reviews and photos", f"{pieces} disagree" if pieces else "None of them says")
+        else:
+            basis = f"from {pieces}" if pieces else "usual for its building"
+            fact = ("Found since", f"{found.answer}, {basis}")
+        evidence = Evidence("", (fact,), (_maps(listing),))
+        # More evidence that settles nothing is no reason to ask again, so it is not in the mark.
+        mark = _mark(found.answer)
+        return [(self._item(Kind.AIRCON, listing, (evidence,), collected, mark), unknown)]
 
     def _no_menu(self, listing: Listing, menu: Menu | None, updated: str) -> tuple[Item, bool]:
         given = self.corrections.changes(listing.place_id).get("menu.website")

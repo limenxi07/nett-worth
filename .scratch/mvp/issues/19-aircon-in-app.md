@@ -49,4 +49,9 @@ Review: two reviews found the same three faults, all fixed. The page called evid
 
 Known limit: where an answer came from is worked out again at `make places`, not stored. If the aircon rules in `nettworth/aircon.py` change, run `make labels` before `make places`, or a place's source could be wrong. `make refresh` always does both.
 
-Still to ask the owner, from ticket 28: should `make review` list places whose aircon is Unknown? It would list 3 of the 20 now. Not built.
+**28 December 2026: `make review` lists places whose aircon is Unknown,** as the owner asked. This settles the note from ticket 28.
+
+- 3 of the 20 are listed now: Fortuna, Bar-Roque Grill and Shukuu. The buttons are Yes, No and Partial. The full run will add more.
+- An answer goes in `overrides.yaml` with its date, which the app then shows as the date aircon was last updated. The page shows no evidence count for it.
+- It is asked again only if reviews and photos later give an answer. The owner's answer applies until they change it.
+- There is no "leave it Unknown" button. Skip lasts until the page is reloaded, so a place the owner does not know stays on the list.
