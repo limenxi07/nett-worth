@@ -18,3 +18,7 @@ Publish the derived data with a schema and a plain-language guide.
 - [ ] The build fails if any Internal field is public: how many reviews suggest a date night, exclusion tallies, dish mention counts, printed price, price without charges, or exact spend figure. Tested for each
 - [ ] No review text, reviewer names or photos are included
 - [ ] If date night is held back (ticket 26), its field is left out of the data and schema
+
+## Comments
+
+**28 December 2026: notes from ticket 21.** `peak_times.busiest` is a list of up to 2 finished lines, busiest first, such as "Fri, lunch (12–2 pm)". `peak_times.queue_mealtimes` is a list of mealtimes at which at least 3 reviews mention queues, used only if there are no popular times. If both are empty, the answer is Unknown. `peak_times` is null if the reviews were not all read. The guide must say that these are usual times, never live.

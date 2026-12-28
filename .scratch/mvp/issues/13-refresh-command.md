@@ -212,3 +212,5 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - Already done: the logins in `.env`, the postal code check, and agreeing the Apify cost. `make listings` is not needed first, because `make refresh` collects listings itself.
 
 **24 December 2026: notes from ticket 17.** `make refresh` now also asks OneMap for the walks to each place from its 2 nearest stations, before anything is spent: about 400 questions the first time, under 2 minutes.
+
+**28 December 2026: notes from ticket 21.** After the first full run, count the listings with popular times and the places with an answer for peak times. If any has popular times, check one of them against Google Maps, because that part has only been tested on invented data (ticket 21).

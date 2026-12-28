@@ -20,6 +20,7 @@ from nettworth.listings import Listing
 from nettworth.menu_store import MenuStore
 from nettworth.menus import Dish, Menu, Rates, load_rates
 from nettworth.overrides import Overrides
+from nettworth.peak_times import busiest_days, queue_mealtimes
 from nettworth.place_facts import (
     counted_topics,
     found_cuisines,
@@ -145,6 +146,7 @@ def publish(
                 # None means the menu was never looked for ("Unknown"), not "No menu found".
                 "menu": _menu(saved.menu, updated) if saved else None,
                 "spend": _spend(saved.spend, updated, listing) if saved else None,
+                "peak_times": _peak_times(listing, reviews, labels),
             }
         )
         ignored += correct_row(rows[-1], changes)
@@ -238,6 +240,24 @@ def _spend(spend: Spend | None, menu_updated: str, listing: Listing) -> dict[str
         "may_have_changed": spend.may_have_changed,
         "updated": listing.collected if spend.source is Source.GOOGLE else menu_updated,
     }
+
+
+def _peak_times(
+    listing: Listing, reviews: ReviewStore, labels: LabelStore
+) -> dict[str, Any] | None:
+    """When the place is crowded. Nothing in either list means "Unknown".
+
+    None also means "Unknown", because some reviews were never collected or read. Every stored review
+    is used, not only the ones Reviews+ counts, because spec story 7 does not leave any out.
+    """
+    if busiest := busiest_days(listing.popular_times):
+        return {"busiest": busiest, "queue_mealtimes": [], "updated": listing.collected}
+    collected, topics = reviews.collected(listing.place_id), labels.topics(listing.place_id)
+    mealtimes = queue_mealtimes(topics.values())
+    unread = any(one[0] not in topics for one in reviews.reviews(listing.place_id))
+    if not collected or (unread and not mealtimes):
+        return None
+    return {"busiest": [], "queue_mealtimes": mealtimes, "updated": collected}
 
 
 def _priced(dish: Dish) -> dict[str, Any]:

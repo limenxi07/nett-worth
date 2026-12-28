@@ -121,6 +121,36 @@ def test_changes_reviews_plus_and_spend(data: Data) -> None:
     assert place["spend"]["band"] == "$40–50"
 
 
+def test_changes_peak_times(data: Data) -> None:
+    data.listings(row())  # it has popular times
+    correct(data, "peak_times.busiest: Fri, lunch (12-2 pm) and dinner (7-8 pm)")
+    assert data.publish()[0]["peak_times"]["busiest"] == ["Fri, lunch (12–2 pm) and dinner (7–8 pm)"]
+    correct(data, 'peak_times.busiest: ["Sat, tea (3-4 pm)", "Sun, supper (11 pm-1 am, 2-3 am)"]')
+    assert len(data.publish()[0]["peak_times"]["busiest"]) == 2
+    correct(data, "peak_times.busiest: none\npeak_times.queue_mealtimes: Lunch, Dinner")
+    peak_times = data.publish()[0]["peak_times"]
+    assert (peak_times["busiest"], peak_times["queue_mealtimes"]) == ([], ["Lunch", "Dinner"])
+    assert problems(data.output.parent) == []
+
+
+@pytest.mark.parametrize(
+    "typed",
+    [
+        "busiest: Friday lunch",
+        "busiest: Fri, lunch (12-2 pm), Sat, lunch (12-2 pm)",  # two days need a list
+        'busiest: ["Fri, lunch (1-2 pm)", "Sat, lunch (1-2 pm)", "Sun, lunch (1-2 pm)"]',
+        "busiest: []",
+        "queue_mealtimes: Brunch",
+        "queue_mealtimes: No time given",
+    ],
+)
+def test_peak_times_must_be_written_as_the_app_shows_them(data: Data, typed: str) -> None:
+    data.listings(row())
+    correct(data, f"peak_times.{typed}")
+    with pytest.raises(SystemExit, match="peak_times.* must be"):
+        data.publish()
+
+
 def test_corrected_charges_work_out_nett_prices_and_spend_again(data: Data) -> None:
     data.listings(row(price_range=""))
     data.menu(three_mains(), ESTIMATE)
@@ -370,7 +400,7 @@ def test_nearest_stations_must_be_1_or_2_real_ones_with_minutes(data: Data, type
 
 def test_every_field_the_app_shows_can_be_corrected() -> None:
     """A later ticket that shows a new field must make it correctable too."""
-    not_yet = {"date_night", "aircon", "cdc_vouchers", "peak_times"}
+    not_yet = {"date_night", "aircon", "cdc_vouchers"}
     shown = {
         # Stations are corrected together, because a walk means nothing without its station.
         "nearest_stations" if field.startswith("nearest_stations.") else field

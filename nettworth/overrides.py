@@ -17,8 +17,9 @@ import yaml
 
 from nettworth.hours import DAYS
 from nettworth.menus import Charges, DishType, same_dish, to_cent
+from nettworth.peak_times import DAYS_SHOWN, MEALTIMES
 from nettworth.place_type import PlaceType
-from nettworth.review_topics import Category
+from nettworth.review_topics import Category, Queue
 from nettworth.reviews import ReviewStore
 from nettworth.spend import Source, band
 from nettworth.station_walks import STATIONS_EACH, station_platforms
@@ -29,6 +30,10 @@ ITEM_KEYS = {"kind", "dishes", "data", "mark"}  # see review_items.py
 LISTS = ("menu.dishes", "menu.promotions")  # corrected one dish at a time, by its name
 BANDS = {band(Decimal(figure)) for figure in range(0, 101, 10)}
 OPENING = re.compile(r"([01]\d|2[0-3]):([0-5]\d)-(([01]\d|2[0-3]):([0-5]\d)|24:00)")
+# A day's peak times as `peak_times.py` writes them: "Fri, lunch (12–2 pm) and dinner (7–8 pm)"
+_SPAN = r"\d{1,2}( [ap]m)?–\d{1,2} [ap]m"
+_MEAL = rf"({'|'.join(MEALTIMES).lower()}) \({_SPAN}(, {_SPAN})*\)"
+PEAK_DAY = re.compile(rf"({'|'.join(day[:3] for day in DAYS)}), {_MEAL}((, {_MEAL})* and {_MEAL})?")
 
 Read = Callable[[Any], Any]  # turns what was typed into the value to use, or raises ValueError
 Dishes = dict[str, dict[str, Any]]  # the changes to each dish or promotion, by its name
@@ -119,6 +124,23 @@ def _opening(typed: Any) -> list[tuple[str, str]]:
     if not found or not all(found):
         raise ValueError
     return [(f"{one[1]}:{one[2]}", one[3]) for one in found if one]
+
+
+def _peak_days(typed: Any) -> list[str]:
+    """One day, or a list of up to 2. "none" gives an empty list."""
+    if _is_none(typed):
+        return []
+    days = [_text(day).replace("-", "–") for day in (typed if isinstance(typed, list) else [typed])]
+    if not 1 <= len(days) <= DAYS_SHOWN or not all(map(PEAK_DAY.fullmatch, days)):
+        raise ValueError
+    return days
+
+
+def _mealtimes(typed: Any) -> list[Queue]:
+    mealtimes = [Queue(name) for name in _names(typed)]
+    if Queue.NO_TIME in mealtimes:
+        raise ValueError
+    return mealtimes
 
 
 def _stations(typed: Any) -> list[dict[str, Any]]:
@@ -213,6 +235,12 @@ CORRECTABLE: dict[str, tuple[str, Read]] = {
     "spend.source": _one_of(Source),
     "spend.may_have_changed": YES_NO,
     "spend.updated": DATE,
+    "peak_times.busiest": (
+        'a day such as Fri, lunch (12-2 pm) and dinner (7-8 pm), a list of 2 days, or "none"',
+        _peak_days,
+    ),
+    "peak_times.queue_mealtimes": (f'any of {", ".join(MEALTIMES)}, or "none"', _mealtimes),
+    "peak_times.updated": DATE,
 }
 
 

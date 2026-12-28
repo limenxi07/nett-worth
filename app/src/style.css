@@ -524,7 +524,8 @@ article h3 {
   font-weight: 600;
 }
 
-.dishes {
+.dishes,
+.days {
   margin: 0;
   padding-left: 1.25rem;
 }

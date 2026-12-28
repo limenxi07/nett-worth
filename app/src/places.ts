@@ -63,6 +63,14 @@ export interface Spend {
   updated: string;
 }
 
+export interface PeakTimes {
+  // Up to 2 days, busiest first, e.g. "Fri, lunch (12–2 pm)". Empty if Google has no popular times
+  busiest: string[];
+  // Mealtimes at which 3 or more reviews mention queues, if Google has no popular times
+  queue_mealtimes: ("Breakfast" | "Lunch" | "Tea" | "Dinner" | "Supper")[];
+  updated: string; // the date the popular times or reviews were collected
+}
+
 export interface Place {
   id: string;
   name: string;
@@ -81,6 +89,7 @@ export interface Place {
   reviews_plus: ReviewsPlus | null; // null means Unknown
   menu: Menu | null; // null means Unknown, because nobody has looked for one
   spend: Spend | null; // null means Unknown, for the same reason
+  peak_times: PeakTimes | null; // null means Unknown, because some reviews were not read
 }
 
 /** Places have links, so the back button works and a place can be shared. */
