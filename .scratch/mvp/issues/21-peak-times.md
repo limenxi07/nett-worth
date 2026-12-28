@@ -34,7 +34,7 @@ Show busy periods from popular times, falling back to review mentions. The queue
 **28 December 2026: built and tested.**
 
 - **Result: all 20 trial places show "Unknown".** None has popular times, and none has 3 reviews that name the same mealtime. The most is 2, at 3 places for Lunch (Tian Tian, Petite Krumbs, Cenzo) and 3 for Dinner (Rojak · Popiah & Cockle, Ah Zhong, Cenzo). Tian Tian also has 2 for Breakfast. The rule was not loosened to get more answers.
-- **An idea for the owner, not built:** Tian Tian has 11 reviews that mention a queue without saying when, and Ah Zhong has 5. "Reviews mention queues", with no mealtime, would answer for those two at 3 reviews or more. The spec asks for a mealtime.
+- **An idea for the owner, not built:** most reviews that mention a queue do not say when. At 9 of the 20 places at least 3 reviews mention one, with or without a time (14 at Tian Tian, 7 at Ah Zhong and at Cenzo). "Reviews mention queues", with no mealtime, would answer for those 9. The spec asks for a mealtime, so this would change it.
 - The rules are in `nettworth/peak_times.py`. The answers are worked out by `make places` from stored labels, so nothing needs reading again.
 - **Decided here, because the spec did not say** (now in section 6.9):
   - A day is as busy as its busiest hour, not its total. Otherwise a day that is steady but never full could push out the day with the busiest hour.
