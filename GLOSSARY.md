@@ -23,6 +23,7 @@ The words this project uses, in code, tests and the app. Rules are in `.scratch/
 - **Promotion**: a dish from an offer or special menu, on the website or in a recent photo, that a website menu does not list. Shown apart from the menu, and not counted in typical spend.
 - **Typical spend**: the nett cost of a typical meal for one person, shown as one $10 band, e.g. "$10–20". For a Restaurant it is the average (mean) main plus the average drink. For any other place type it is the average main alone. Alcohol counts only at a Bar.
 - **Aircon evidence**: one review or photo that says or shows whether a place has aircon. One is enough for an answer, but not to contradict what is usual for its hawker centre or mall.
+- **Aircon source**: said of an answer that is only what is usual for the place's hawker centre or mall, because its own evidence is missing, too little or disagrees.
 - **Partial**: the aircon answer for a place with both an air-conditioned room and other seating, such as tables outdoors.
 - **Date night**: the tag for a place where at least 2 of the newest 60 reviews suggest a date, with words such as "romantic" or "anniversary". Hawker places are not assessed.
 - **Refresh**: one run of `make refresh`, which updates every place. A run that stops is carried on by the next one, for up to 7 days.

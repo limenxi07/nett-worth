@@ -33,3 +33,5 @@ Match places to the official CDC voucher list and use recent reviews as a second
 **24 December 2026: notes from ticket 14.** Once a new field is shown, add it to `CORRECTABLE` in `nettworth/overrides.py`, so that the owner can correct it, and take it out of `not_yet` in `test_every_field_the_app_shows_can_be_corrected`.
 
 **24 December 2026: notes from ticket 18.** To add a filter: put it in `Query` and `EVERYTHING` in `app/src/find.ts`, give its answer in `answersTo` (yes, no or "unknown"), and add its control to `Filters.tsx`. The count on the button follows by itself. A browser test, "filters that need later slices are not offered", checks that this filter is absent: change it.
+
+**28 December 2026: notes from ticket 19.** `nettworth/private_fields.py` fails the build if a file in the repository has a field named `photo`, `photos`, `text` or similar. Aircon uses `review_count` and `photo_count`.

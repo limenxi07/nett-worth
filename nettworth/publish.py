@@ -253,8 +253,8 @@ def _aircon(
 ) -> dict[str, Any] | None:
     """The stored answer, and whether it is only what is usual for the building.
 
-    It is if the place's own reviews and photos give another answer, or none. Only hawker centres
-    and malls have a usual answer.
+    It is if the evidence it was worked out from gives another answer, or none. Only hawker centres
+    and malls have a usual answer. If there is newer evidence, this cannot tell, so says nothing.
     """
     stored = labels.answer(place_id)
     if not stored:
@@ -264,13 +264,15 @@ def _aircon(
     if corrected != found.answer:  # what was found does not support the owner's answer
         nothing = {"review_count": 0, "photo_count": 0, "source": None}
         return {**nothing, "answer": corrected, "updated": updated}
-    own = decide_aircon(*aircon_evidence(place_id, reviews, labels)).answer
+    own = decide_aircon(*aircon_evidence(place_id, reviews, labels))
+    same_evidence = (own.reviews, own.photos) == (found.reviews, found.photos)
+    from_building = same_evidence and found.answer not in (own.answer, Aircon.UNKNOWN)
     usual = AirconSource.HAWKER_CENTRE if hawker_centre else AirconSource.MALL
     return {
         "answer": found.answer,
         "review_count": found.reviews,
         "photo_count": found.photos,
-        "source": usual if found.answer not in (own, Aircon.UNKNOWN) else None,
+        "source": usual if from_building else None,
         "updated": updated,
     }
 

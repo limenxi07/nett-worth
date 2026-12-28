@@ -84,7 +84,7 @@ Data is collected automatically. Anything the system cannot establish is shown a
 
 ### 6. Know if there is aircon
 - Shows Yes, No, Partial or Unknown, using both review text and photos, by the rules in section 6.7.
-- Shows the evidence count, e.g. "3 reviews, 2 photos". If the answer is only what is usual for the building, it says "Usual for its hawker centre" or "Usual for its mall" instead.
+- Shows the evidence count, e.g. "3 reviews, 2 photos". If the answer is only what is usual for the building, it says "Usual for its hawker centre" or "Usual for its mall" instead, and that any reviews and photos do not settle it.
 
 ### 7. Know when it is crowded
 - Where popular-times data exists, shows the two busiest days with their peak hours and mealtimes, e.g. "Fri, lunch (12–2 pm)".
@@ -408,7 +408,7 @@ The 60-stall limit in section 4 still counts only stalls in the three named hawk
 | Spend | Source | From menu; From menu, no drink prices; From Google, charges unknown | Shown |
 | Spend | Prices may have changed | Warning, or nothing | Shown |
 | Practical | Aircon | Yes, No, Partial, Unknown, with evidence count | Shown |
-| Practical | Aircon source | Usual for its hawker centre, Usual for its mall, or nothing if its own reviews and photos decided | Shown |
+| Practical | Aircon source | Usual for its hawker centre, Usual for its mall, or nothing if its own reviews and photos decided or it is Unknown | Shown |
 | Practical | CDC vouchers | On official list, Reviews say yes, Reviews say no, Not found on official list, with date | Shown |
 | Practical | Peak times | Two busiest days with hours and mealtimes; a mealtime mentioned in reviews; or Unknown | Shown |
 

@@ -319,6 +319,16 @@ def test_aircon_says_if_it_is_only_what_is_usual_for_the_building(
     assert problems(data.output.parent) == []
 
 
+def test_aircon_is_not_put_down_to_a_building_if_labels_are_newer_than_the_answer(data: Data) -> None:
+    """`make labels` can stop after reading a photo, before it decides again."""
+    data.listings(row())
+    data.aircon(Aircon.YES, (Aircon.YES,))
+    ReviewStore(data.database).save_photos("id-1", [Photo("new", "2026-12-02", "")])
+    LabelStore(data.database).save_photo("new", "id-1", Aircon.NO, "")
+    aircon = data.publish({"id-1": None})[0]["aircon"]
+    assert (aircon["answer"], aircon["photo_count"], aircon["source"]) == ("Yes", 1, None)
+
+
 def test_a_place_whose_aircon_was_never_decided_is_named(
     data: Data, capsys: pytest.CaptureFixture[str]
 ) -> None:

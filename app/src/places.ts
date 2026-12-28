@@ -67,7 +67,8 @@ export interface Aircon {
   answer: "Yes" | "No" | "Partial" | "Unknown";
   review_count: number; // how many reviews and photos were evidence, whatever they said
   photo_count: number;
-  // Set if the answer is only what is usual for the building, because the evidence is not enough
+  // Set if the answer is only what is usual for the building, because there is no evidence, too
+  // little to overrule it, or it disagrees
   source: "Usual for its hawker centre" | "Usual for its mall" | null;
   updated: string;
 }

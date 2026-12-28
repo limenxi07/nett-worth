@@ -508,11 +508,16 @@ for (const [what, changes, words] of [
     "No Usual for its hawker centre",
   ],
   [
-    "usual for the building, with too little to overrule it",
+    "usual for the building, with evidence that does not overrule it",
     { review_count: 1, photo_count: 0, source: "Usual for its mall" },
-    "Yes Usual for its mall. 1 review is not enough to say otherwise",
+    "Yes Usual for its mall. 1 review does not settle it",
   ],
-  ["Unknown", { answer: "Unknown", review_count: 0, photo_count: 0 }, "Unknown No review or photo says"],
+  [
+    "usual for the building, with evidence that disagrees",
+    { source: "Usual for its mall" },
+    "Yes Usual for its mall. 3 reviews, 2 photos do not settle it",
+  ],
+  ["Unknown", { answer: "Unknown", review_count: 0, photo_count: 0 }, "Unknown Not clear from reviews or photos"],
   ["Unknown because of a conflict", { answer: "Unknown" }, "Unknown 3 reviews, 2 photos, which disagree"],
   ["the owner's answer", { review_count: 0, photo_count: 0 }, "Yes"],
 ] as [string, Partial<Aircon>, string][]) {
