@@ -15,6 +15,7 @@ from typing import Any
 
 import yaml
 
+from nettworth.aircon import Aircon, AirconSource
 from nettworth.cdc_vouchers import Answer
 from nettworth.hours import DAYS
 from nettworth.menus import Charges, DishType, same_dish, to_cent
@@ -79,6 +80,13 @@ def _yes_no(typed: Any) -> bool:
     if not isinstance(typed, bool):
         raise ValueError
     return typed
+
+
+def _aircon(typed: Any) -> Aircon:
+    """YAML reads Yes and No as true and false, unless they are in quotes."""
+    if isinstance(typed, bool):
+        return Aircon.YES if typed else Aircon.NO
+    return Aircon(typed)
 
 
 def _day(typed: Any) -> str:
@@ -215,6 +223,11 @@ CORRECTABLE: dict[str, tuple[str, Read]] = {
     "spend.source": _one_of(Source),
     "spend.may_have_changed": YES_NO,
     "spend.updated": DATE,
+    "aircon.answer": (_one_of(Aircon)[0], _aircon),
+    "aircon.review_count": COUNT,
+    "aircon.photo_count": COUNT,
+    "aircon.source": (f'{_one_of(AirconSource)[0]}, or "none"', _or_none(AirconSource)),
+    "aircon.updated": DATE,
     "cdc_vouchers.answer": _one_of(Answer),
     "cdc_vouchers.review_count": COUNT,
     "cdc_vouchers.date": DATE_OR_NONE,

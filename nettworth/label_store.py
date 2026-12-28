@@ -85,9 +85,10 @@ class LabelStore:
                 (place_id, found.answer, found.reviews, found.photos, updated),
             )
 
-    def answer(self, place_id: str) -> AirconAnswer | None:
-        """What was last worked out for this place, or None if it never was."""
+    def answer(self, place_id: str) -> tuple[AirconAnswer, str] | None:
+        """What was last worked out for this place and the date, or None if it never was."""
         row = self._db.execute(
-            "SELECT answer, reviews, photos FROM place_aircon WHERE place_id = ?", (place_id,)
+            "SELECT answer, reviews, photos, updated FROM place_aircon WHERE place_id = ?",
+            (place_id,),
         ).fetchone()
-        return AirconAnswer(Aircon(row[0]), row[1], row[2]) if row else None
+        return (AirconAnswer(Aircon(row[0]), row[1], row[2]), row[3]) if row else None

@@ -17,6 +17,13 @@ class Aircon(StrEnum):
     UNKNOWN = "Unknown"
 
 
+class AirconSource(StrEnum):
+    """Where an answer came from, if not from the place's own reviews and photos."""
+
+    HAWKER_CENTRE = "Usual for its hawker centre"
+    MALL = "Usual for its mall"
+
+
 @dataclass(frozen=True)
 class Evidence:
     """What one review or photo says. Unknown means it says nothing, so it is not counted."""

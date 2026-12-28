@@ -16,6 +16,7 @@ export interface Query {
   spendUnder: number | null; // dollars: 20 finds the bands up to "$10–20"
   maxMinutes: number | null;
   minRating: number | null;
+  aircon: ("Yes" | "No")[]; // any of these will do. "Yes" finds Partial places too
   cdcVouchers: boolean; // on the official list, or reviews say yes
   openNow: boolean;
   sort: Sort;
@@ -28,6 +29,7 @@ export const EVERYTHING: Query = {
   spendUnder: null,
   maxMinutes: null,
   minRating: null,
+  aircon: [],
   cdcVouchers: false,
   openNow: false,
   sort: "travel time",
@@ -113,7 +115,7 @@ function plain(text: string): string {
 /** Whether a place passes each filter that is on. */
 function answersTo(query: Query, place: Place, minutes: number, now: Date): (boolean | "unknown")[] {
   const answers: (boolean | "unknown")[] = [];
-  const { cuisines, placeTypes, spendUnder, maxMinutes, minRating, cdcVouchers, openNow } = query;
+  const { cuisines, placeTypes, spendUnder, maxMinutes, minRating, aircon, cdcVouchers, openNow } = query;
   if (cuisines.length) answers.push(hasCuisine(place, cuisines));
   if (placeTypes.length) answers.push(placeTypes.includes(place.place_type));
   if (spendUnder !== null) {
@@ -124,6 +126,10 @@ function answersTo(query: Query, place: Place, minutes: number, now: Date): (boo
   if (minRating !== null) {
     const rating = place.reviews_plus?.rating ?? null;
     answers.push(rating === null ? "unknown" : rating >= minRating);
+  }
+  if (aircon.length) {
+    const answer = place.aircon?.answer ?? "Unknown";
+    answers.push(answer === "Unknown" ? "unknown" : aircon.includes(answer === "No" ? "No" : "Yes"));
   }
   if (cdcVouchers) answers.push(takesVouchers(place));
   if (openNow) answers.push(place.hours ? isOpen(place.hours, now) : "unknown");

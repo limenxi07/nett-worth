@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { AirconAnswer } from "./AirconAnswer";
 import { Categories } from "./Categories";
 import { LONG_DATE } from "./dates";
 import { formatTimes, today } from "./hours";
@@ -57,6 +58,7 @@ export function PlaceDetails({ place, journey, start, now }: Props) {
       <p className="updated">
         Details and hours last updated {LONG_DATE.format(new Date(place.basics_updated))}
       </p>
+      <AirconAnswer aircon={place.aircon} />
       <VoucherAnswer vouchers={place.cdc_vouchers} />
       {/* Last, because it can be very long. */}
       <NettMenu menu={place.menu} googleMaps={place.google_maps} now={now} />

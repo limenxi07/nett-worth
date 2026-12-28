@@ -84,7 +84,7 @@ Data is collected automatically. Anything the system cannot establish is shown a
 
 ### 6. Know if there is aircon
 - Shows Yes, No, Partial or Unknown, using both review text and photos, by the rules in section 6.7.
-- Shows the evidence count, e.g. "3 reviews, 2 photos".
+- Shows the evidence count, e.g. "3 reviews, 2 photos". If the answer is only what is usual for the building, it says "Usual for its hawker centre" or "Usual for its mall" instead, and that any reviews and photos do not settle it.
 
 ### 7. Know when it is crowded
 - Where popular-times data exists, shows the two busiest days with their peak hours and mealtimes, e.g. "Fri, lunch (12–2 pm)".
@@ -109,7 +109,8 @@ Data is collected automatically. Anything the system cannot establish is shown a
 ### 10. Filter and sort
 - Filters: cuisine, place type, date night, highest spend band, maximum travel time, minimum rating, aircon, CDC vouchers, open now.
 - The cuisine filter lists Coffee, Matcha, Desserts and Drinks (alcohol) first, then every cuisine that at least one place has, most common first.
-- Cuisine and place type allow several choices at once; a place matching any of them is shown.
+- Cuisine, place type and aircon (Yes or No) allow several choices at once; a place matching any of them is shown.
+- The aircon filter's Yes also finds Partial places, because they have an air-conditioned room.
 - Filters combine, and the result count updates without reloading the page.
 - Sorts by travel time, rating or price. Price sorts by spend band, because the exact figure is internal; equal bands are ordered by travel time. Places with missing values come last. Equal ratings are ordered by number of counted reviews, highest first.
 - A place with an unknown value is hidden when that filter is on. The app says how many were hidden for that reason.
@@ -138,7 +139,7 @@ Data is collected automatically. Anything the system cannot establish is shown a
 - Corrected charges, dishes and place types are used before nett prices and typical spend are worked out. Any other field replaces what was found.
 - An unknown place or field, or a value a field cannot have, stops the command with a message. A correction that no longer has anything to change, such as a dish that left the menu, is only listed.
 - Every place page has a "Report an error" link that identifies the place, once the repository is public (ticket 29).
-- On their own Mac only, the owner can review what the app could not settle, with the evidence, and answer it (ticket 28). Until an item is answered, its photo is kept after a refresh, never in the repository or on the site. If the data behind an answer changes, the answer still applies, but the item is listed again. Train ride times set by hand (ticket 16) and walks between trains that are in doubt (ticket 30) are listed too.
+- On their own Mac only, the owner can review what the app could not settle, with the evidence, and answer it (ticket 28). Until an item is answered, its photo is kept after a refresh, never in the repository or on the site. If the data behind an answer changes, the answer still applies, but the item is listed again. Train ride times set by hand (ticket 16) and walks between trains that are in doubt (ticket 30) are listed too, and so are places whose aircon is Unknown (ticket 19).
 - On the same screen, the owner can search for any place and correct its name, address, place type, cuisines, charges, dish names and nett prices, or hide it or a dish.
 - If the owner gives a link to a menu, the next refresh reads it for prices. Until then, or if it cannot be read, the app links to it.
 
@@ -413,6 +414,7 @@ The 60-stall limit in section 4 still counts only stalls in the three named hawk
 | Spend | Source | From menu; From menu, no drink prices; From Google, charges unknown | Shown |
 | Spend | Prices may have changed | Warning, or nothing | Shown |
 | Practical | Aircon | Yes, No, Partial, Unknown, with evidence count | Shown |
+| Practical | Aircon source | Usual for its hawker centre, Usual for its mall, or nothing if its own reviews and photos decided or it is Unknown | Shown |
 | Practical | CDC vouchers | On official list, Reviews say yes, Reviews say no, Not found on official list; or Unknown if the list was never fetched. With date and review count | Shown |
 | Practical | Peak times | Two busiest days with hours and mealtimes; a mealtime mentioned in reviews; or Unknown | Shown |
 

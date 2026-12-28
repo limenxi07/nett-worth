@@ -31,3 +31,7 @@ Give the app a considered look of its own, once every detail and filter is on sc
 - The current style is in `app/src/style.css`: navy header, red pins and system fonts. It is a starting point, not a decision.
 
 **24 December 2026: notes from ticket 18.** The list now shows Reviews+, spend, travel time and open now for each place, in plain text. The search box, sort and filters are plain too. With 200 places there will be many more cuisines to choose from, so the filter box will be long. "Unknown" spend and "not enough data" take as much room as real values. The list does not say if spend came from Google or has no drink prices.
+
+**28 December 2026: notes from ticket 19.** Aircon is a section between opening hours and the menu. Vouchers and peak times will be beside it, so these short answers could share one block.
+
+**28 December 2026: notes from ticket 20.** `VoucherAnswer.tsx` sits after aircon. The words "It may still take them" must stay with "Not found on official list". While the voucher filter is on, each place in the list has one more line.

@@ -1,6 +1,6 @@
 # 20. Show and filter by CDC vouchers
 
-Status: ready-for-agent
+Status: done
 Blocked by: 13, 18
 Slice: 3
 Spec: `.scratch/mvp/spec.md`, stories 8 and 10, 6.8
@@ -14,13 +14,13 @@ Match places to the official CDC voucher list and use recent reviews as a second
 
 ## Acceptance criteria
 
-- [ ] The GoWhere terms are checked and recorded first; if reuse is not allowed, stop and ask the owner
-- [ ] Matches need the same postal code and at least 85% name similarity, and the same unit number where both have one. Unit tested
-- [ ] Shows "On official list" with the date checked, then "Reviews say yes" or "Reviews say no" with count and latest date, then "Not found on official list"
-- [ ] Only reviews from the last 12 months count, and disagreement gives "Not found on official list"
-- [ ] Never says "Not accepted" because of a missing match
-- [ ] The filter includes "On official list" and "Reviews say yes", each keeping its label
-- [ ] The list is updated by `make refresh`
+- [x] The GoWhere terms are checked and recorded first; if reuse is not allowed, stop and ask the owner
+- [x] Matches need the same postal code and at least 85% name similarity, and the same unit number where both have one. Unit tested
+- [x] Shows "On official list" with the date checked, then "Reviews say yes" or "Reviews say no" with count and latest date, then "Not found on official list"
+- [x] Only reviews from the last 12 months count, and disagreement gives "Not found on official list"
+- [x] Never says "Not accepted" because of a missing match
+- [x] The filter includes "On official list" and "Reviews say yes", each keeping its label
+- [x] The list is updated by `make refresh`
 
 ## Comments
 
@@ -33,6 +33,8 @@ Match places to the official CDC voucher list and use recent reviews as a second
 **24 December 2026: notes from ticket 14.** Once a new field is shown, add it to `CORRECTABLE` in `nettworth/overrides.py`, so that the owner can correct it, and take it out of `not_yet` in `test_every_field_the_app_shows_can_be_corrected`.
 
 **24 December 2026: notes from ticket 18.** To add a filter: put it in `Query` and `EVERYTHING` in `app/src/find.ts`, give its answer in `answersTo` (yes, no or "unknown"), and add its control to `Filters.tsx`. The count on the button follows by itself. A browser test, "filters that need later slices are not offered", checks that this filter is absent: change it.
+
+**28 December 2026: notes from ticket 19.** `nettworth/private_fields.py` fails the build if a file in the repository has a field named `photo`, `photos`, `text` or similar. Aircon uses `review_count` and `photo_count`.
 
 **28 December 2026: what the official list's terms allow.** Nothing is built yet. This is a plain reading, not legal advice. All sources were read on 28 December 2026.
 
@@ -79,3 +81,34 @@ Other people's apps and GitHub projects reuse the list. That is not permission.
 Tickets 22 and 27 are blocked by this one. If the owner chooses to wait for a reply, decide whether those may go ahead without it.
 
 **28 December 2026: the owner's answer.** GovTech has given the owner permission to use its official tool, and the owner wants CDC vouchers in the first version. So the list is the source, and none of the four choices above is needed. This was taken to cover fetching the list, showing the result in the public app and linking to the site.
+
+**28 December 2026: built.** The rules are in `nettworth/cdc_vouchers.py`, and `nettworth/merchant_list.py` fetches and stores the list (`make vouchers`, and every `make refresh`). No Apify credit or AI calls were used.
+
+Results:
+
+- 5 of the 20 trial places are "On official list": Lao Ban Soya Beancurd, Uncle Louis, Rojak Popiah & Cockle, Ah Zhong and Petite Krumbs. The other 15 are "Not found on official list". None shows an answer from reviews.
+- On all 662 stored listings the rules find 89 matches. All were checked by eye, and none is wrong.
+- Correction to the note on terms above: the list has 76 merchants at 7 Maxwell Road, not 4. The site's own search missed them.
+
+Surprises:
+
+- Tian Tian (#01-10/11) and Ah Tai (#01-07) have names that are 89% alike and the same postal code. Only the unit number tells them apart.
+- 33 pairs of a listing and a merchant share a postal code and unit number, but their names are under 85% alike. About 25 look like the same business, such as "Grandma Ban Mian" and "GRANDMA BAN MEE". They say "Not found on official list". The owner could settle these on the review screen, if that is wanted.
+
+Decisions:
+
+- The filter is one checkbox, "CDC vouchers". While it is on, each place in the list shows which answer it has.
+- With the filter on, "Not found on official list" counts as unknown, so those places are in the "hidden, because something you filter by is unknown" count. "Reviews say no" is a no.
+- "Not found on official list" adds that the place may still take them. Every answer links to CDC Vouchers GoWhere.
+- If the list cannot be fetched, is empty, or has under half the merchants of the last one, the last one is kept. The app shows the day it was fetched, and `make refresh` prints "NEEDS ATTENTION" but does not stop.
+- If the list was never fetched, the app shows "Unknown", even if reviews mention vouchers.
+- If the owner corrects the answer, the reviews behind the old one are dropped.
+
+Known limits:
+
+- A wrong postal code in the list means a missed match.
+- Where either side has no unit number, only the postal code and name decide. "Ye Ji Cooked Food" would match "AN JI COOKED FOOD" (88%).
+- A letter after a unit number is ignored, so #02-57A matches #02-57B if the names are alike too.
+- Vouchers cannot buy alcohol. The app does not say so. No trial place on the list is a bar.
+
+Not verified: the fetch inside a real `make refresh`, because only the owner starts that. It is tested with an invented list, and `make vouchers`, which uses the same code, was run on the real one.

@@ -1,5 +1,14 @@
 import { expect, type Page, test } from "@playwright/test";
-import { DAYS, type Hours, type Menu, type Place, type ReviewsPlus, type Spend, type Vouchers } from "../src/places";
+import {
+  type Aircon,
+  DAYS,
+  type Hours,
+  type Menu,
+  type Place,
+  type ReviewsPlus,
+  type Spend,
+  type Vouchers,
+} from "../src/places";
 
 // Invented places. The clock is set to a Tuesday, 1 am in Singapore.
 const NOW = new Date("2026-12-22T01:00:00+08:00");
@@ -45,6 +54,15 @@ const spend = (changes: Partial<Spend>): Spend => ({
   ...changes,
 });
 
+const aircon = (changes: Partial<Aircon>): Aircon => ({
+  answer: "Yes",
+  review_count: 3,
+  photo_count: 2,
+  source: null,
+  updated: "2026-12-19",
+  ...changes,
+});
+
 const vouchers = (changes: Partial<Vouchers>): Vouchers => ({
   answer: "On official list",
   review_count: 0,
@@ -72,6 +90,7 @@ const place = (id: string, name: string, changes: Partial<Place>): Place => ({
   reviews_plus: null,
   menu: null,
   spend: null,
+  aircon: null,
   cdc_vouchers: null,
   ...changes,
 });
@@ -84,6 +103,7 @@ const LATE_BAR = place("late", "Late Bar", {
   reviews_plus: reviewsPlus({}),
   menu: menu({}),
   spend: spend({}),
+  aircon: aircon({}),
   cdc_vouchers: vouchers({}),
 });
 const NOODLES = place("noodles", "Test Noodles", {
@@ -102,6 +122,7 @@ const NOODLES = place("noodles", "Test Noodles", {
     order_this: [],
     maybe_skip: [],
   }),
+  aircon: aircon({ answer: "No", review_count: 0, photo_count: 0, source: "Usual for its hawker centre" }),
 });
 const NO_HOURS = place("nohours", "日日茶 " + "Averyveryverylongplacename".repeat(2), {
   lat: 1.2766, // exactly where Test Noodles is, as Google does with some stalls
@@ -495,6 +516,39 @@ test("a menu nobody has looked for is Unknown, not missing", async ({ page }) =>
   await expect(menuOf(page)).not.toContainText(/No menu found|last updated/);
 });
 
+for (const [what, changes, words] of [
+  ["Yes", {}, "Yes From 3 reviews, 2 photos"],
+  ["No from one photo", { answer: "No", review_count: 0, photo_count: 1 }, "No From 1 photo"],
+  ["Partial", { answer: "Partial", photo_count: 0 }, "Partial seats with and without aircon From 3 reviews"],
+  [
+    "only what is usual for the building",
+    { answer: "No", review_count: 0, photo_count: 0, source: "Usual for its hawker centre" },
+    "No Usual for its hawker centre",
+  ],
+  [
+    "usual for the building, with evidence that does not overrule it",
+    { review_count: 1, photo_count: 0, source: "Usual for its mall" },
+    "Yes Usual for its mall. 1 review does not settle it",
+  ],
+  [
+    "usual for the building, with evidence that disagrees",
+    { source: "Usual for its mall" },
+    "Yes Usual for its mall. 3 reviews, 2 photos do not settle it",
+  ],
+  ["Unknown", { answer: "Unknown", review_count: 0, photo_count: 0 }, "Unknown Not clear from reviews or photos"],
+  ["Unknown because of a conflict", { answer: "Unknown" }, "Unknown 3 reviews, 2 photos, which disagree"],
+  ["the owner's answer", { review_count: 0, photo_count: 0 }, "Yes"],
+] as [string, Partial<Aircon>, string][]) {
+  test(`aircon can be ${what}`, async ({ page }) => {
+    await openBar(page, { aircon: aircon(changes) });
+    await expect(page.getByRole("region", { name: "Aircon" })).toHaveText(
+      `Aircon ${words} Aircon last updated 19 December 2026`,
+      { useInnerText: true },
+    );
+    await expectNoSidewaysScrolling(page);
+  });
+}
+
 const MAY_STILL = "It may still take them. Look for a CDC Vouchers sticker, or ask";
 for (const [changes, words] of [
   [{}, "On official list List checked 18 December 2026"],
@@ -509,7 +563,7 @@ for (const [changes, words] of [
   [{ answer: "Not found on official list" }, `Not found on official list ${MAY_STILL} List checked 18 December 2026`],
   // The owner's answers
   [{ answer: "Reviews say yes", date: null }, "Reviews say yes"],
-  [{ answer: "Reviews say no", review_count: 3, date: null }, "Reviews say no From 3 reviews"]
+  [{ answer: "Reviews say no", review_count: 3, date: null }, "Reviews say no From 3 reviews"],
 ] as [Partial<Vouchers>, string][]) {
   test(`CDC vouchers can be: ${words}`, async ({ page }) => {
     await openBar(page, { cdc_vouchers: vouchers(changes) });
@@ -520,6 +574,11 @@ for (const [changes, words] of [
     await expectNoSidewaysScrolling(page);
   });
 }
+
+test("aircon nobody has worked out is Unknown, with no date", async ({ page }) => {
+  await openBar(page, { aircon: null });
+  await expect(page.getByRole("region", { name: "Aircon" })).toHaveText("Aircon Unknown", { useInnerText: true });
+});
 
 test("CDC vouchers are Unknown if the official list was never fetched", async ({ page }) => {
   await openBar(page, { cdc_vouchers: null });
@@ -538,7 +597,7 @@ test("the map credits OneMap, as its terms require", async ({ page }) => {
 test("details from later slices are left out", async ({ page }) => {
   await openApp(page, "/#/places/late");
   await expect(page.getByRole("article")).toBeVisible();
-  await expect(page.locator("body")).not.toContainText(/aircon|date night/i);
+  await expect(page.locator("body")).not.toContainText(/date night/i);
 });
 
 test("says so if the places cannot be loaded", async ({ page }) => {
@@ -819,6 +878,24 @@ test("cuisines to choose from are in order, and several can be chosen", async ({
   await expect(names(page)).toHaveText(["Late Bar", "Swiss Chalet"]);
 });
 
+test("aircon can be chosen, with other filters, and unknown ones are counted", async ({ page }) => {
+  const partial = place("partial", "Terrace Cafe", { place_type: "Cafe", aircon: aircon({ answer: "Partial" }) });
+  await openApp(page, "/", [...SAMPLES, partial]);
+  await openFilters(page);
+  const choices = filters(page).getByRole("group", { name: "Aircon" });
+  await expect(choices.locator("label")).toHaveText(["Yes", "No"]);
+  await choices.getByRole("checkbox", { name: "Yes" }).tap();
+  const status = filters(page).getByRole("status");
+  await expect(status).toContainText("2 places"); // one is Partial
+  await expect(status).toContainText("1 more is hidden"); // Mystery Cafe
+  await filters(page).getByRole("checkbox", { name: "Cafe" }).tap();
+  await expect(status).toContainText("1 place");
+  await expectNoSidewaysScrolling(page);
+  await filters(page).getByRole("button", { name: "Done" }).tap();
+  await expect(names(page)).toHaveText(["Terrace Cafe"]);
+  await expect(page.getByRole("button", { name: "Filters (2)" })).toBeVisible();
+});
+
 test("filtering by CDC vouchers says why each place is there", async ({ page }) => {
   const reviewed = place("reviewed", "Kopi Corner", {
     cdc_vouchers: vouchers({ answer: "Reviews say yes", review_count: 1 }),
@@ -945,5 +1022,5 @@ test("filters that need later slices are not offered", async ({ page }) => {
   await openApp(page);
   await openFilters(page);
   await expect(filters(page)).toContainText("Place type");
-  await expect(filters(page)).not.toContainText(/aircon|date night/i);
+  await expect(filters(page)).not.toContainText(/date night/i);
 });

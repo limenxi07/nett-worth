@@ -63,6 +63,16 @@ export interface Spend {
   updated: string;
 }
 
+export interface Aircon {
+  answer: "Yes" | "No" | "Partial" | "Unknown";
+  review_count: number; // how many reviews and photos were evidence, whatever they said
+  photo_count: number;
+  // Set if the answer is only what is usual for the building, because there is no evidence, too
+  // little to overrule it, or it disagrees
+  source: "Usual for its hawker centre" | "Usual for its mall" | null;
+  updated: string;
+}
+
 export interface Vouchers {
   answer: "On official list" | "Reviews say yes" | "Reviews say no" | "Not found on official list";
   review_count: number; // how many reviews say so. 0 if it is from the list or the owner
@@ -88,6 +98,7 @@ export interface Place {
   reviews_plus: ReviewsPlus | null; // null means Unknown
   menu: Menu | null; // null means Unknown, because nobody has looked for one
   spend: Spend | null; // null means Unknown, for the same reason
+  aircon: Aircon | null; // null means Unknown, because nobody has worked it out
   cdc_vouchers: Vouchers | null; // null means Unknown, because the official list was never fetched
 }
 

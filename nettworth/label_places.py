@@ -12,10 +12,11 @@ import yaml
 
 from nettworth import aircon_photos, review_topics
 from nettworth.ai import AI, AIError, ask_all, connect, connect_to_files, latest_version
-from nettworth.aircon import Aircon, AirconAnswer, Evidence, decide_aircon
+from nettworth.aircon import Aircon, AirconAnswer, decide_aircon
 from nettworth.areas import Areas, load_areas, mall_of
 from nettworth.label_store import LabelStore
 from nettworth.listings import Listing
+from nettworth.place_facts import aircon_evidence
 from nettworth.raw import RAW, load_reviews, photo_file, stored_photos
 from nettworth.review_topics import REVIEWS_PER_CALL, Queue, Topics, Vouchers, read_topics
 from nettworth.reviews import Review, ReviewStore
@@ -83,24 +84,9 @@ def label_places(
     answers = []
     topics: list[Topics] = []
     for place in places:
-        said = store.topics(place.place_id)
-        topics += said.values()
-        shown = store.photo_aircon(place.place_id)
-        # Dates come from the records, because labels outlast the raw files.
-        review_dates = {row[0]: row[1] for row in review_store.reviews(place.place_id)}
-        photo_dates = dict(review_store.photos(place.place_id))
+        topics += store.topics(place.place_id).values()
         found = decide_aircon(
-            [
-                Evidence(review_dates[id_], topic.aircon)
-                for id_, topic in said.items()
-                if id_ in review_dates
-            ],
-            [
-                Evidence(photo_dates[id_], aircon)
-                for id_, aircon in shown.items()
-                if id_ in photo_dates
-            ],
-            place.default,
+            *aircon_evidence(place.place_id, review_store, store), place.default
         )
         store.save_answer(place.place_id, found, today.isoformat())
         answers.append(found)

@@ -17,11 +17,13 @@ def run(
     monkeypatch: pytest.MonkeyPatch,
     no_menu: tuple[str, ...] = (),
     no_walks: tuple[str, ...] = (),
+    no_aircon: tuple[str, ...] = (),
     no_vouchers: tuple[str, ...] = (),
     **places: dict[str, list[str] | None] | None,
 ) -> None:
     """`no_menu` names the places whose menus were never read, `no_walks` those with no stations,
-    and `no_vouchers` those not looked for on the official voucher list."""
+    `no_aircon` those whose aircon was never decided, and `no_vouchers` those not looked for on the
+    official voucher list."""
     file = folder / "places.json"
     rows: list[dict[str, Any]] = [
         {
@@ -29,6 +31,7 @@ def run(
             "reviews_plus": found,
             "menu": None if name in no_menu else {"dishes": []},
             "nearest_stations": None if name in no_walks else [],
+            "aircon": None if name in no_aircon else {"answer": "Unknown"},
             "cdc_vouchers": None if name in no_vouchers else {},
         }
         for name, found in places.items()
@@ -41,7 +44,7 @@ def run(
 def test_names_each_place_and_the_command_that_fixes_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    run(tmp_path, monkeypatch, ("Gamma",), ("Beta",), ("Delta",), Alpha=None, Beta=UNREAD, Gamma=READ, Delta=UNREAD)
+    run(tmp_path, monkeypatch, ("Gamma",), ("Beta",), ("Delta",), ("Delta",), Alpha=None, Beta=UNREAD, Gamma=READ, Delta=UNREAD)
     assert capsys.readouterr().out.splitlines() == [
         "NEEDS ATTENTION: the app shows Unknown for",
         "  Reviews+ at 1 place: Alpha. "
@@ -53,11 +56,13 @@ def test_names_each_place_and_the_command_that_fixes_it(
         "Run `make refresh`, or for a trial place `make menus`, then `make places`.",
         "  Nearest stations at 1 place: Beta. "
         "Run `make refresh`, or for a trial place `make walks`, then `make places`.",
+        "  Aircon at 1 place: Delta. "
+        "Run `make refresh`, or for a trial place `make labels`, then `make places`.",
         "  CDC vouchers at 1 place: Delta. Run `make vouchers`, then `make places`.",
     ]
 
 
-def test_finding_no_dish_or_menu_is_not_flagged(
+def test_finding_no_dish_menu_or_aircon_is_not_flagged(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     run(tmp_path, monkeypatch, Gamma=READ)

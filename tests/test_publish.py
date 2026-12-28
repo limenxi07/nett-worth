@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from nettworth.aircon import Aircon, AirconAnswer
 from nettworth.cdc_vouchers import Merchant
 from nettworth.cuisines import CuisineRules
 from nettworth.dish_store import DishStore
@@ -21,7 +22,7 @@ from nettworth.place_type import PlaceType
 from nettworth.public_fields import problems
 from nettworth.publish import publish
 from nettworth.review_topics import Category, Topics, Vouchers
-from nettworth.reviews import Review, ReviewStore
+from nettworth.reviews import Photo, Review, ReviewStore
 from nettworth.reviews_plus import Label
 from nettworth.spend import Source, Spend
 from nettworth.stall_numbers import StallNumberStore
@@ -68,6 +69,14 @@ class Data:
         reviews = {f"r{number}": one for number, one in enumerate(said)}
         store.save("id-1", reviews, dict.fromkeys(reviews, ""))
         store.save_names("id-1", "", same or {})
+
+    def aircon(self, answer: Aircon, photos: tuple[Aircon, ...] = ()) -> None:
+        """Store what each photo shows, and the answer worked out on 24 December 2026."""
+        reviews, labels = ReviewStore(self.database), LabelStore(self.database)
+        reviews.save_photos("id-1", [Photo(f"p{n}", "2026-12-01", "") for n in range(len(photos))])
+        for number, shown in enumerate(photos):
+            labels.save_photo(f"p{number}", "id-1", shown, "")
+        labels.save_answer("id-1", AirconAnswer(answer, 0, len(photos)), "2026-12-24")
 
     def official_list(self, *merchants: Merchant) -> None:
         """Store the CDC voucher list as it was on 24 December 2026."""
@@ -128,6 +137,7 @@ def test_publishes_the_basics_of_a_place(data: Data) -> None:
         "reviews_plus": None,
         "menu": None,
         "spend": None,
+        "aircon": None,
         "cdc_vouchers": None,
     }
 
@@ -281,6 +291,19 @@ def test_not_enough_dish_mentions_needs_every_counted_review_to_be_read(data: Da
     assert data.publish()[0]["reviews_plus"]["order_this"] is None
 
 
+def test_publishes_the_aircon_answer_with_its_evidence_count_and_date(data: Data) -> None:
+    data.listings(row())
+    data.aircon(Aircon.PARTIAL, (Aircon.PARTIAL, Aircon.PARTIAL))
+    assert data.publish()[0]["aircon"] == {
+        "answer": "Partial",
+        "review_count": 0,
+        "photo_count": 2,
+        "source": None,
+        "updated": "2026-12-24",
+    }
+    assert problems(data.output.parent) == []
+
+
 ELSEWHERE = Merchant("TEST NOODLES", "069184", None)
 
 
@@ -293,6 +316,49 @@ def test_a_place_on_the_official_voucher_list_says_when_it_was_checked(data: Dat
         "date": "2026-12-24",
     }
     assert problems(data.output.parent) == []
+
+
+@pytest.mark.parametrize(
+    ("centre", "answer", "photos", "source"),
+    [
+        ("Test Food Centre", Aircon.NO, (), "Usual for its hawker centre"),
+        (None, Aircon.YES, (), "Usual for its mall"),
+        # One photo cannot contradict what is usual, so the answer did not come from it.
+        ("Test Food Centre", Aircon.NO, (Aircon.YES,), "Usual for its hawker centre"),
+        ("Test Food Centre", Aircon.NO, (Aircon.NO,), None),
+        (None, Aircon.UNKNOWN, (), None),
+        (None, Aircon.UNKNOWN, (Aircon.YES, Aircon.NO), None),
+    ],
+)
+def test_aircon_says_if_it_is_only_what_is_usual_for_the_building(
+    data: Data, centre: str | None, answer: Aircon, photos: tuple[Aircon, ...], source: str | None
+) -> None:
+    data.listings(row())
+    data.aircon(answer, photos)
+    aircon = data.publish({"id-1": centre})[0]["aircon"]
+    assert (aircon["answer"], aircon["photo_count"], aircon["source"]) == (answer, len(photos), source)
+    assert problems(data.output.parent) == []
+
+
+def test_aircon_is_not_put_down_to_a_building_if_labels_are_newer_than_the_answer(data: Data) -> None:
+    """`make labels` can stop after reading a photo, before it decides again."""
+    data.listings(row())
+    data.aircon(Aircon.YES, (Aircon.YES,))
+    ReviewStore(data.database).save_photos("id-1", [Photo("new", "2026-12-02", "")])
+    LabelStore(data.database).save_photo("new", "id-1", Aircon.NO, "")
+    aircon = data.publish({"id-1": None})[0]["aircon"]
+    assert (aircon["answer"], aircon["photo_count"], aircon["source"]) == ("Yes", 1, None)
+
+
+def test_a_place_whose_aircon_was_never_decided_is_named(
+    data: Data, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data.listings(row())
+    assert data.publish()[0]["aircon"] is None
+    assert "Aircon at 1 place: Test Noodles" in capsys.readouterr().out
+    data.aircon(Aircon.UNKNOWN)
+    data.publish()
+    assert "Aircon at" not in capsys.readouterr().out
 
 
 def test_reviews_say_if_a_place_not_on_the_list_takes_vouchers(data: Data) -> None:

@@ -18,3 +18,7 @@ Publish the derived data with a schema and a plain-language guide.
 - [ ] The build fails if any Internal field is public: how many reviews suggest a date night, exclusion tallies, dish mention counts, printed price, price without charges, or exact spend figure. Tested for each
 - [ ] No review text, reviewer names or photos are included
 - [ ] If date night is held back (ticket 26), its field is left out of the data and schema
+
+## Comments
+
+**28 December 2026: notes from ticket 20.** `cdc_vouchers.answer` comes from GovTech's CDC Vouchers GoWhere list, used with permission given to the owner, not under an open licence. Say so in the data description, so that nobody thinks they may copy it onwards. `cdc_vouchers.date` is the day the list was fetched, or the date of the latest review if the answer is from reviews. "Not found on official list" does not mean "Not accepted".
