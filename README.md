@@ -202,7 +202,3 @@ claude mcp add --transport http nett-worth https://nett-worth.pages.dev/mcp
 Then ask something like "Find me an aircon place under $20 nett near Telok Ayer that is open on Saturday." It has two tools: one finds places with the app's own filters, and the other gives everything about one place. Each client can make about 60 requests a minute.
 
 You can also read the data directly: [places.json](https://nett-worth.pages.dev/data/places.json), its [schema](https://nett-worth.pages.dev/data/schema.json) and a [plain guide for AI agents](https://nett-worth.pages.dev/llms.txt).
-
-## Licence
-
-The code is under the [MIT licence](LICENSE). **The data is not:** see [what the licence leaves out](DATA-LICENCE.md). In particular, GovTech's permission to use its CDC voucher list is for this app only.
