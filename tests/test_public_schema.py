@@ -136,16 +136,18 @@ def test_a_missing_field_does_not_match() -> None:
     assert "places.0: 'aircon' is a required property" in mistake
 
 
-def test_the_build_runs_both_checks() -> None:
+def test_the_build_runs_every_check() -> None:
     build = json.loads((ROOT / "app" / "package.json").read_text())["scripts"]["build"]
     assert "nettworth.public_fields app/dist &&" in build
     assert "nettworth.public_schema app/dist/data &&" in build
+    assert "vitest run server/mcp.fields.test.ts &&" in build  # what the MCP connector's tools return
 
 
 def test_the_guide_links_to_both_files_and_every_link_to_the_site_works() -> None:
     links = set(re.findall(rf"\({re.escape(SITE)}(.*?)\)", GUIDE))
     assert links >= {"data/places.json", "data/schema.json"}
     assert [link for link in links if link and not (PUBLIC / link).is_file()] == []
+    assert f"{SITE}mcp" in GUIDE and (PUBLIC.parent / "functions/mcp.ts").is_file()  # the connector
 
 
 def test_the_guide_only_names_fields_that_exist() -> None:

@@ -3,7 +3,8 @@
 // token. Nothing it answers with may include that token, or what GitHub said.
 
 import { LONGEST_REPORT } from "../src/report";
-import { clientOf, limiter } from "./limit";
+import { clientOf } from "./limit";
+import { type Counters, sharedLimiter } from "./shared-limit";
 
 const TIMEOUT = 10_000; // milliseconds
 const MINUTE = 60_000;
@@ -13,6 +14,7 @@ const LINE = 80; // characters
 export interface Settings {
   REPORTS_GITHUB_TOKEN?: string;
   REPORTS_REPOSITORY?: string; // e.g. "someone/nett-worth-reports"
+  COUNTERS?: Counters;
 }
 
 /** Answers `{place: "its ID", text: "what is wrong"}`. It says `sent` only if GitHub opened the issue. */
@@ -24,14 +26,14 @@ export function reporter(
   const token = settings.REPORTS_GITHUB_TOKEN?.trim();
   const repository = settings.REPORTS_REPOSITORY?.trim() ?? "";
   const names = new Map(places.map(({ id, name }) => [id, name]));
-  const allowsOne = limiter(5, 10 * MINUTE);
-  const allowsAll = limiter(30, HOUR); // so that a crowd of addresses cannot bury the owner in issues
+  const allowsOne = sharedLimiter("report", 5, 10 * MINUTE, settings.COUNTERS);
+  const allowsAll = sharedLimiter("reports", 30, HOUR, settings.COUNTERS); // so that a crowd of addresses cannot bury the owner in issues
 
   return async (request) => {
     // Browsers say which site a report comes from, so other sites cannot send one from their visitors.
     if (request.headers.get("Origin") !== new URL(request.url).origin) return refuse(403, "Send reports from the app.");
     if (!token || !/^[\w.-]+\/[\w.-]+$/.test(repository)) return refuse(503, "Reports are not set up yet.");
-    if (!allowsOne(clientOf(request))) return refuse(429, "Too many reports. Try again later.");
+    if (!(await allowsOne(clientOf(request)))) return refuse(429, "Too many reports. Try again later.");
 
     const asked = await request.json().catch(() => null);
     const name = names.get(asked?.place);
@@ -41,7 +43,7 @@ export function reporter(
       return refuse(400, `Send a text of 1 to ${LONGEST_REPORT} characters.`);
     }
 
-    if (!allowsAll("everyone")) return refuse(429, "Too many reports. Try again later.");
+    if (!(await allowsAll("everyone"))) return refuse(429, "Too many reports. Try again later.");
     try {
       const response = await send(`https://api.github.com/repos/${repository}/issues`, {
         method: "POST",

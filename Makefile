@@ -1,4 +1,4 @@
-.PHONY: vouchers walks stations stations-check stations-tuning refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
+.PHONY: vouchers walks stations stations-check stations-tuning journeys-check refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning ratings-chart menu-images clean-raw guide
 
 install:
 	uv sync
@@ -27,8 +27,14 @@ build: tidy-raw
 
 # Put the app online, for anyone to see. Needs `npx wrangler login` once. Run it at the end of each ticket, once its tests pass.
 # It runs in app/, because Cloudflare looks for the server function in the functions folder there.
+# The limiter goes first, because the server functions ask it how many requests a client has made.
 deploy: build
+	cd app && npx -y wrangler@4 deploy --config limiter/wrangler.jsonc
 	cd app && npx -y wrangler@4 pages deploy dist --project-name nett-worth --branch main
+
+# Write docs/user-guide.docx, a summary of what the live site does. Its words are in docs/user_guide.py. No AI.
+guide:
+	uv run --no-project --with python-docx python docs/user_guide.py
 
 # Collect, label, check and build all 200 places, then print what changed. Needs Docker running, and APIFY_TOKEN,
 # ONEMAP_EMAIL and ONEMAP_PASSWORD in .env. If it stops, run it again to carry on. It does not put the app online.
@@ -111,6 +117,11 @@ stations-check:
 stations-tuning:
 	uv run --env-file .env python -m nettworth.eval_mrt --tuning
 
+# Compare 100 random journeys in the app, door to door, with OneMap's public transport, and write eval/journeys.md.
+# Takes about 3 minutes (needs ONEMAP_EMAIL and ONEMAP_PASSWORD in .env).
+journeys-check:
+	uv run --env-file .env python -m nettworth.eval_journeys
+
 # Test the AI on examples with known answers and write eval/report.md, with the final scores.
 eval:
 	uv run python -m nettworth.evaluate
@@ -118,6 +129,11 @@ eval:
 # The same without the examples kept aside. Use this while improving prompts.
 eval-tuning:
 	uv run python -m nettworth.evaluate --tuning
+
+# Draw Reviews+ against Google's rating for every place, eval/ratings.svg, which eval/report.md shows. Uses no AI.
+# Run it after `make refresh` or `make places`.
+ratings-chart:
+	uv run python -m nettworth.ratings_chart
 
 # Draw the 100 test menus (needs a Mac). Already done: it refuses if they exist, so the test stays fixed.
 menu-images:

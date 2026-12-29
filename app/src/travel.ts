@@ -1,5 +1,5 @@
 // Works out how long it takes to reach a place (spec 6.3). It uses nothing from the browser, because
-// the server function uses it too, and the MCP connector will.
+// the server function and the MCP connector use it too.
 //
 // A journey has three parts: from the starting point to a station, from there to a station near the
 // place, and the walk from that one. There are 2 stations at each end, so 4 ways to go. The fastest

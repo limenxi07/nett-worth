@@ -1,8 +1,8 @@
 // Finds the places that match, and puts them in order (spec, story 10). It uses nothing from the
-// browser, because the MCP connector will use it too and must give the same places in the same order.
+// browser, because the MCP connector uses it too and must give the same places in the same order.
 
 import { isOpen } from "./hours";
-import type { Place } from "./places";
+import type { Day, Place } from "./places";
 import type { Journey } from "./travel";
 
 export const SORTS = ["travel time", "rating", "price"] as const;
@@ -20,6 +20,7 @@ export interface Query {
   cdcVouchers: boolean; // on the official list, or reviews say yes
   dateNight: boolean; // has the tag
   openNow: boolean;
+  openOn: Day | null; // has opening hours that day. Only the MCP connector asks this
   sort: Sort;
 }
 
@@ -34,6 +35,7 @@ export const EVERYTHING: Query = {
   cdcVouchers: false,
   dateNight: false,
   openNow: false,
+  openOn: null,
   sort: "travel time",
 };
 
@@ -137,6 +139,7 @@ function answersTo(query: Query, place: Place, minutes: number, now: Date): (boo
   // The data does not say why a place has no tag, so it is only left out, never counted as unknown.
   if (dateNight) answers.push(place.date_night === true);
   if (openNow) answers.push(place.hours ? isOpen(place.hours, now) : "unknown");
+  if (query.openOn) answers.push(place.hours ? place.hours[query.openOn].length > 0 : "unknown");
   return answers;
 }
 

@@ -60,9 +60,10 @@ Decisions:
 Spam protection, which sends nothing to another company:
 
 - 5 reports in 10 minutes from one connection, and 30 an hour from everyone together. Reports sent from other websites' pages are refused.
-- **What it does not stop:** the counts are in the function's memory. Cloudflare runs copies in many locations, each with its own count, and a copy that restarts begins again. A script can pretend to be the app, and one that uses many addresses gets past the limit for one person. The limit for everyone then protects the owner, but it also blocks real reports in that location for up to an hour. People who share a connection, such as an office, share a limit.
-- **An IP address is used only to count.** It stays in memory until a later request finds it out of date, and is never logged, saved or sent to GitHub. Cloudflare sees it anyway, as it does for the whole site.
-- If spam becomes a problem, Cloudflare Turnstile is the next step. Cloudflare already runs the site, but Turnstile checks each visitor's browser, so ask the owner first. A shared, exact count needs a Cloudflare store. Its own request limit is not among the bindings listed for Pages functions.
+- **The counts are strict,** in ticket 34's shared counter, so opening more connections does not send more. If that counter fails, each copy of the function counts by itself, which is looser.
+- **What it does not stop:** a script can pretend to be the app, and one that uses many addresses gets past the limit for one person. The limit for everyone then protects the owner, but it also blocks everyone's real reports for up to an hour. People who share a connection, such as an office, share a limit.
+- **An IP address is used only to count.** It is never logged or sent to GitHub, and the shared counter stores only times. Cloudflare sees it anyway, as it does for the whole site.
+- If spam becomes a problem, Cloudflare Turnstile is the next step. Cloudflare already runs the site, but Turnstile checks each visitor's browser, so ask the owner first.
 
 Surprises:
 
@@ -76,3 +77,9 @@ Not verified:
 - Anything on the real GitHub: that it accepts the report, how the issue looks, and that the owner is notified. GitHub may not notify people of issues opened with their own token, unless "Your own updates" is on in their notification settings.
 - The limits on Cloudflare's network, and a real screen reader or phone.
 - Nothing in the app warns that the token has expired. Reports then fail, and the box says they may not have been sent.
+
+**29 December 2026: notes from ticket 23.** `app/server/limit.ts` and its test are the same here as on `ticket-29-report-form`, copied unchanged, so whichever merges second should be clean there. `/api/start` now uses it too. Do not add `/mcp` to the list in `app/vite.config.ts` as it is: it passes on only the body and `Origin`, and MCP needs other headers. `CLAUDE.md` says how to run the connector on this computer. Both branches add lines to `CLAUDE.md` and to ticket 23's comments, so keep both sides.
+
+**29 December 2026: the limit is looser than it looks, measured live for ticket 23.** Each copy of a function counts apart, and Cloudflare runs several even in one location. With a new connection for each request, 331 of 400 got past a limit of 60. The report form's limit will be as loose, so do not rely on it alone to stop a flood of issues.
+
+**29 December 2026: notes from ticket 34. There is now a strict limit: use it for the report form.** In `app/server/report.ts`, replace `limiter(5, 10 * MINUTE)` with `sharedLimiter("report", 5, 10 * MINUTE, counters)` and `limiter(30, HOUR)` with `sharedLimiter("reports", 30, HOUR, counters)`, from `shared-limit.ts`, and `await` both. `counters` is `env.COUNTERS`, as in `app/functions/api/start.ts`. The second then really is 30 an hour for everyone. When merging, take `main`'s `limit.ts`: only a comment differs.

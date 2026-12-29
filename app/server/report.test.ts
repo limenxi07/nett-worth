@@ -1,6 +1,7 @@
 // Seam: a report from the app in, the answer out, with GitHub replaced. Nothing here reaches GitHub.
 import { beforeEach, expect, test, vi } from "vitest";
 import { reporter } from "./report";
+import type { Counters } from "./shared-limit";
 
 const SETTINGS = { REPORTS_GITHUB_TOKEN: "OWNER-TOKEN", REPORTS_REPOSITORY: "owner/reports" };
 const PLACES = [
@@ -172,4 +173,28 @@ test("everyone together can send 30 an hour, not counting refused ones", async (
   }
   expect(statuses).toEqual([...Array(30).fill(200), 429]);
   expect(opened).toHaveLength(30);
+});
+
+test("copies of the function share both limits, so more connections do not send more", async () => {
+  const used = new Map<string, number>();
+  const counters: Counters = { // stands in for app/limiter, which has its own tests
+    idFromName: (name) => name,
+    idFromString: (id) => id,
+    get: (id) => ({
+      fetch: async (request) => {
+        const { most } = await request.json();
+        used.set(id, (used.get(id) ?? 0) + 1);
+        return Response.json(used.get(id)! <= most);
+      },
+    }),
+  };
+  const copies = [1, 2, 3].map(() => reporter({ ...SETTINGS, COUNTERS: counters }, PLACES, github));
+  let sent = 0;
+  for (let one = 0; one < 9; one += 1) if ((await send(about("Wrong."), copies[one % 3])).status === 200) sent += 1;
+  expect(sent).toBe(5);
+  for (let person = 0; person < 40; person += 1) {
+    const from = { "CF-Connecting-IP": `198.51.100.${person}` };
+    if ((await send(about("Wrong."), copies[person % 3], from)).status === 200) sent += 1;
+  }
+  expect(sent).toBe(30);
 });

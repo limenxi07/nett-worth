@@ -13,5 +13,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src", "server", "functions", "e2e", "*.ts"]
+  "include": ["src", "server", "functions", "limiter", "eval", "e2e", "*.ts"]
 }

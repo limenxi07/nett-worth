@@ -1,6 +1,6 @@
 // A request limit that any server function can use. It is kept in memory, so it is not exact:
 // Cloudflare runs copies of a function in many locations, each with a count of its own, and a copy
-// that restarts begins again. It stops one person or a simple script, not an attack from many places.
+// that restarts begins again. shared-limit.ts is strict, and uses this if the shared count does not answer.
 
 /** Allows `most` requests from each client in any `within` milliseconds. Says whether one more may go ahead. */
 export function limiter(most: number, within: number): (client: string, now?: number) => boolean {

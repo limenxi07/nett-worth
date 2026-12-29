@@ -30,6 +30,7 @@ from nettworth.eval_real_menus import PAGE_NOTES, PHOTO_NOTES, RealMenuSection, 
 from nettworth.eval_reviews import ReviewSection, load
 from nettworth.eval_section import Section
 from nettworth.menu_reading import PAGE_INSTRUCTIONS, PHOTO_INSTRUCTIONS
+from nettworth.ratings_chart import RatingsSection
 from nettworth.raw import RAW
 from nettworth.reviews import ReviewStore
 
@@ -94,6 +95,7 @@ def main() -> None:
                 RAW / "date_night_test",
                 data / "date_night_test_readings.json",
             ),
+            RatingsSection(),
         ]
         described = f"{reviewer} for reviews and aircon, {reader} for menus"
         evaluate(sections, ai, described, report, date.today(), final)
