@@ -15,7 +15,7 @@ Add a public, read-only connector that uses the shared module from ticket 18.
 - [x] `find_places` supports every filter and sort in story 10 plus a starting point; `get_place` returns every "Shown" field of one place
 - [x] Reads only the published data files. The build fails if either tool returns an Internal field. Tested
 - [x] 20 filter combinations return the same places in the same order as the app
-- [ ] Limited to 60 requests a minute per client. Only on one connection: see "Live" in the comments
+- [x] Limited to 60 requests a minute per client (strict since ticket 34)
 - [x] A bad request returns a clear error
 - [x] An AI assistant using only the connector correctly answers "aircon place under $20 nett near Telok Ayer that is open on Saturday"
 
@@ -81,3 +81,5 @@ Not verified:
 - **The limit is exact only on one connection:** 60 of 150 requests were answered. With a new connection for each, 331 of 400 were answered in 3 seconds, because Cloudflare spreads them over several copies of the function, and each counts apart. The local program runs one copy, so the test there could not show this.
 - **What that risks:** someone determined could use up the free 100,000 requests a day for the server functions, or make many OneMap requests with the owner's login. `/api/start` had no limit at all before.
 - **A tighter way:** Cloudflare's own rate limiter counts for all copies in one location. Its documents do not list it for Pages, so it would need a small separate Worker that the functions ask. The owner has not decided.
+
+**29 December 2026: the limit is now strict,** thanks to ticket 34, which counts each client in one place: 60 of 400 requests were answered, twice, with a new connection for each. Processor time on Cloudflare was also measured there: usually 1 to 2 ms.

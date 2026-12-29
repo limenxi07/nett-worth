@@ -1,6 +1,6 @@
 # 34. Make the request limit strict
 
-Status: ready-for-agent
+Status: done
 Blocked by: 23
 Slice: 4
 Spec: `.scratch/mvp/spec.md`, section 6.14
@@ -12,11 +12,11 @@ Cloudflare runs many copies of a server function, and each counts requests by it
 
 ## Acceptance criteria
 
-- [ ] The connector and `/api/start` each allow a client 60 requests in any 60 seconds, however many connections it opens. Tested on the live site
-- [ ] The report form can use the same limit, with its own numbers
-- [ ] If the shared count cannot be reached, the site still works, with the count each copy keeps
-- [ ] No address of a visitor is written down, and a client's count is deleted soon after it is no longer needed
-- [ ] `make deploy` puts the counter online too, and the OneMap login still works afterwards
+- [x] The connector and `/api/start` each allow a client 60 requests in any 60 seconds, however many connections it opens. Tested on the live site
+- [x] The report form can use the same limit, with its own numbers
+- [x] If the shared count cannot be reached, the site still works, with the count each copy keeps
+- [x] No address of a visitor is written down, and a client's count is deleted soon after it is no longer needed
+- [x] `make deploy` puts the counter online too, and the OneMap login still works afterwards
 
 ## Comments
 
@@ -35,3 +35,18 @@ Surprises, both found only by running it in Cloudflare's local program:
 - A Worker needs a default handler to start, even if nothing can reach it.
 
 Settings: `app/wrangler.jsonc` now holds the app's Cloudflare settings and wins over the dashboard. The live settings were downloaded first, and had only the name and a compatibility date, which is kept.
+
+**29 December 2026: live, and the limit is strict.** Each run sent all its requests in about 5 seconds, with a new connection for each:
+
+| Run | Connector | `/api/start` |
+|---|---|---|
+| Before this ticket | 331 of 400 answered | Not tested |
+| Within a minute of the deploy | 190 of 400 | 108 of 200 |
+| 3 minutes after, following a quiet minute | 60 of 400 | |
+| Again, both at once | 60 of 400 | 60 of 200 |
+
+- **The run just after the deploy was looser,** and a few still got past a minute later. The likely reason is old copies of the functions, which Cloudflare keeps for a short time, but that was not proven. The later runs had no errors in the logs.
+- **Still works:** the OneMap login, address search, and the app at phone size in both engines. The secrets were kept when `app/wrangler.jsonc` took over the settings.
+- **Processor time** for the server functions, from Cloudflare's own logs: usually 1 to 2 ms, and at most 31 ms. The free plan's limit is 10 ms, but it allows occasional ones over, and none failed.
+- **The first deploy needed the owner twice:** the Cloudflare login could change only Pages (`npx -y wrangler@4 login --scopes account:read user:read pages:write workers_scripts:write` fixes that), and the account had to open Workers & Pages in the dashboard once. Neither is needed again on this account and Mac.
+- **Not tested live:** the counter failing (only with stand-ins), and clients in different parts of the world.
