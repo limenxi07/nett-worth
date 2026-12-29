@@ -1,0 +1,11 @@
+// Cloudflare's settings for the app and its server functions. This file wins over the dashboard, except
+// for secrets, which only the owner sets (see CLAUDE.md).
+{
+  "name": "nett-worth",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-23",
+  // Lets the server functions ask app/limiter how many requests a client has made.
+  "durable_objects": {
+    "bindings": [{ "name": "COUNTERS", "class_name": "Counter", "script_name": "nett-worth-limiter" }]
+  }
+}

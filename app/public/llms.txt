@@ -15,7 +15,7 @@ AI assistants can also search the places, without reading the whole file, throug
 
 - It has two tools. One finds places with the app's own filters and sorts, from any starting point in Singapore, and says how long each takes to reach. The other gives everything about one place.
 - In Claude, open Customize, then Connectors, add a custom connector with that address, and choose no sign-in. In Claude Code, run `claude mcp add --transport http nett-worth https://nett-worth.pages.dev/mcp`.
-- Each client can make about 60 requests a minute. After that, the answer is an error with status 429: wait a minute.
+- Each client can make 60 requests a minute. After that, the answer is an error with status 429: wait a minute.
 
 ## What it covers
 

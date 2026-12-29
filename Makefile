@@ -27,7 +27,9 @@ build: tidy-raw
 
 # Put the app online, for anyone to see. Needs `npx wrangler login` once. Run it at the end of each ticket, once its tests pass.
 # It runs in app/, because Cloudflare looks for the server function in the functions folder there.
+# The limiter goes first, because the server functions ask it how many requests a client has made.
 deploy: build
+	cd app && npx -y wrangler@4 deploy --config limiter/wrangler.jsonc
 	cd app && npx -y wrangler@4 pages deploy dist --project-name nett-worth --branch main
 
 # Write docs/user-guide.docx, a summary of what the live site does. Its words are in docs/user_guide.py. No AI.

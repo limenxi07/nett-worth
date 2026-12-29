@@ -32,7 +32,8 @@ import {
   stationNamed,
   type TravelTable,
 } from "../src/travel";
-import { clientOf, limiter } from "./limit";
+import { clientOf } from "./limit";
+import { type Counters, sharedLimiter } from "./shared-limit";
 import { isInSingapore, LONGEST_SEARCH, type OneMap } from "./start";
 
 const REQUESTS = 60; // a minute, for each client
@@ -49,14 +50,15 @@ const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: 
 /** Something wrong with the question, in words the assistant can act on. Any other error stays private. */
 class Refusal extends Error {}
 
-/** Answers MCP requests. Ask for it once, because it counts each client's requests. */
+/** Answers MCP requests. Ask for it once, because without `counters` it counts each client's requests itself. */
 export function connector(
   places: Place[], // in the order of places.json, which settles exact ties
   table: TravelTable,
   onemap: OneMap,
   now: () => Date = () => new Date(),
+  counters?: Counters,
 ): (request: Request) => Promise<Response> {
-  const allows = limiter(REQUESTS, MINUTE);
+  const allows = sharedLimiter("connector", REQUESTS, MINUTE, counters);
   const question = questionAbout(places);
 
   /** Each request gets a new server, as MCP's library wants. Nothing is kept from one to the next. */
@@ -101,7 +103,7 @@ export function connector(
     // Browsers say which site a request comes from, so other sites cannot use their visitors to ask.
     const refused = originValidationResponse(request, [new URL(request.url).hostname, ...CLAUDE]);
     if (refused) return refused;
-    if (!allows(clientOf(request))) {
+    if (!(await allows(clientOf(request)))) {
       return refuse(429, `Too many requests. The limit is ${REQUESTS} a minute. Try again in a minute.`);
     }
     if (request.method !== "POST") return mcp.fetch(request); // which refuses it

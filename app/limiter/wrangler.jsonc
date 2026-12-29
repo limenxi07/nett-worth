@@ -1,0 +1,12 @@
+// The Worker that counts requests for the server functions. `make deploy` puts it online before the app.
+{
+  "name": "nett-worth-limiter",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-23",
+  // No address on the internet: only the app's server functions can ask it.
+  "workers_dev": false,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [{ "name": "COUNTERS", "class_name": "Counter" }] },
+  // "sqlite" is the kind of storage that Cloudflare's free plan allows.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Counter"] }]
+}
