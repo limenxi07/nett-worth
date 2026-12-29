@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://nett-worth.pages.dev/data/schema.json",
   "title": "Nett Worth places",
-  "description": "The shape of https://nett-worth.pages.dev/data/places.json: places to eat and drink in the Singapore CBD, with what they really cost. Money is in Singapore dollars (SGD) and nett, which means that any service charge and GST are already included, unless a field says otherwise. Dates are written YYYY-MM-DD. Times are on the 24-hour clock in Singapore (UTC+8). Null never means no: each field says what its null means. Values come from Google Maps, restaurants' websites, OneMap, the official CDC voucher list and AI, and can be wrong. A few are corrected by hand. https://nett-worth.pages.dev/llms.txt explains the data in plain language.",
+  "description": "The shape of https://nett-worth.pages.dev/data/places.json: places to eat and drink in the Singapore CBD, with what they really cost. Money is in Singapore dollars (SGD) and nett, which means that any service charge and GST are already included, unless a field says otherwise. Dates are written YYYY-MM-DD. Times are in Singapore (UTC+8). Null never means no: each field says what its null means. Values come from Google Maps, restaurants' websites, OneMap, the official CDC voucher list and AI, and can be wrong. Any of them may be corrected by hand. https://nett-worth.pages.dev/llms.txt explains the data in plain language.",
   "type": "object",
   "required": ["places"],
   "additionalProperties": false,
@@ -40,8 +40,7 @@
           "categories": {
             "description": "What the place is also known for. Drinks means alcohol. An empty list means that none of these was found.",
             "type": "array",
-            "items": { "enum": ["Coffee", "Matcha", "Desserts", "Drinks"] },
-            "uniqueItems": true
+            "items": { "enum": ["Coffee", "Matcha", "Desserts", "Drinks"] }
           },
           "address": {
             "description": "The street address, usually with its postal code.",
@@ -86,7 +85,7 @@
                   "minLength": 1
                 },
                 "walking_minutes": {
-                  "description": "The walk from the station to the place, in whole minutes, by OneMap.",
+                  "description": "The walk from the station to the place, in whole minutes, by OneMap. 0 means under half a minute.",
                   "type": "integer",
                   "minimum": 0
                 }
@@ -94,7 +93,7 @@
             }
           },
           "hours": {
-            "description": "Usual opening hours by day, from Google Maps. They may not hold on public holidays. Null means Unknown, never closed.",
+            "description": "Opening hours by day, as Google Maps showed them for the week from basics_updated. If that week had a public holiday, some may be holiday hours, not the usual ones. Null means Unknown, never closed.",
             "type": ["object", "null"],
             "required": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
             "additionalProperties": false,
@@ -113,7 +112,7 @@
             "$ref": "#/$defs/date"
           },
           "reviews_plus": {
-            "description": "Reviews+, a stricter rating than Google's. It uses only the place's newest reviews that count, up to 50. Reviews with no text, reviews with no detail such as \"Nice!\", and reviews that mention something given in exchange for a review do not count, however many stars they give. Null means Unknown, because the place's reviews have not been read.",
+            "description": "Reviews+, a stricter rating than Google's. It uses only the place's newest reviews that count, up to 50. Reviews with no text, reviews under 5 words with no specific detail, such as \"Nice!\", and reviews that mention something given in exchange for a review do not count, however many stars they give. Null means Unknown, because the place's reviews have not been read.",
             "type": ["object", "null"],
             "required": ["rating", "counted", "oldest", "newest", "freebies_for_reviews", "order_this", "maybe_skip", "updated"],
             "additionalProperties": false,
@@ -125,7 +124,7 @@
                 "maximum": 5
               },
               "counted": {
-                "description": "How many reviews the rating uses.",
+                "description": "How many reviews count, which are the ones the rating uses. Under 20 is too few for a rating.",
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 50
@@ -143,11 +142,11 @@
                 "type": "boolean"
               },
               "order_this": {
-                "description": "Dishes that reviewers praise, most mentioned first. At least 3 reviewers had a clear opinion of each, and at least 70% of them liked it. An empty list means that no dish passes. Null means Unknown, because some reviews have not been read for dishes.",
+                "description": "Up to 5 dishes that reviewers praise, most mentioned first. At least 3 reviewers had a clear opinion of each, and at least 70% of them liked it. An empty list means that no dish passes. Null means Unknown, because none was found and some reviews have not been read for dishes.",
                 "$ref": "#/$defs/dish_names"
               },
               "maybe_skip": {
-                "description": "Dishes that reviewers criticise, most mentioned first. At least 3 reviewers had a clear opinion of each, and at least half of them disliked it. An empty list means that no dish passes. Null means Unknown, because some reviews have not been read for dishes.",
+                "description": "Up to 5 dishes that reviewers criticise, most mentioned first. At least 3 reviewers had a clear opinion of each, and at least half of them disliked it. An empty list means that no dish passes. Null means Unknown, because none was found and some reviews have not been read for dishes.",
                 "$ref": "#/$defs/dish_names"
               },
               "updated": {
@@ -197,7 +196,7 @@
                 }
               },
               "charges": {
-                "description": "How the nett prices were worked out. \"Nett on menu\": the menu says its prices include charges. \"Charges added\", \"Service charge added\" and \"GST added\": the menu says these are extra, so they were added. \"Assumed nett\": a hawker menu that does not mention charges, so none were added. \"Charges estimated\": any other menu that does not mention charges, so both were added and the prices are estimates. Null means that there is no menu.",
+                "description": "How the nett prices of the dishes were worked out. A promotion can have its own charges. \"Nett on menu\": the menu says its prices include charges. \"Charges added\", \"Service charge added\" and \"GST added\": the menu says these are extra, so they were added. \"Assumed nett\": a hawker menu that does not mention charges, so none were added. \"Charges estimated\": any other menu that does not mention charges, so both were added and the prices are estimates. Null means that there is no menu.",
                 "enum": ["Nett on menu", "Charges added", "Service charge added", "GST added", "Assumed nett", "Charges estimated", null]
               },
               "photo_posted": {
@@ -251,7 +250,7 @@
             }
           },
           "spend": {
-            "description": "What a typical meal costs one person. At a restaurant that is an average main and an average drink. Anywhere else it is an average main alone. A place with few mains uses its other food, and one with no food uses two drinks. Null means Unknown, because nobody has looked for a menu.",
+            "description": "What a typical meal costs one person. At a restaurant that is an average main and an average drink. Anywhere else it is an average main alone. A place with few mains uses the average of all its food instead, and one with no food uses two drinks. Null means Unknown, because nobody has looked for a menu.",
             "type": ["object", "null"],
             "required": ["band", "estimated", "source", "may_have_changed", "updated"],
             "additionalProperties": false,
@@ -265,11 +264,11 @@
                 "type": "boolean"
               },
               "source": {
-                "description": "Where the band comes from. \"From menu, no drink prices\" is a restaurant's band without a drink. \"From Google, charges unknown\" is the middle of Google's price range, which may not include service charge and GST. Null if the band is Unknown.",
+                "description": "Where the band comes from. \"From menu, no drink prices\" is a restaurant's band without a drink. \"From Google, charges unknown\" is the middle of Google's price range, which may not include service charge and GST, or a drink. Null means that the band is Unknown or was corrected by hand. Ignore the source if the band is null.",
                 "enum": ["From menu", "From menu, no drink prices", "From Google, charges unknown", null]
               },
               "may_have_changed": {
-                "description": "True if the menu's prices are more than $5 outside Google's price range, so they may be out of date. False does not promise that they are current.",
+                "description": "True if a typical meal at the menu's prices, before charges are added, costs over $5 more or less than Google's price range. The menu may then be out of date. False does not promise that they are current.",
                 "type": "boolean"
               },
               "updated": {
@@ -299,7 +298,7 @@
                 "minimum": 0
               },
               "source": {
-                "description": "Set if the answer is only what is usual for the building, because the place's own reviews and photos do not settle it. Say so when giving the answer. Null means that the answer is not from the building.",
+                "description": "Set if the answer is only what is usual for the building, because the place's own reviews and photos do not settle it. Say so when giving the answer. Null means that the answer comes from the place's own reviews and photos, was corrected by hand, is Unknown, or that its source is not certain.",
                 "enum": ["Usual for its hawker centre", "Usual for its mall", null]
               },
               "updated": {
@@ -336,13 +335,13 @@
             "additionalProperties": false,
             "properties": {
               "busiest": {
-                "description": "Up to 2 days with their peak hours in Singapore time, busiest first, such as \"Fri, lunch (12–2 pm)\", from Google's popular times. Hours after midnight belong to the night before. An empty list means that Google has no popular times.",
+                "description": "Up to 2 days with their peak hours in Singapore time, busiest first, such as \"Fri, lunch (12–2 pm)\", from Google's popular times. Hours after midnight belong to the night before. An empty list means that none are known, usually because Google has no popular times.",
                 "type": "array",
                 "items": { "type": "string", "minLength": 1 },
                 "maxItems": 2
               },
               "queue_mealtimes": {
-                "description": "Mealtimes at which at least 3 reviews mention queues or crowds. Used only if Google has no popular times. Breakfast is from 5 am, Lunch from 11 am, Tea from 3 pm, Dinner from 5:30 pm and Supper from 9:30 pm.",
+                "description": "Mealtimes at which at least 3 reviews mention queues or crowds. Looked for only if Google has no popular times. An empty list means that too few reviews mention them, or that busiest is used instead. Breakfast is from 5 am, Lunch from 11 am, Tea from 3 pm, Dinner from 5:30 pm and Supper from 9:30 pm.",
                 "type": "array",
                 "items": { "enum": ["Breakfast", "Lunch", "Tea", "Dinner", "Supper"] },
                 "uniqueItems": true
@@ -371,13 +370,16 @@
       "items": { "type": "string", "minLength": 1 }
     },
     "opening_hours": {
-      "description": "Opening and closing times, such as [[\"11:00\", \"14:30\"], [\"18:00\", \"02:00\"]]. If a closing time is not later than its opening time, the place closes the next day. [\"00:00\", \"24:00\"] means open 24 hours. An empty list means closed that day.",
+      "description": "Opening and closing times on the 24-hour clock, such as [[\"11:00\", \"14:30\"], [\"18:00\", \"02:00\"]]. If a closing time is not later than its opening time, the place closes the next day. [\"00:00\", \"24:00\"] means open 24 hours. An empty list means closed that day.",
       "type": "array",
       "items": {
         "type": "array",
-        "items": { "type": "string", "pattern": "^(([01]\\d|2[0-3]):[0-5]\\d|24:00)$" },
-        "minItems": 2,
-        "maxItems": 2
+        "prefixItems": [
+          { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+          { "type": "string", "pattern": "^(([01]\\d|2[0-3]):[0-5]\\d|24:00)$" }
+        ],
+        "items": false,
+        "minItems": 2
       }
     }
   }

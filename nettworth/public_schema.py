@@ -28,6 +28,7 @@ def mistakes(data: Any, schema: dict[str, Any]) -> Iterator[str]:
     checker = Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
     for error in checker.iter_errors(data):
         where = ".".join(map(str, error.absolute_path)) or "the file"
+        # Cut short, because a message can quote a whole menu.
         yield f"  {where}: {error.message[:200]}"
 
 

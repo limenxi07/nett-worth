@@ -40,7 +40,7 @@ def described(schema: dict[str, Any], path: str = "") -> Iterator[tuple[str, dic
         yield from described(schema["items"], path)
 
 
-SAID = {path.removeprefix("places."): inside for path, inside in described(SCHEMA)}
+ENTRIES = {path.removeprefix("places."): inside for path, inside in described(SCHEMA)}
 
 
 def test_the_schema_has_every_shown_field_and_no_other() -> None:
@@ -49,16 +49,22 @@ def test_the_schema_has_every_shown_field_and_no_other() -> None:
     assert {one.removeprefix("places.") for one in schema_fields(SCHEMA)} == shown - not_yet
 
 
+def test_no_field_is_described_where_the_checks_do_not_look() -> None:
+    """They follow only "properties" and "items"."""
+    assert not any("properties" in kind for kind in SCHEMA["$defs"].values())
+    assert "patternProperties" not in json.dumps(SCHEMA)
+
+
 def test_the_schema_describes_every_field_and_group() -> None:
-    assert [name for name, inside in SAID.items() if not inside.get("description")] == []
+    assert [name for name, inside in ENTRIES.items() if not inside.get("description")] == []
 
 
 def test_every_field_must_be_there_and_no_other_can_be() -> None:
     """Otherwise a field left out of places.json would pass."""
-    groups = [SCHEMA, SCHEMA["properties"]["places"]["items"], *SAID.values()]
-    groups += [inside["items"] for inside in SAID.values() if "items" in inside]
+    groups = [SCHEMA, SCHEMA["properties"]["places"]["items"], *ENTRIES.values()]
+    groups += [inside["items"] for inside in ENTRIES.values() if "items" in inside]
     with_fields = [one for one in groups if "properties" in one]
-    assert len(with_fields) >= 11
+    assert ENTRIES["menu.dishes"]["items"] in with_fields  # so lists inside lists are looked at too
     for one in with_fields:
         assert one["required"] == list(one["properties"])
         assert one["additionalProperties"] is False
@@ -70,9 +76,9 @@ def test_the_schema_says_what_every_null_means() -> None:
         kind = SCHEMA["$defs"].get(reference, inside)
         return "null" in kind.get("type", ()) or None in kind.get("enum", ())
 
-    nullable = [name for name, inside in SAID.items() if can_be_null(inside)]
+    nullable = [name for name, inside in ENTRIES.items() if can_be_null(inside)]
     assert "reviews_plus.rating" in nullable and "menu.photo_posted" in nullable
-    assert [name for name in nullable if "ull " not in SAID[name]["description"]] == []
+    assert [name for name in nullable if "ull " not in ENTRIES[name]["description"]] == []
 
 
 @pytest.mark.parametrize(
@@ -91,7 +97,7 @@ def test_the_schema_says_what_every_null_means() -> None:
     ],
 )
 def test_the_schema_allows_the_values_the_code_can_give(field: str, values: set[Any]) -> None:
-    kind = SAID[field]
+    kind = ENTRIES[field]
     assert set(kind.get("items", kind)["enum"]) == values
 
 
@@ -107,6 +113,7 @@ def test_the_published_data_matches_the_schema() -> None:
         ({"basics_updated": "2026-02-30"}, "places.0.basics_updated"),
         ({"basics_updated": "28 December 2026"}, "places.0.basics_updated"),
         ({"hours": {"monday": []}}, "places.0.hours"),
+        ({"hours": DATA["places"][0]["hours"] | {"monday": [["24:00", "02:00"]]}}, "places.0.hours.monday.0.0"),
         ({"surprise": 1}, "places.0"),
     ],
 )
@@ -142,9 +149,9 @@ def test_the_guide_links_to_both_files_and_every_link_to_the_site_works() -> Non
 
 
 def test_the_guide_only_names_fields_that_exist() -> None:
-    names = {name.rpartition(".")[2] for name in SAID}
+    names = {name.rpartition(".")[2] for name in ENTRIES}
     named = [one for one in re.findall(r"`([a-z_.]+)`", GUIDE) if one != "stations"]
-    assert named and [one for one in named if one not in SAID and one not in names] == []
+    assert named and [one for one in named if one not in ENTRIES and one not in names] == []
 
 
 def test_the_guide_gives_the_charge_rates_in_use() -> None:

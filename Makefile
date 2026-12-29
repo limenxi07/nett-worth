@@ -20,7 +20,8 @@ typecheck:
 app: tidy-raw
 	cd app && npm run dev
 
-# Build the app into app/dist. Fails if a public file has an Internal field or one not on the list.
+# Build the app into app/dist. Fails if a public file has an Internal field or one not on the list,
+# or if places.json does not match schema.json.
 build: tidy-raw
 	cd app && npm run build
 

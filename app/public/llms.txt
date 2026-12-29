@@ -13,21 +13,22 @@ People can use [the app](https://nett-worth.pages.dev/). A place's own page ther
 
 - It covers 20 trial places for now, not every place in the CBD. The first full run will cover up to 200. If a place is missing, that says nothing about it.
 - The area is within 500 m of Raffles Place, Telok Ayer or Tanjong Pagar MRT stations, plus Amoy Street Food Centre, Maxwell Food Centre and Lau Pa Sat.
+- The trial places' hours were collected on 23 December 2026, so some are Christmas hours, not the usual ones. Suggest checking them.
 - It is a snapshot, not live. Each group of fields has its own date, such as `menu.updated`. Give the date when it matters.
 
 ## Units
 
-- Money is in Singapore dollars (SGD). Dates are YYYY-MM-DD. Times are on the 24-hour clock in Singapore (UTC+8).
+- Money is in Singapore dollars (SGD). Dates are YYYY-MM-DD. Times are in Singapore (UTC+8), and `hours` uses the 24-hour clock.
 - Ratings are stars, from 1 to 5. Walks are in minutes. Locations are in degrees of latitude and longitude (WGS 84).
 
 ## Null and empty are different
 
 Null never means "no". Say "Unknown" instead of guessing.
 
-- `menu` is null if nobody has looked for a menu. If `menu.dishes` is empty, a menu was looked for and not found.
+- `menu` is null if nobody has looked for a menu. If `menu.dishes` is empty, a menu was looked for and not found, or could not be read if `menu.website` has a link.
 - `reviews_plus.rating` is null if fewer than 20 reviews count, which is "Not enough data", not a bad rating.
-- `reviews_plus.order_this` and `maybe_skip` are null if not every review has been read for dishes. If they are empty, no dish has enough opinions.
-- `hours` is null if the hours are Unknown. An empty list for a day means closed that day.
+- `reviews_plus.order_this` and `maybe_skip` are null if no dish was found and some reviews have not been read for dishes. If one is empty, no dish passes its rule, which does not mean that the food is good or bad. Each lists 5 dishes at most.
+- `hours` is null if the hours are Unknown. An empty list for a day means closed that day. Hours are the ones Google showed for the week from `basics_updated`, so they may be holiday hours.
 - `spend`, `spend.band`, `aircon`, `cdc_vouchers`, `peak_times` and `cuisines` are Unknown if null.
 
 schema.json gives the meaning of every other null.
@@ -37,12 +38,12 @@ schema.json gives the meaning of every other null.
 - Every price is nett: any service charge and GST are already in it. Do not add them again.
 - If `estimated` is true, the menu does not mention charges. The price is then the higher one, with 10% service charge and then 9% GST added, and the real one may be lower. Always write "est." after it, such as "$11.99 est.".
 - Hawker menus that do not mention charges are taken as nett.
-- `spend.band` is what a typical meal costs one person. At a restaurant it includes a drink. If `spend.source` is "From Google, charges unknown", the band may not include service charge and GST, so say so.
+- `spend.band` is what a typical meal costs one person. At a restaurant it includes a drink, unless `spend.source` is "From menu, no drink prices". If the source is "From Google, charges unknown", the band may not include a drink, service charge or GST, so say so.
 - AI read the menus, and old photos may show old prices. If `spend.may_have_changed` is true, say that prices may have changed.
 
 ## Rating
 
-`reviews_plus.rating` is the app's own, called "Reviews+". It is the average of up to 50 of a place's newest reviews that count. It leaves out reviews with no text or no detail, and any that mention something given in exchange for a review. Do not call it the Google rating.
+`reviews_plus.rating` is the app's own, called "Reviews+". It is the average of up to 50 of a place's newest reviews that count. It leaves out reviews with no text, reviews under 5 words with no specific detail, and any that mention something given in exchange for a review. Do not call it the Google rating.
 
 ## Aircon
 
@@ -56,15 +57,15 @@ schema.json gives the meaning of every other null.
 
 ## Peak times
 
-These are usual times, never live. They cannot say whether a place is crowded now. `busiest` comes from Google's popular times. `queue_mealtimes` is used only if there are none, and lists mealtimes at which at least 3 reviews mention queues. If both are empty, or `peak_times` is null, peak times are Unknown. That does not mean the place is quiet.
+These are usual times, never live. They cannot say whether a place is crowded now. `busiest` comes from Google's popular times. `queue_mealtimes` is looked for only if there are none, and lists mealtimes at which at least 3 reviews mention queues. If both are empty, or `peak_times` is null, peak times are Unknown. That does not mean the place is quiet.
 
 ## Where it comes from
 
-- Google Maps listings, reviews and photos; restaurants' own websites; walking times from OneMap; and GovTech's list of places that take CDC vouchers. AI read the reviews, photos and menus, and rules worked out the answers. A few were corrected by hand.
+- Google Maps listings, reviews and photos; restaurants' own websites; walking times from OneMap; and GovTech's list of places that take CDC vouchers. AI read the reviews, photos and menus, and rules worked out the answers. The owner may correct any of them by hand.
 - It holds no review text, reviewer names or photos.
 - Mistakes are possible. Before someone relies on a price or an opening time, suggest that they check with the place.
 - No licence has been set for this data.
 
 ## Optional
 
-- [stations.json](https://nett-worth.pages.dev/data/stations.json): minutes by train between all MRT and LRT stations, waiting included. `minutes[a][b]` is from the station at position a in `stations` to the one at position b, counting from 0. The app adds the walk from `nearest_stations` to it.
+- [stations.json](https://nett-worth.pages.dev/data/stations.json): minutes between all MRT and LRT stations by train, or on foot if that is faster, waiting included. `minutes[a][b]` is from the station at position a in `stations` to the one at position b, counting from 0. The app adds the walk from `nearest_stations` to it.
