@@ -191,7 +191,8 @@ def report(found: Sequence[Comparison], replaced: int, places: int, day: date) -
             "together, not whether OneMap is right. Starts far from any station are not tested. The app looks for the best "
             "pair of stations, so it can miss a faster direct bus.",
             "",
-            "Over 5 minutes from OneMap, in minutes:",
+            "Over 5 minutes from OneMap, in whole minutes. A difference of 10 that is marked Too far is "
+            "just over 10:",
             "",
             "| Near | To | App | OneMap | Difference | The app's way | OneMap's rides | Result |",
             "|---|---|---|---|---|---|---|---|",
