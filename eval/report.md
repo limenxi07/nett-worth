@@ -13,6 +13,7 @@ Model: claude-haiku-5-5 for reviews and aircon, claude-sonnet-5-6 for menus. Run
 | Dish opinions, trial places | 77.3% agreement on 1346 dish mentions | None | No pass mark |
 | Aircon | 92.3%: 12 of 13 answers right, 7 Unknown | 85% of answers other than Unknown | Pass |
 | Date night | 95%: 19 of 20 places right | 80% of places | Pass |
+| Reviews+ against Google's rating | See the chart | None | No pass mark |
 
 ## Reading generated menus
 
@@ -377,3 +378,13 @@ Wrong: SUSHISAMBA.
 | Jurassic Nest, Gardens by the Bay | Food court | No tag | No tag |
 | Essen, The Pinnacle | Food court | No tag | No tag |
 | Koufu, SMU | Food court | No tag | No tag |
+
+## Reviews+ against Google's rating
+
+![Reviews+ against Google's rating, one circle for each spot on the chart](ratings.svg)
+
+This only describes the places in the app. It has no pass mark, because neither rating is the right answer. Each circle is one or more places with the same two ratings, and a bigger circle is more places. On the line, both ratings are the same. Below it, Reviews+ is lower than Google's rating.
+
+The two ratings differ in two ways. Reviews+ leaves out blank, low-detail and freebie reviews. It also uses only the newest 50 that count, while Google uses reviews from every year. So a gap can mean that a place has changed, not that its Google reviews are poor. A place is left out if it has under 20 reviews that count, or if Google gives it no rating. The chart says how many are.
+
+`make ratings-chart` draws it again from the latest data, without AI.

@@ -12,9 +12,9 @@ Check whole journeys, finish the report and present the project.
 
 ## Acceptance criteria
 
-- [ ] 100 random start-and-place pairs are compared with OneMap public transport for a weekday 12:00 departure, with at least 80% within 10 minutes
-- [ ] The report includes a chart of Reviews+ against Google's rating for every place, with no pass mark
-- [ ] The report gives final scores on the kept-aside test sets
+- [x] 100 random start-and-place pairs are compared with OneMap public transport for a weekday 12:00 departure, with at least 80% within 10 minutes
+- [x] The report includes a chart of Reviews+ against Google's rating for every place, with no pass mark
+- [x] The report gives final scores on the kept-aside test sets
 - [ ] The README has the one-line pitch, live link, demo video, architecture diagram, evaluation results, and a plain explanation of the data sources and scraping trade-off
 - [ ] A new reader can clone the repository and run the app with real results by following the README
 
@@ -23,3 +23,46 @@ Check whole journeys, finish the report and present the project.
 **24 December 2026: note from ticket 15.** The GitHub repository is private, so no new reader can clone it yet. Ask the owner before making it public. Its whole history becomes public too, and `nettworth/private_fields.py` checks only the current files, so check the history first. Some commits have the owner's own email address, so ask whether that is acceptable. There is no licence file yet. Then ticket 29 can start.
 
 **24 December 2026: notes from ticket 17.** A first look at 40 random journeys had 39 within 10 minutes of OneMap. For the 100 whole journeys, use other random points. OneMap's own `duration` leaves out the wait for the first bus or train, so count from 12:00 to its `endTime`.
+
+**29 December 2026: part 1, the evaluation, is done.** This ticket was split, because the evaluation needs neither ticket 23 nor 27. Part 2 is the README, architecture diagram and demo video, after both.
+
+| Check | Result | Pass mark |
+|---|---|---|
+| Whole journeys (`eval/journeys.md`) | 94 of 100 within 10 minutes of OneMap, 72 within 5 | 80 of 100: passed |
+| Reviews+ against Google's rating (`eval/ratings.svg`) | 20 places: lower for 10, higher for 7, the same for 3 | None |
+| Final scores (`eval/report.md`) | Still those of 24 December | All with a mark passed |
+
+Whole journeys:
+
+- **How:** `make journeys-check` draws 100 pairs and asks the app's own code (`app/server/start.ts` and `app/src/travel.ts`, through `app/eval/run.ts`) and OneMap for each. OneMap's time is from 12:00 to its earliest `endTime`. No screen, server function, router or MRT file was changed.
+- **The points:** ticket 17's 40 were a random station, moved up to 0.007 degrees each way, with seed 17. These are drawn the same way with seed 2029, which was committed before any run (`37b8a69`). The first run crashed before giving any score, because of a bug in reading its input. It was fixed, and the seed kept.
+- **Where they differ:** the middle journey is 2.3 minutes faster in the app than in OneMap. Of the 6 that are too far, the app is faster in 5. The other, from Keppel, has a direct bus that the app does not look for, which spec 6.3 accepts.
+- **Not independent:** the app also asks OneMap for the way to the first station and the walk from the last. The report says so.
+
+The chart:
+
+- **What it shows:** the two ratings mostly agree. The middle gap is -0.05. The biggest are 0.5 lower, for Rojak · Popiah & Cockle and Tian Tian. Nowhere is Reviews+ more than 0.2 higher. No place was left out, because all 20 have enough reviews.
+- **Google's rating is not in the app's public data,** so it cannot be drawn from that alone. `make ratings-chart` takes Reviews+ from `places.json` and Google's rating from SQLite, on the owner's Mac, without AI. The picture does publish Google's rating of each place, which the spec's chart cannot avoid.
+- **All numbers are in the picture,** so `eval/report.md` stays right when only the chart is drawn again. `make eval` draws it too and writes the same section.
+- **At 200 places** names are listed only for the 5 furthest each way. Tried with 196 invented places. Every circle has its places' names, which show if the file is opened by itself in a browser.
+
+Final scores, checked without any AI calls:
+
+- **Nothing they depend on has changed since 24 December.** The prompts, answer formats, test sets and `ai.yaml` are the same as in `0329e95`, and `haiku`, `sonnet` and `opus` still mean Haiku 5.5, Sonnet 5.6 and Opus 5.6. The versions are from Claude Code's own list of models, not from asking each one.
+- **Five of the nine sections were worked out again** from saved answers, and came out the same to the letter: real menus, websites, trial places' dishes, aircon and date night. The other four would need 143 AI calls, so they were not run.
+- **Not covered by any score:** the prompt that joins dish names (`dish_names.py`) and the extra instructions for reading only new reviews of a place (`KNOWN_NAMES` in `dish_reading.py`). Both changed after the run, and `make eval` has never tested them.
+
+Before making the repository public, every version of every file and every commit message was searched, on all branches and the one pull request:
+
+- **Not found:** the values in `.env`, keys or tokens of common kinds, `.env` files, SQLite or raw data files, photos (the only pictures are the 100 menus this project drew), review text, or SemEval-2014 or DimABSA sentences. Runs of 5 words or more that match a review are only names of dishes and places, and everyday phrases.
+- **Reviewers' names** could not be searched for one by one, because none were ever stored. No data file has ever had a field for them.
+- **Email addresses:** the owner's Gmail address is the author of 28 commits on `main`, from 23 and 24 December 2026. The other commits have GitHub's private address, and 25 name `noreply@anthropic.com`. No file has a real address in it. Making the repository public shows the Gmail address, and removing it would mean rewriting history.
+- **There is no licence file,** so others could read the code but not reuse it.
+- **For the owner to check:** "703 Bedok Reservoir Road" is an example address in the code, a test and ticket 17. Change it if it is anyone's home.
+
+What part 2 still needs:
+
+- Tickets 23 and 27, and the owner's demo video.
+- The owner's decisions: whether to make the repository public, whether the Gmail address may be seen, and which licence.
+- Real results to run the app with: `app/public/data` is committed, so a new reader needs no login, except to search for an address.
+- After ticket 13's full run: `make ratings-chart`, and `make journeys-check`, which will then draw from about 200 places, so its pairs will change though its seed does not.
