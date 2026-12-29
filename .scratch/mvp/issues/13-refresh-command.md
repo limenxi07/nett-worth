@@ -220,3 +220,5 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 - The owner still starts it. Where notes above say "5 January run", they mean this run, whenever it is.
 - Still avoid a week with a public holiday. The next is Chinese New Year, on 6 and 7 February 2027, so do not collect in the week before it or during it.
 - The audit will have seen only the 20 trial places. After the run, check the live site again with all of them, as the notes above say.
+
+**29 December 2026: notes from ticket 24.** After the first full run and `make places`, run `make ratings-chart` and look at the picture, `eval/ratings.svg`. It uses no AI. `make journeys-check` can be run again too, about 3 minutes, and will use the new places.

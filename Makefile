@@ -1,4 +1,4 @@
-.PHONY: vouchers walks stations stations-check stations-tuning guide refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
+.PHONY: vouchers walks stations stations-check stations-tuning journeys-check refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning ratings-chart menu-images clean-raw guide
 
 install:
 	uv sync
@@ -115,6 +115,11 @@ stations-check:
 stations-tuning:
 	uv run --env-file .env python -m nettworth.eval_mrt --tuning
 
+# Compare 100 random journeys in the app, door to door, with OneMap's public transport, and write eval/journeys.md.
+# Takes about 3 minutes (needs ONEMAP_EMAIL and ONEMAP_PASSWORD in .env).
+journeys-check:
+	uv run --env-file .env python -m nettworth.eval_journeys
+
 # Test the AI on examples with known answers and write eval/report.md, with the final scores.
 eval:
 	uv run python -m nettworth.evaluate
@@ -122,6 +127,11 @@ eval:
 # The same without the examples kept aside. Use this while improving prompts.
 eval-tuning:
 	uv run python -m nettworth.evaluate --tuning
+
+# Draw Reviews+ against Google's rating for every place, eval/ratings.svg, which eval/report.md shows. Uses no AI.
+# Run it after `make refresh` or `make places`.
+ratings-chart:
+	uv run python -m nettworth.ratings_chart
 
 # Draw the 100 test menus (needs a Mac). Already done: it refuses if they exist, so the test stays fixed.
 menu-images:
