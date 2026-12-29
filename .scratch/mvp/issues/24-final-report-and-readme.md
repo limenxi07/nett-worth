@@ -91,3 +91,9 @@ For the owner to decide:
 - Whether to make the repository public, and whether the Gmail address in 28 old commits may be seen.
 - Which licence. The README says that none has been chosen. The CDC voucher answers cannot be under an open one, because GovTech's permission is for this app.
 - Whether the README should say how AI coding tools helped to build the project. It does not say either way.
+
+**29 December 2026: the owner's decisions on the README.**
+
+- **The repository may become public,** and the Gmail address may be seen in old commits. Every branch's history was scanned again: no keys, `.env` values or private data files. It stays private until the owner says whether the example address "Blk 703 Bedok Reservoir Road #05-12" is anyone's home, because it is in the history too.
+- **Licence:** the owner left the choice open. The code is under MIT (`LICENSE`). The data is under no licence (`DATA-LICENCE.md`), because GovTech's permission is for this app only, and Google, OneMap and the spreadsheet of walks did not give it an open one. `llms.txt` already says the same.
+- **AI tools:** the README has a section on how Claude Code was used. Its terms are common in 2026 job adverts, and each one has evidence in this repository. Claude Design is not named, because nothing here shows its use. Add the design work once ticket 27 is on `main`.

@@ -96,6 +96,19 @@ Both menu tests failed at first. They passed after the rule for matching dish na
 
 A [chart](eval/ratings.svg) also compares Reviews+ with Google's rating for every place. It has no pass mark, because neither rating is the right answer.
 
+## Built with agentic coding
+
+Nett Worth was built with [Claude Code](https://claude.com/claude-code) as the coding agent. The owner set the direction and made the product decisions. Each practice below can be checked in this repository:
+
+- **Spec-driven development.** A [written spec](.scratch/mvp/spec.md) was split into over 30 [tickets](.scratch/mvp/issues), each with acceptance criteria. A 20-place trial had to pass before the rest was built.
+- **Context engineering.** [CLAUDE.md](CLAUDE.md) holds the commands, limits and working rules, and [GLOSSARY.md](GLOSSARY.md) fixes the vocabulary. Each ticket logs its results, surprises and decisions, so a new session can carry on from it.
+- **Parallel agents.** Independent tickets run in separate Claude Code sessions, each with its own Git worktree and branch.
+- **Human-in-the-loop.** The agent stops for the owner before it spends money or starts the first full run. The owner also settles doubtful data on a [review screen](nettworth/review_screen.py), and those answers win over the AI's.
+- **Eval-driven development.** Prompts and models are chosen by [evaluation](eval/report.md), with baselines and examples kept aside. A cheaper model left out many dishes on menus, so a stronger one reads those, and the cheaper one reads reviews.
+- **Guardrails.** There are limits on spending and AI calls, no tools for any AI that reads scraped text (against prompt injection), and builds that fail if private data would be published.
+- **AI code review and CI.** Reviews of finished tickets found real bugs, such as [five in travel time](.scratch/mvp/issues/17-travel-time.md), which were then fixed. Every push runs the tests, type checks and phone-size browser tests.
+- **Tool building with MCP.** The project also ships its own [MCP connector](app/server/mcp.ts), so that other AI agents can use it.
+
 ## Where the data comes from
 
 | Data | Source |
@@ -176,4 +189,4 @@ You can also read the data directly: [places.json](https://nett-worth.pages.dev/
 
 ## Licence
 
-None has been chosen yet for the code or the data, so please ask before reusing either. The CDC voucher answers use GovTech's list by permission, so do not copy them into another dataset.
+The code is under the [MIT licence](LICENSE). **The data is not:** see [what the licence leaves out](DATA-LICENCE.md). In particular, GovTech's permission to use its CDC voucher list is for this app only.
