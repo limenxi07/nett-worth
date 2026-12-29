@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { AirconAnswer } from "./AirconAnswer";
 import { Categories } from "./Categories";
+import { DateNightTag } from "./DateNightTag";
 import { LONG_DATE } from "./dates";
 import { formatTimes, today } from "./hours";
 import { NettMenu } from "./NettMenu";
@@ -32,6 +33,7 @@ export function PlaceDetails({ place, journey, start, now }: Props) {
         {place.name}
       </h1>
       <Categories categories={place.categories} />
+      <DateNightTag date_night={place.date_night} />
       <dl>
         <dt>Type</dt>
         <dd>{place.place_type}</dd>

@@ -424,7 +424,21 @@ main {
   margin-top: 0.25rem;
 }
 
-.categories span {
+.date-night {
+  grid-column: 1 / -1;
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--soft);
+}
+
+.date-night strong {
+  margin-right: 0.25rem;
+  color: var(--ink);
+}
+
+.categories span,
+.date-night strong {
   padding: 0.05rem 0.5rem;
   border-radius: 0.3rem;
   background: var(--tint);

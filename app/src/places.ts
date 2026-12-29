@@ -94,6 +94,8 @@ export interface Place {
   place_type: "Hawker" | "Restaurant" | "Bar" | "Cafe";
   cuisines: string[] | null; // null means Unknown. Nothing is shown for it
   categories: ("Coffee" | "Matcha" | "Desserts" | "Drinks")[];
+  // The tag, or null for none, which must never be shown or read as "unsuitable" or "not assessed"
+  date_night: true | null;
   address: string;
   unit_number: string | null; // e.g. "#01-56" or "Stall 25"
   lat: number;

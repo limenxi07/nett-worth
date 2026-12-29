@@ -12,6 +12,8 @@ import pytest
 from nettworth.aircon import Aircon, AirconAnswer
 from nettworth.cdc_vouchers import Merchant
 from nettworth.cuisines import CuisineRules
+from nettworth.date_night import DateNight
+from nettworth.date_night_store import DateNightStore
 from nettworth.dish_store import DishStore
 from nettworth.dishes import Opinion
 from nettworth.label_store import LabelStore
@@ -80,6 +82,10 @@ class Data:
             labels.save_photo(f"p{number}", "id-1", shown, "")
         labels.save_answer("id-1", AirconAnswer(answer, 0, len(photos)), "2026-12-24")
 
+    def date_night(self, answer: DateNight, reviews: int = 0) -> None:
+        """Store the answer worked out on 24 December 2026, and how many reviews suggested it."""
+        DateNightStore(self.database).save_answer("id-1", answer, reviews, "2026-12-24")
+
     def official_list(self, *merchants: Merchant) -> None:
         """Store the CDC voucher list as it was on 24 December 2026."""
         MerchantStore(self.database).replace(list(merchants), date(2026, 12, 24))
@@ -121,6 +127,7 @@ def test_publishes_the_basics_of_a_place(data: Data) -> None:
         "place_type": "Hawker",
         "cuisines": None,
         "categories": [],
+        "date_night": None,
         "address": "7 Test Rd, #01-01, Singapore 069111",
         "unit_number": "#01-01",
         "lat": 1.2793,
@@ -459,6 +466,47 @@ def test_vouchers_are_unknown_until_the_list_is_fetched(
     data.listings(row())
     assert data.publish()[0]["cdc_vouchers"] is None
     assert "CDC vouchers at 1 place: Test Noodles" in capsys.readouterr().out
+
+
+def test_a_place_that_reviews_call_a_date_night_has_only_the_tag(data: Data) -> None:
+    data.listings(row(categories=["Thai restaurant"]))
+    data.date_night(DateNight.YES, reviews=7)
+    [place] = data.publish({"id-1": None})
+    assert place["date_night"] is True
+    assert "date_night_reviews" not in place
+    assert problems(data.output.parent) == []
+
+
+def test_no_tag_reads_the_same_whether_or_not_the_place_was_assessed(data: Data) -> None:
+    data.listings(row(categories=["Thai restaurant"]))
+    never = data.publish({"id-1": None})
+    for answer in (DateNight.NO, DateNight.NOT_ASSESSED):
+        data.date_night(answer, reviews=1)
+        assert data.publish({"id-1": None}) == never
+    assert never[0]["date_night"] is None
+
+
+def test_a_hawker_place_never_has_the_date_night_tag(data: Data) -> None:
+    data.listings(row(categories=["Thai restaurant"]))
+    data.date_night(DateNight.YES, reviews=2)
+    [place] = data.publish()
+    assert (place["place_type"], place["date_night"]) == ("Hawker", None)
+
+
+def test_a_place_with_no_date_night_answer_is_named(
+    data: Data, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data.listings(row(categories=["Thai restaurant"]))
+    data.publish({"id-1": None})
+    assert "Places with no date night answer: 1 (Test Noodles)." in capsys.readouterr().out
+    data.date_night(DateNight.NOT_ASSESSED)  # it was a Hawker place, but its type was corrected
+    data.publish({"id-1": None})
+    assert "Places with no date night answer: 1 (Test Noodles)." in capsys.readouterr().out
+    data.date_night(DateNight.NO)
+    data.publish({"id-1": None})
+    assert "Places with no date night answer: 0." in capsys.readouterr().out
+    data.publish()  # a Hawker place needs none
+    assert "Places with no date night answer: 0." in capsys.readouterr().out
 
 
 def dish(

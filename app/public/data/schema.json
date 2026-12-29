@@ -12,7 +12,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "name", "place_type", "cuisines", "categories", "address", "unit_number", "lat", "lon", "google_maps", "nearest_stations", "hours", "basics_updated", "reviews_plus", "menu", "spend", "aircon", "cdc_vouchers", "peak_times"],
+        "required": ["id", "name", "place_type", "cuisines", "categories", "date_night", "address", "unit_number", "lat", "lon", "google_maps", "nearest_stations", "hours", "basics_updated", "reviews_plus", "menu", "spend", "aircon", "cdc_vouchers", "peak_times"],
         "additionalProperties": false,
         "properties": {
           "id": {
@@ -41,6 +41,10 @@
             "description": "What the place is also known for. Drinks means alcohol. An empty list means that none of these was found.",
             "type": "array",
             "items": { "enum": ["Coffee", "Matcha", "Desserts", "Drinks"] }
+          },
+          "date_night": {
+            "description": "True means that the place has the \"Date night\" tag, because at least 2 of its newest 60 reviews suggest a date night, or because it was added by hand. Its note is \"Based on what reviews say\". Null means only that the place has no tag. The data does not say why, so never say that such a place is unsuitable for a date.",
+            "enum": [true, null]
           },
           "address": {
             "description": "The street address, usually with its postal code.",

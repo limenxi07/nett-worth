@@ -44,9 +44,8 @@ ENTRIES = {path.removeprefix("places."): inside for path, inside in described(SC
 
 
 def test_the_schema_has_every_shown_field_and_no_other() -> None:
-    not_yet = {"date_night"}  # ticket 26 publishes it
     shown = {name for name, visibility in FIELDS.items() if visibility is Visibility.SHOWN}
-    assert {one.removeprefix("places.") for one in schema_fields(SCHEMA)} == shown - not_yet
+    assert {one.removeprefix("places.") for one in schema_fields(SCHEMA)} == shown
 
 
 def test_no_field_is_described_where_the_checks_do_not_look() -> None:
@@ -110,6 +109,7 @@ def test_the_published_data_matches_the_schema() -> None:
     [
         ({"lat": "1.28"}, "places.0.lat"),
         ({"place_type": "Pub"}, "places.0.place_type"),
+        ({"date_night": False}, "places.0.date_night"),  # it would say the place is unsuitable
         ({"basics_updated": "2026-02-30"}, "places.0.basics_updated"),
         ({"basics_updated": "28 December 2026"}, "places.0.basics_updated"),
         ({"hours": {"monday": []}}, "places.0.hours"),

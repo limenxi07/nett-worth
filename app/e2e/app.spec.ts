@@ -77,6 +77,7 @@ const place = (id: string, name: string, changes: Partial<Place>): Place => ({
   place_type: "Restaurant",
   cuisines: null,
   categories: [],
+  date_night: null,
   address: "1 Test St, #01-02, Singapore 069111",
   unit_number: "#01-02",
   lat: 1.28,
@@ -101,6 +102,7 @@ const LATE_BAR = place("late", "Late Bar", {
   place_type: "Bar",
   cuisines: ["Teochew", "Chinese"],
   categories: ["Coffee", "Drinks"],
+  date_night: true,
   hours: closedExcept({ monday: [["18:00", "02:00"]] }),
   reviews_plus: reviewsPlus({}),
   menu: menu({}),
@@ -639,10 +641,26 @@ test("the map credits OneMap, as its terms require", async ({ page }) => {
   await expect(map(page).locator('img[src*="om_logo"]')).toBeVisible();
 });
 
-test("details from later slices are left out", async ({ page }) => {
-  await openApp(page, "/#/places/late");
+test("the date night tag shows with its note, apart from the place type", async ({ page }) => {
+  await openApp(page);
+  const bar = list(page).filter({ hasText: "Late Bar" });
+  await expect(bar.locator(".date-night")).toHaveText("Date night Based on what reviews say");
+  await expect(bar.locator(".kind")).toHaveText("Bar · Teochew · Chinese");
+  await expectNoSidewaysScrolling(page);
+  await bar.getByRole("link").tap();
+  const article = page.getByRole("article");
+  await expect(article.locator(".date-night")).toHaveText("Date night Based on what reviews say");
+  await expect(article.locator("dd").first()).toHaveText("Bar"); // its type
+  await expectNoSidewaysScrolling(page);
+});
+
+test("a place with no date night tag says nothing about it", async ({ page }) => {
+  await openApp(page, "/", [NOODLES, NO_HOURS]);
+  await expect(list(page)).toHaveCount(2);
+  await expect(page.locator(".places")).not.toContainText(/date night|romantic|suitable|assessed/i);
+  await list(page).filter({ hasText: "日日茶" }).getByRole("link").tap();
   await expect(page.getByRole("article")).toBeVisible();
-  await expect(page.locator("body")).not.toContainText(/date night/i);
+  await expect(page.getByRole("article")).not.toContainText(/date night|romantic|suitable|assessed/i);
 });
 
 test("says so if the places cannot be loaded", async ({ page }) => {
@@ -1063,11 +1081,20 @@ test("a tapped group stays when a place elsewhere closes", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "2 places here" })).toBeVisible();
 });
 
-test("filters that need later slices are not offered", async ({ page }) => {
-  await openApp(page);
+test("date night can be chosen, with other filters, and hides nothing as unknown", async ({ page }) => {
+  const bistro = place("bistro", "Candle Bistro", { date_night: true });
+  await openApp(page, "/", [...SAMPLES, bistro]);
   await openFilters(page);
-  await expect(filters(page)).toContainText("Place type");
-  await expect(filters(page)).not.toContainText(/date night/i);
+  await filters(page).getByRole("checkbox", { name: "Date night" }).tap();
+  const status = filters(page).getByRole("status");
+  await expect(status).toHaveText("2 places"); // and nothing about hidden ones
+  await filters(page).getByRole("checkbox", { name: "Bar" }).tap();
+  await expect(status).toHaveText("1 place");
+  await expectNoSidewaysScrolling(page);
+  await filters(page).getByRole("button", { name: "Done" }).tap();
+  await expect(names(page)).toHaveText(["Late Bar"]);
+  await expect(page.getByRole("main")).not.toContainText("hidden");
+  await expect(page.getByRole("button", { name: "Filters (2)" })).toBeVisible();
 });
 
 test("the files for AI agents are served as themselves, not as the app's page", async ({ request }) => {

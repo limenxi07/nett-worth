@@ -79,7 +79,7 @@ from nettworth.station_walks import (
     station_platforms,
 )
 from nettworth.store import ListingStore
-from nettworth.tag_date_night import TaggedPlace, tag_places
+from nettworth.tag_date_night import TaggedPlace, tag_places, tagged_place
 
 ROOT = Path(__file__).parent.parent
 LOG = ROOT / "data" / "refresh_log.txt"
@@ -256,7 +256,7 @@ def refresh(outside: Outside, settings: Settings, today: date) -> None:
     corrections = Overrides(settings.overrides)  # again, for links given since it started
     with _quietly(settings.log):
         _analyse(run.places, listings, outside, corrections, settings, today)
-    if unfinished := _unfinished(run.places, listings, outside, settings):
+    if unfinished := _unfinished(run.places, listings, outside, corrections, settings):
         raise RefreshError("\n".join(["Some labels are missing:", *unfinished]))
     save_dates(run, reviews)
 
@@ -394,7 +394,7 @@ def _analyse(
         [labelled_place(listings[one], centre, settings.areas) for one, centre in places.items()],
         small, small.version, reviews, LabelStore(database), raw, today,
     )  # fmt: skip
-    tag_places(_tagged(places, listings), DateNightStore(database), raw, today)
+    tag_places(_tagged(places, listings, corrections), DateNightStore(database), raw, today)
     read_menus(
         [menu_place(listings[one], centre, corrections) for one, centre in places.items()],
         small, outside.reader, namer, outside.fetch, settings.rates, menus, raw, today,
@@ -408,11 +408,10 @@ def _analyse(
     )  # fmt: skip
 
 
-def _tagged(places: Places, listings: Mapping[str, Listing]) -> list[TaggedPlace]:
-    return [
-        TaggedPlace(one, listings[one].name, place_type(listings[one], centre))
-        for one, centre in places.items()
-    ]
+def _tagged(
+    places: Places, listings: Mapping[str, Listing], corrections: Overrides
+) -> list[TaggedPlace]:
+    return [tagged_place(listings[one], centre, corrections) for one, centre in places.items()]
 
 
 def _without_number(places: Places, listings: Mapping[str, Listing]) -> dict[str, str]:
@@ -425,7 +424,11 @@ def _without_number(places: Places, listings: Mapping[str, Listing]) -> dict[str
 
 
 def _unfinished(
-    places: Places, listings: Mapping[str, Listing], outside: Outside, settings: Settings
+    places: Places,
+    listings: Mapping[str, Listing],
+    outside: Outside,
+    corrections: Overrides,
+    settings: Settings,
 ) -> list[str]:
     """What the raw reviews and photos were not read for. They cannot be deleted before that."""
     database, raw, small = settings.database, settings.raw, outside.small
@@ -435,7 +438,7 @@ def _unfinished(
     every = {review_id for ids in raw_ids.values() for review_id in ids}
     assessed = [
         place.place_id
-        for place in _tagged(places, listings)
+        for place in _tagged(places, listings, corrections)
         if place.kind is not PlaceType.HAWKER
     ]
     dishes = unread_dishes(places, small.version, reviews, DishStore(database), raw)

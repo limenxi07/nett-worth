@@ -31,6 +31,8 @@ Null never means "no". Say "Unknown" instead of guessing.
 - `hours` is null if the hours are Unknown. An empty list for a day means closed that day. Hours are the ones Google showed for the week from `basics_updated`, so they may be holiday hours.
 - `spend`, `spend.band`, `aircon`, `cdc_vouchers`, `peak_times` and `cuisines` are Unknown if null.
 
+- `date_night` is different: null means only that the place has no tag. See "Date night" below.
+
 schema.json gives the meaning of every other null.
 
 ## Prices
@@ -48,6 +50,10 @@ schema.json gives the meaning of every other null.
 ## Aircon
 
 "Partial" means that some seats have aircon and some do not. If `aircon.source` is set, the answer is only what is usual for that hawker centre or mall, and the place's own reviews and photos do not settle it. Say so.
+
+## Date night
+
+`date_night` is true if the place has the "Date night" tag, which is "Based on what reviews say". It is null for every other place, and never false. Null does not say why there is no tag, so do not say that such a place is unsuitable for a date.
 
 ## CDC vouchers
 

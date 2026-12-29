@@ -49,6 +49,7 @@ export function Filters({ query, cuisines, found, onChange }: Props) {
             checked={query.cdcVouchers}
             onChange={(cdcVouchers) => change({ cdcVouchers })}
           />
+          <Choice label="Date night" checked={query.dateNight} onChange={(dateNight) => change({ dateNight })} />
         </div>
         <Choices
           title="Place type"

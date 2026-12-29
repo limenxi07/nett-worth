@@ -14,6 +14,8 @@ from nettworth.categories import find_categories
 from nettworth.cdc_vouchers import Answer, decide_vouchers, on_list
 from nettworth.corrections import correct_menu, correct_row
 from nettworth.cuisines import CuisineRules, find_cuisines, load_cuisine_rules
+from nettworth.date_night import DateNight
+from nettworth.date_night_store import DateNightStore
 from nettworth.dish_store import DishStore
 from nettworth.find_dishes import place_dishes
 from nettworth.hours import opening_hours
@@ -34,7 +36,7 @@ from nettworth.place_facts import (
     tidy_address,
     unit_in,
 )
-from nettworth.place_type import place_type
+from nettworth.place_type import PlaceType, place_type
 from nettworth.reviews import ReviewStore
 from nettworth.reviews_plus import calculate
 from nettworth.spend import Source, Spend
@@ -102,6 +104,7 @@ def publish(
     reviews, labels, menus = ReviewStore(database), LabelStore(database), MenuStore(database)
     dishes, signs = DishStore(database), StallNumberStore(database)
     walks, merchants = StationWalkStore(database), MerchantStore(database)
+    nights = DateNightStore(database)
     rows: list[dict[str, Any]] = []
     new_cuisines: list[str] = []
     corrections = Overrides(overrides)
@@ -146,6 +149,7 @@ def publish(
                     [one.categories for one in counted_topics(place_id, reviews, labels)],
                     saved.menu.dishes if saved and saved.menu else (),
                 ),
+                "date_night": _date_night(place_id, its_type, nights),
                 "address": address,
                 "unit_number": unit_number,
                 "lat": lat,
@@ -186,6 +190,14 @@ def publish(
     print(f"Reviews with no label: {_total(no_label)}. `make ratings` labels the trial places'.")
     unread = [(name, len(set(reviews.counted(one)) - dishes.read(one).keys())) for one, name in ids]
     print(f"Counted reviews not read for dishes: {_total(unread)}. `make dishes` reads the trial places'.")
+    # The app shows a place nobody has assessed as it does one with no tag, so only this says which.
+    # One whose type was Hawker until the owner corrected it is assessed at the next refresh.
+    unassessed = [
+        (row["name"], int(_assessed(row["id"], nights) in (None, DateNight.NOT_ASSESSED)))
+        for row in rows
+        if row["place_type"] != PlaceType.HAWKER
+    ]
+    print(f"Places with no date night answer: {_total(unassessed)}. `make date-night` decides the trial places'.")
     if new_cuisines:
         print("New cuisine labels to check and add to cuisines.yaml:", *new_cuisines, sep="\n  ")
     print("\n".join(unknowns(rows)))
@@ -200,6 +212,22 @@ def _total(counts: list[tuple[str, int]]) -> str:
     """The total and the places it comes from, such as "3 (Fortuna, Tian Tian)"."""
     where = ", ".join(name for name, count in counts if count)
     return f"{sum(count for _, count in counts)}{f' ({where})' if where else ''}"
+
+
+def _date_night(place_id: str, its_type: PlaceType, nights: DateNightStore) -> bool | None:
+    """True for the tag, or None for no tag, which must not say why there is none.
+
+    Never False, which would say the place is unsuitable. How many reviews suggest a date night is
+    Internal: never add it. `its_type` is the corrected one, as no Hawker place can have the tag.
+    """
+    tagged = _assessed(place_id, nights) is DateNight.YES and its_type != PlaceType.HAWKER
+    return True if tagged else None
+
+
+def _assessed(place_id: str, nights: DateNightStore) -> DateNight | None:
+    """The stored answer without its count, which is Internal."""
+    stored = nights.answer(place_id)
+    return stored[0] if stored else None
 
 
 def _reviews_plus(

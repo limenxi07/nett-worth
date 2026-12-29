@@ -10,6 +10,7 @@ import pytest
 
 from nettworth.aircon import Aircon
 from nettworth.cdc_vouchers import Merchant
+from nettworth.date_night import DateNight
 from nettworth.menus import Charges, Dish, DishType, Menu, Promotion
 from nettworth.overrides import CORRECTABLE
 from nettworth.public_fields import FIELDS, Visibility, problems
@@ -152,6 +153,33 @@ def test_aircon_corrections_must_be_ones_the_app_can_show(data: Data, typed: str
     correct(data, f"aircon.{typed}")
     with pytest.raises(SystemExit, match="aircon.* must be"):
         data.publish()
+
+
+def test_the_date_night_tag_can_be_added_or_taken_away(data: Data) -> None:
+    data.listings(row(categories=["Thai restaurant"]))
+    correct(data, "date_night: true")
+    assert data.publish({"id-1": None})[0]["date_night"] is True
+    data.date_night(DateNight.YES, reviews=2)
+    correct(data, "date_night: false")
+    assert data.publish({"id-1": None})[0]["date_night"] is None  # never false: that says unsuitable
+    assert problems(data.output.parent) == []
+
+
+def test_no_correction_gives_a_hawker_place_the_date_night_tag(
+    data: Data, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data.listings(row(categories=["Thai restaurant"]))
+    data.date_night(DateNight.YES, reviews=2)
+    correct(data, "place_type: Hawker")
+    assert data.publish({"id-1": None})[0]["date_night"] is None
+    assert "no effect" not in capsys.readouterr().out
+
+    correct(data, "place_type: Hawker\ndate_night: true")
+    assert data.publish({"id-1": None})[0]["date_night"] is None
+    assert "Test Noodles: date_night" in capsys.readouterr().out
+
+    correct(data, "place_type: Cafe\ndate_night: true")
+    assert data.publish()[0]["date_night"] is True
 
 
 def test_a_corrected_voucher_answer_drops_the_reviews_behind_the_old_one(data: Data) -> None:
@@ -386,6 +414,7 @@ def test_a_place_that_left_the_listings_is_still_known(
         ("id: id-2", "there is no field called id"),
         ("menu.dishes.printed_price: 5", "there is no field called menu.dishes.printed_price"),
         ("menu.dishes: {Laksa: {price: 5}}", "there is no field called menu.dishes Laksa price"),
+        ("date_night: romantic", "date_night must be true"),
         ("place_type: Hawkr", "place_type must be one of Hawker, Bar, Cafe, Restaurant"),
         ("reviews_plus.rating: 11", "reviews_plus.rating must be"),
         ("name:", "name must be"),
@@ -475,11 +504,10 @@ def test_nearest_stations_must_be_1_or_2_real_ones_with_minutes(data: Data, type
 
 def test_every_field_the_app_shows_can_be_corrected() -> None:
     """A later ticket that shows a new field must make it correctable too."""
-    not_yet = {"date_night"}
     shown = {
         # Stations are corrected together, because a walk means nothing without its station.
         "nearest_stations" if field.startswith("nearest_stations.") else field
         for field, visibility in FIELDS.items()
-        if visibility is Visibility.SHOWN and field.split(".")[0] not in not_yet
+        if visibility is Visibility.SHOWN
     }
     assert shown - {"id"} == set(CORRECTABLE)

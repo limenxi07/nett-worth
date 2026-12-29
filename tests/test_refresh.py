@@ -584,6 +584,19 @@ def test_corrections_survive_a_refresh_that_finds_new_reviews(world: World) -> N
         )  # fmt: skip
 
 
+def test_date_night_is_decided_by_the_corrected_place_type(world: World) -> None:
+    for one in (STALL, CAFE, BAR):
+        first, second, *others = world.reviews[one]
+        romantic = [replace(review, text=f"{review.text}. Romantic") for review in (first, second)]
+        world.reviews[one] = [*romantic, *others]
+    world.settings.overrides.write_text(
+        f"- {{place_id: {STALL}, date: 2027-01-03, change: {{place_type: Restaurant}}}}\n"
+        f"- {{place_id: {CAFE}, date: 2027-01-03, change: {{place_type: Hawker}}}}\n"
+    )
+    places = world.refresh()
+    assert {one: places[one]["date_night"] for one in places} == {STALL: True, CAFE: None, BAR: True}
+
+
 def test_a_place_the_owner_hides_stays_hidden(
     world: World, capsys: pytest.CaptureFixture[str]
 ) -> None:
