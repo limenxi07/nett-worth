@@ -7,7 +7,7 @@ import { type NamedPoint, nearestStations, type Point, type Station, type WayToS
 const ONEMAP = "https://www.onemap.gov.sg/api";
 const TIMEOUT = 8_000; // milliseconds
 const BUSY_WAIT = 1_000; // milliseconds before asking again, if OneMap is too busy
-const LONGEST_SEARCH = 100; // characters
+export const LONGEST_SEARCH = 100; // characters
 const SINGAPORE = { south: 1.15, north: 1.48, west: 103.59, east: 104.1 };
 
 export interface Secrets {
@@ -40,7 +40,7 @@ export async function answer(request: Request, onemap: OneMap): Promise<Response
   return Response.json({ error: "Send a search, or a lat and lon in Singapore." }, { status: 400 });
 }
 
-function isInSingapore(point: Partial<Point> | null): point is Point {
+export function isInSingapore(point: Partial<Point> | null): point is Point {
   const { lat, lon } = point ?? {};
   if (typeof lat !== "number" || typeof lon !== "number") return false;
   return lat > SINGAPORE.south && lat < SINGAPORE.north && lon > SINGAPORE.west && lon < SINGAPORE.east;

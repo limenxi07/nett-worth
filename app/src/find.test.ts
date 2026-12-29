@@ -181,6 +181,12 @@ test("open now leaves out closed places, and those with unknown hours", () => {
   expect(find(samples, { openNow: true })).toEqual({ names: ["open"], unknown: 1 });
 });
 
+test("open on a day finds places with any hours that day, and unknown hours are unknown", () => {
+  const samples = { open: monday(["22:00", "02:00"]), closed: monday(), unknown: {} };
+  expect(find(samples, { openOn: "monday" })).toEqual({ names: ["open"], unknown: 1 });
+  expect(find(samples, { openOn: "tuesday" })).toEqual({ names: [], unknown: 1 }); // 1 am is Monday's night
+});
+
 test("choosing aircon finds Partial places too, and Unknown is unknown", () => {
   const samples = {
     yes: cooled("Yes"),
