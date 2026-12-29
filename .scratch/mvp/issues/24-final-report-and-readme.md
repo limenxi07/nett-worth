@@ -68,3 +68,26 @@ What part 2 still needs:
 - After ticket 13's full run: `make ratings-chart`, and `make journeys-check`, which will then draw from about 200 places, so its pairs will change though its seed does not.
 
 **29 December 2026: notes from ticket 23.** For the architecture diagram: an AI assistant asks `/mcp` (`app/functions/mcp.ts`, then `app/server/mcp.ts`), which uses the same `find.ts`, `travel.ts` and `start.ts` as the app. All of them read the published data files, which are built into the functions, and only `start.ts` asks OneMap. Give its address in the README only once it is live. `connect` and `travel.ts` keep their signatures, so `make journeys-check` is not affected.
+
+**29 December 2026: part 2, the README is written.** `README.md` has everything the criteria ask for except the demo video, which has a marked place near the top. The ticket stays `ready-for-agent`, because it is not finished. No app or pipeline code was changed.
+
+Checked:
+
+- **Fresh clone:** the branch was cloned from GitHub into an empty folder, with empty download caches and no `.env` or `data/`, following only the README. `make install` took 24 seconds and about 1 GB. `make app` showed all 20 real places at phone size. `make test`, `typecheck`, `build` and `test-browser` passed there too.
+- **Without a login:** any station works as a starting point. Address search says it is not working, and a device location gives a "rough estimate". The README says so.
+- **Without `data/`:** `make places`, `review`, `date-night` and `ratings-chart` stop with an error and change nothing. `date-night` and `ratings-chart` do it with a Python error instead of a sentence saying what is missing.
+- **Numbers:** each score was compared with `eval/report.md`, `eval/journeys.md` and `eval/mrt.md`. The README also says that the MRT router missed its 98% mark, that the real menu tests are agreement and not accuracy, and which rules changed after a score was seen.
+- **Diagram:** Mermaid, inside the README. It was drawn at 375 px and 900 px wide with Mermaid itself, not on GitHub, so look at it there once.
+- **Not tried:** Linux by hand (GitHub's checks run the tests there), and address search with a login in the fresh clone.
+
+Left to do:
+
+- The owner's demo video, after ticket 27. Put it at the `DEMO VIDEO` comment in `README.md`. There are no screenshots, so the new design changes nothing else unless it changes features.
+- A new reader cannot clone it until the repository is public.
+- After ticket 13's full run, or any `make eval`, `stations-check` or `journeys-check`: update the README's scores, "20 trial places", "all 8 hawker stalls" and the sentence about Christmas week. No test checks them.
+
+For the owner to decide:
+
+- Whether to make the repository public, and whether the Gmail address in 28 old commits may be seen.
+- Which licence. The README says that none has been chosen. The CDC voucher answers cannot be under an open one, because GovTech's permission is for this app.
+- Whether the README should say how AI coding tools helped to build the project. It does not say either way.
