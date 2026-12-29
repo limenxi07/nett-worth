@@ -1,6 +1,6 @@
 # 23. Add the MCP connector
 
-Status: ready-for-human
+Status: done
 Blocked by: 18, 22
 Slice: 4
 Spec: `.scratch/mvp/spec.md`, story 12, 6.14, 8.2
@@ -35,7 +35,7 @@ Add a public, read-only connector that uses the shared module from ticket 18.
 
 **29 December 2026: notes from ticket 22.** `app/public/data/schema.json` describes every field, with its units and what null means, and `app/public/llms.txt` says how to read them. Use their words in the tools' descriptions, so the two never disagree. Three things an assistant could get wrong: `hours` are for the week they were collected in, so they can be holiday hours (the trial places' are for Christmas week, which matters for "open on Saturday"); a band from "From menu, no drink prices" or "From Google, charges unknown" must be given with its source; and prices with `estimated` need "est.". `mistakes` in `nettworth/public_schema.py` checks data against the schema. An address that does not exist on the site gives the app's page with status 200, so check that a data file is JSON before using it. Link to the connector from `llms.txt` once it is live.
 
-**29 December 2026: built, and waiting for the owner to approve putting it online.** The address will be https://nett-worth.pages.dev/mcp. How to add it to Claude is in `CLAUDE.md` and `app/public/llms.txt`.
+**29 December 2026: built, and approved by the owner to go online.** The address is https://nett-worth.pages.dev/mcp. How to add it to Claude is in `CLAUDE.md` and `app/public/llms.txt`.
 
 | Check | Result |
 |---|---|
