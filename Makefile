@@ -1,4 +1,4 @@
-.PHONY: vouchers walks stations stations-check stations-tuning journeys-check refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning ratings-chart menu-images clean-raw
+.PHONY: vouchers walks stations stations-check stations-tuning journeys-check refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning ratings-chart menu-images clean-raw guide
 
 install:
 	uv sync
@@ -29,6 +29,10 @@ build: tidy-raw
 # It runs in app/, because Cloudflare looks for the server function in the functions folder there.
 deploy: build
 	cd app && npx -y wrangler@4 pages deploy dist --project-name nett-worth --branch main
+
+# Write docs/user-guide.docx, a summary of what the live site does. Its words are in docs/user_guide.py. No AI.
+guide:
+	uv run --no-project --with python-docx python docs/user_guide.py
 
 # Collect, label, check and build all 200 places, then print what changed. Needs Docker running, and APIFY_TOKEN,
 # ONEMAP_EMAIL and ONEMAP_PASSWORD in .env. If it stops, run it again to carry on. It does not put the app online.
