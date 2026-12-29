@@ -147,6 +147,7 @@ def test_the_guide_links_to_both_files_and_every_link_to_the_site_works() -> Non
     links = set(re.findall(rf"\({re.escape(SITE)}(.*?)\)", GUIDE))
     assert links >= {"data/places.json", "data/schema.json"}
     assert [link for link in links if link and not (PUBLIC / link).is_file()] == []
+    assert f"{SITE}mcp" in GUIDE and (PUBLIC.parent / "functions/mcp.ts").is_file()  # the connector
 
 
 def test_the_guide_only_names_fields_that_exist() -> None:

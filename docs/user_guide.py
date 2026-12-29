@@ -174,6 +174,10 @@ def build():
     line.add_run(" and a ")
     link(line, "plain-language guide", f"{SITE}/llms.txt")
     line.add_run(".")
+    doc.add_paragraph(
+        "AI assistants such as Claude can also search the places with the app’s own filters. Add "
+        f"{SITE}/mcp to the assistant as a custom connector, with no sign-in."
+    )
     return doc
 
 

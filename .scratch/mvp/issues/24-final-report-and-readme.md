@@ -66,3 +66,5 @@ What part 2 still needs:
 - The owner's decisions: whether to make the repository public, whether the Gmail address may be seen, and which licence.
 - Real results to run the app with: `app/public/data` is committed, so a new reader needs no login, except to search for an address.
 - After ticket 13's full run: `make ratings-chart`, and `make journeys-check`, which will then draw from about 200 places, so its pairs will change though its seed does not.
+
+**29 December 2026: notes from ticket 23.** For the architecture diagram: an AI assistant asks `/mcp` (`app/functions/mcp.ts`, then `app/server/mcp.ts`), which uses the same `find.ts`, `travel.ts` and `start.ts` as the app. All of them read the published data files, which are built into the functions, and only `start.ts` asks OneMap. Give its address in the README only once it is live. `connect` and `travel.ts` keep their signatures, so `make journeys-check` is not affected.
