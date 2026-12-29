@@ -48,6 +48,22 @@ flowchart TB
 
 The words used in the code are in [GLOSSARY.md](GLOSSARY.md), and the full spec is in [.scratch/mvp/spec.md](.scratch/mvp/spec.md).
 
+## Engineering at a glance
+
+A full-stack project, from data collection to a deployed web app and an API for AI agents.
+
+| Area | What is used here |
+|---|---|
+| Front end | React, TypeScript (strict), Vite and MapLibre. Mobile-first and responsive, with the map code-split so that the list loads without it |
+| Back end | Serverless functions on Cloudflare Pages: a JSON API and an MCP server, with input validation, rate limiting and timeouts |
+| Data pipeline | An ETL pipeline in Python with SQLite and SQL. Runs can stop and resume without paying twice, and output is validated against a JSON Schema |
+| API integration | OneMap and Apify over REST, with authentication, throttling and error handling |
+| AI engineering | Prompt engineering, structured outputs, multimodal input (text, photos and PDFs), LLM evaluation, model selection and cost control |
+| Algorithms | A weighted graph, and Dijkstra's algorithm with a priority queue, precomputed so that the app only does lookups |
+| Automated testing | Unit and integration tests with pytest and Vitest, end-to-end tests with Playwright in Chromium and WebKit, and mypy in strict mode |
+| DevOps | Git, continuous integration with GitHub Actions, Docker for the scraper, and one-command builds and deployment |
+| Security and privacy | Secrets kept on the server and out of Git, least privilege for the AI, and automated checks for private data |
+
 ## Does it work?
 
 These are the final scores. Where prompts were improved on examples, the score is from other examples kept aside. The full reports, with every caveat, are [AI](eval/report.md), [whole journeys](eval/journeys.md) and [MRT router](eval/mrt.md).
