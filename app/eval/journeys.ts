@@ -16,7 +16,7 @@ export async function appJourneys(
   questions: Question[],
   onemap: OneMap,
   table: TravelTable,
-  pause = 1_000, // milliseconds after each question, to go easy on OneMap
+  pause = 500, // milliseconds after each question, to go easy on OneMap
 ): Promise<(Journey | null)[]> {
   const found: (Journey | null)[] = [];
   for (const { start, place } of questions) {

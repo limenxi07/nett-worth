@@ -141,7 +141,10 @@ def fastest(journeys: Sequence[Any], day: date) -> tuple[float, str]:
 def ask_app(pairs: Sequence[Pair]) -> list[AppJourney | None]:
     """The app's own answers. Its code is in TypeScript, so Node runs it."""
     questions = [
-        {"start": {"lat": pair.start[0], "lon": pair.start[1]}, "place": pair.place}
+        {
+            "start": {"lat": pair.start[0], "lon": pair.start[1]},
+            "place": {key: pair.place[key] for key in ("lat", "lon", "nearest_stations")},
+        }
         for pair in pairs
     ]
     run = subprocess.run(
