@@ -64,11 +64,20 @@ def search(ask: Ask, words: str) -> list[tuple[dict[str, str], Point]]:
 
 def train_journeys(ask: Ask, start: Point, end: Point, day: date) -> list[Any]:
     """OneMap's best journeys by train for someone leaving at 12:00, or none if it finds none."""
+    return _journeys(ask, start, end, day, "RAIL")
+
+
+def transit_journeys(ask: Ask, start: Point, end: Point, day: date) -> list[Any]:
+    """The same by any public transport, so by bus too."""
+    return _journeys(ask, start, end, day, "TRANSIT")
+
+
+def _journeys(ask: Ask, start: Point, end: Point, day: date, mode: str) -> list[Any]:
     question = {
         "start": f"{start[0]},{start[1]}",
         "end": f"{end[0]},{end[1]}",
         "routeType": "pt",
-        "mode": "RAIL",
+        "mode": mode,
         "date": f"{day:%m-%d-%Y}",
         "time": "12:00:00",
         "maxWalkDistance": 1000,

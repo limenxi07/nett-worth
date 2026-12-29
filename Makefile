@@ -1,4 +1,4 @@
-.PHONY: vouchers walks stations stations-check stations-tuning refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
+.PHONY: vouchers walks stations stations-check stations-tuning journeys-check refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
 
 install:
 	uv sync
@@ -110,6 +110,11 @@ stations-check:
 # The same on other pairs, without writing the file. Use this while changing mrt.yaml.
 stations-tuning:
 	uv run --env-file .env python -m nettworth.eval_mrt --tuning
+
+# Compare 100 random journeys in the app, door to door, with OneMap's public transport, and write eval/journeys.md.
+# Takes about 3 minutes (needs ONEMAP_EMAIL and ONEMAP_PASSWORD in .env).
+journeys-check:
+	uv run --env-file .env python -m nettworth.eval_journeys
 
 # Test the AI on examples with known answers and write eval/report.md, with the final scores.
 eval:
