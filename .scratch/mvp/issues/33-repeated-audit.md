@@ -1,7 +1,7 @@
 # 33. Audit the repository and website until only trivial bugs are left
 
 Status: ready-for-agent
-Blocked by: 23, 32
+Blocked by: 23, 29, 32
 Slice: 4
 Spec: `.scratch/mvp/spec.md`, all of it
 Needs from owner: Decide anything that would change a rule in the spec
@@ -45,4 +45,5 @@ If unsure between two levels, use the higher one.
 - Never change a test, pass mark or set-aside example to make a finding go away. `eval/mrt.md` already says "Failed", at 194 of 200 against a 98% mark: that is known, not new.
 - **Opus reads the same files as the agent that wrote them,** so it can share its blind spots. No findings does not prove there are no bugs.
 - There is no limit on rounds. After every 5, tell the owner how many bugs each found, so they can stop if it is no longer worth the Pro plan's allowance.
-- Ticket 24's README and ticket 29 may come later. If so, check them on their own when they are done.
+- Send no reports through the live form (ticket 29) without telling the owner. Test it locally with a stand-in for GitHub.
+- Ticket 24's README may come later. If so, check it on its own when it is done.

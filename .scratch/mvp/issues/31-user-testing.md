@@ -15,7 +15,7 @@ A short test that friends can do on their own phones, and a record of what happe
 - [ ] A test of about 10 minutes has 5 to 7 tasks written as goals, such as "find an aircon lunch under $20 near Telok Ayer", without naming the buttons to press
 - [ ] The tasks cover the main stories: finding a place, nett prices, Reviews+, travel time, filters, and reading "Unknown", "est." and "Not found on official list" correctly
 - [ ] Each task says what counts as done, and a one-page sheet tells the owner what to say, what not to help with and what to write down
-- [ ] There is a way to give feedback without a GitHub account, chosen by the owner
+- [ ] There is a way to give feedback without a GitHub account, such as the form from ticket 29
 - [ ] The whole test is tried once on the live site at phone size before anyone gets it, so every task can be done with the places published then
 - [ ] At least 5 people have done it, on both iPhone and Android if possible
 - [ ] For each task, the results say how many people finished, where they got stuck, and what they misunderstood

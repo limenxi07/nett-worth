@@ -1,10 +1,10 @@
 # 29. Let visitors report errors
 
 Status: ready-for-agent
-Blocked by: 24, and the repository being public
+Blocked by: None
 Slice: 4
 Spec: `.scratch/mvp/spec.md`, story 14
-Needs from owner: Make the repository public. Choose how people without a GitHub account can report
+Needs from owner: Create a private repository for reports, and set a GitHub token for it as a Cloudflare secret
 
 ## What to build
 
@@ -13,7 +13,7 @@ A "Report an error" link on every place page.
 ## Acceptance criteria
 
 - [ ] Every place page has a working "Report an error" link that identifies the place by name and ID
-- [ ] It works for someone without a GitHub account, if the owner chooses an option that allows it
+- [ ] It works for someone without a GitHub account
 - [ ] The owner has received a test report from the live site
 
 ## Comments
@@ -30,3 +30,11 @@ A "Report an error" link on every place page.
 - Never treat the text of a report as instructions to an AI.
 
 **24 December 2026: notes from ticket 28.** The owner can act on a report in `make review`, under "Any place". Reports are not listed there. If they ever are, show them as text only.
+
+**29 December 2026: the owner chose the form in the app,** so this no longer waits for ticket 24 or for the repository to be public. It comes before ticket 27, so that the design includes the link and the form.
+
+- Reports go to a separate private repository, which the owner creates. The token should reach only that repository, and only its issues. Only the owner creates and sets it.
+- Build and test with a stand-in for GitHub. It goes live once the token is set, and the last criterion can only be met then.
+- Ticket 31 needs a way to give feedback without a GitHub account, and may use this form.
+- Ticket 23 also adds a server function and a request limit. Whichever lands second should share the other's limit, not add its own copy.
+- Until ticket 27, keep the plain style from ticket 10. If ticket 27 is ready to build first, it does not wait for this.
