@@ -133,6 +133,7 @@ dialog label {
 
 dialog input,
 dialog select,
+dialog textarea,
 dialog button {
   min-height: 44px;
   padding: 0.4rem 0.75rem;
@@ -145,6 +146,15 @@ dialog button {
 
 dialog button {
   cursor: pointer;
+}
+
+dialog textarea,
+dialog textarea ~ * {
+  grid-column: 1 / -1;
+}
+
+dialog textarea {
+  resize: vertical;
 }
 
 dialog > button {
@@ -347,7 +357,8 @@ main {
   color: var(--soft);
 }
 
-.count button {
+.count button,
+.report {
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -592,6 +603,10 @@ article summary {
 .updated {
   font-size: 0.875rem;
   color: var(--soft);
+}
+
+.report {
+  margin-top: 1.5rem;
 }
 
 /* Pins: 44 pixels to tap, with a smaller dot to look at. */

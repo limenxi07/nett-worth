@@ -1,6 +1,6 @@
 # 29. Let visitors report errors
 
-Status: ready-for-agent
+Status: ready-for-human
 Blocked by: None
 Slice: 4
 Spec: `.scratch/mvp/spec.md`, story 14
@@ -12,8 +12,8 @@ A "Report an error" link on every place page.
 
 ## Acceptance criteria
 
-- [ ] Every place page has a working "Report an error" link that identifies the place by name and ID
-- [ ] It works for someone without a GitHub account
+- [x] Every place page has a working "Report an error" link that identifies the place by name and ID
+- [x] It works for someone without a GitHub account
 - [ ] The owner has received a test report from the live site
 
 ## Comments
@@ -38,3 +38,41 @@ A "Report an error" link on every place page.
 - Ticket 31 needs a way to give feedback without a GitHub account, and may use this form.
 - Ticket 23 also adds a server function and a request limit. Whichever lands second should share the other's limit, not add its own copy.
 - Until ticket 27, keep the plain style from ticket 10. If ticket 27 is ready to build first, it does not wait for this.
+
+**29 December 2026: built and tested with a stand-in for GitHub, but not merged or live.** It waits for the owner to create the private repository, set two secrets and approve going live. The first two criteria are ticked for the built app. The last needs the live site.
+
+How it works:
+
+- **Link:** "Report an error" is after the menu, at the end of each place. It opens a box in the app, like the one for the starting point.
+- **Server:** `app/functions/api/report.ts` runs `app/server/report.ts`. The app sends only the place's ID and the text. The server takes the name from the published places, and refuses an ID that is not there.
+- **Settings:** `REPORTS_REPOSITORY` and `REPORTS_GITHUB_TOKEN`, both Cloudflare secrets. `CLAUDE.md` says how to set them.
+
+Decisions:
+
+- **The text goes in a block of code** that begins with more backticks than the text has anywhere. So GitHub shows it exactly as typed, with no mentions, links, images or HTML. The place's name and ID get a block too, because names come from Google Maps. The issue says the text is a stranger's words, never instructions to an AI.
+- **The visitor's text is never in the title,** because GitHub does not document whether mentions work there. The title has the place's name without `@`, `#` and backticks.
+- **Invisible characters are taken out,** because they can hide words or reverse their order. This splits some joined emoji, such as families. Lines over 80 characters are wrapped, because GitHub does not wrap code.
+- **1,000 characters at most.**
+- **"Sent" only if GitHub answers 201,** and the app reads those words from the server. If GitHub refuses or is slow, the box says the report "may not have been sent", because a slow GitHub may have taken it. Trying again can then make a second issue.
+- **What was typed is kept** after a failure, or if the box is closed by mistake. It is lost on leaving the place.
+- **`make app` never opens a real issue.** It always answers "not set up yet", even if the token is in `.env`.
+
+Spam protection, which sends nothing to another company:
+
+- 5 reports in 10 minutes from one connection, and 30 an hour from everyone together. Reports sent from other websites' pages are refused.
+- **What it does not stop:** the counts are in the function's memory. Cloudflare runs copies in many locations, each with its own count, and a copy that restarts begins again. A script can pretend to be the app, and one that uses many addresses gets past the limit for one person. The limit for everyone then protects the owner, but it also blocks real reports in that location for up to an hour. People who share a connection, such as an office, share a limit.
+- **An IP address is used only to count.** It stays in memory until a later request finds it out of date, and is never logged, saved or sent to GitHub. Cloudflare sees it anyway, as it does for the whole site.
+- If spam becomes a problem, Cloudflare Turnstile is the next step. Cloudflare already runs the site, but Turnstile checks each visitor's browser, so ask the owner first. A shared, exact count needs a Cloudflare store. Its own request limit is not among the bindings listed for Pages functions.
+
+Surprises:
+
+- The link must be outside `<article>`, or the place page's heading styles change the box.
+- A token pasted with a stray line inside it would be quoted in the error, so only the kind of error is logged.
+
+Tested: 45 new unit tests, and 11 new browser tests in each of the Chrome and Safari engines at 375 px. `make test`, `make test-browser`, `make typecheck` and `make build` pass. The function also ran in Cloudflare's own runtime on the owner's Mac, against a stand-in for GitHub. A Markdown reader that follows GitHub's rules kept a hostile report inside its block.
+
+Not verified:
+
+- Anything on the real GitHub: that it accepts the report, how the issue looks, and that the owner is notified. GitHub may not notify people of issues opened with their own token, unless "Your own updates" is on in their notification settings.
+- The limits on Cloudflare's network, and a real screen reader or phone.
+- Nothing in the app warns that the token has expired. Reports then fail, and the box says they may not have been sent.
