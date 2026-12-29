@@ -40,3 +40,5 @@ A "Report an error" link on every place page.
 - Until ticket 27, keep the plain style from ticket 10. If ticket 27 is ready to build first, it does not wait for this.
 
 **29 December 2026: notes from ticket 23.** `app/server/limit.ts` and its test are the same here as on `ticket-29-report-form`, copied unchanged, so whichever merges second should be clean there. `/api/start` now uses it too. Do not add `/mcp` to the list in `app/vite.config.ts` as it is: it passes on only the body and `Origin`, and MCP needs other headers. `CLAUDE.md` says how to run the connector on this computer. Both branches add lines to `CLAUDE.md` and to ticket 23's comments, so keep both sides.
+
+**29 December 2026: the limit is looser than it looks, measured live for ticket 23.** Each copy of a function counts apart, and Cloudflare runs several even in one location. With a new connection for each request, 331 of 400 got past a limit of 60. The report form's limit will be as loose, so do not rely on it alone to stop a flood of issues.

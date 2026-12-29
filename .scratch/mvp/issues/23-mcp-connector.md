@@ -15,7 +15,7 @@ Add a public, read-only connector that uses the shared module from ticket 18.
 - [x] `find_places` supports every filter and sort in story 10 plus a starting point; `get_place` returns every "Shown" field of one place
 - [x] Reads only the published data files. The build fails if either tool returns an Internal field. Tested
 - [x] 20 filter combinations return the same places in the same order as the app
-- [x] Limited to 60 requests a minute per client
+- [ ] Limited to 60 requests a minute per client. Only on one connection: see "Live" in the comments
 - [x] A bad request returns a clear error
 - [x] An AI assistant using only the connector correctly answers "aircon place under $20 nett near Telok Ayer that is open on Saturday"
 
@@ -60,7 +60,7 @@ Decisions:
 
 What the limit does not stop:
 
-- It is kept in memory. Each Cloudflare location counts apart, and a restart forgets the count. It stops one eager client, not an attack from many addresses.
+- It is kept in memory. Each copy of the function counts apart, even in one location, and a restart forgets the count. See "Live" for how much gets through.
 - People using claude.ai may reach the connector from the same few Anthropic addresses, so they may share one count.
 - A start from an address makes several OneMap requests with the owner's login. One from a station makes none.
 
@@ -71,7 +71,13 @@ Surprises:
 
 Not verified:
 
-- Claude's own apps connecting to it, which needs the live address. If Claude sends an `Origin` header from another site, it would get a 403: add that site to `CLAUDE` in `app/server/mcp.ts`.
+- Claude's website and apps connecting to it. Claude Code does. If they send an `Origin` header from another site, it would get a 403: add that site to `CLAUDE` in `app/server/mcp.ts`.
 - Processor time on Cloudflare, where the free plan allows 10 ms a request. On the owner's Mac it was under 1 ms with 20 places and under 4 ms with 200, but about 20 ms for the very first request after a start. Cloudflare says it tolerates an occasional one over.
-- The limit across Cloudflare's locations.
 - The user guide's length, because it was not opened in Word. It gained 2 sentences.
+
+**29 December 2026: live, and the limit is looser than planned.**
+
+- **Works:** both tools, an address start through OneMap, clear errors, and a 403 for other websites' pages. Claude Code, with Haiku and only the live connector, answered the test question correctly (AI call 3 of 10). The site works at phone size in both engines.
+- **The limit is exact only on one connection:** 60 of 150 requests were answered. With a new connection for each, 331 of 400 were answered in 3 seconds, because Cloudflare spreads them over several copies of the function, and each counts apart. The local program runs one copy, so the test there could not show this.
+- **What that risks:** someone determined could use up the free 100,000 requests a day for the server functions, or make many OneMap requests with the owner's login. `/api/start` had no limit at all before.
+- **A tighter way:** Cloudflare's own rate limiter counts for all copies in one location. Its documents do not list it for Pages, so it would need a small separate Worker that the functions ask. The owner has not decided.
