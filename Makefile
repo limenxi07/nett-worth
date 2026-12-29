@@ -1,4 +1,4 @@
-.PHONY: vouchers walks stations stations-check stations-tuning journeys-check refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning menu-images clean-raw
+.PHONY: vouchers walks stations stations-check stations-tuning journeys-check refresh review tidy-raw install test test-browser typecheck app build deploy listings trial reviews ratings dishes labels date-night aircon-test-places date-night-test-places menus places eval eval-tuning ratings-chart menu-images clean-raw
 
 install:
 	uv sync
@@ -123,6 +123,11 @@ eval:
 # The same without the examples kept aside. Use this while improving prompts.
 eval-tuning:
 	uv run python -m nettworth.evaluate --tuning
+
+# Draw Reviews+ against Google's rating for every place, eval/ratings.svg, which eval/report.md shows. Uses no AI.
+# Run it after `make refresh` or `make places`.
+ratings-chart:
+	uv run python -m nettworth.ratings_chart
 
 # Draw the 100 test menus (needs a Mac). Already done: it refuses if they exist, so the test stays fixed.
 menu-images:

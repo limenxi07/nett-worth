@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580" width="900" height="580" font-family="system-ui, sans-serif" font-size="13">
+<rect width="900" height="580" fill="white"/>
+<text x="24.0" y="34.0" fill="#191919" font-size="20" font-weight="600" text-anchor="start">Reviews+ against Google&#x27;s rating</text>
+<text x="24.0" y="56.0" fill="#666666" font-size="13" text-anchor="start">20 places, reviews collected up to 23 December 2026. 0 left out for not enough data.</text>
+<text x="24.0" y="76.0" fill="#666666" font-size="13" text-anchor="start">Reviews+ is lower for 10, higher for 7 and the same for 3. The middle gap is -0.05.</text>
+<path d="M64.0 104V524M64 524.0H484" stroke="#e6e6e6"/>
+<text x="64.0" y="544.0" fill="#666666" font-size="13" text-anchor="middle">3.0</text>
+<text x="54.0" y="528.0" fill="#666666" font-size="13" text-anchor="end">3.0</text>
+<path d="M169.0 104V524M64 419.0H484" stroke="#e6e6e6"/>
+<text x="169.0" y="544.0" fill="#666666" font-size="13" text-anchor="middle">3.5</text>
+<text x="54.0" y="423.0" fill="#666666" font-size="13" text-anchor="end">3.5</text>
+<path d="M274.0 104V524M64 314.0H484" stroke="#e6e6e6"/>
+<text x="274.0" y="544.0" fill="#666666" font-size="13" text-anchor="middle">4.0</text>
+<text x="54.0" y="318.0" fill="#666666" font-size="13" text-anchor="end">4.0</text>
+<path d="M379.0 104V524M64 209.0H484" stroke="#e6e6e6"/>
+<text x="379.0" y="544.0" fill="#666666" font-size="13" text-anchor="middle">4.5</text>
+<text x="54.0" y="213.0" fill="#666666" font-size="13" text-anchor="end">4.5</text>
+<path d="M484.0 104V524M64 104.0H484" stroke="#e6e6e6"/>
+<text x="484.0" y="544.0" fill="#666666" font-size="13" text-anchor="middle">5.0</text>
+<text x="54.0" y="108.0" fill="#666666" font-size="13" text-anchor="end">5.0</text>
+<text x="274.0" y="566.0" fill="#191919" font-size="13" text-anchor="middle">Google&#x27;s rating</text>
+<g transform="translate(22 314.0) rotate(-90)"><text x="0.0" y="0.0" fill="#191919" font-size="13" text-anchor="middle">Reviews+</text></g>
+<path d="M64 524L484 104" stroke="#666666" stroke-dasharray="4 4"/>
+<text x="76.0" y="124.0" fill="#666666" font-size="13" text-anchor="start">Reviews+ higher</text>
+<text x="472.0" y="510.0" fill="#666666" font-size="13" text-anchor="end">Reviews+ lower</text>
+<circle cx="253.0" cy="440.0" r="5.0" fill="#257de0"><title>Tian Tian Hainanese Chicken Rice: Google 3.9, Reviews+ 3.4</title></circle>
+<circle cx="295.0" cy="398.0" r="5.0" fill="#257de0"><title>Rojak · Popiah &amp; Cockle (#01-56): Google 4.1, Reviews+ 3.6</title></circle>
+<circle cx="295.0" cy="314.0" r="5.0" fill="#257de0"><title>日日茶 Ri Ri Cha: Google 4.1, Reviews+ 4.0</title></circle>
+<circle cx="295.0" cy="251.0" r="5.0" fill="#257de0"><title>Gong He Guan: Google 4.1, Reviews+ 4.3</title></circle>
+<circle cx="316.0" cy="293.0" r="5.0" fill="#257de0"><title>Petite Krumbs: Google 4.2, Reviews+ 4.1</title></circle>
+<circle cx="316.0" cy="251.0" r="5.0" fill="#257de0"><title>Group Therapy Coffee - Cross Street Exchange: Google 4.2, Reviews+ 4.3</title></circle>
+<circle cx="358.0" cy="314.0" r="7.1" fill="#257de0"><title>Ah Zhong Roasted Delights, James’ Quesadillas &amp; Brunch: Google 4.4, Reviews+ 4.0</title></circle>
+<circle cx="358.0" cy="272.0" r="7.1" fill="#257de0"><title>Uncle Louis Famous Chicken Rice Maxwell Food Centre, nesuto @ Tanjong Pagar: Google 4.4, Reviews+ 4.2</title></circle>
+<circle cx="379.0" cy="230.0" r="5.0" fill="#257de0"><title>Izakaya Unatoto Guoco Tower: Google 4.5, Reviews+ 4.4</title></circle>
+<circle cx="379.0" cy="188.0" r="7.1" fill="#257de0"><title>Lao Ban Soya Beancurd, Shukuu Japanese Izakaya and Bar: Google 4.5, Reviews+ 4.6</title></circle>
+<circle cx="400.0" cy="167.0" r="5.0" fill="#257de0"><title>ICE&amp;TIME | 冰语时光 (Best Kakigori): Google 4.6, Reviews+ 4.7</title></circle>
+<circle cx="421.0" cy="209.0" r="5.0" fill="#257de0"><title>Cenzo: Australian Italian Restaurant &amp; Bar (Club st): Google 4.7, Reviews+ 4.5</title></circle>
+<circle cx="421.0" cy="167.0" r="7.1" fill="#257de0"><title>Lin Da Ma @ Amoy Street Food Centre, The Wired Monkey SG (The Hole): Google 4.7, Reviews+ 4.7</title></circle>
+<circle cx="421.0" cy="146.0" r="5.0" fill="#257de0"><title>Fortuna - Italian Pizza &amp; Pasta Restaurant: Google 4.7, Reviews+ 4.8</title></circle>
+<circle cx="421.0" cy="125.0" r="5.0" fill="#257de0"><title>Bar-Roque Grill: Google 4.7, Reviews+ 4.9</title></circle>
+<circle cx="463.0" cy="125.0" r="5.0" fill="#257de0"><title>Upward Taproom Craft Beer Bar, Club Street (Telok Ayer, Chinatown): Google 4.9, Reviews+ 4.9</title></circle>
+<text x="540.0" y="118.0" fill="#191919" font-size="13" font-weight="600" text-anchor="start">Reviews+ furthest below</text>
+<text x="808.0" y="118.0" fill="#666666" font-size="13" text-anchor="end">Google</text>
+<text x="876.0" y="118.0" fill="#666666" font-size="13" text-anchor="end">Reviews+</text>
+<text x="540.0" y="142.0" fill="#191919" font-size="13" text-anchor="start">Rojak · Popiah &amp; Cockle (#01-56)</text>
+<text x="808.0" y="142.0" fill="#191919" font-size="13" text-anchor="end">4.1</text>
+<text x="876.0" y="142.0" fill="#191919" font-size="13" text-anchor="end">3.6</text>
+<text x="540.0" y="166.0" fill="#191919" font-size="13" text-anchor="start">Tian Tian Hainanese Chicken Rice</text>
+<text x="808.0" y="166.0" fill="#191919" font-size="13" text-anchor="end">3.9</text>
+<text x="876.0" y="166.0" fill="#191919" font-size="13" text-anchor="end">3.4</text>
+<text x="540.0" y="190.0" fill="#191919" font-size="13" text-anchor="start">Ah Zhong Roasted Delights</text>
+<text x="808.0" y="190.0" fill="#191919" font-size="13" text-anchor="end">4.4</text>
+<text x="876.0" y="190.0" fill="#191919" font-size="13" text-anchor="end">4.0</text>
+<text x="540.0" y="214.0" fill="#191919" font-size="13" text-anchor="start">James’ Quesadillas &amp; Brunch</text>
+<text x="808.0" y="214.0" fill="#191919" font-size="13" text-anchor="end">4.4</text>
+<text x="876.0" y="214.0" fill="#191919" font-size="13" text-anchor="end">4.0</text>
+<text x="540.0" y="238.0" fill="#191919" font-size="13" text-anchor="start">Cenzo: Australian Italian Restau…</text>
+<text x="808.0" y="238.0" fill="#191919" font-size="13" text-anchor="end">4.7</text>
+<text x="876.0" y="238.0" fill="#191919" font-size="13" text-anchor="end">4.5</text>
+<text x="540.0" y="288.0" fill="#191919" font-size="13" font-weight="600" text-anchor="start">Reviews+ furthest above</text>
+<text x="808.0" y="288.0" fill="#666666" font-size="13" text-anchor="end">Google</text>
+<text x="876.0" y="288.0" fill="#666666" font-size="13" text-anchor="end">Reviews+</text>
+<text x="540.0" y="312.0" fill="#191919" font-size="13" text-anchor="start">Gong He Guan</text>
+<text x="808.0" y="312.0" fill="#191919" font-size="13" text-anchor="end">4.1</text>
+<text x="876.0" y="312.0" fill="#191919" font-size="13" text-anchor="end">4.3</text>
+<text x="540.0" y="336.0" fill="#191919" font-size="13" text-anchor="start">Bar-Roque Grill</text>
+<text x="808.0" y="336.0" fill="#191919" font-size="13" text-anchor="end">4.7</text>
+<text x="876.0" y="336.0" fill="#191919" font-size="13" text-anchor="end">4.9</text>
+<text x="540.0" y="360.0" fill="#191919" font-size="13" text-anchor="start">Shukuu Japanese Izakaya and Bar</text>
+<text x="808.0" y="360.0" fill="#191919" font-size="13" text-anchor="end">4.5</text>
+<text x="876.0" y="360.0" fill="#191919" font-size="13" text-anchor="end">4.6</text>
+<text x="540.0" y="384.0" fill="#191919" font-size="13" text-anchor="start">Lao Ban Soya Beancurd</text>
+<text x="808.0" y="384.0" fill="#191919" font-size="13" text-anchor="end">4.5</text>
+<text x="876.0" y="384.0" fill="#191919" font-size="13" text-anchor="end">4.6</text>
+<text x="540.0" y="408.0" fill="#191919" font-size="13" text-anchor="start">ICE&amp;TIME | 冰语时光 (Best Kakigo…</text>
+<text x="808.0" y="408.0" fill="#191919" font-size="13" text-anchor="end">4.6</text>
+<text x="876.0" y="408.0" fill="#191919" font-size="13" text-anchor="end">4.7</text>
+<circle cx="554" cy="476" r="5.0" fill="#257de0"/>
+<text x="576.0" y="480.0" fill="#666666" font-size="13" text-anchor="start">1 place at one spot</text>
+<circle cx="554" cy="502" r="7.1" fill="#257de0"/>
+<text x="576.0" y="506.0" fill="#666666" font-size="13" text-anchor="start">2 places at one spot</text>
+</svg>
