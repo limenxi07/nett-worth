@@ -1,7 +1,7 @@
 # 13. Refresh all 200 places with one command
 
 Status: ready-for-agent
-Blocked by: 09
+Blocked by: 09, 33
 Slice: 1
 Spec: `.scratch/mvp/spec.md`, story 13, 6.2, 6.4, 8.2
 Needs from owner: Start the first full run
@@ -214,3 +214,9 @@ Join the trial steps into `make refresh` and run it for up to 200 places.
 **24 December 2026: notes from ticket 17.** `make refresh` now also asks OneMap for the walks to each place from its 2 nearest stations, before anything is spent: about 400 questions the first time, under 2 minutes.
 
 **28 December 2026: notes from ticket 21.** After the first full run, count the listings with popular times and the places with an answer for peak times. If any has popular times, check one of them against Google Maps, because that part has only been tested on invented data (ticket 21).
+
+**29 December 2026: user testing and an audit now come first.** Decided by the owner. The first full run waits for tickets 31 (user testing), 32 (acting on feedback) and 33 (repeated audit), so it will probably be later than 5 January 2027. Only the run waits: the code is finished.
+
+- The owner still starts it. Where notes above say "5 January run", they mean this run, whenever it is.
+- Still avoid a week with a public holiday. The next is Chinese New Year, on 6 and 7 February 2027, so do not collect in the week before it or during it.
+- The audit will have seen only the 20 trial places. After the run, check the live site again with all of them, as the notes above say.
