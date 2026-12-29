@@ -1,6 +1,6 @@
 # 29. Let visitors report errors
 
-Status: ready-for-human
+Status: done
 Blocked by: None
 Slice: 4
 Spec: `.scratch/mvp/spec.md`, story 14
@@ -14,7 +14,7 @@ A "Report an error" link on every place page.
 
 - [x] Every place page has a working "Report an error" link that identifies the place by name and ID
 - [x] It works for someone without a GitHub account
-- [ ] The owner has received a test report from the live site
+- [x] The owner has received a test report from the live site
 
 ## Comments
 
@@ -39,7 +39,7 @@ A "Report an error" link on every place page.
 - Ticket 23 also adds a server function and a request limit. Whichever lands second should share the other's limit, not add its own copy.
 - Until ticket 27, keep the plain style from ticket 10. If ticket 27 is ready to build first, it does not wait for this.
 
-**29 December 2026: built and tested with a stand-in for GitHub, but not merged or live.** It waits for the owner to create the private repository, set two secrets and approve going live. The first two criteria are ticked for the built app. The last needs the live site.
+**29 December 2026: built and tested with a stand-in for GitHub.** It went live later the same day (see the end).
 
 How it works:
 
@@ -74,8 +74,8 @@ Tested: 45 new unit tests, and 11 new browser tests in each of the Chrome and Sa
 
 Not verified:
 
-- Anything on the real GitHub: that it accepts the report, how the issue looks, and that the owner is notified. GitHub may not notify people of issues opened with their own token, unless "Your own updates" is on in their notification settings.
-- The limits on Cloudflare's network, and a real screen reader or phone.
+- That GitHub notifies the owner of a new report. It may not tell people about issues opened with their own token, unless "Your own updates" is on in their notification settings.
+- A real screen reader or phone.
 - Nothing in the app warns that the token has expired. Reports then fail, and the box says they may not have been sent.
 
 **29 December 2026: notes from ticket 23.** `app/server/limit.ts` and its test are the same here as on `ticket-29-report-form`, copied unchanged, so whichever merges second should be clean there. `/api/start` now uses it too. Do not add `/mcp` to the list in `app/vite.config.ts` as it is: it passes on only the body and `Origin`, and MCP needs other headers. `CLAUDE.md` says how to run the connector on this computer. Both branches add lines to `CLAUDE.md` and to ticket 23's comments, so keep both sides.
@@ -83,3 +83,10 @@ Not verified:
 **29 December 2026: the limit is looser than it looks, measured live for ticket 23.** Each copy of a function counts apart, and Cloudflare runs several even in one location. With a new connection for each request, 331 of 400 got past a limit of 60. The report form's limit will be as loose, so do not rely on it alone to stop a flood of issues.
 
 **29 December 2026: notes from ticket 34. There is now a strict limit: use it for the report form.** In `app/server/report.ts`, replace `limiter(5, 10 * MINUTE)` with `sharedLimiter("report", 5, 10 * MINUTE, counters)` and `limiter(30, HOUR)` with `sharedLimiter("reports", 30, HOUR, counters)`, from `shared-limit.ts`, and `await` both. `counters` is `env.COUNTERS`, as in `app/functions/api/start.ts`. The second then really is 30 an hour for everyone. When merging, take `main`'s `limit.ts`: only a comment differs.
+
+**29 December 2026: live, with the owner's approval. Ticket done.**
+
+- **Set up:** the private repository is `limenxi07/nett-worth-reports`. The owner made the token, which reaches only that repository, with Issues read and write. **It expires on 29 December 2027.** Make a new one before then, or reports start to fail.
+- **A test report from the live site arrived** as issue 1, sent at phone size in the Chrome engine. GitHub showed a mention, an issue number, a link, HTML and backticks in it as plain text.
+- **The limit is strict on the live site:** of 12 more requests sent at once, each on its own connection, exactly the 3 that were left of 5 got through. They named a place that does not exist, so none reached GitHub.
+- **Checked live at phone size in both engines.** Seconds after the deploy, the list did not appear within 5 seconds in one Safari run, and the new function answered 405 once. Both worked from then on, with 4 of 4 runs in each engine. The cause was not found, but ticket 10 saw something like it just after a deploy too.
