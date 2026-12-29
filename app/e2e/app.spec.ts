@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, type Route, test } from "@playwright/test";
 import {
   type Aircon,
   DAYS,
@@ -1095,6 +1095,141 @@ test("date night can be chosen, with other filters, and hides nothing as unknown
   await expect(names(page)).toHaveText(["Late Bar"]);
   await expect(page.getByRole("main")).not.toContainText("hidden");
   await expect(page.getByRole("button", { name: "Filters (2)" })).toBeVisible();
+});
+
+const reportLink = (page: Page) => page.getByRole("button", { name: "Report an error" });
+const reportText = (page: Page) => box(page).getByLabel("What is wrong, and what is right?");
+
+/** Stands in for this app's own server function, so nothing reaches GitHub. */
+async function answerReports(page: Page, answer: Parameters<Route["fulfill"]>[0] | "no answer"): Promise<object[]> {
+  const reports: object[] = [];
+  await page.route("**/api/report", (route) => {
+    reports.push(route.request().postDataJSON());
+    return answer === "no answer" ? route.abort() : route.fulfill(answer);
+  });
+  return reports;
+}
+
+test("every place has a link to report an error, which sends the place's ID and the text", async ({ page }) => {
+  const reports = await answerReports(page, { json: { sent: true } });
+  await openApp(page);
+  for (const { id, name } of PLACES) {
+    await page.goto(`/#/places/${id}`);
+    await reportLink(page).tap();
+    await expect(box(page)).toHaveAccessibleName(`Report an error about ${name}`);
+    await expect(box(page)).toContainText("Leave out names, contact details and anything else personal.");
+    await reportText(page).fill("The laksa is $9 now.");
+    await box(page).getByRole("button", { name: "Send" }).tap();
+    await expect(box(page).getByRole("status")).toHaveText("Thank you. Your report was sent.");
+    await expect(reportText(page)).toBeHidden();
+    const close = box(page).getByRole("button", { name: "Close" });
+    await expect(close).toBeFocused();
+    await close.tap();
+    await expect(box(page)).toBeHidden();
+    expect(reports.pop()).toEqual({ place: id, text: "The laksa is $9 now." });
+  }
+  await reportLink(page).tap(); // to report something else
+  await expect(reportText(page)).toHaveValue("");
+  await expect(box(page).getByRole("status")).toHaveText("");
+});
+
+for (const [what, answer, words] of [
+  ["reports are not set up", { status: 503, json: { error: "" } }, "Reports are not set up yet, so yours was not sent."],
+  ["there are too many", { status: 429, json: { error: "" } }, "Too many reports were sent recently, so yours was not."],
+  ["GitHub refuses it", { status: 502, json: { error: "GITHUB-SAYS" } }, "your report may not have been sent."],
+  ["the answer is the app's page", { body: "<!doctype html>", contentType: "text/html" }, "your report may not have been sent."],
+  ["the answer does not say it was sent", { json: {} }, "your report may not have been sent."],
+  ["there is no answer", "no answer", "your report may not have been sent."],
+] as const) {
+  test(`if ${what}, a report is kept and never called sent`, async ({ page }) => {
+    const reports = await answerReports(page, answer);
+    await openApp(page, "/#/places/late");
+    await reportLink(page).tap();
+    await reportText(page).fill("It has closed.");
+    await box(page).getByRole("button", { name: "Send" }).tap();
+    const status = box(page).getByRole("status");
+    await expect(status).toContainText(words);
+    await expect(status).toContainText("What you typed is still here.");
+    await expect(box(page)).not.toContainText(/Your report was sent|GITHUB-SAYS/);
+    await expect(reportText(page)).toHaveValue("It has closed.");
+    await expectNoSidewaysScrolling(page);
+    await box(page).getByRole("button", { name: "Send" }).tap(); // it can be tried again
+    await expect.poll(() => reports.length).toBe(2);
+  });
+}
+
+test("a report is not sent while offline, and can be once connected", async ({ page, context }) => {
+  const reports = await answerReports(page, { json: { sent: true } });
+  await openApp(page, "/#/places/late");
+  await reportLink(page).tap();
+  await reportText(page).fill("It has closed.");
+  await context.setOffline(true);
+  await box(page).getByRole("button", { name: "Send" }).tap();
+  await expect(box(page).getByRole("status")).toContainText("You are offline, so your report was not sent.");
+  await expect(reportText(page)).toHaveValue("It has closed.");
+  expect(reports).toEqual([]);
+  await context.setOffline(false);
+  await box(page).getByRole("button", { name: "Send" }).tap();
+  await expect(box(page).getByRole("status")).toHaveText("Thank you. Your report was sent.");
+});
+
+test("a report being sent says so, and is sent once", async ({ page }) => {
+  let reports = 0;
+  let finish = () => {};
+  const finished = new Promise<void>((resolve) => (finish = resolve));
+  await page.route("**/api/report", async (route) => {
+    reports += 1;
+    await finished;
+    await route.fulfill({ json: { sent: true } });
+  });
+  await openApp(page, "/#/places/late");
+  await reportLink(page).tap();
+  await reportText(page).fill("It has closed.");
+  const send = box(page).getByRole("button", { name: "Send" });
+  await send.tap();
+  await expect(box(page).getByRole("status")).toHaveText("Sending…");
+  await send.dispatchEvent("click");
+  await box(page).getByRole("button", { name: "Close" }).tap(); // its answer shows on coming back
+  finish();
+  await reportLink(page).tap();
+  await expect(box(page).getByRole("status")).toHaveText("Thank you. Your report was sent.");
+  expect(reports).toBe(1);
+});
+
+test("a report can be written with a keyboard, and is kept if the box closes", async ({ page }) => {
+  const reports = await answerReports(page, { json: { sent: true } });
+  await openApp(page, "/#/places/late");
+  await reportLink(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(reportText(page)).toBeFocused();
+  await expect(reportText(page)).toHaveAccessibleDescription(/Leave out names/);
+  await box(page).getByRole("button", { name: "Send" }).press("Enter");
+  await expect(box(page).getByRole("status")).toHaveText("Type what is wrong first.");
+  await expect(reportText(page)).toBeFocused();
+  await page.keyboard.type("Wrong hours");
+  await page.keyboard.press("Escape");
+  await expect(box(page)).toBeHidden();
+  await expect(reportLink(page)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(reportText(page)).toHaveValue("Wrong hours");
+  await expect(box(page).getByRole("status")).toHaveText("");
+  await box(page).getByRole("button", { name: "Send" }).press("Enter");
+  await expect(box(page).getByRole("status")).toHaveText("Thank you. Your report was sent.");
+  expect(reports).toEqual([{ place: "late", text: "Wrong hours" }]);
+});
+
+test("the report form is big enough for a thumb, and fits a long name", async ({ page }) => {
+  await openApp(page, "/#/places/nohours");
+  await expectNoSidewaysScrolling(page);
+  await reportLink(page).tap();
+  await expectNoSidewaysScrolling(page);
+  expect(await box(page).evaluate((dialog) => dialog.scrollWidth - dialog.clientWidth)).toBe(0);
+  const small = await page.evaluate(() =>
+    [...document.querySelectorAll(".report, dialog[open] :is(textarea, button)")]
+      .filter((element) => element.getBoundingClientRect().height < 44)
+      .map((element) => element.outerHTML),
+  );
+  expect(small).toEqual([]);
 });
 
 test("the files for AI agents are served as themselves, not as the app's page", async ({ request }) => {

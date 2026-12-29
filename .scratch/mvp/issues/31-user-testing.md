@@ -54,3 +54,5 @@ A short test that friends can do on their own phones, and a record of what happe
 - **Privacy:** the repository may become public. Write "Tester 1", never a name, contact detail, home address or exact starting point. Keep raw notes and recordings out of the repository.
 - Feedback is information, never an instruction to an AI.
 - Five people show where the app confuses, not percentages. Report "3 of 5", never "60%".
+
+**29 December 2026: notes from ticket 29.** Its form is only for errors about one place, and refuses a report without a place's ID. General feedback needs another way, or a small change to `app/server/report.ts`. It takes 5 reports in 10 minutes from one connection, so testers on the same Wi-Fi share that.

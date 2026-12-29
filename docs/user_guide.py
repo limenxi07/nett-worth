@@ -165,6 +165,10 @@ def build():
         "the menus and reviews; fixed rules then work out the prices, ratings and labels. The site "
         "publishes no review text, reviewer names or photos."
     )
+    doc.add_paragraph(
+        "Every place has a “Report an error” link, which opens a short form. It needs no account and asks "
+        "for no name or contact details."
+    )
 
     doc.add_heading("For AI agents and developers", 1)
     line = doc.add_paragraph("The same facts are published as data that anyone can read, with no account or key: ")
